@@ -1,7 +1,10 @@
 name: Build jar
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,3 +20,22 @@ jobs:
         with:
           name: slayercraft-jar
           path: build/libs/*.jar
+      # Latest jar also goes to the "dist" branch and a GitHub Release, so it can be downloaded without the artifact store.
+      - name: Publish to dist branch
+        run: |
+          mkdir -p /tmp/dist && cp build/libs/slayercraft-*.jar /tmp/dist/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan dist
+          git rm -rfq .
+          cp /tmp/dist/*.jar .
+          git add *.jar
+          git commit -qm "Build ${GITHUB_SHA::7}"
+          git push -f origin dist
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Slayer Craft (latest build)
+          make_latest: true
+          files: /tmp/dist/*.jar
