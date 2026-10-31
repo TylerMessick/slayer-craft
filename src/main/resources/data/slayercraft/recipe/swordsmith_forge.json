@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " I ",
+    "IAI",
+    "BBB"
+  ],
+  "key": {
+    "I": {
+      "item": "slayercraft:scarlet_ingot"
+    },
+    "A": {
+      "item": "minecraft:anvil"
+    },
+    "B": {
+      "item": "minecraft:bricks"
+    }
+  },
+  "result": {
+    "id": "slayercraft:swordsmith_forge",
+    "count": 1
+  }
+}
