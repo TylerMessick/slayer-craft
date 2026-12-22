@@ -27,23 +27,35 @@ final class Aura {
         };
     }
 
+    /** The same, for a slayer whose eyes are shut to everything else: all of them red, farther off, and stronger. */
+    static void sensed(VertexConsumer vc, Vec3 cam, float pt, float amount) {
+        for (StrayDemon d : WaterFx.DEMONS) {
+            if (d.isRemoved() || d.severed() || d.deathTime > 0) continue;
+            Vec3 at = d.getPosition(pt).subtract(cam);
+            double far = at.length();
+            if (far > Sense.FAR) continue;
+            // far off it would be a dot: hold it to a size that can be seen
+            draw(vc, d, at, (float) far, pt, RED, Sense.FAR, 1.75f * amount, (float) Math.max(1, far / 26));
+        }
+    }
+
     static void render(VertexConsumer vc, Vec3 cam, float pt) {
         for (StrayDemon d : WaterFx.DEMONS) {
             if (d.isRemoved() || d.severed() || d.deathTime > 0 || d.isInvisible()) continue;
             Vec3 at = d.getPosition(pt).subtract(cam);
             double far = at.length();
             if (far > FAR || !WaterFx.seen(d.getX(), d.getY(), d.getZ(), 1.6, 4)) continue;
-            draw(vc, d, at, (float) far, pt);
+            draw(vc, d, at, (float) far, pt, 0, FAR, 1, 1);
         }
     }
 
-    private static void draw(VertexConsumer vc, StrayDemon d, Vec3 at, float far, float pt) {
-        float time = d.tickCount + pt, seed = d.getId() * 1.7f, size = d.getScale() * (d.kind() == DemonKind.BRUTE ? 1.2f : 1);
+    private static void draw(VertexConsumer vc, StrayDemon d, Vec3 at, float far, float pt, int only, double range, float strength, float grow) {
+        float time = d.tickCount + pt, seed = d.getId() * 1.7f, size = grow * d.getScale() * (d.kind() == DemonKind.BRUTE ? 1.2f : 1);
         float force = d.raged() ? 1.55f : 1;
         if (d.isAggressive()) force += .18f;
         if (d.broken()) force *= .45f;
-        force *= Mth.clamp((float) (FAR - far) / 12f, 0, 1) * (.92f + .08f * Mth.sin(time * .13f + seed));
-        int c = d.glint() ? RED : color(d.kind());
+        force *= strength * Mth.clamp((float) (range - far) / 12f, 0, 1) * (.92f + .08f * Mth.sin(time * .13f + seed));
+        int c = only != 0 ? only : d.glint() ? RED : color(d.kind());
         float r = (c >> 16 & 255) / 255f, g = (c >> 8 & 255) / 255f, b = (c & 255) / 255f;
         double flat = Math.sqrt(at.x * at.x + at.z * at.z) + 1e-4;
         float sx = (float) (at.z / flat), sz = (float) (-at.x / flat), bx = (float) (at.x / flat), bz = (float) (at.z / flat);   // across the view, and away from it

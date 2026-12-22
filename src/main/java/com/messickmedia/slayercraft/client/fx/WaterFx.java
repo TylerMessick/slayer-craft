@@ -221,7 +221,7 @@ public final class WaterFx {
         }
         DEMONS.clear();
         if (mc.level == null) return;
-        if (mc.player != null) DEMONS.addAll(mc.level.getEntitiesOfClass(com.messickmedia.slayercraft.entity.StrayDemon.class, mc.player.getBoundingBox().inflate(44, 28, 44)));
+        if (mc.player != null) DEMONS.addAll(mc.level.getEntitiesOfClass(com.messickmedia.slayercraft.entity.StrayDemon.class, mc.player.getBoundingBox().inflate(Sense.amount() > 0 ? Sense.FAR : 44, Sense.amount() > 0 ? 48 : 28, Sense.amount() > 0 ? Sense.FAR : 44)));
         int n = 0;
         for (int i = 0; i < C.length; i += F) {
             if (C[i + 9] <= 0) continue;
@@ -318,7 +318,7 @@ public final class WaterFx {
             Trails.render(veil, cam, pt, bright, Style.MIST);
             buf.endBatch(MistFx.VEIL);
         }
-        if (slayer) {
+        if (slayer && Sense.amount() < 1) {
             Aura.render(buf.getBuffer(Aura.TYPE), cam, pt);
             buf.endBatch(Aura.TYPE);
         }

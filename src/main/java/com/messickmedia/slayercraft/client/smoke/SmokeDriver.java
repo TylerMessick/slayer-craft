@@ -199,6 +199,7 @@ public final class SmokeDriver {
         energy();
         CrowScene.crow();
         CrowScene.six();
+        CrowScene.sense();
         world();
         add(10, () -> {
             log("SMOKE max cubes " + maxCubes);

@@ -34,6 +34,13 @@ public final class ClientInit implements Net.Client {
 
     public ClientInit(IEventBus bus) {
         Net.client = this;
+        bus.addListener((net.neoforged.neoforge.client.event.RegisterShadersEvent e) -> {
+            try {
+                com.messickmedia.slayercraft.client.fx.Sense.shaders(e);
+            } catch (java.io.IOException x) {
+                SlayerCraft.LOG.error("The sense shader is missing", x);
+            }
+        });
         bus.addListener((RegisterKeyMappingsEvent e) -> Input.register(e));
         bus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener(Parts.LOADER));
         bus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.HOTBAR, SlayerCraft.id("hud"), Hud::render));
@@ -62,10 +69,12 @@ public final class ClientInit implements Net.Client {
         WaterFx.init(game);
         FirstPerson.init(game);
         Crow.init(game);
+        com.messickmedia.slayercraft.client.fx.Sense.init(game);
         game.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
             ClientState.reset();
             Trails.clear();
             WaterFx.clear();
+            com.messickmedia.slayercraft.client.fx.Sense.clear();
         });
     }
 

@@ -1,0 +1,6 @@
+{
+  "vertex": "slayercraft:sense",
+  "fragment": "slayercraft:sense",
+  "samplers": [{"name": "Sampler0"}],
+  "uniforms": [{"name": "Amount", "type": "float", "count": 1, "values": [0.0]}]
+}

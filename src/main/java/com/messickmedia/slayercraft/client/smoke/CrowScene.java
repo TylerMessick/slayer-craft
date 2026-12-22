@@ -205,5 +205,38 @@ final class CrowScene {
         add(5, () -> { cmd("effect clear @s", "effect give @s minecraft:night_vision infinite 0 true", "title @s clear"); clearDemons(); });
     }
 
+    /** Everything grey, demons red: by day, by night, from outside, with one of them behind a wall and one a long way off. */
+    static void sense() {
+        String still = "NoAI:1b,Invulnerable:1b}";
+        add(30, () -> {
+            clearDemons();
+            MC.options.hideGui = false;
+            camera(CameraType.FIRST_PERSON);
+            cmd("effect clear @s", "time set 6000", "tp @s " + X + " -60 " + Z + " 180 6", "fill " + (int) (X + 2) + " -60 " + (int) (Z - 9) + " " + (int) (X + 7) + " -57 " + (int) (Z - 9) + " minecraft:stone_bricks");
+            look(180, 6);
+        });
+        add(10, () -> cmd("summon slayercraft:stray_demon " + (X - 3) + " -60 " + (Z - 9) + " {" + still, "summon slayercraft:stray_demon " + (X + 4.5) + " -60 " + (Z - 13) + " {Kind:\"brute\"," + still, "summon slayercraft:stray_demon " + (X - 14) + " -60 " + (Z - 44) + " {Kind:\"stalker\"," + still));
+        cost("before the sense");
+        add(20, () -> key(Input.SENSE));
+        add(14, () -> check(com.messickmedia.slayercraft.client.fx.Sense.on(), "the sense opens"));
+        add(3, () -> shot("e1_sense_day"));
+        add(4, () -> cmd("time set 14500"));
+        add(20, () -> {});
+        add(3, () -> shot("e2_sense_night"));
+        add(6, () -> { camera(CameraType.THIRD_PERSON_BACK); look(180, 14); });
+        add(3, () -> shot("e3_sense_outside"));
+        add(4, () -> { MC.options.hideGui = true; });
+        add(3, () -> shot("e4_sense_no_hud"));
+        add(4, () -> { MC.options.hideGui = false; key(Input.CROW); });
+        add(14, () -> {});
+        add(3, () -> shot("e5_sense_screen"));
+        add(4, () -> { MC.setScreen(null); camera(CameraType.FIRST_PERSON); look(180, 6); });
+        cost("sense");
+        add(10, () -> key(Input.SENSE));
+        add(12, () -> check(!com.messickmedia.slayercraft.client.fx.Sense.on(), "and closes"));
+        add(3, () -> shot("e6_sense_off"));
+        add(4, () -> { cmd("effect give @s minecraft:night_vision infinite 0 true", "time set 14000"); clearDemons(); });
+    }
+
     private static LowerSix six(net.minecraft.server.level.ServerPlayer p) { return p.serverLevel().getEntitiesOfClass(LowerSix.class, p.getBoundingBox().inflate(80), LowerSix::isAlive).getFirst(); }
 }
