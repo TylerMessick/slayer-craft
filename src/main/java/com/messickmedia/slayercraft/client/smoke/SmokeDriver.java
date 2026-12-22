@@ -92,7 +92,8 @@ public final class SmokeDriver {
         if (!built) {
             built = true;
             log("SMOKE in world");
-            scene();
+            if ("village".equals(System.getProperty("slayercraft.scene"))) VillageGallery.scene();
+            else scene();
         }
         maxCubes = Math.max(maxCubes, WaterFx.cubesAlive());
         if (wait > 0) { wait--; return; }

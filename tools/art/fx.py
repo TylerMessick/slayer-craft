@@ -104,3 +104,10 @@ def i5(d, S):
 for n, f in enumerate((i1, i2, i3, i4, i5), 1): icon(n, f)
 lock = Image.new('RGBA', (24, 24), (0, 0, 0, 0)); d = ImageDraw.Draw(lock); d.rectangle([7, 11, 16, 18], fill=(92, 98, 116, 255)); d.arc([8, 5, 15, 15], 180, 360, fill=(92, 98, 116, 255), width=2); d.rectangle([11, 13, 12, 16], fill=(30, 34, 46, 255)); save(lock, 'gui/form_locked')
 print('fx ok')
+
+# ---- paper screen: warm paper behind a dark lattice, repeats in both directions
+def shoji(x, y):
+    if x in (0, 15) or y in (0, 15): return tuple(v + r(4) for v in (74, 52, 36))
+    if x == 5 or x == 10 or y == 5 or y == 10: return tuple(v + r(4) for v in (104, 76, 52))
+    return tuple(v + r(3) for v in (240, 229, 200))
+save(tile(shoji), 'block/shoji'); save(tile(lambda x, y: tuple(v + r(5) for v in (84, 60, 42))), 'block/shoji_edge')

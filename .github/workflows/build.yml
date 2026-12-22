@@ -28,8 +28,8 @@ jobs:
           MESA_GL_VERSION_OVERRIDE: "4.5"
         run: |
           mkdir -p run-smoke
-          printf 'onboardAccessibility:false\npauseOnLostFocus:false\nnarrator:0\nsoundCategory_master:0.0\nguiScale:3\nrenderDistance:6\nsimulationDistance:6\ntutorialStep:none\njoinedFirstServer:true\nskipMultiplayerWarning:true\n' > run-smoke/options.txt
-          timeout 2400 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runSmokeClient --no-daemon > client-gradle.log 2>&1 || true
+          printf 'onboardAccessibility:false\npauseOnLostFocus:false\nnarrator:0\nsoundCategory_master:0.0\nguiScale:3\nrenderDistance:${{ github.ref_name == 'village' && '12' || '6' }}\nsimulationDistance:6\ntutorialStep:none\njoinedFirstServer:true\nskipMultiplayerWarning:true\n' > run-smoke/options.txt
+          timeout 2400 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runSmokeClient -Pscene=${{ github.ref_name == 'village' && 'village' || 'path' }} --no-daemon > client-gradle.log 2>&1 || true
       - name: Check the scene
         id: check
         run: python3 tools/check_smoke.py run-smoke

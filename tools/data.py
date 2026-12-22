@@ -62,9 +62,20 @@ GONE = 'zombie zombie_villager husk drowned skeleton stray bogged creeper spider
 w(D + 'neoforge/biome_modifier/no_vanilla_hostiles.json', {'type': 'neoforge:remove_spawns', 'biomes': '#minecraft:is_overworld', 'entity_types': ['minecraft:' + g for g in GONE]})
 w(D + 'neoforge/biome_modifier/demons.json', {'type': 'neoforge:add_spawns', 'biomes': '#slayercraft:demon_country', 'spawners': {'type': 'slayercraft:stray_demon', 'weight': 100, 'minCount': 1, 'maxCount': 2}})
 w(D + 'tags/worldgen/biome/demon_country.json', {'values': ['#minecraft:is_overworld']}); w(D + 'neoforge/biome_modifier/quiet_fields.json', {'type': 'neoforge:none'})
+# ---- paper screens
+P = 'slayercraft:block/shoji_'; sides = [('north', None), ('east', 90), ('south', None), ('west', 90)]
+for part in ('post', 'side', 'side_alt', 'noside', 'noside_alt'):
+    w(A + 'models/block/shoji_%s.json' % part, {'parent': 'minecraft:block/template_glass_pane_' + part, 'textures': {'pane': 'slayercraft:block/shoji', 'edge': 'slayercraft:block/shoji_edge', 'particle': 'slayercraft:block/shoji'}})
+mp = [{'apply': {'model': P + 'post'}}]
+for d, m, y in (('north', 'side', 0), ('east', 'side', 90), ('south', 'side_alt', 0), ('west', 'side_alt', 90)): mp.append({'when': {d: 'true'}, 'apply': {'model': P + m, **({'y': y} if y else {})}})
+for d, m, y in (('north', 'noside', 0), ('east', 'noside_alt', 0), ('south', 'noside_alt', 90), ('west', 'noside', 270)): mp.append({'when': {d: 'false'}, 'apply': {'model': P + m, **({'y': y} if y else {})}})
+w(A + 'blockstates/shoji.json', {'multipart': mp}); w(A + 'models/item/shoji.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'slayercraft:block/shoji'}})
+w(D + 'loot_table/blocks/shoji.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': 'slayercraft:shoji'}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+w('data/minecraft/tags/block/mineable/axe.json', {'values': ['slayercraft:shoji']})
+w(D + 'recipe/shoji.json', {'type': 'minecraft:crafting_shaped', 'category': 'building', 'pattern': ['SPS', 'SPS'], 'key': {'S': {'item': 'minecraft:stick'}, 'P': {'item': 'minecraft:paper'}}, 'result': {'id': 'slayercraft:shoji', 'count': 8}})
 # ---- language
 form = lambda n, o, t, d: {'form.slayercraft.water_%d' % n: t, 'form.slayercraft.water_%d.ordinal' % n: o, 'form.slayercraft.water_%d.desc' % n: d}
-L = {'itemGroup.slayercraft': 'Slayer Craft', 'item.slayercraft.nichirin_katana': 'Nichirin Katana', 'item.slayercraft.nichirin_katana.forged': '%s forging (+%s%% damage)', 'item.slayercraft.nichirin_katana.neck': "Cuts a demon's neck once its stance is broken",
+L = {'block.slayercraft.shoji': 'Paper Screen', 'itemGroup.slayercraft': 'Slayer Craft', 'item.slayercraft.nichirin_katana': 'Nichirin Katana', 'item.slayercraft.nichirin_katana.forged': '%s forging (+%s%% damage)', 'item.slayercraft.nichirin_katana.neck': "Cuts a demon's neck once its stance is broken",
      'item.slayercraft.grade.flawless': 'Flawless', 'item.slayercraft.grade.fine': 'Fine', 'item.slayercraft.grade.sound': 'Sound', 'item.slayercraft.grade.rough': 'Rough', 'item.slayercraft.nichirin_saya': 'Scabbard', 'item.slayercraft.hot_blade': 'Unfinished Blade',
      'item.slayercraft.raw_scarlet_iron': 'Raw Scarlet Iron', 'item.slayercraft.scarlet_ingot': 'Scarlet Iron Ingot', 'item.slayercraft.stray_demon_spawn_egg': 'Demon Spawn Egg', 'item.slayercraft.water_teacher_spawn_egg': 'Water Teacher Spawn Egg',
      'block.slayercraft.scarlet_ore': 'Scarlet Iron Ore', 'block.slayercraft.deepslate_scarlet_ore': 'Deepslate Scarlet Iron Ore', 'block.slayercraft.swordsmith_forge': "Swordsmith's Forge",

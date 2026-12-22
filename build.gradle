@@ -33,6 +33,7 @@ neoForge {
         smokeClient {
             client()
             systemProperty 'slayercraft.smoke', 'true'
+            systemProperty 'slayercraft.scene', project.findProperty('scene') ?: 'path'
             programArguments.addAll '--width', '1280', '--height', '720', '--username', 'Slayer'
             gameDirectory = project.file('run-smoke')
         }
