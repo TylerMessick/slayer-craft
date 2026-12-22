@@ -1,0 +1,111 @@
+SMOKE begin
+SMOKE in world
+SMOKE shot 01_forge_empty
+SMOKE shot 02_forge_heating
+SMOKE ok ingots heated
+SMOKE ok marker reached the bright mark for blow 1
+SMOKE ok marker reached the bright mark for blow 2
+SMOKE shot 03_forge_blow2
+SMOKE ok marker reached the bright mark for blow 3
+SMOKE ok marker reached the bright mark for blow 4
+SMOKE shot 03_forge_blow4
+SMOKE ok marker reached the bright mark for blow 5
+SMOKE ok blade quenched
+SMOKE shot 04_forge_wrap
+SMOKE ok katana received
+SMOKE katana quality 100
+SMOKE shot 05_katana_made
+SMOKE ok stage is HUNT after forging
+SMOKE shot 06_carry_hip
+SMOKE shot 07_carry_back
+SMOKE shot 08_held
+SMOKE shot 09_first_person
+SMOKE shot 10_demon_front
+SMOKE shot 11_demon_broken
+SMOKE shot 12_neck_cut
+SMOKE shot 13_head_falls
+SMOKE shot 14_ash
+SMOKE ok became a slayer
+SMOKE ok demon turned to ash
+SMOKE ok nearest village found
+SMOKE shot 15_seek_objective
+SMOKE shot 16_sun_burns
+SMOKE ok sunlight killed a demon
+SMOKE shot 20_teacher
+SMOKE shot 21_teacher_talk
+SMOKE ok stage is LEARN after meeting
+SMOKE shot 23_teacher_shows
+SMOKE ok learned form 1
+SMOKE shot 24_learned
+SMOKE ok learned form 2
+SMOKE shot 22_teacher_lesson3
+SMOKE ok learned form 3
+SMOKE ok learned form 4
+SMOKE ok learned form 5
+SMOKE ok stage is MASTER
+SMOKE ok blade turned blue
+SMOKE shot 25_form_strip
+SMOKE shot 31_side_a
+SMOKE shot 31_side_b
+SMOKE shot 31_side_c
+SMOKE shot 32_side_a
+SMOKE shot 32_side_b
+SMOKE shot 32_side_c
+SMOKE shot 32_side_d
+SMOKE shot 33_side_a
+SMOKE shot 33_side_b
+SMOKE shot 33_side_c
+SMOKE shot 33_side_d
+SMOKE shot 34_side_a
+SMOKE shot 34_side_b
+SMOKE shot 34_side_c
+SMOKE shot 34_side_d
+SMOKE shot 35_side_a
+SMOKE shot 35_side_b
+SMOKE shot 35_side_c
+SMOKE shot 35_side_d
+SMOKE shot 41_cast_a
+SMOKE shot 41_cast_b
+SMOKE ok form 1 hurt demons, spent breath
+SMOKE shot 42_cast_a
+SMOKE shot 42_cast_b
+SMOKE ok form 2 hurt demons, spent breath
+SMOKE shot 43_cast_a
+SMOKE shot 43_cast_b
+SMOKE ok form 3 hurt demons, spent breath
+SMOKE shot 44_cast_a
+SMOKE shot 44_cast_b
+SMOKE ok form 4 hurt demons, spent breath
+SMOKE shot 45_cast_a
+SMOKE shot 45_cast_b
+SMOKE ok form 5 hurt demons, spent breath
+SMOKE shot 49_no_breath
+SMOKE ok refused without breath
+SMOKE shot 50_mercy_a
+SMOKE shot 51_mercy_b
+SMOKE ok mercy ended the demon
+SMOKE ok demon hunted the player
+SMOKE shot 60_demon_comes
+SMOKE ok demon landed an attack
+SMOKE shot 61_demon_hits
+SMOKE shot 62_clash
+SMOKE shot 63_clash_press
+SMOKE demon posture 29.0 broken=false
+SMOKE shot 64_combo_1
+SMOKE shot 64_combo_2
+SMOKE shot 64_combo_3
+SMOKE shot 64_combo_4
+SMOKE ok ordinary cuts wound and shake its stance: health 64.0 to 35.80269, stance 36.0
+SMOKE shot 65_neck_by_blade
+SMOKE ok an ordinary cut takes the head of a broken demon
+SMOKE ok vanilla zombies do not spawn (0)
+SMOKE ok biomes: 53 overworld, demon spawns 53, vanilla hostiles left 0, ore features 106
+SMOKE demons within 40 blocks: 4
+SMOKE ok natural night spawns: {slayercraft:stray_demon=31}
+SMOKE nearest natural demon at BlockPos{x=10, y=-60, z=47}
+SMOKE shot 70_night
+SMOKE ok village located
+SMOKE ok a water teacher lives in the village
+SMOKE shot 71_village_teacher
+SMOKE max cubes 352
+SMOKE OK
