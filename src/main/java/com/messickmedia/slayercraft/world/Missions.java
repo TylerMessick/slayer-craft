@@ -121,7 +121,7 @@ public final class Missions {
         else six(l, p, d);
     }
 
-    private static <T extends StrayDemon> List<T> near(ServerLevel l, BlockPos at, Class<T> c) { return l.getEntitiesOfClass(c, new AABB(at).inflate(72, 48, 72), StrayDemon::isAlive); }
+    private static <T extends StrayDemon> List<T> near(ServerLevel l, BlockPos at, Class<T> c) { return l.getEntitiesOfClass(c, new AABB(at).inflate(112, 64, 112), StrayDemon::isAlive); }
 
     private static void hunt(ServerLevel l, ServerPlayer p, SlayerData d) {
         int here = 0;

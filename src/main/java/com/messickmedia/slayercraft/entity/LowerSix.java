@@ -43,12 +43,7 @@ public final class LowerSix extends StrayDemon {
     public LowerSix(EntityType<? extends LowerSix> type, Level level) {
         super(type, level);
         xpReward = 120;
-        if (!level.isClientSide) {
-            setKind(DemonKind.LOWER_SIX);
-            getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
-            getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(48);
-            getAttribute(Attributes.ARMOR).setBaseValue(6);
-        }
+        if (!level.isClientSide) setKind(DemonKind.LOWER_SIX);
     }
 
     @Override
@@ -69,7 +64,12 @@ public final class LowerSix extends StrayDemon {
     }
 
     @Override
-    public void setKind(DemonKind k) { super.setKind(DemonKind.LOWER_SIX); }
+    public void setKind(DemonKind k) {
+        super.setKind(DemonKind.LOWER_SIX);
+        getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
+        getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(48);
+        getAttribute(Attributes.ARMOR).setBaseValue(6);
+    }
 
     @Override
     public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag t) {
