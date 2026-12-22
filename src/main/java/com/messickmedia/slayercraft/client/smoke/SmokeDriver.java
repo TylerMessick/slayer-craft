@@ -178,6 +178,7 @@ public final class SmokeDriver {
         formsByPlayer();
         fight();
         firstPerson();
+        sheath();
         demonKinds();
         mist();
         energy();
@@ -416,6 +417,50 @@ public final class SmokeDriver {
                 int k = i;
                 add(i < 2 ? t[i + 1] - t[i] - 1 : 24, () -> shot("82_fp_form" + (f.ordinal() + 1) + (char) ('a' + k)));
             }
+        }
+    }
+
+    private static yesman.epicfight.world.capabilities.entitypatch.player.ServerPlayerPatch served(ServerPlayer p) {
+        return yesman.epicfight.world.capabilities.EpicFightCapabilities.getEntityPatch(p, yesman.epicfight.world.capabilities.entitypatch.player.ServerPlayerPatch.class);
+    }
+
+    private static void home(String what, float most) {
+        float[] m = com.messickmedia.slayercraft.client.Peek.sheathMiss();
+        check(m[0] < most && m[1] < 6, what + ": blade is " + m[0] + " blocks and " + m[1] + " degrees from home");
+    }
+
+    /** Standing still puts the blade away; the next cut comes out of the scabbard. */
+    private static void sheath() {
+        for (int view = 0; view < 2; view++) {
+            boolean eye = view == 1;
+            String n = eye ? "99_fp_sheath_" : "99_sheath_";
+            Runnable cam = () -> camera(eye ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_FRONT);
+            // the blade is out; wait for the stance
+            add(24, () -> { clearDemons(); cam.run(); cmd("time set 6000", "tp @s 60.5 -60 0.5 40 5", "effect give @s minecraft:regeneration infinite 4 true"); });
+            add(6, () -> look(40, 5));
+            add(2, SmokeDriver::click);
+            add(16, () -> MC.options.keyAttack.setDown(false));
+            add(2, () -> shot(n + "0_out"));
+            until(() -> com.messickmedia.slayercraft.client.Peek.resheathing(), 300, "stands still, blade goes back");
+            add(5, () -> shot(n + "1_going_in"));
+            add(12, () -> shot(n + "1_going_in_b"));
+            add(3, () -> { shot(n + "2_home"); home("sheathed stance", 0.03f); });
+            if (!eye) { add(20, () -> camera(CameraType.THIRD_PERSON_BACK)); add(2, () -> shot(n + "2_home_back")); add(6, cam); }
+            else later("first person shows the sheathed stance", () -> com.messickmedia.slayercraft.client.FirstPerson.now().equals("fp_sheath"));
+            add(20, () -> cmd("summon slayercraft:stray_demon 58.6 -60 2.8 {Rotation:[-140f,0f],NoAI:1b,Invulnerable:1b}"));
+            add(1, SmokeDriver::click);
+            add(1, () -> { MC.options.keyAttack.setDown(false); shot(n + "3_draw_a"); });
+            add(1, () -> shot(n + "3_draw_b"));
+            add(2, () -> shot(n + "3_draw_c"));
+            add(24, () -> shot(n + "3_draw_d"));
+            add(2, () -> shot(n + "4_back_on_hip"));
+            // the skill, blade out: in, held, out
+            add(6, () -> server(p -> served(p).playAnimationSynchronized(yesman.epicfight.gameasset.Animations.BATTOJUTSU, 0f)));
+            add(5, () -> shot(n + "5_skill_a"));
+            add(1, () -> { shot(n + "5_skill_b"); home("sheath attack, before the draw", 0.05f); });
+            add(3, () -> {});
+            for (int i = 0; i < 5; i++) { char k = (char) ('c' + i); add(1, () -> shot(n + "5_skill_" + k)); }
+            add(30, () -> {});
         }
     }
 

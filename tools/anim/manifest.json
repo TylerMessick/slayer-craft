@@ -411,6 +411,24 @@
     },
     "loop": false
   },
+  "fp_sheath": {
+    "length_ticks": 60,
+    "layer": "full",
+    "phases": {},
+    "loop": true
+  },
+  "fp_sheathe": {
+    "length_ticks": 11,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
+  "fp_iai": {
+    "length_ticks": 16,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
   "fp_mist_1": {
     "length_ticks": 20,
     "layer": "full",

@@ -51,6 +51,9 @@ final class CarryLayer<E extends LivingEntity, T extends LivingEntityPatch<E>, M
         return new Look(w.wrap(), back, drawn);
     }
 
+    /** The empty scabbard alone, for the hands in first person. */
+    static void scabbard(PoseStack ps, MultiBufferSource b, int light, int wrap) { draw(ps, b, light, new Look(wrap, false, true)); }
+
     private static void draw(PoseStack ps, MultiBufferSource b, int light, Look k) {
         ItemStack[] s = STACKS.computeIfAbsent(k.wrap, wrap -> {
             ItemStack saya = new ItemStack(Reg.SAYA.get());
@@ -70,8 +73,16 @@ final class CarryLayer<E extends LivingEntity, T extends LivingEntityPatch<E>, M
         Joint j = m == null ? null : patch.getArmature().searchJointByName(m.joint());
         if (j == null) return;
         ps.pushPose();
-        MathUtils.mulStack(ps, poses[j.getId()]);
-        ps.mulPose(m.at());
+        float grip = k.drawn ? Sheath.grip(patch, pt) : 0;
+        if (grip <= 0) {
+            MathUtils.mulStack(ps, poses[j.getId()]);
+            ps.mulPose(m.at());
+        } else {
+            PoseStack hip = new PoseStack();
+            MathUtils.mulStack(hip, poses[j.getId()]);
+            hip.mulPose(m.at());
+            ps.mulPose(Sheath.blend(hip.last().pose(), Sheath.hand(patch, e.getMainHandItem(), poses), grip));
+        }
         draw(ps, b, light, k);
         ps.popPose();
     }

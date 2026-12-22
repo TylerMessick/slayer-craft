@@ -42,7 +42,7 @@ import java.util.Map;
  * same way is chosen and stretched over the attack, so the blade crosses the view when the hit lands. Every change of motion is a short blend from whatever was on screen.
  */
 public final class FirstPerson {
-    private enum Mode { IDLE, WALK, RUN, GUARD, SPREAD, DRAW, SWING, FORM, CUT }
+    private enum Mode { IDLE, WALK, RUN, GUARD, SPREAD, DRAW, SHEATH, SHEATHE, SWING, FORM, CUT }
 
     private static final String[] LEFT = {"Shoulder_L", "Arm_L", "Elbow_L", "Hand_L", "Tool_L"};
     private static Mode mode = Mode.IDLE;
@@ -52,6 +52,8 @@ public final class FirstPerson {
     private static Pose from;
     /** Where the current Epic Fight attack is, in ticks of the fp_cut clips: last tick and now. */
     private static float cutWas, cutNow;
+    /** The scabbard was in the left hand in the motion being left. */
+    private static boolean sayaWas;
     private static final Map<String, String> CUTS = new HashMap<>();
 
     static void init(IEventBus bus) {
@@ -107,6 +109,12 @@ public final class FirstPerson {
         } else if (ClientState.spreading) {
             m = Mode.SPREAD;
             c = "fp_spread";
+        } else if (patch.isEpicFightMode() && Sheath.resheathing(patch)) {
+            m = Mode.SHEATHE;
+            c = "fp_sheathe";
+        } else if (patch.isEpicFightMode() && Sheath.ready(patch)) {
+            m = Mode.SHEATH;
+            c = "fp_sheath";
         } else if (mode == Mode.DRAW && age < 10) {
             m = Mode.DRAW;
             c = "fp_draw";
@@ -128,8 +136,9 @@ public final class FirstPerson {
             float to = cutNow;
             cutNow = was;
             from = pose(patch, 1);
+            sayaWas = saya();
             was = cutNow = to;
-            int len = m == Mode.FORM || m == Mode.CUT || m == Mode.SWING ? 2 : m == Mode.GUARD ? 3 : 6;
+            int len = m == Mode.FORM || m == Mode.CUT || m == Mode.SWING || m == Mode.SHEATHE ? 2 : m == Mode.GUARD ? 3 : 6;
             mode = m;
             clip = c;
             age = m == Mode.FORM ? t : 0;
@@ -146,14 +155,15 @@ public final class FirstPerson {
         var player = patch.getClientAnimator().baseLayer.animationPlayer;
         var real = player.getRealAnimation();
         if (real == null || !(real.get() instanceof AttackAnimation a) || a.getRegistryName().getNamespace().equals("slayercraft")) return null;
-        float t = player.getAnimation().get().isLinkAnimation() ? 0 : player.getElapsedTime();
+        // on the way into an attack it may be told to start later: a draw from the scabbard skips putting the blade away
+        float t = !player.getAnimation().get().isLinkAnimation() ? player.getElapsedTime() : a.getRegistryName().getPath().contains("battojutsu") && Sheath.ready(patch) ? 0.65f : 0;
         AttackAnimation.Phase p = a.getPhaseByTime(t);
         float end = Math.min(p.end, a.getTotalTime()), rest = Math.min(p.recovery, end);
         if (t > rest && !patch.getEntityState().inaction()) return null;
         // the clips strike from tick 6 to 9
         cutNow = t < p.preDelay ? span(t, p.start, p.preDelay, p == a.phases[0] ? 0 : 3, 6) : t < p.contact ? span(t, p.preDelay, p.contact, 6, 9) : t < rest ? span(t, p.contact, rest, 9, 13) : span(t, rest, end, 13, 16);
         String key = a.getRegistryName() + "#" + a.getPhaseOrderByTime(t);
-        return CUTS.computeIfAbsent(key, k -> way(patch, a, p)) + "#" + key;
+        return CUTS.computeIfAbsent(key, k -> Sheath.isSheath(a.getRegistryName().getPath()) ? "fp_iai" : way(patch, a, p)) + "#" + key;
     }
 
     /** Epic Fight steps forward with every cut, far enough to end up inside a demon. A cut stops at sword's length instead. */
@@ -182,6 +192,9 @@ public final class FirstPerson {
         return Math.abs(dx) > Math.abs(dy) * 0.8 ? dx < 0 ? "fp_cut_left" : "fp_cut_right" : dy < 0 ? "fp_cut_down" : "fp_cut_up";
     }
 
+    /** Is the scabbard in the left hand? */
+    private static boolean saya() { return mode == Mode.SHEATH || mode == Mode.SHEATHE || mode == Mode.CUT && clip.startsWith("fp_iai"); }
+
     /** For the test scene: what is on screen. */
     public static String now() { return clip; }
 
@@ -201,13 +214,13 @@ public final class FirstPerson {
         else {
             var a = SlayerClips.get(name).get();
             float len = a.getTotalTime(), t = mode == Mode.CUT ? Mth.lerp(pt, cutWas, cutNow) / 20f : Math.max(0, (age - 1 + pt) / 20f);
-            boolean loop = mode == Mode.IDLE || mode == Mode.WALK || mode == Mode.RUN || mode == Mode.GUARD || mode == Mode.SPREAD;
+            boolean loop = mode == Mode.IDLE || mode == Mode.WALK || mode == Mode.RUN || mode == Mode.GUARD || mode == Mode.SPREAD || mode == Mode.SHEATH;
             now = a.getPoseByTime(patch, loop ? t % len : Math.min(t, len), 1f);
         }
         float k = ease(pt);
         Pose out = k >= 1 ? now : Pose.interpolatePose(from, now, k);
         // a torch or shield keeps the left hand for itself
-        if (!patch.getOriginal().getOffhandItem().isEmpty()) {
+        if (!patch.getOriginal().getOffhandItem().isEmpty() && !saya()) {
             Pose free = SlayerClips.get("fp_free").get().getPoseByTime(patch, 0, 1f);
             for (String j : LEFT) if (free.hasTransform(j)) out.putJointData(j, free.get(j));
         }
@@ -241,7 +254,13 @@ public final class FirstPerson {
         }
         var items = RenderEngine.getInstance();
         items.getItemRenderer(p.getMainHandItem()).renderItemInHand(p.getMainHandItem(), patch, InteractionHand.MAIN_HAND, poses, e.getMultiBufferSource(), ps, e.getPackedLight(), pt);
-        if (!p.getOffhandItem().isEmpty()) items.getItemRenderer(p.getOffhandItem()).renderItemInHand(p.getOffhandItem(), patch, InteractionHand.OFF_HAND, poses, e.getMultiBufferSource(), ps, e.getPackedLight(), pt);
+        if (saya() || sayaWas && from != null && ease(pt) < 0.5f) {
+            Pose home = SlayerClips.get("fp_sheath").get().getPoseByTime(patch, 0, 1f);
+            ps.pushPose();
+            ps.mulPose(Sheath.hand(patch, p.getMainHandItem(), poses, Sheath.between(patch.getArmature(), home)));
+            CarryLayer.scabbard(ps, e.getMultiBufferSource(), e.getPackedLight(), NichirinKatana.spec(p.getMainHandItem()).wrap());
+            ps.popPose();
+        } else if (!p.getOffhandItem().isEmpty()) items.getItemRenderer(p.getOffhandItem()).renderItemInHand(p.getOffhandItem(), patch, InteractionHand.OFF_HAND, poses, e.getMultiBufferSource(), ps, e.getPackedLight(), pt);
         ps.popPose();
     }
 

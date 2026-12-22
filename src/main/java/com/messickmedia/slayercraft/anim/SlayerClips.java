@@ -55,8 +55,8 @@ public final class SlayerClips {
         CLIPS.put("demon_leapback", new Clip(Kind.ACTION, 0.05f, 15));
         CLIPS.put("demon_rage", new Clip(Kind.ACTION, 0.10f, 28));
         for (String s : new String[]{"brute_idle", "brute_walk", "stalker_idle", "stalker_walk", "stalker_run", "howler_idle", "howler_walk"}) CLIPS.put(s, new Clip(Kind.LOOP, 0.15f, 0));
-        for (String s : new String[]{"fp_idle", "fp_walk", "fp_run", "fp_guard", "fp_free", "fp_spread"}) CLIPS.put(s, new Clip(Kind.LOOP, 0f, 0));
-        for (String s : new String[]{"fp_draw", "fp_swing", "fp_cut_left", "fp_cut_right", "fp_cut_down", "fp_cut_up", "fp_cut_thrust", "fp_water_1", "fp_water_2", "fp_water_3", "fp_water_4", "fp_water_5", "fp_mist_1", "fp_mist_2", "fp_mist_3", "fp_mist_4", "fp_mist_5", "fp_mist_6", "fp_mist_7"}) CLIPS.put(s, new Clip(Kind.UPPER, 0f, 0));
+        for (String s : new String[]{"fp_idle", "fp_walk", "fp_run", "fp_guard", "fp_free", "fp_spread", "fp_sheath"}) CLIPS.put(s, new Clip(Kind.LOOP, 0f, 0));
+        for (String s : new String[]{"fp_draw", "fp_swing", "fp_cut_left", "fp_cut_right", "fp_cut_down", "fp_cut_up", "fp_cut_thrust", "fp_sheathe", "fp_iai", "fp_water_1", "fp_water_2", "fp_water_3", "fp_water_4", "fp_water_5", "fp_mist_1", "fp_mist_2", "fp_mist_3", "fp_mist_4", "fp_mist_5", "fp_mist_6", "fp_mist_7"}) CLIPS.put(s, new Clip(Kind.UPPER, 0f, 0));
         CLIPS.put("demon_death", new Clip(Kind.DEATH, 0.10f, 40));
     }
 

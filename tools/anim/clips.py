@@ -527,6 +527,19 @@ clip('fp_water_4', 32, [fp(0), cut(4, 'out', *RH), cut(6.5, 'in', (-0.02, 0.54, 
 clip('fp_water_5', 36, [fp(0), fp(8, 'inout', arm_r=AR((0.10, 0.44, 0.20), (0.0, 0.12, 0.99), (0, 0.99, -0.12))), cut(12, 'inout', (0.36, 0.42, 0.20), (0.70, 0.46, 0.55), ccw((0.7, 0.46))), cut(16.5, 'inout', (0.04, 0.54, 0.20), (-0.10, 0.88, 0.47), ccw((-0.1, 0.88))),
     cut(19, 'inout', (-0.24, 0.46, 0.18), (-0.72, 0.52, 0.46), ccw((-0.72, 0.52))), cut(26, 'inout', (0.20, 0.44, 0.10), (0.06, 0.96, 0.26), (0.2, 0.2, -0.95)), cut(30, 'lin', (0.20, 0.44, 0.10), (0.06, 0.96, 0.26), (0.2, 0.2, -0.95)), fp(36)], contact=15)
 
+# ---- the sheath, from the eye. The scabbard is drawn from the left hand at the offset both hands have in fp_sheath, so wherever the
+# right hand meets that offset the blade is inside it. Epic Fight's own sheath attacks do the same with the whole body.
+_D = (-0.905, 0.335, -0.262); _E = (-0.20, 0.21, 0.957); _HR = (0.10, 0.56, 0.215); _HL = tuple(_HR[i] + _D[i] * 0.36 for i in range(3))
+def along(h, k, off=(0, 0, 0)): return tuple(h[i] + _D[i] * k + off[i] for i in range(3))
+def saya(k=0, off=(0, 0, 0)): return A(along(_HL, k, off), pole=(-0.8, -0.3, -0.7), blade=_D, edge=_E)
+def inn(t, e='inout', out=0, back=0, off=(0, 0, 0)): return fp(t, e, arm_r=AR(along(_HR, -out, off), _D, _E, PD), arm_l=saya(back, off))
+clip('fp_sheath', 60, [inn(0), inn(30, off=(0.004, -0.008, -0.010)), inn(60)], loop=True)
+clip('fp_sheathe', 11, [inn(0, out=0.50, back=0.34), inn(3, out=0.50, back=0.34), inn(8.5, 'inout'), inn(11)])
+_LOW = dict(arm_l=saya(0.16, (-0.10, -0.16, -0.10)))
+clip('fp_iai', 16, [inn(0, out=0.50, back=0.34), inn(1.8, 'out'), inn(5.4, 'inout', off=(-0.03, -0.05, -0.02)), inn(6.2, 'in', out=0.46, back=0.22, off=(-0.02, -0.03, -0.01)),
+    fp(7.2, 'lin', arm_r=AR((0.10, 0.56, 0.20), (0.06, 0.88, 0.47), cw((0.06, 0.88)), PD), **_LOW), fp(8.6, 'out', arm_r=AR((0.37, 0.45, 0.18), (0.70, 0.55, 0.45), cw((0.70, 0.55)), PD), **_LOW),
+    fp(11, 'out3', arm_r=AR((0.40, 0.42, 0.18), (0.75, 0.48, 0.45), cw((0.75, 0.48)), PD), **_LOW), fp(16, arm_l=saya(0.16, (-0.22, -0.30, -0.30)))])
+
 # ---- Mist, from the eye
 def pc(t, e, pose, **o): return cut(t, e, *pose, **o)
 BACK = ((0.30, 0.24, 0.24), (-0.16, 0.97, 0.16), (0.2, 0, -0.98)); POINT = ((0.07, 0.68, 0.22), (-0.05, 0.99, 0.12), (0.1, 0, -1))

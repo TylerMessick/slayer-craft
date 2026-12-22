@@ -66,6 +66,7 @@ public final class ClientState {
         form = null;
         foe = null;
         trauma = 0;
+        Sheath.clear();
         spreading = false;
     }
 
