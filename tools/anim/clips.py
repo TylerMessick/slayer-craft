@@ -597,6 +597,70 @@ def stagger(t, fr, fl, zr, zl, s, bob):
                 arm_r=A((0.24, 0.36 - s * .05, -0.12 + s * .02)), arm_l=A((-0.24, 0.36 + s * .05, -0.12 - s * .02)))
 clip('howler_walk', 24, [stagger(0, .27, -.27, 0, 0, 1, -.02), stagger(6, .02, -.06, 0, .11, 0, .02), stagger(12, -.27, .27, 0, 0, -1, -.02), stagger(18, -.06, .02, .11, 0, 0, .02), stagger(24, .27, -.27, 0, 0, 1, -.02)], loop=True)
 
+# =================================================================== LOWER SIX: straight-backed and slow, palms together, until it opens. The other four arms: six_arms.py
+def pray(t, e='inout', **o):
+    g = dict(root=R(off=(0, 0, -0.03), yaw=0, lean=2, side=0), torso=S(0, 3, 0), chest=S(0, 3, 0), head=S(0, 4, 0),
+             arm_r=A((0.055, 0.30, -0.10), pole=(0.9, -0.2, -0.5)), arm_l=A((-0.055, 0.30, -0.10), pole=(-0.9, -0.2, -0.5)),
+             leg_r=L((0.13, 0.05, 0), (0.25, 1, 0)), leg_l=L((-0.13, -0.05, 0), (-0.25, 1, 0)))
+    g.update(o); return K(t, e, **g)
+def poise(t, e='inout', **o):                       # open: low, hands apart, ready
+    g = dict(root=R(off=(0, 0, -0.14), yaw=0, lean=12, side=0), torso=S(0, 8, 0), chest=S(0, 8, 0), head=S(0, -22, 0),
+             arm_r=A((0.40, 0.30, -0.16), pole=(0.9, -0.4, -0.4)), arm_l=A((-0.40, 0.30, -0.16), pole=(-0.9, -0.4, -0.4)),
+             leg_r=L((0.21, 0.14, 0), (0.4, 1, 0)), leg_l=L((-0.21, -0.16, 0), (-0.4, 1, 0)))
+    g.update(o); return K(t, e, **g)
+clip('six_idle', 80, [pray(0), pray(22, chest=S(0, 1, 0), head=S(0, 7, 3)), pray(40, root=R(off=(0.015, 0, -0.035), lean=3)), pray(46, head=S(0, 2, -12)), pray(62, head=S(0, 3, -11), chest=S(0, 1, 0)), pray(80)], loop=True)
+def file_(t, fr, fl, zr, zl, s, bob):
+    return poise(t, 'inout', root=R(off=(s * .03, 0, -0.09 + bob), lean=8, yaw=s * 5, side=s * 2), chest=S(-s * 8, 6, 0), head=S(s * 3, -15, 0), leg_r=L((0.14, fr, zr), (0.25, 1, 0)), leg_l=L((-0.14, fl, zl), (-0.25, 1, 0)),
+                 arm_r=A((0.38, 0.28 - s * .08, -0.18)), arm_l=A((-0.38, 0.28 + s * .08, -0.18)))
+clip('six_walk', 26, [file_(0, .28, -.28, 0, 0, 1, -.02), file_(6.5, .02, -.06, 0, .11, 0, .02), file_(13, -.28, .28, 0, 0, -1, -.02), file_(19.5, -.06, .02, .11, 0, 0, .02), file_(26, .28, -.28, 0, 0, 1, -.02)], loop=True)
+def surge(t, fr, fl, zr, zl, s, bob):
+    return poise(t, 'inout', root=R(off=(0, 0, -0.17 + bob), lean=30, yaw=s * 7), torso=S(0, 12, 0), chest=S(-s * 11, 8, 0), head=S(s * 5, -46, 0), leg_r=L((0.15, fr, zr), (0.2, 1, 0)), leg_l=L((-0.15, fl, zl), (-0.2, 1, 0)),
+                 arm_r=A((0.42, 0.20 - s * .12, -0.20)), arm_l=A((-0.42, 0.20 + s * .12, -0.20)))
+clip('six_run', 13, [surge(0, .42, -.46, 0, .10, 1, 0), surge(3.25, -.02, -.10, 0, .30, 0, .05), surge(6.5, -.46, .42, .10, 0, -1, 0), surge(9.75, -.10, -.02, .30, 0, 0, .05), surge(13, .42, -.46, 0, .10, 1, 0)], loop=True)
+# six cuts in four beats: right hand, the high pair, left with the low pair, then everything closing
+clip('six_fold', 46, [
+    poise(0),
+    poise(6, 'out', root=R(off=(0, -0.05, -0.14), yaw=24, lean=2), torso=S(14, 0, 0), chest=S(28, -4, 6), head=S(-52, -8, 0), arm_r=A((0.50, -0.18, 0.26), pole=(1, -0.2, 0.3)), arm_l=A((-0.28, 0.36, -0.10))),
+    poise(8, 'in', root=R(off=(0, -0.05, -0.15), yaw=26, lean=2)),
+    poise(10.5, 'in', root=R(off=(0, 0.05, -0.22), yaw=-14, lean=16), torso=S(-12, 10, 0), chest=S(-26, 10, -6), head=S(40, -30, 0), arm_r=A((-0.22, 0.48, -0.14), pole=(1, 0.2, 0.2), stretch=1.12), arm_l=A((-0.46, -0.06, 0.00)), leg_r=L((0.17, 0.42, 0)), leg_l=L((-0.2, -0.28, 0))),
+    poise(14, 'inout', root=R(off=(0, 0.0, -0.10), yaw=0, lean=-4), torso=S(0, -6, 0), chest=S(0, -10, 0), head=S(0, 0, 0), arm_r=A((-0.06, 0.30, -0.20), stretch=1.0), arm_l=A((-0.40, 0.04, -0.06)), leg_r=L((0.17, 0.36, 0)), leg_l=L((-0.2, -0.26, 0))),
+    poise(16.5, 'in', root=R(off=(0, 0.06, -0.24), yaw=6, lean=26), torso=S(0, 14, 0), chest=S(0, 14, 0), head=S(-4, -42, 0), arm_r=A((0.26, 0.30, -0.26)), arm_l=A((-0.46, -0.10, 0.10)), leg_r=L((0.17, 0.44, 0)), leg_l=L((-0.2, -0.30, 0))),
+    poise(20, 'inout', root=R(off=(0, 0.02, -0.18), yaw=-26, lean=8), torso=S(-14, 2, 0), chest=S(-28, 0, -6), head=S(52, -14, 0), arm_l=A((-0.50, -0.16, 0.20), pole=(-1, -0.2, 0.3)), arm_r=A((0.30, 0.32, -0.16)), leg_r=L((0.18, 0.20, 0)), leg_l=L((-0.18, 0.10, 0))),
+    poise(22.5, 'in', root=R(off=(0, 0.08, -0.23), yaw=16, lean=16), torso=S(12, 10, 0), chest=S(26, 10, 6), head=S(-42, -30, 0), arm_l=A((0.22, 0.48, -0.12), pole=(-1, 0.2, 0.2), stretch=1.12), arm_r=A((0.46, -0.04, 0.02)), leg_l=L((-0.16, 0.42, 0)), leg_r=L((0.2, -0.26, 0))),
+    poise(27.5, 'out', root=R(off=(0, -0.04, -0.08), yaw=0, lean=-12), torso=S(0, -10, 0), chest=S(0, -16, 0), head=S(0, 8, 0), arm_r=A((0.56, -0.06, 0.22), pole=(0.6, -0.9, 0)), arm_l=A((-0.56, -0.06, 0.22), pole=(-0.6, -0.9, 0), stretch=1.0), leg_l=L((-0.17, 0.24, 0)), leg_r=L((0.2, -0.24, 0))),
+    poise(30, 'lin', root=R(off=(0, -0.05, -0.08), yaw=0, lean=-13)),
+    poise(32.5, 'in', root=R(off=(0, 0.10, -0.24), yaw=0, lean=24), torso=S(0, 14, 0), chest=S(0, 14, 0), head=S(0, -44, 0), arm_r=A((0.03, 0.54, -0.04), pole=(1, 0, 0.2), stretch=1.15), arm_l=A((-0.03, 0.54, -0.04), pole=(-1, 0, 0.2), stretch=1.15), leg_r=L((0.17, 0.46, 0)), leg_l=L((-0.2, -0.32, 0))),
+    poise(36, 'out', root=R(off=(0, 0.10, -0.25), lean=24), arm_r=A((0.05, 0.46, -0.16), stretch=1.0), arm_l=A((-0.05, 0.46, -0.16), stretch=1.0), leg_r=L((0.17, 0.46, 0)), leg_l=L((-0.2, -0.32, 0))),
+    poise(46),
+], windup=6, contact=9, contact_end=34)
+# the grasp: every hand drawn back to the shoulders, then all of them at once
+clip('six_grasp', 38, [
+    poise(0),
+    poise(9, 'out', root=R(off=(0, -0.16, -0.22), lean=-4), torso=S(0, -8, 0), chest=S(0, -10, 0), head=S(0, 0, 0), arm_r=A((0.34, -0.06, 0.02), pole=(0.8, -1, 0.1)), arm_l=A((-0.34, -0.06, 0.02), pole=(-0.8, -1, 0.1)), leg_r=L((0.2, 0.18, 0)), leg_l=L((-0.22, -0.34, 0))),
+    poise(14, 'lin', root=R(off=(0, -0.18, -0.24), lean=-6), torso=S(0, -9, 0), chest=S(0, -12, 0), head=S(0, 2, 0), arm_r=A((0.34, -0.10, 0.04), pole=(0.8, -1, 0.1)), arm_l=A((-0.34, -0.10, 0.04), pole=(-0.8, -1, 0.1)), leg_r=L((0.2, 0.18, 0)), leg_l=L((-0.22, -0.34, 0))),
+    poise(16.5, 'in', root=R(off=(0, 0.16, -0.22), lean=32), torso=S(0, 14, 0), chest=S(0, 12, 0), head=S(0, -48, 0), arm_r=A((0.12, 0.58, 0.04), pole=(1, 0, 0.1), stretch=1.2), arm_l=A((-0.12, 0.58, 0.04), pole=(-1, 0, 0.1), stretch=1.2), leg_r=L((0.17, 0.52, 0)), leg_l=L((-0.2, -0.36, 0))),
+    poise(20, 'out', root=R(off=(0, 0.18, -0.24), lean=34), arm_r=A((0.05, 0.54, -0.02), stretch=1.1), arm_l=A((-0.05, 0.54, -0.02), stretch=1.1), leg_r=L((0.17, 0.52, 0)), leg_l=L((-0.2, -0.36, 0))),
+    poise(24, 'snap', root=R(off=(0, 0.06, -0.12), lean=-10), torso=S(0, -10, 0), chest=S(0, -14, 0), head=S(0, 8, 0), arm_r=A((0.42, 0.14, 0.34), stretch=1.0), arm_l=A((-0.42, 0.14, 0.34), stretch=1.0), leg_r=L((0.18, 0.36, 0)), leg_l=L((-0.2, -0.26, 0))),
+    poise(38),
+], windup=14, contact=15, contact_end=20)
+# Blood Demon Art: one clap overhead, then every palm to the ground
+clip('six_palms', 44, [
+    poise(0),
+    poise(8, 'out', root=R(off=(0, -0.04, -0.05), lean=-10), torso=S(0, -8, 0), chest=S(0, -12, 0), head=S(0, 12, 0), arm_r=A((0.05, 0.16, 0.56), pole=(1, 0.1, 0.0)), arm_l=A((-0.05, 0.16, 0.56), pole=(-1, 0.1, 0.0))),
+    poise(13, 'lin', root=R(off=(0, -0.05, -0.04), lean=-12), torso=S(0, -9, 0), chest=S(0, -13, 0), head=S(0, 14, 0), arm_r=A((0.04, 0.15, 0.58), pole=(1, 0.1, 0.0)), arm_l=A((-0.04, 0.15, 0.58), pole=(-1, 0.1, 0.0))),
+    poise(16, 'in3', root=R(off=(0, 0.06, -0.44), lean=44), torso=S(0, 18, 0), chest=S(0, 18, 0), head=S(0, -64, 0), arm_r=A((0.24, 0.42, -0.42), pole=(1, 0, 0.4), stretch=1.12), arm_l=A((-0.24, 0.42, -0.42), pole=(-1, 0, 0.4), stretch=1.12), leg_r=L((0.24, 0.30, 0), (0.7, 1, 0)), leg_l=L((-0.24, -0.34, 0), (-0.6, 1, 0))),
+    poise(32, 'lin', root=R(off=(0, 0.06, -0.45), lean=45), torso=S(0, 18, 0), chest=S(0, 19, 0), head=S(0, -60, 0), arm_r=A((0.24, 0.41, -0.43), stretch=1.12), arm_l=A((-0.24, 0.41, -0.43), stretch=1.12), leg_r=L((0.24, 0.30, 0), (0.7, 1, 0)), leg_l=L((-0.24, -0.34, 0), (-0.6, 1, 0)), shake=dict(amp=0.8)),
+    poise(44, arm_r=A((0.40, 0.30, -0.16), stretch=1.0), arm_l=A((-0.40, 0.30, -0.16), stretch=1.0), shake=dict(amp=0.0)),
+], windup=13, contact=16, contact_end=17)
+# a short call: one hand pressed down on nothing, and the ground answers under your feet
+clip('six_call', 26, [
+    poise(0),
+    poise(6, 'out', root=R(off=(0, -0.02, -0.08), yaw=16, lean=0), torso=S(8, 0, 0), chest=S(16, -4, 0), head=S(-24, -2, 0), arm_r=A((0.30, 0.20, 0.46), pole=(1, -0.2, 0)), arm_l=A((-0.06, 0.32, -0.08))),
+    poise(10, 'in', root=R(off=(0, 0.02, -0.18), yaw=-6, lean=14), torso=S(-4, 8, 0), chest=S(-10, 10, 0), head=S(12, -28, 0), arm_r=A((0.16, 0.52, -0.24), pole=(1, 0, 0.2)), arm_l=A((-0.08, 0.30, -0.10))),
+    poise(18, 'lin', arm_r=A((0.16, 0.51, -0.27), pole=(1, 0, 0.2)), arm_l=A((-0.08, 0.30, -0.10)), chest=S(-9, 11, 0), head=S(11, -28, 0), root=R(off=(0, 0.02, -0.19), yaw=-6, lean=14)),
+    poise(26),
+], windup=6, contact=10, contact_end=11)
+
 # =================================================================== FIRST PERSON
 # Seen from the player's own eye: 0.556 above the chest joint, looking along +Y. Only arms and blade are drawn, hips always face forward.
 # At rest the blade stands to the right of the crosshair with its flat turned to the eye, so it is seen and the enemy is too.

@@ -69,6 +69,17 @@ public final class FxHandler {
                 WaterFx.burst(at.add(0, .1, 0), 34, .20, new int[]{0x5B5148, 0x7D7062, 0x9A8A76, 0x3E3832}, .10f, .030f, 18, false);
                 if (Minecraft.getInstance().player != null && Minecraft.getInstance().player.distanceToSqr(at) < 200) ClientState.shake(.65f);
             }
+            case Net.FX_HAND -> Hands.rise(at, (int) f.power(), (f.power() - (int) f.power()) / .4f);
+            case Net.FX_ARMS -> {
+                Hands.sever(at, e == null ? 0 : e.yBodyRot);
+                Vec3 look = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(at).normalize(), across = look.cross(new Vec3(0, 1, 0)).normalize();
+                WaterFx.line(at, across.add(0, .25, 0).normalize(), 2.6f, .12f, 8, 0xFFFFFF);
+                if (near) ClientState.shake(.6f);
+            }
+            case Net.FX_RISE -> {
+                WaterFx.ring(at.x, at.y, at.z, .2f, 1.8f * f.power(), .14f, 14, 0x3A2A44, false);
+                WaterFx.burst(at.add(0, .3, 0), 18, .12, WaterFx.ASH, .09f, .004f, 24, false);
+            }
             case Net.FX_HOWL -> {
                 for (int i = 0; i < 40; i++) {
                     double a = i * Math.PI / 20;

@@ -7,13 +7,12 @@ import com.messickmedia.slayercraft.breath.MistField;
 import com.messickmedia.slayercraft.core.Reg;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
 
 /** How the demon fights: closes in fast, circles, picks its moment. Attack ticks match the demon clips in tools/anim/clips.py. */
-final class DemonFight extends Goal {
+final class DemonFight extends Fight {
     private enum Attack {
         RAKE("demon_rake", 24), FRENZY("demon_frenzy", 40), POUNCE("demon_pounce", 34), SLAM("demon_slam", 40), LEAPBACK("demon_leapback", 15), HOWL("demon_rage", 28);
         final String clip;
@@ -33,10 +32,13 @@ final class DemonFight extends Goal {
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
     }
 
+    @Override
     String move() { return attack == null ? "" : attack.name(); }
 
+    @Override
     boolean busy() { return attack != null; }
 
+    @Override
     boolean striking() {
         if (attack == null) return false;
         return switch (attack) {
@@ -48,6 +50,7 @@ final class DemonFight extends Goal {
         };
     }
 
+    @Override
     void cancel() {
         attack = null;
         baiting = false;

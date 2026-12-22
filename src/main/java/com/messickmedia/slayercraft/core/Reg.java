@@ -74,6 +74,9 @@ public final class Reg {
     public static final DeferredHolder<EntityType<?>, EntityType<BreathTeacher>> TEACHER = ENTITIES.register("water_teacher",
             () -> EntityType.Builder.of(BreathTeacher::new, MobCategory.MISC).sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10).build("water_teacher"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<com.messickmedia.slayercraft.entity.LowerSix>> LOWER_SIX = ENTITIES.register("lower_six",
+            () -> EntityType.Builder.of(com.messickmedia.slayercraft.entity.LowerSix::new, MobCategory.MONSTER).sized(0.75f, 1.95f).eyeHeight(1.65f).clientTrackingRange(10).fireImmune().build("lower_six"));
+
     // ---------------------------------------------------------------- items
     /** Paper screen for walls and windows: a thin panel that joins its neighbours like glass panes do. */
     public static final DeferredBlock<net.minecraft.world.level.block.IronBarsBlock> SHOJI = BLOCKS.register("shoji", () -> new net.minecraft.world.level.block.IronBarsBlock(
@@ -93,6 +96,7 @@ public final class Reg {
     public static final DeferredItem<BlockItem> DEEPSLATE_SCARLET_ORE_ITEM = ITEMS.registerSimpleBlockItem(DEEPSLATE_SCARLET_ORE);
     public static final DeferredItem<BlockItem> FORGE_ITEM = ITEMS.registerSimpleBlockItem(FORGE);
     public static final DeferredItem<Item> DEMON_EGG = ITEMS.register("stray_demon_spawn_egg", () -> new DeferredSpawnEggItem(DEMON, 0x9E96AC, 0x96223A, new Item.Properties()));
+    public static final DeferredItem<Item> SIX_EGG = ITEMS.register("lower_six_spawn_egg", () -> new DeferredSpawnEggItem(LOWER_SIX, 0xBCB2BA, 0xB0742C, new Item.Properties()));
     public static final DeferredItem<Item> TEACHER_EGG = ITEMS.register("water_teacher_spawn_egg", () -> new DeferredSpawnEggItem(TEACHER, 0x223E70, 0xC9A35C, new Item.Properties()));
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
@@ -108,6 +112,7 @@ public final class Reg {
                 out.accept(RAW_SCARLET_IRON.get());
                 out.accept(SCARLET_INGOT.get());
                 out.accept(DEMON_EGG.get());
+                out.accept(SIX_EGG.get());
                 out.accept(TEACHER_EGG.get());
             }).build());
 
@@ -127,7 +132,7 @@ public final class Reg {
             STANCE_BREAK = sound("stance_break"), NECK_CUT = sound("neck_cut"), DEMON_IDLE = sound("demon_idle"), DEMON_ATTACK = sound("demon_attack"),
             DEMON_HURT = sound("demon_hurt"), DEMON_WARN = sound("demon_warn"), DEMON_DEATH = sound("demon_death"), KATANA_DRAW = sound("katana_draw"),
             KATANA_SHEATHE = sound("katana_sheathe"), FORGE_STRIKE = sound("forge_strike"), FORGE_PERFECT = sound("forge_perfect"),
-            FORGE_QUENCH = sound("forge_quench"), LEARN = sound("learn");
+            FORGE_QUENCH = sound("forge_quench"), LEARN = sound("learn"), CROW_CAW = sound("crow_caw"), CROW_WINGS = sound("crow_wings"), BLOOD_ART = sound("blood_art"), BLOOD_HAND = sound("blood_hand"), SIX_WAIL = sound("six_wail");
 
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(SlayerCraft.id(name)));
@@ -152,6 +157,7 @@ public final class Reg {
         TABS.register(bus);
         bus.addListener((EntityAttributeCreationEvent e) -> {
             e.put(DEMON.get(), StrayDemon.attributes().build());
+            e.put(LOWER_SIX.get(), StrayDemon.attributes().build());
             e.put(TEACHER.get(), BreathTeacher.attributes().build());
         });
         bus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(DEMON.get(), SpawnPlacementTypes.ON_GROUND,

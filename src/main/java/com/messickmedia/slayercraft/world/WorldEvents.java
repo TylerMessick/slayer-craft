@@ -31,6 +31,7 @@ public final class WorldEvents {
         bus.addListener((PlayerTickEvent.Post e) -> {
             if (e.getEntity() instanceof ServerPlayer p && p.tickCount % 20 == 7 && p.level().dimension() == Level.OVERWORLD) {
                 Teachers.visit(p, p.tickCount % 200 == 7);
+                Missions.tick(p);
                 SlayerData d = Reg.data(p);
                 if (d.stage == Stage.SEEK) p.level().getEntitiesOfClass(com.messickmedia.slayercraft.entity.BreathTeacher.class, p.getBoundingBox().inflate(72, 24, 72)).stream()
                         .min(java.util.Comparator.comparingDouble(p::distanceToSqr)).ifPresent(t -> {
@@ -78,7 +79,7 @@ public final class WorldEvents {
                     d.stage = Stage.LEARN;
                     d.forms(d.style, IntegerArgumentType.getInteger(c, "count"));
                     d.goal = null;
-                    d.breath = SlayerData.MAX_BREATH;
+                    d.breath = d.maxBreath();
                     d.dirty = true;
                     com.messickmedia.slayercraft.anim.Ef.grantSkills(p);
                     return 1;
@@ -93,7 +94,7 @@ public final class WorldEvents {
                 }))
                 .then(Commands.literal("breath").executes(c -> {
                     SlayerData d = Reg.data(c.getSource().getPlayerOrException());
-                    d.breath = SlayerData.MAX_BREATH;
+                    d.breath = d.maxBreath();
                     d.dirty = true;
                     return 1;
                 }))
@@ -108,11 +109,21 @@ public final class WorldEvents {
                     if (!d.slayer()) d.stage = Stage.LEARN;
                     com.messickmedia.slayercraft.combat.Path.use(p, s);
                 }))
+                .then(Commands.literal("mission").then(Commands.literal("hunt").executes(c -> mission(c, com.messickmedia.slayercraft.data.Mission.HUNT)))
+                        .then(Commands.literal("lower_six").executes(c -> mission(c, com.messickmedia.slayercraft.data.Mission.LOWER_SIX))))
                 .then(Commands.literal("reset").executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     p.setData(Reg.SLAYER, new SlayerData());
                     return 1;
                 })));
+    }
+
+    /** Puts a mission right here, for trying things out. */
+    private static int mission(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> c, com.messickmedia.slayercraft.data.Mission m) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer p = c.getSource().getPlayerOrException();
+        Missions.drop(p);
+        Missions.give(p, m, net.minecraft.core.BlockPos.containing(p.position().add(net.minecraft.world.phys.Vec3.directionFromRotation(0, p.getYRot()).scale(12))));
+        return 1;
     }
 
     private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> styles(String name, java.util.function.BiConsumer<ServerPlayer, Style> run) {

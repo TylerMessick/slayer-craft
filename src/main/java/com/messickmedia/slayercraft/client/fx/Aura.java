@@ -23,6 +23,7 @@ final class Aura {
             case BRUTE -> 0xFF6A2E;
             case STALKER -> 0x4FF0C0;
             case HOWLER -> 0xC8E04A;
+            case LOWER_SIX -> 0xE8303C;
         };
     }
 

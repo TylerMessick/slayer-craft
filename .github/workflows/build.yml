@@ -29,9 +29,9 @@ jobs:
         run: |
           for SCENE in villages path; do
             rm -rf run-smoke; mkdir -p run-smoke
-            D=6; [ $SCENE = villages ] && D=10
+            D=6; X=-Pxaero; [ $SCENE = villages ] && { D=10; X=; }
             printf "onboardAccessibility:false\npauseOnLostFocus:false\nnarrator:0\nsoundCategory_master:0.0\nguiScale:3\nrenderDistance:$D\nsimulationDistance:6\ntutorialStep:none\njoinedFirstServer:true\nskipMultiplayerWarning:true\n" > run-smoke/options.txt
-            timeout 2700 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runSmokeClient -Pscene=$SCENE --no-daemon > client-gradle-$SCENE.log 2>&1 || true
+            timeout 2700 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runSmokeClient $X -Pscene=$SCENE --no-daemon > client-gradle-$SCENE.log 2>&1 || true
             mv run-smoke run-smoke-$SCENE
           done
       - name: Two players on a dedicated server

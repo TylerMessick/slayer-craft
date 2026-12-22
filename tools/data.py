@@ -9,7 +9,7 @@ for o in ('scarlet_ore', 'deepslate_scarlet_ore'):
     w(A + 'blockstates/%s.json' % o, {'variants': {'': {'model': 'slayercraft:block/' + o}}}); w(A + 'models/block/%s.json' % o, {'parent': 'minecraft:block/cube_all', 'textures': {'all': 'slayercraft:block/' + o}})
     w(A + 'models/item/%s.json' % o, {'parent': 'slayercraft:block/' + o})
 for i in ('raw_scarlet_iron', 'scarlet_ingot'): w(A + 'models/item/%s.json' % i, {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'slayercraft:item/' + i}})
-for e in ('stray_demon', 'water_teacher'): w(A + 'models/item/%s_spawn_egg.json' % e, {'parent': 'minecraft:item/template_spawn_egg'})
+for e in ('stray_demon', 'water_teacher', 'lower_six'): w(A + 'models/item/%s_spawn_egg.json' % e, {'parent': 'minecraft:item/template_spawn_egg'})
 def el(f, t, tex, faces='nsewud', shade=True, light=0):
     names = dict(n='north', s='south', e='east', w='west', u='up', d='down'); out = {}
     for c in faces:
@@ -31,7 +31,7 @@ w(A + 'models/item/swordsmith_forge.json', {'parent': 'slayercraft:block/swordsm
 w(D + 'capabilities/weapons/nichirin_katana.json', {'type': 'epicfight:uchigatana', 'attributes': {'common': {'armor_negation': 12.0, 'impact': 0.8, 'max_strikes': 2}}})
 w(A + 'item_skins/nichirin_katana.json', {'trail': {'color': [196, 226, 250], 'begin_pos': [0.0, 0.0, -0.3], 'end_pos': [0.0, 0.08, -1.30], 'lifetime': 4, 'interpolations': 6, 'texture_path': 'epicfight:textures/particle/swing_trail.png', 'particle_type': 'epicfight:swing_trail'}})
 # ---- tags, loot, recipes
-w('data/c/tags/entity_type/bosses.json', {'values': ['slayercraft:stray_demon']})   # hides Epic Fight's own bar; ours shows health and stance
+w('data/c/tags/entity_type/bosses.json', {'values': ['slayercraft:stray_demon', 'slayercraft:lower_six']})   # hides Epic Fight's own bar; ours shows health and stance
 w('data/minecraft/tags/block/mineable/pickaxe.json', {'values': ['slayercraft:scarlet_ore', 'slayercraft:deepslate_scarlet_ore', 'slayercraft:swordsmith_forge']})
 w('data/minecraft/tags/block/needs_stone_tool.json', {'values': ['slayercraft:scarlet_ore', 'slayercraft:deepslate_scarlet_ore']})
 w('data/minecraft/tags/item/swords.json', {'values': ['slayercraft:nichirin_katana']})
@@ -47,6 +47,7 @@ w(D + 'loot_table/blocks/swordsmith_forge.json', {'type': 'minecraft:block', 'po
 def drop(item, a, b, chance=1.0): return {'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': 'minecraft:' + item, 'functions': [{'function': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': a, 'max': b}}]}], **({'conditions': [{'condition': 'minecraft:random_chance', 'chance': chance}]} if chance < 1 else {})}
 # demons carry what the mobs they replaced used to drop, so nothing in the game becomes unobtainable
 w(D + 'loot_table/entities/stray_demon.json', {'type': 'minecraft:entity', 'pools': [drop('bone', 0, 2), drop('string', 0, 2), drop('gunpowder', 1, 2, .35), drop('slime_ball', 1, 2, .12), drop('ender_pearl', 1, 1, .06)]})
+w(D + 'loot_table/entities/lower_six.json', {'type': 'minecraft:entity', 'pools': [drop('bone', 2, 5), drop('string', 4, 9), drop('ender_pearl', 1, 2)]})
 def smelt(kind, src, t): w(D + 'recipe/scarlet_ingot_%s_%s.json' % (kind, src), {'type': 'minecraft:' + kind, 'category': 'misc', 'group': 'scarlet_ingot', 'ingredient': {'item': 'slayercraft:' + src}, 'result': {'id': 'slayercraft:scarlet_ingot'}, 'experience': 0.8, 'cookingtime': t})
 for s in ('raw_scarlet_iron', 'scarlet_ore', 'deepslate_scarlet_ore'): smelt('smelting', s, 200); smelt('blasting', s, 100)
 w(D + 'recipe/swordsmith_forge.json', {'type': 'minecraft:crafting_shaped', 'category': 'equipment', 'pattern': ['III', 'CKC', 'CCC'], 'key': {'I': {'item': 'minecraft:iron_ingot'}, 'C': {'tag': 'minecraft:stone_crafting_materials'}, 'K': {'tag': 'minecraft:coals'}}, 'result': {'id': 'slayercraft:swordsmith_forge', 'count': 1}})
@@ -130,6 +131,15 @@ L.update({'teacher.slayercraft.flame.' + k: v for k, v in {
     'practice1': 'Come closer. We have not begun.', 'practice2': 'You have one good cut. Go and spend it. Eight times.', 'practice3': 'Fire is supposed to spread. Set some of them alight, then come and tell me about it.', 'practice4': 'Do not chip at them like firewood. Knock them off their feet.',
     'practice5': 'Stop dodging! Once in a while, stand still and turn the claws away.', 'practice6': 'The last one is not for practice. Go and clear the road at night, and come back with all your fingers.',
     'master': 'That is all of it, %s. All I have, anyway. If you ever find out what the other three were, you come and tell me first.'}.items()})
+L.update({'entity.slayercraft.lower_six': 'Rokuhara, Lower Six', 'entity.slayercraft.stray_demon.lower_six': 'Rokuhara, Lower Six', 'item.slayercraft.lower_six_spawn_egg': 'Lower Six Spawn Egg', 'key.slayercraft.crow': 'Call Your Crow',
+    'crow.slayercraft.name': 'Your Crow', 'crow.slayercraft.take': 'Accept', 'crow.slayercraft.sealed': 'Sealed', 'crow.slayercraft.drop': 'Give it up',
+    'crow.slayercraft.hunt': '%s demons, somewhere out there. They only come out at night. Pays in scarlet iron.', 'crow.slayercraft.six': 'A demon with six arms, and hands under the ground. Go at night. Bring a friend if you have one.', 'crow.slayercraft.six.sealed': 'Learn every form of one breathing first. Any breathing.',
+    'crow.slayercraft.line.early': 'CAW! You cannot even breathe yet. Find a teacher, learn one form, then call me again.', 'crow.slayercraft.line.first': 'CAW! There is work. Pick some.', 'crow.slayercraft.line.again': 'CAW! Still alive? Good. There is always more.',
+    'crow.slayercraft.line.ready_six': 'CAW! CAW! You know every form. They want you for something bad.', 'crow.slayercraft.line.busy.hunt': 'CAW! You have a job already! Follow me. I know the way, you do not.', 'crow.slayercraft.line.busy.lower_six': 'CAW! He is praying out there. Do not stand still when the ground turns red. Cut the neck, and when that does not work, cut it again.',
+    'crow.slayercraft.say.not_here': 'CAW! Not down here. Call me under a sky.', 'crow.slayercraft.say.no_word': 'CAW! Nothing but water out there. Try somewhere else.', 'crow.slayercraft.say.wait': 'CAW! This is the place. Wait for night.', 'crow.slayercraft.say.here': 'CAW! They are here!', 'crow.slayercraft.say.six': 'CAW! CAW! Word about a Lower Moon. Call me.',
+    'mission.slayercraft.hunt': 'Night Hunt', 'mission.slayercraft.lower_six': 'Lower Six', 'mission.slayercraft.left': 'Demons left: %s', 'mission.slayercraft.lower_six.fight': 'Cut the neck three times', 'mission.slayercraft.night': 'Wait for night', 'mission.slayercraft.elsewhere': 'Back in the overworld', 'mark.slayercraft.teacher': 'Teacher',
+    'hud.slayercraft.crow': 'Your crow has a letter: %s', 'message.slayercraft.six_flees': 'He goes to ground before the sun. He will be back at nightfall.',
+    'title.slayercraft.six': 'Rokuhara', 'title.slayercraft.six.sub': 'Lower Six', 'title.slayercraft.six_slain': 'Lower Six has fallen', 'title.slayercraft.six_slain.first': 'Your lungs are deeper now: more breath, for good', 'title.slayercraft.six_slain.sub': 'Again', 'title.slayercraft.hunt_done': 'The night is quiet', 'title.slayercraft.hunt_done.sub': 'Your crow has something for you'})
 L.update({'subtitles.slayercraft.' + k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sound/subtitles.json'))).items()})
 w(A + 'lang/en_us.json', L)
 os.remove(R + D + 'neoforge/biome_modifier/quiet_fields.json')

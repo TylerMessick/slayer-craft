@@ -41,6 +41,7 @@ public final class ClientInit implements Net.Client {
                 Reg.KATANA.get(), Reg.SAYA.get()));
         bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(Reg.DEMON.get(), BodyRenderers.Demon::new);
+            e.registerEntityRenderer(Reg.LOWER_SIX.get(), BodyRenderers.Demon::new);
             e.registerEntityRenderer(Reg.TEACHER.get(), BodyRenderers.Teacher::new);
             e.registerBlockEntityRenderer(Reg.FORGE_ENTITY.get(), ForgeRenderer::new);
         });
@@ -49,6 +50,7 @@ public final class ClientInit implements Net.Client {
         });
         EpicFightClientEventHooks.Registry.ADD_PATCHED_ENTITY.registerEvent(e -> {
             e.addPatchedEntityRenderer(Reg.DEMON.get(), t -> new BodyRenderers.PatchedDemon(e.getContext(), t).initLayerLast(e.getContext(), t));
+            e.addPatchedEntityRenderer(Reg.LOWER_SIX.get(), t -> new BodyRenderers.PatchedDemon(e.getContext(), t).initLayerLast(e.getContext(), t));
             e.addPatchedEntityRenderer(Reg.TEACHER.get(), t -> new BodyRenderers.PatchedTeacher(e.getContext(), t).initLayerLast(e.getContext(), t));
         }, "slayercraft_bodies");
         EpicFightClientEventHooks.Registry.MODIFY_PATCHED_ENTITY.registerEvent(e -> {
@@ -59,6 +61,7 @@ public final class ClientInit implements Net.Client {
         Input.init(game);
         WaterFx.init(game);
         FirstPerson.init(game);
+        Crow.init(game);
         game.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
             ClientState.reset();
             Trails.clear();

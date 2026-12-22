@@ -1,4 +1,39 @@
 {
+ "crow_caw": {
+  "subtitle": "subtitles.slayercraft.crow_caw",
+  "sounds": [
+   "slayercraft:crow_caw1",
+   "slayercraft:crow_caw2",
+   "slayercraft:crow_caw3"
+  ]
+ },
+ "crow_wings": {
+  "subtitle": "subtitles.slayercraft.crow_wings",
+  "sounds": [
+   "slayercraft:crow_wings1",
+   "slayercraft:crow_wings2"
+  ]
+ },
+ "blood_art": {
+  "subtitle": "subtitles.slayercraft.blood_art",
+  "sounds": [
+   "slayercraft:blood_art"
+  ]
+ },
+ "blood_hand": {
+  "subtitle": "subtitles.slayercraft.blood_hand",
+  "sounds": [
+   "slayercraft:blood_hand1",
+   "slayercraft:blood_hand2",
+   "slayercraft:blood_hand3"
+  ]
+ },
+ "six_wail": {
+  "subtitle": "subtitles.slayercraft.six_wail",
+  "sounds": [
+   "slayercraft:six_wail"
+  ]
+ },
  "water_slash": {
   "subtitle": "subtitles.slayercraft.water_slash",
   "sounds": [

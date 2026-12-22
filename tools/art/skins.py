@@ -291,6 +291,73 @@ json.dump({'parts': [{'joint': 'Head', 'boxes': [
     {'f': [-.09, -.14, -.035], 't': [.09, .02, .035], 'at': [0, -.17, -.225], 'rot': [-12, 0, 0], 'c': '#d2d2ce'},
     *[{'f': [-.012, -.42, -.012], 't': [.012, 0, .012], 'at': [s * .262, .43, -.10], 'rot': [-6, 0, 0], 'c': '#7c2f34'} for s in (-1, 1)]]}]},
     open(os.path.join(A, 'parts/teacher.json'), 'w'), indent=1)
+# ============================================================ Lower Six: a spider that learned to pray. Six arms, six eyes
+ASH, PLUM, OX = (188, 178, 186), (54, 42, 60), (138, 26, 38); x6 = base(ASH, PLUM, (166, 156, 165), (40, 34, 44), (150, 40, 44), 12)       # hands and wrists are plain skin
+KESA = (176, 116, 44)
+crop(x6, (24, 18, 28), 8, 6)
+for x in range(8): x6.dot('head', 'front', x, 0, (24, 18, 28))
+for x in (0, 7):
+    for y in range(1, 6): x6.dot('head', 'front', x, y, mix(ASH, PLUM, .55 if y < 4 else .3))
+for x, y in ((3, 1), (4, 1)): x6.dot('head', 'front', x, y, mix(ASH, PLUM, .35))
+for x, y, c in ((2, 1, (190, 40, 44)), (5, 1, (190, 40, 44)), (1, 2, (226, 52, 48)), (6, 2, (226, 52, 48))): x6.glow('head', 'front', x, y, c)      # the small eyes
+for x in (1, 2, 5, 6): x6.dot('head', 'front', x, 3, (26, 8, 16)); x6.dot('head', 'front', x, 4, mix(ASH, PLUM, .5))
+for x in (2, 5): x6.glow('head', 'front', x, 3, (255, 226, 160)); x6.glow('head', 'front', 1 if x == 2 else 6, 3, (255, 86, 60))                      # the two that look at you
+for y in (4, 5, 6): x6.dot('head', 'front', 3, y, mix(ASH, PLUM, .12)); x6.dot('head', 'front', 4, y, mix(ASH, PLUM, .22))
+for x in (1, 6): x6.dot('head', 'front', x, 5, (150, 34, 44)); x6.dot('head', 'front', x, 6, (150, 34, 44))                                         # two lines run from its eyes to its jaw
+for x in range(2, 6): x6.dot('head', 'front', x, 6, (36, 10, 18) if x in (3, 4) else mix(ASH, PLUM, .3)); x6.dot('head', 'front', x, 7, mix(ASH, PLUM, .4))
+for y in range(9):                                    # sternum plates
+    for x in range(8): x6.dot('body', 'front', x, y, mix(ASH, PLUM, .15 + .55 * (abs(x - 3.5) / 4) + (.25 if y % 3 == 2 else 0)))
+    for x in range(8): x6.dot('body', 'back', x, y, mix(PLUM, (90, 70, 96), .5 if y % 3 == 0 else .1))
+def kesa(f, x, y, w, h):                              # an ochre monk's robe over the left shoulder only
+    if f == 'bottom' or y > 9: return None
+    if f == 'front' and x < 6 - y * .9: return None
+    if f == 'back' and x > 2 + y * .9: return None
+    if f == 'right' and y < 7 or f == 'top' and x < 5: return None
+    seam = (x + y) % 5 == 0
+    return shade((112, 66, 30) if seam else KESA, 7, .34)(f, x, y, w, h)
+x6.fill('jacket', kesa)
+x6.fill('sleeve_l', lambda f, x, y, w, h: None if f == 'bottom' or y > 3 + (x * 3 + len(f)) % 3 else shade((112, 66, 30) if (x + y) % 4 == 0 else KESA, 7, .3)(f, x, y, w, h))
+def hem(f, x, y, w, h): return None if f in ('top', 'bottom') or y > 8 + (x * 5 + len(f)) % 4 else shade((112, 66, 30) if x == 0 and y % 3 else (62, 50, 60), 6, .34)(f, x, y, w, h)
+for p in ('pant_r', 'pant_l'): x6.fill(p, hem)
+x6.save('lower_six')
+BEAD = ('#6a1420', '#8c1c28', '#4c1420')
+beads = [box([-.036, -.036, -.036], [.036, .036, .036], [math.sin(a) * .225, .315 - (1 - abs(math.cos(a / 2))) * .10 - (.115 if abs(a) < .3 else 0), -math.cos(a) * .155 - .02], [0, a * 57, 45], BEAD[i % 3], glow=.12) for i, a in enumerate(k * .42 for k in range(-7, 8))]
+out('lower_six', [
+    {'joint': 'Head', 'boxes': [*[q for s in (-1, 1) for q in (box([-.026, -.13, -.026], [.026, .02, .026], [s * .12, .06, -.265], [-12, 0, s * 14], '#33232f'), box([-.016, -.11, -.016], [.016, .0, .016], [s * .092, -.06, -.29], [18, 0, -s * 26], '#b8434a', glow=.2),
+             box([-.02, -.05, -.10], [.02, .06, .05], [s * .262, .22, .0], [0, 0, 0], '#4a3a50'))],
+        box([-.24, -.03, -.02], [.24, .035, .03], [0, .455, -.25], [-10, 0, 0], '#2a1f30')]},
+    {'joint': 'Chest', 'boxes': [*beads, *[q for s in (-1, 1) for q in (box([-.10, -.07, -.12], [.10, .07, .12], [s * .26, .36, .06], [0, 0, -s * 18], '#3a2c40'), box([-.075, -.045, -.135], [.075, .06, .10], [s * .30, .41, .05], [0, 0, -s * 30], '#55405a'),
+             box([-.075, -.07, -.09], [.075, .07, .09], [s * .23, .07, .10], [0, s * 20, -s * 8], '#3a2c40'))],
+        *[box([-.13 + i * .015, 0, -.02], [.13 - i * .015, .085, .035], [0, .30 - i * .10, .135], [16, 0, 0], c) for i, c in enumerate(('#55405a', '#46354c', '#3a2c40', '#322638'))]]},
+    {'joint': 'Torso', 'boxes': [box([-.17, -.15, -.02], [.17, .15, .22], [0, .06, .15], [-24, 0, 0], '#2c2132'), box([-.13, -.18, .0], [.13, .13, .32], [0, .05, .19], [-24, 0, 0], '#382a3e'), box([-.07, -.10, .30], [.07, .08, .40], [0, .05, .19], [-24, 0, 0], '#241a2a'),
+        *[box([-w, -.012, 0], [w, .012, .05], [0, y, z], [-24, 0, 0], '#c8323c', glow=.4) for w, y, z in ((.075, .262, .30), (.045, .245, .37), (.075, .228, .44))],
+        box([-.27, .0, -.145], [.27, .075, .145], [0, 0, 0], [0, 0, 0], '#8a5a26')]},
+    *[{'joint': 'Hand_' + S, 'boxes': [box([-.098, .33, -.098], [.098, .385, .098], [0, 0, 0], [0, 0, 0], '#b4aab2')]} for S in 'RL']])      # no fingers: every arm ends in a rounded stump
+# the hands his Blood Demon Art pulls out of the ground: arm along +y, -z is the palm side
+out('blood_hand', [
+    {'joint': 'Fore', 'boxes': [box([-.055, -.30, -.055], [.055, .24, .055], [0, 0, 0], [0, 0, 0], '#4c0f1a'), box([-.066, -.10, .0], [.066, .28, .068], [0, 0, 0], [0, 0, 0], '#36101a'), box([-.046, .22, -.046], [.046, .40, .046], [0, 0, 0], [0, 0, 0], '#6a1422', glow=.1),
+        *[box([-.014, 0, -.014], [.014, .08, .014], [0, y, .06], [58, 0, 0], '#c03a44', glow=.2) for y in (-.04, .08, .20)]]},
+    {'joint': 'Palm', 'boxes': [box([-.074, -.01, -.032], [.074, .125, .032], [0, 0, 0], [0, 0, 0], '#7c1626', glow=.1)]},
+    {'joint': 'Finger', 'boxes': [box([-.0175, 0, -.0175], [.0175, .088, .0175], [0, 0, 0], [0, 0, 0], '#6a1422', glow=.1)]},
+    {'joint': 'Tip', 'boxes': [box([-.0145, 0, -.0145], [.0145, .062, .0145], [0, 0, 0], [0, 0, 0], '#8c1c2c', glow=.15), box([-.0095, .05, -.011], [.0095, .13, .011], [0, 0, 0], [-10, 0, 0], '#e0606a', glow=.4)]}])
+
+# ============================================================ the crow: black with a cold sheen, and a letter when it has word
+BLK, SHEEN, DUSK = '#17161f', '#262a3c', '#0f0e15'
+def feather(x, z0, l, w, c, y=0, tilt=0): return box([-w, -.006, 0], [w, .006, l], [x, y, z0], [tilt, 0, 0], c)
+out('crow', [
+    {'joint': 'Body', 'boxes': [box([-.062, -.058, -.12], [.062, .060, .11], [0, 0, 0], [0, 0, 0], BLK), box([-.050, .050, -.10], [.050, .074, .09], [0, 0, 0], [0, 0, 0], SHEEN), box([-.048, -.074, -.09], [.048, -.050, .06], [0, 0, 0], [0, 0, 0], DUSK),
+        box([-.050, -.044, -.165], [.050, .056, -.10], [0, .012, 0], [-14, 0, 0], BLK), box([-.044, -.036, .09], [.044, .044, .155], [0, .004, 0], [6, 0, 0], BLK)]},
+    {'joint': 'Head', 'boxes': [box([-.047, -.034, -.052], [.047, .050, .044], [0, 0, 0], [0, 0, 0], BLK), box([-.038, .042, -.040], [.038, .060, .036], [0, 0, 0], [0, 0, 0], SHEEN), box([-.040, -.058, -.016], [.040, -.020, .046], [0, 0, 0], [20, 0, 0], BLK),
+        box([-.018, .000, -.100], [.018, .022, -.048], [0, -.004, 0], [0, 0, 0], '#3a3843'), box([-.012, -.004, -.132], [.012, .014, -.096], [0, -.004, 0], [6, 0, 0], '#4a4753'),
+        *[q for s in (-1, 1) for q in (box([-.003, -.011, -.011], [.003, .011, .011], [s * .047, .016, -.022], [0, 0, 0], '#c9b27a', glow=.35), box([-.003, -.0055, -.0055], [.003, .0055, .0055], [s * .0495, .016, -.024], [0, 0, 0], '#08070b'))]]},
+    {'joint': 'Jaw', 'boxes': [box([-.014, -.012, -.066], [.014, .001, .0], [0, 0, 0], [0, 0, 0], '#302e38')]},
+    {'joint': 'Tail', 'boxes': [feather(0, 0, .19, .030, BLK), *[q for s in (-1, 1) for q in (box([-.020, -.005, 0], [.020, .005, .18], [s * .022, -.004, 0], [0, s * 9, 0], SHEEN), box([-.018, -.005, 0], [.018, .005, .16], [s * .036, -.008, 0], [0, s * 19, 0], DUSK))]]},
+    # right wing, spread along +x; the left is its mirror. Inner half, then the hand of the wing with its fingers
+    {'joint': 'Inner', 'boxes': [box([0, -.010, -.055], [.17, .012, .010], [0, 0, 0], [0, 0, 0], BLK), box([0, -.006, .005], [.17, .008, .070], [0, 0, 0], [0, 0, 0], SHEEN), *[box([-.021, -.004, .05], [.021, .004, .155 + i * .006], [.022 + i * .042, 0, 0], [0, 0, 0], (BLK, DUSK)[i % 2]) for i in range(4)]]},
+    {'joint': 'Outer', 'boxes': [box([0, -.008, -.050], [.10, .010, .008], [0, 0, 0], [0, 0, 0], BLK), box([0, -.005, .0], [.11, .006, .070], [0, 0, 0], [0, 0, 0], SHEEN), *[box([-.018, -.004, .0], [.018, .004, l], [.012 + i * .024, 0, -.012 - i * .004], [0, a, 0], (BLK, DUSK)[i % 2]) for i, (a, l) in enumerate(((4, .17), (18, .19), (34, .205), (52, .21), (70, .20)))]]},
+    {'joint': 'Folded', 'boxes': [box([-.013, -.045, -.10], [.013, .046, .07], [0, 0, 0], [0, 0, 0], BLK), box([-.010, -.036, .05], [.010, .030, .17], [.002, -.008, 0], [7, 0, 0], SHEEN), box([-.007, -.022, .14], [.007, .012, .25], [.004, -.018, 0], [9, 0, 0], DUSK)]},
+    {'joint': 'Leg', 'boxes': [box([-.013, -.030, -.013], [.013, .02, .013], [0, 0, 0], [0, 0, 0], BLK), box([-.0065, -.078, -.0065], [.0065, -.028, .0065], [0, 0, 0], [0, 0, 0], '#3a3843'), *[box([-.006, -.004, -.046], [.006, .004, 0], [0, -.078, 0], [0, a, 0], '#3a3843') for a in (-26, 0, 26)], box([-.006, -.004, 0], [.006, .004, .028], [0, -.078, 0], [0, 0, 0], '#3a3843')]},
+    {'joint': 'Letter', 'boxes': [box([-.034, -.011, -.011], [.034, .011, .011], [0, -.058, 0], [0, 0, 0], '#e8dfc6'), box([-.010, -.0125, -.0125], [.010, .0125, .0125], [0, -.058, 0], [0, 0, 0], '#3a3843')]}])
 print('skins ok')
 
 # ============================================================ the mist teacher: a wanderer under a wide sedge hat, most of the face behind cloth

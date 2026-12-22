@@ -34,10 +34,12 @@ public final class Ef {
     public static void init(IEventBus bus) {
         EpicFightEventHooks.Registry.ENTITY_PATCH.registerEvent(e -> {
             e.registerEntityPatch(Reg.DEMON.get(), DemonPatch::new);
+            e.registerEntityPatch(Reg.LOWER_SIX.get(), d -> six(d));
             e.registerEntityPatch(Reg.TEACHER.get(), TeacherPatch::new);
         }, "slayercraft_patches");
         bus.addListener((FMLCommonSetupEvent e) -> e.enqueueWork(() -> {
             Armatures.registerEntityTypeArmature(Reg.DEMON.get(), Armatures.BIPED);
+            Armatures.registerEntityTypeArmature(Reg.LOWER_SIX.get(), Armatures.BIPED);
             Armatures.registerEntityTypeArmature(Reg.TEACHER.get(), Armatures.BIPED);
         }));
         // runs after the guard skill has judged the blow
@@ -45,6 +47,10 @@ public final class Ef {
             if (e.isParried() && e.getEntityPatch().getOriginal() instanceof ServerPlayer p && e.getDamageSource().getEntity() instanceof StrayDemon d) Duel.parried(p, d);
         }, "slayercraft_parry", -1000);
     }
+
+    /** The patch belongs to every kind of demon; Epic Fight's signature only knows the exact class. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static yesman.epicfight.world.capabilities.entitypatch.EntityPatch<com.messickmedia.slayercraft.entity.LowerSix> six(com.messickmedia.slayercraft.entity.LowerSix d) { return (yesman.epicfight.world.capabilities.entitypatch.EntityPatch) new DemonPatch(d); }
 
     /** A slayer's training: a quick step, and a guard that can deflect. Never replaces a skill the player chose. */
     public static void grantSkills(ServerPlayer p) {

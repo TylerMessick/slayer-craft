@@ -30,7 +30,7 @@ import java.util.ArrayList;
  */
 public final class WaterFx {
     public static final RenderType WATER = RenderType.entityTranslucentEmissive(SlayerCraft.id("textures/fx/water.png"), false);
-    private static final RenderType GRAIN = RenderType.entityTranslucentEmissive(Parts.GRAIN, false);
+    static final RenderType GRAIN = RenderType.entityTranslucentEmissive(Parts.GRAIN, false);
     private static final RandomSource R = RandomSource.create();
     /** Effect clock in ticks. */
     static double time;
@@ -198,6 +198,7 @@ public final class WaterFx {
         LINES.clear();
         DEMONS.clear();
         Heads.clear();
+        Hands.clear();
         MistFx.clear();
         FlameFx.clear();
     }
@@ -245,6 +246,7 @@ public final class WaterFx {
             }
         }
         Heads.tick();
+        Hands.tick();
         MistFx.tick();
         FlameFx.tick();
     }
@@ -262,7 +264,7 @@ public final class WaterFx {
         ClientLevel l = mc.level;
         if (l == null || l != world) return;
         boolean slayer = ClientState.data.slayer() && !DEMONS.isEmpty(), wet = !WAVES.isEmpty() || Trails.any(Style.WATER), solid = alive > 0 || !RINGS.isEmpty() || !LINES.isEmpty();
-        if (!slayer && !wet && !solid && !Heads.any() && !MistFx.any() && !Trails.any(Style.MIST) && !FlameFx.any() && !Trails.any(Style.FLAME)) return;       // most of the time
+        if (!slayer && !wet && !solid && !Heads.any() && !Hands.any() && !MistFx.any() && !Trails.any(Style.MIST) && !FlameFx.any() && !Trails.any(Style.FLAME)) return;       // most of the time
         long began = PROBE ? System.nanoTime() : 0;
         SIGHT = e.getFrustum();
         Vec3 cam = e.getCamera().getPosition();
@@ -299,6 +301,11 @@ public final class WaterFx {
             buf.endBatch(FlameFx.PUFF);
         }
         Heads.render(buf, cam, pt, l);
+        if (Hands.any()) {
+            Hands.cracks(buf.getBuffer(GRAIN), cam, pt);
+            buf.endBatch(GRAIN);
+            Hands.render(buf, cam, pt, l);
+        }
         // mist over everything on the ground, then its cuts, then what a slayer senses through it
         Ghosts.render(buf, cam, pt, bright);
         if (MistFx.any() || Trails.any(Style.MIST)) {

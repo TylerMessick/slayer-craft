@@ -17,10 +17,10 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
-/** V breathes the chosen form. Hold X to see them all: a number casts one at once, the wheel changes the choice. H moves the scabbard, B changes breathing. */
+/** V breathes the chosen form. Hold X to see them all: a number casts one at once, the wheel changes the choice. H moves the scabbard, B changes breathing, J calls the crow. */
 public final class Input {
     private static final String CAT = "key.categories.slayercraft";
-    public static final KeyMapping CAST = key("cast", GLFW.GLFW_KEY_V), STANCE = key("stance", GLFW.GLFW_KEY_X), CARRY = key("carry", GLFW.GLFW_KEY_H), STYLE = key("style", GLFW.GLFW_KEY_B);
+    public static final KeyMapping CAST = key("cast", GLFW.GLFW_KEY_V), STANCE = key("stance", GLFW.GLFW_KEY_X), CARRY = key("carry", GLFW.GLFW_KEY_H), STYLE = key("style", GLFW.GLFW_KEY_B), CROW = key("crow", GLFW.GLFW_KEY_J);
     /** A form pressed a moment too early waits here, so fast inputs are never swallowed. */
     private static Form queued;
     private static int queuedAt;
@@ -34,6 +34,7 @@ public final class Input {
         e.register(STANCE);
         e.register(CARRY);
         e.register(STYLE);
+        e.register(CROW);
     }
 
     static void init(IEventBus bus) {
@@ -63,11 +64,13 @@ public final class Input {
         if (p == null || mc.isPaused()) return;
         ClientState.tick();
         FormMotion.tick(p);
+        if (ClientState.tick % 20 == 3) Marks.tick();
         if (stance()) {
             for (int i = 0; i < 9; i++) while (mc.options.keyHotbarSlots[i].consumeClick()) if (i < ClientState.data.style.count()) cast(ClientState.data.style.form(i));
         }
         while (CAST.consumeClick()) if (mc.screen == null) cast(ClientState.data.chosen());
         while (STYLE.consumeClick()) if (mc.screen == null && ClientState.busy() == 0) send(Net.STYLE, 0);
+        while (CROW.consumeClick()) if (mc.screen == null && ClientState.data.slayer()) mc.setScreen(new CrowScreen());
         while (CARRY.consumeClick()) if (mc.screen == null) send(Net.CARRY, 0);
         if (queued != null) {
             if (ClientState.tick - queuedAt > 8) queued = null;

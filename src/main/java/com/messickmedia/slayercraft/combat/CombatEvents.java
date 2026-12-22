@@ -50,7 +50,7 @@ public final class CombatEvents {
         bus.addListener((PlayerEvent.PlayerChangedDimensionEvent e) -> refresh(e.getEntity()));
         bus.addListener((PlayerEvent.PlayerRespawnEvent e) -> {
             SlayerData d = Reg.data(e.getEntity());
-            d.breath = SlayerData.MAX_BREATH;
+            d.breath = d.maxBreath();
             d.busyUntil = d.clashUntil = 0;
             refresh(e.getEntity());
         });
@@ -104,7 +104,7 @@ public final class CombatEvents {
             if (unseen) e.setAmount(e.getAmount() * Duel.AMBUSH);
             demon.addPosture(p, unseen ? 14 : 9);
             SlayerData d = Reg.data(p);
-            d.breath = Math.min(SlayerData.MAX_BREATH, d.breath + 4);
+            d.breath = Math.min(d.maxBreath(), d.breath + 4);
             d.dirty = true;
         }
     }
@@ -137,8 +137,8 @@ public final class CombatEvents {
         SlayerData d = Reg.data(p);
         long now = p.level().getGameTime();
         boolean calm = now - d.lastCombat > 100;
-        if (d.breath < SlayerData.MAX_BREATH && now >= d.busyUntil) {
-            d.breath = Math.min(SlayerData.MAX_BREATH, d.breath + (calm ? BREATH_REGEN_CALM : BREATH_REGEN));
+        if (d.breath < d.maxBreath() && now >= d.busyUntil) {
+            d.breath = Math.min(d.maxBreath(), d.breath + (calm ? BREATH_REGEN_CALM : BREATH_REGEN));
             if (now % 5 == 0) d.dirty = true;
         }
         if (d.slayer()) body(p, d, now);

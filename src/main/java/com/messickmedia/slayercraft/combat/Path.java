@@ -58,7 +58,8 @@ public final class Path {
         if (d.stage == Stage.SEEK) d.stage = Stage.LEARN;
         d.forms(s, d.forms(s) + 1);
         d.choose(f);
-        d.breath = SlayerData.MAX_BREATH;
+        if (d.forms(s) >= s.count()) com.messickmedia.slayercraft.world.Missions.word(p);
+        d.breath = d.maxBreath();
         dyeKatanas(p, s);
         Timeline.in(f.length + 6, () -> {
             if (p.hasDisconnected()) return;
@@ -88,7 +89,7 @@ public final class Path {
         }
     }
 
-    static void title(ServerPlayer p, String title, String sub, int color) {
+    public static void title(ServerPlayer p, String title, String sub, int color) {
         p.connection.send(new ClientboundSetTitlesAnimationPacket(10, 60, 20));
         p.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable(sub).withStyle(ChatFormatting.GRAY)));
         p.connection.send(new ClientboundSetTitleTextPacket(Component.translatable(title).withColor(color)));

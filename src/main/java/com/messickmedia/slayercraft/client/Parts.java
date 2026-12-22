@@ -35,7 +35,7 @@ public final class Parts {
     static final ResourceManagerReloadListener LOADER = rm -> {
         BODIES.clear();
         CARRY.clear();
-        for (String body : new String[]{"demon", "demon_brute", "demon_stalker", "demon_howler", "teacher", "teacher_mist", "teacher_flame"}) {
+        for (String body : new String[]{"demon", "demon_brute", "demon_stalker", "demon_howler", "lower_six", "blood_hand", "crow", "teacher", "teacher_mist", "teacher_flame"}) {
             Map<String, List<Quad>> joints = new HashMap<>();
             for (JsonElement e : read(rm, body).getAsJsonArray("parts")) {
                 JsonObject part = e.getAsJsonObject();
@@ -44,6 +44,7 @@ public final class Parts {
             }
             BODIES.put(body, joints);
         }
+        SixArms.load(read(rm, "six_arms"));
         JsonObject carry = read(rm, "carry").getAsJsonObject("carry");
         for (String k : carry.keySet()) {
             JsonObject c = carry.getAsJsonObject(k);
@@ -107,6 +108,11 @@ public final class Parts {
                 vc.addVertex(pose, q.v[i], q.v[i + 1], q.v[i + 2]).setColor(a | q.rgb).setUv(q.v[i + 3], q.v[i + 4]).setOverlay(overlay).setLight(l).setNormal(pose, q.nx, q.ny, q.nz);
             }
         }
+    }
+
+    /** One named piece of a body, in its own space. */
+    public static void drawPart(String look, String joint, PoseStack.Pose pose, VertexConsumer vc, int light) {
+        draw(pose, vc, body(look).getOrDefault(joint, List.of()), light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, 1);
     }
 
     /** Horns and jaw for a severed demon head, in the head's own space. */

@@ -56,7 +56,7 @@ public final class DemonPatch extends MobPatch<StrayDemon> {
     /** No flinching out of an attack, a broken stance or a recoil; between them, hits stagger it briefly. */
     @Override
     public boolean applyStun(StunType type, float time) {
-        if (original.attacking() || original.broken() || original.severed()) return false;
+        if (original.steady() || original.attacking() || original.broken() || original.severed()) return false;
         original.stagger(6);
         return super.applyStun(type == StunType.NONE ? type : StunType.SHORT, 0f);
     }

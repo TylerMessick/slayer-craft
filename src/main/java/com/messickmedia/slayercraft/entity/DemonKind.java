@@ -2,13 +2,15 @@ package com.messickmedia.slayercraft.entity;
 
 import net.minecraft.util.RandomSource;
 
-/** The shapes a demon can take. All four are the same kind of thing with the same weakness; they differ in body and in how they hunt. */
+/** The shapes a demon can take. All are the same kind of thing with the same weakness; they differ in body and in how they hunt. */
 public enum DemonKind {
     /** health, damage, speed, size, how much of each blow its stance takes, chance weight, clips */
     STRAY("demon", 64, 5f, 0.27, 1.0, 1.0f, 40, "demon_idle", "demon_walk", "demon_run"),
     BRUTE("demon_brute", 92, 7f, 0.235, 1.18, 0.62f, 16, "brute_idle", "brute_walk", "demon_run"),
     STALKER("demon_stalker", 50, 4.5f, 0.315, 1.08, 1.25f, 24, "stalker_idle", "stalker_walk", "stalker_run"),
-    HOWLER("demon_howler", 58, 5f, 0.27, 1.04, 1.0f, 20, "howler_idle", "howler_walk", "demon_run");
+    HOWLER("demon_howler", 58, 5f, 0.27, 1.04, 1.0f, 20, "howler_idle", "howler_walk", "demon_run"),
+    /** Rokuhara. Never met by chance: weight 0. Its own class (LowerSix) does the fighting. */
+    LOWER_SIX("lower_six", 240, 7f, 0.29, 1.45, 0.40f, 0, "six_idle", "six_walk", "six_run");
 
     /** Texture and body-part name. */
     public final String look;

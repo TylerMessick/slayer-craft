@@ -159,6 +159,12 @@ final class BodyRenderers {
                 Parts.draw(ps.last(), vc, part.getValue(), light, overlay, a);
                 ps.popPose();
             }
+            if (e instanceof com.messickmedia.slayercraft.entity.LowerSix six) {
+                ps.pushPose();
+                MathUtils.mulStack(ps, poses[patch.getArmature().searchJointByName("Chest").getId()]);
+                SixArms.draw(six, ps, b, light, overlay, a, pt);
+                ps.popPose();
+            }
         }
     }
 

@@ -40,7 +40,7 @@ public final class Duel {
             }
             // a form always beats a bare claw: the demon's attack is cut short
             if (demon.striking()) {
-                demon.recoil();
+                demon.interrupt();
                 posture += 10;
             }
             if (ambush(p, demon)) {
@@ -100,7 +100,7 @@ public final class Duel {
             clash(p, demon);
             return;
         }
-        d.breath = Math.min(SlayerData.MAX_BREATH, d.breath + 12);
+        d.breath = Math.min(d.maxBreath(), d.breath + 12);
         d.dirty = true;
         demon.stagger(14);
         demon.addPosture(p, 24 + 5 * d.clashChain);
@@ -112,7 +112,7 @@ public final class Duel {
     /** Epic Fight reported a perfect guard. */
     public static void parried(ServerPlayer p, StrayDemon demon) {
         SlayerData d = Reg.data(p);
-        d.breath = Math.min(SlayerData.MAX_BREATH, d.breath + 10);
+        d.breath = Math.min(d.maxBreath(), d.breath + 10);
         d.dirty = true;
         d.lastCombat = p.level().getGameTime();
         demon.recoil();
@@ -125,12 +125,20 @@ public final class Duel {
     /** The end of every demon: its stance is broken and a Nichirin blade reaches its neck. */
     public static void neckCut(LivingEntity by, StrayDemon demon, boolean mercy) {
         if (demon.severed() || !demon.isAlive()) return;
+        if (demon.givesInstead(by)) {
+            if (by instanceof ServerPlayer p) {
+                SlayerData d = Reg.data(p);
+                d.breath = Math.min(d.maxBreath(), d.breath + 40);
+                d.dirty = true;
+            }
+            return;
+        }
         demon.sever(by);
         Net.neckFx(demon, by, mercy);
         Forms.sound(demon, Reg.NECK_CUT, 1f, mercy ? 0.85f : 1f);
         if (by instanceof ServerPlayer p) {
             SlayerData d = Reg.data(p);
-            d.breath = Math.min(SlayerData.MAX_BREATH, d.breath + (mercy ? 40 : 15));
+            d.breath = Math.min(d.maxBreath(), d.breath + (mercy ? 40 : 15));
             if (mercy) p.heal(4);
             d.dirty = true;
             Path.demonSlain(p);

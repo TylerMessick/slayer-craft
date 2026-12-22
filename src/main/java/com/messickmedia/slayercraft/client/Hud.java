@@ -45,7 +45,8 @@ final class Hud {
         shownBreath = Mth.lerp(Math.min(1, frame * .35f), shownBreath, d.breath);
         if (blade && d.forms() > 0 && !(mc.screen instanceof TeacherScreen) && (stance < .35f || g.guiWidth() / 2 - 91 >= 150)) breath(g, mc, d, pt);
         if (stance > .02f) strip(g, mc, d);
-        objective(g, mc, d);
+        int below = objective(g, mc, d);
+        mission(g, mc, d, below);
         foe(g, mc);
         clash(g, mc, pt);
         forge(g, mc, pt);
@@ -86,12 +87,12 @@ final class Hud {
         small(g, mc.font, f.title(), x + 35, y + 3, 0xFFEAF4FC);
         int w = 96, by = y + 13;
         g.fill(x + 34, by, x + 36 + w, by + 9, INK);
-        int fill = Math.round(w * shownBreath / SlayerData.MAX_BREATH);
+        int fill = Math.round(w * shownBreath / d.maxBreath());
         g.fill(x + 35, by + 1, x + 35 + fill, by + 8, BREATH);
         g.fill(x + 35, by + 1, x + 35 + fill, by + 2, PALE);
         // a small swell runs along the surface
         for (int i = 0; i < fill; i += 1) if (Math.sin(i * .35 + (ClientState.tick + pt) * .18) > .72) g.fill(x + 35 + i, by + 2, x + 36 + i, by + 3, PALE);
-        int cost = x + 35 + Math.round(w * f.cost / SlayerData.MAX_BREATH);
+        int cost = x + 35 + Math.round(w * f.cost / d.maxBreath());
         g.fill(cost, by + 1, cost + 1, by + 8, d.breath >= f.cost ? 0xFFEAF6FF : 0xFFE05A68);
         Component hint = since < 30 && ClientState.refusedWhy == Forms.NO_BREATH ? Component.translatable("hud.slayercraft.no_breath")
                 : d.style == Style.MIST && mist(mc) ? Component.translatable("hud.slayercraft.hidden")
@@ -122,8 +123,9 @@ final class Hud {
     }
 
     // ---------------------------------------------------------------- top left: the next step
-    private static void objective(GuiGraphics g, Minecraft mc, SlayerData d) {
-        if (d.stage == Stage.MASTER && d.goal == null || mc.getDebugOverlay().showDebugScreen()) return;
+    /** Returns where the next line may start. */
+    private static int objective(GuiGraphics g, Minecraft mc, SlayerData d) {
+        if (d.stage == Stage.MASTER && d.goal == null || mc.getDebugOverlay().showDebugScreen()) return 10;
         Component head, line;
         String k = "objective.slayercraft." + d.stage.name().toLowerCase(java.util.Locale.ROOT);
         head = Component.translatable(k);
@@ -138,39 +140,74 @@ final class Hud {
             arrow(g, 17, 24, (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90 - mc.player.getYRot());
             g.drawString(mc.font, head, 30, 10, 0xFFEAF4FC, true);
             g.drawString(mc.font, line, 30, 21, DIM, true);
-            return;
+            return 38;
         } else line = Component.translatable(k + ".hint");
         var rows = mc.font.split(line, Math.min(210, g.guiWidth() / 2 - 98));
         g.fill(8, 10, 10, 20 + rows.size() * 10, BREATH);
         g.drawString(mc.font, head, 15, 10, 0xFFEAF4FC, true);
         for (int i = 0; i < rows.size(); i++) g.drawString(mc.font, rows.get(i), 15, 21 + i * 10, DIM, true);
+        return 28 + rows.size() * 10;
     }
 
-    private static void arrow(GuiGraphics g, int x, int y, float deg) {
+    /** The crow's errand, and before the first one, how to ask for it. */
+    private static void mission(GuiGraphics g, Minecraft mc, SlayerData d, int y) {
+        if (mc.getDebugOverlay().showDebugScreen() || mc.screen instanceof CrowScreen) return;
+        if (d.mission == null) {
+            if (!d.slayer() || !Crow.letter()) return;
+            g.fill(8, y, 10, y + 9, 0xFF6C7690);
+            g.drawString(mc.font, Component.translatable("hud.slayercraft.crow", key(Input.CROW)), 15, y, 0xFFC4CCDC, true);
+            return;
+        }
+        int color = d.mission == com.messickmedia.slayercraft.data.Mission.LOWER_SIX ? 0xFFE0564C : 0xFFE3C27C;
+        if (d.missionStep == 0) arrow(g, 17, y + 14, (float) (Mth.atan2(d.missionAt.getZ() + .5 - mc.player.getZ(), d.missionAt.getX() + .5 - mc.player.getX()) * Mth.RAD_TO_DEG) - 90 - mc.player.getYRot(), color, 0xFFFFF1DC);
+        else g.fill(16, y, 18, y + 20, color);
+        g.drawString(mc.font, Component.translatable("mission.slayercraft." + d.mission.id()), 30, y, color, true);
+        g.drawString(mc.font, missionLine(d), 30, y + 11, DIM, true);
+    }
+
+    static Component missionLine(SlayerData d) {
+        var p = Minecraft.getInstance().player;
+        if (p.level().dimension() != net.minecraft.world.level.Level.OVERWORLD) return Component.translatable("mission.slayercraft.elsewhere");
+        double dx = d.missionAt.getX() + .5 - p.getX(), dz = d.missionAt.getZ() + .5 - p.getZ();
+        return d.missionStep == 0 ? Component.translatable("objective.slayercraft.distance", (int) Math.sqrt(dx * dx + dz * dz)) : d.missionStep == 1 ? Component.translatable("mission.slayercraft.night")
+                : d.mission == com.messickmedia.slayercraft.data.Mission.HUNT ? Component.translatable("mission.slayercraft.left", d.missionLeft) : Component.translatable("mission.slayercraft.lower_six.fight");
+    }
+
+    private static void arrow(GuiGraphics g, int x, int y, float deg) { arrow(g, x, y, deg, BREATH, PALE); }
+
+    private static void arrow(GuiGraphics g, int x, int y, float deg, int body, int tip) {
         g.pose().pushPose();
         g.pose().translate(x, y - 4, 0);
         g.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(deg));
-        for (int i = 0; i < 8; i++) g.fill(-(i + 1) / 2 - (i > 5 ? 0 : 0), -7 + i, (i + 1) / 2 + 1, -6 + i, i < 2 ? PALE : BREATH);
-        g.fill(-1, 1, 2, 7, BREATH);
+        for (int i = 0; i < 8; i++) g.fill(-(i + 1) / 2 - (i > 5 ? 0 : 0), -7 + i, (i + 1) / 2 + 1, -6 + i, i < 2 ? tip : body);
+        g.fill(-1, 1, 2, 7, body);
         g.pose().popPose();
     }
 
     // ---------------------------------------------------------------- top middle: the demon's stance
     private static void foe(GuiGraphics g, Minecraft mc) {
         StrayDemon f = ClientState.foe;
-        if (f == null || f.distanceToSqr(mc.player) > 26 * 26) return;
-        int cx = g.guiWidth() / 2, y = 16, w = 150;
+        boolean six = f instanceof com.messickmedia.slayercraft.entity.LowerSix;
+        if (f == null || f.distanceToSqr(mc.player) > (six ? 44 * 44 : 26 * 26)) return;
+        int cx = g.guiWidth() / 2, y = 16, w = six ? Math.min(230, g.guiWidth() / 2) : 150;
         g.drawCenteredString(mc.font, f.getDisplayName(), cx, y - 1, 0xFFE8DCE4);
         float hp = f.isAlive() ? f.getHealth() / f.getMaxHealth() : 0, post = f.posture() / 100f;
         g.fill(cx - w / 2 - 1, y + 10, cx + w / 2 + 1, y + 13, INK);
         g.fill(cx - w / 2, y + 11, cx - w / 2 + (int) (w * hp), y + 12, 0xFFB3364A);
+        // one mark for every time its neck must be reached
+        if (f instanceof com.messickmedia.slayercraft.entity.LowerSix s) for (int i = 0; i < 3; i++) {
+            int px = cx - 14 + i * 12;
+            boolean left = f.isAlive() && !f.severed() && i <= s.pairs();
+            g.fill(px, y + 23, px + 5, y + 28, INK);
+            g.fill(px + 1, y + 24, px + 4, y + 27, left ? 0xFFE0564C : 0xFF3A2A34);
+        }
         // stance fills from the middle outward and glows as it nears breaking
         g.fill(cx - w / 2 - 1, y + 15, cx + w / 2 + 1, y + 21, INK);
         int half = (int) (w / 2f * post), c = f.broken() ? (ClientState.tick / 2 % 2 == 0 ? 0xFFFFF2D8 : 0xFFFFB454) : post > .75f ? 0xFFFFB454 : 0xFFD9A24A;
         g.fill(cx - half, y + 16, cx + half, y + 20, c);
         g.fill(cx, y + 15, cx + 1, y + 21, 0xFFEFE6D2);
-        if (f.broken() && f.isAlive()) g.drawCenteredString(mc.font, Component.translatable("hud.slayercraft.cut"), cx, y + 26, 0xFFFFE9C4);
-        else if (f.glint()) g.drawCenteredString(mc.font, Component.translatable("hud.slayercraft.dodge"), cx, y + 26, 0xFFFF6470);
+        if (f.broken() && f.isAlive()) g.drawCenteredString(mc.font, Component.translatable("hud.slayercraft.cut"), cx, y + (six ? 32 : 26), 0xFFFFE9C4);
+        else if (f.glint()) g.drawCenteredString(mc.font, Component.translatable("hud.slayercraft.dodge"), cx, y + (six ? 32 : 26), 0xFFFF6470);
     }
 
     // ---------------------------------------------------------------- under the crosshair: clash follow-up

@@ -46,7 +46,9 @@ public class StrayDemon extends Monster {
     private static final int F_BROKEN = 1, F_SEVERED = 2, F_GLINT = 4, F_RAGE = 8, F_ALIGHT = 16;
     private static final net.minecraft.resources.ResourceLocation RAGE_SPEED = com.messickmedia.slayercraft.SlayerCraft.id("rage");
 
-    final DemonFight fight;
+    final Fight fight;
+    /** Whose mission this demon belongs to, or null. Such demons are never saved: the mission puts them back. */
+    public java.util.UUID hunter;
     private long alightUntil;
     private long brokenUntil, lastWound = -200, staggerUntil;
     private Vec3 cutFrom = Vec3.ZERO;
@@ -54,8 +56,21 @@ public class StrayDemon extends Monster {
     public StrayDemon(EntityType<? extends StrayDemon> type, Level level) {
         super(type, level);
         xpReward = 8;
-        fight = new DemonFight(this);
+        fight = mind();
         if (!level.isClientSide) goalSelector.addGoal(1, fight);
+    }
+
+    /** Called while the body is still being built. */
+    Fight mind() { return new DemonFight(this); }
+
+    @Override
+    public boolean shouldBeSaved() { return hunter == null && super.shouldBeSaved(); }
+
+    @Override
+    public void die(DamageSource src) {
+        boolean was = dead;
+        super.die(src);
+        if (!was && dead && !level().isClientSide) com.messickmedia.slayercraft.world.Missions.slain(this);
     }
 
     public static AttributeSupplier.Builder attributes() {
@@ -229,7 +244,7 @@ public class StrayDemon extends Monster {
         invulnerableTime = 0;
         hurt(Reg.damage(level(), Reg.NICHIRIN, by), dmg);
         addPosture(by, posture);
-        if (!broken() && !attacking()) Ef.flinch(this);
+        if (!broken() && !attacking() && !steady()) Ef.flinch(this);
     }
 
     public void breakStance(LivingEntity by, int ticks) {
@@ -245,6 +260,23 @@ public class StrayDemon extends Monster {
             Reg.data(p).practice(Form.Task.BREAK, 1);
             Reg.data(p).dirty = true;
         }
+    }
+
+    /** Hits do not make it flinch. */
+    public boolean steady() { return false; }
+
+    /** A breathing form lands in the middle of its attack. */
+    public void interrupt() { recoil(); }
+
+    /** A blade reaches its neck. True if it gave something else instead, and lives. */
+    public boolean givesInstead(LivingEntity by) { return false; }
+
+    /** Up again before its time, with this much of its health. */
+    void rise(float share) {
+        flag(F_BROKEN, false);
+        entityData.set(POSTURE, 0f);
+        lastWound = level().getGameTime();
+        setHealth(getMaxHealth() * share);
     }
 
     /** Thrown back mid-attack. */

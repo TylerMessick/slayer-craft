@@ -43,6 +43,7 @@ final class CoopScene {
         add(40, () -> { MC.player.getInventory().selected = 0; cmd("tp Guest 0.5 -60 6.5 90 0", "tp @s 0.5 -60 0.5 0 6"); look(0, 6); });
         later("synced from the server", () -> ClientState.data.style == Style.FLAME && ClientState.data.forms() == 6 && NichirinKatana.holding(MC.player));
         later("sees what the other one wears", () -> ClientState.WORN.get(other().getId()) != null && ClientState.WORN.get(other().getId()).wrap() == Style.FLAME.wrap && NichirinKatana.holding(other()));
+        later("both crows are here", () -> com.messickmedia.slayercraft.client.Crow.count() == 2);
         // he walks, runs, stands still and draws, all on his own; we watch for ten seconds
         add(1, () -> cmd("tell Guest walk"));
         for (int i = 0; i < 10; i++) { int k = i; add(18, () -> { var o = other(); if (o != null) { var v = o.position().subtract(MC.player.position()); look((float) Math.toDegrees(Math.atan2(-v.x, v.z)), 6); } }); add(1, () -> shot("c1_guest_" + (char) ('a' + k))); }

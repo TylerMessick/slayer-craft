@@ -359,6 +359,64 @@
     "phases": {},
     "loop": true
   },
+  "six_idle": {
+    "length_ticks": 80,
+    "layer": "full",
+    "phases": {},
+    "loop": true
+  },
+  "six_walk": {
+    "length_ticks": 26,
+    "layer": "full",
+    "phases": {},
+    "loop": true
+  },
+  "six_run": {
+    "length_ticks": 13,
+    "layer": "full",
+    "phases": {},
+    "loop": true
+  },
+  "six_fold": {
+    "length_ticks": 46,
+    "layer": "full",
+    "phases": {
+      "windup": 6,
+      "contact": 9,
+      "contact_end": 34
+    },
+    "loop": false
+  },
+  "six_grasp": {
+    "length_ticks": 38,
+    "layer": "full",
+    "phases": {
+      "windup": 14,
+      "contact": 15,
+      "contact_end": 20
+    },
+    "loop": false
+  },
+  "six_palms": {
+    "length_ticks": 44,
+    "layer": "full",
+    "phases": {
+      "windup": 13,
+      "contact": 16,
+      "contact_end": 17
+    },
+    "loop": false
+  },
+  "six_call": {
+    "length_ticks": 26,
+    "layer": "full",
+    "phases": {
+      "windup": 6,
+      "contact": 10,
+      "contact_end": 11
+    },
+    "loop": false
+  },
   "fp_idle": {
     "length_ticks": 60,
     "layer": "full",

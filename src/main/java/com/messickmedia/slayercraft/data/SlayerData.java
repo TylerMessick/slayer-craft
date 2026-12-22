@@ -25,6 +25,13 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
     /** The breathing taught there. */
     public Style goalStyle = Style.WATER;
 
+    /** What the crow has sent this slayer to do, where, how many are left, and how it stands: 0 on the way, 1 waiting for night, 2 fighting. */
+    public Mission mission;
+    public BlockPos missionAt = BlockPos.ZERO;
+    public int missionLeft, missionStep;
+    /** Night hunts finished, and times Lower Six has fallen. */
+    public int hunts, lowerSix;
+
     // not saved
     public transient boolean dirty = true;
     public transient long busyUntil, clashUntil, lastHurt = -200, lastCombat = -200, veilUntil, guardUntil;
@@ -32,8 +39,24 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
     public transient Form doing;
     public transient int clashChain, clashFoe = -1;
     public transient float lastExhaustion;
-    public transient boolean skillsGiven;
+    public transient boolean skillsGiven, searching;
+    public transient long nextFoes;
     public transient int wornHash = Integer.MIN_VALUE;
+
+    /** Killing a Lower Moon leaves deeper lungs behind. */
+    public float maxBreath() { return lowerSix > 0 ? MAX_BREATH + 20 : MAX_BREATH; }
+
+    /** Every form of at least one breathing. */
+    public boolean mastered() {
+        for (Style s : Style.values()) if (forms(s) >= s.count()) return true;
+        return false;
+    }
+
+    /** At least one form of anything. */
+    public boolean breathes() {
+        for (Style s : Style.values()) if (forms(s) > 0) return true;
+        return false;
+    }
 
     public boolean slayer() { return stage.ordinal() >= Stage.SEEK.ordinal(); }
 
@@ -109,6 +132,14 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
         t.putBoolean("back", carryBack);
         if (goal != null) t.putLong("goal", goal.asLong());
         t.putString("goal_style", goalStyle.id());
+        t.putInt("hunts", hunts);
+        t.putInt("lower_six", lowerSix);
+        if (mission != null) {
+            t.putString("mission", mission.id());
+            t.putLong("mission_at", missionAt.asLong());
+            t.putInt("mission_left", missionLeft);
+            t.putInt("mission_step", missionStep);
+        }
         return t;
     }
 
@@ -134,6 +165,12 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
         carryBack = t.getBoolean("back");
         goal = t.contains("goal") ? BlockPos.of(t.getLong("goal")) : null;
         goalStyle = Style.of(t.getString("goal_style"));
+        hunts = t.getInt("hunts");
+        lowerSix = t.getInt("lower_six");
+        mission = Mission.of(t.getString("mission"));
+        missionAt = BlockPos.of(t.getLong("mission_at"));
+        missionLeft = t.getInt("mission_left");
+        missionStep = t.getInt("mission_step");
         dirty = true;
     }
 }
