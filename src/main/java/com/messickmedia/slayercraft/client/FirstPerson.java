@@ -254,7 +254,8 @@ public final class FirstPerson {
         }
         var items = RenderEngine.getInstance();
         items.getItemRenderer(p.getMainHandItem()).renderItemInHand(p.getMainHandItem(), patch, InteractionHand.MAIN_HAND, poses, e.getMultiBufferSource(), ps, e.getPackedLight(), pt);
-        if (saya() || sayaWas && from != null && ease(pt) < 0.5f) {
+        // coming from another motion the left hand first has to get there, and leaving it drops out of view at once
+        if (saya() && (sayaWas || from == null || ease(pt) > 0.97f)) {
             Pose home = SlayerClips.get("fp_sheath").get().getPoseByTime(patch, 0, 1f);
             ps.pushPose();
             ps.mulPose(Sheath.hand(patch, p.getMainHandItem(), poses, Sheath.between(patch.getArmature(), home)));

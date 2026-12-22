@@ -442,7 +442,9 @@ public final class SmokeDriver {
             add(16, () -> MC.options.keyAttack.setDown(false));
             add(2, () -> shot(n + "0_out"));
             until(() -> com.messickmedia.slayercraft.client.Peek.resheathing(), 300, "stands still, blade goes back");
-            add(5, () -> shot(n + "1_going_in"));
+            add(1, () -> shot(n + "1_going_in_0"));
+            add(1, () -> shot(n + "1_going_in_1"));
+            add(3, () -> shot(n + "1_going_in"));
             add(12, () -> shot(n + "1_going_in_b"));
             add(3, () -> { shot(n + "2_home"); home("sheathed stance", 0.03f); });
             if (!eye) { add(20, () -> camera(CameraType.THIRD_PERSON_BACK)); add(2, () -> shot(n + "2_home_back")); add(6, cam); }
