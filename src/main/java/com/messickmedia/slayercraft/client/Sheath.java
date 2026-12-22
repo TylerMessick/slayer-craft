@@ -45,7 +45,11 @@ final class Sheath {
     /** True while the animation on screen has the scabbard in the left hand. */
     static boolean inHand(LivingEntityPatch<?> patch) {
         ClientAnimator a = patch.getClientAnimator();
-        return a != null && (named(a.baseLayer) || resheathing(patch));
+if (a == null) return false;
+        // the stance is laid over the legs on a layer of its own; the attacks take the whole body
+        if (named(a.baseLayer)) return true;
+        for (Layer l : a.getAllLayers()) if (!(l instanceof Layer.BaseLayer) && !l.isOff() && named(l)) return true;
+        return resheathing(patch);
     }
 
     /** Putting the blade away after standing still for a while; laid over the legs. */
@@ -113,14 +117,16 @@ final class Sheath {
         return new Matrix4f().translationRotate(p, q);
     }
 
-    /** For the test scene: how far the blade is from being home in the scabbard as drawn, in blocks and degrees. */
-    public static float[] miss() {
-        var p = Minecraft.getInstance().player;
-        LivingEntityPatch<?> patch = yesman.epicfight.world.capabilities.EpicFightCapabilities.getEntityPatch(p, LivingEntityPatch.class);
-        OpenMatrix4f[] poses = patch.getArmature().getPoseAsTransformMatrix(patch.getAnimator().getPose(1f), false);
-        Matrix4f saya = hand(patch, p.getMainHandItem(), poses), blade = OpenMatrix4f.exportToMojangMatrix(RenderEngine.getInstance().getItemRenderer(p.getMainHandItem()).getCorrectionMatrix(patch, InteractionHand.MAIN_HAND, poses));
-        Vector3f a = saya.transformDirection(new Vector3f(0, 1, 0)).normalize(), b = blade.transformDirection(new Vector3f(0, 1, 0)).normalize();
-        return new float[]{saya.getTranslation(new Vector3f()).distance(blade.getTranslation(new Vector3f())), (float) Math.toDegrees(a.angle(b))};
+    private static final float[] MISS = {9, 180};
+
+    /** For the test scene: how far the blade is from being home in the scabbard, in blocks and degrees, as last drawn for the player. */
+    public static float[] miss() { return MISS; }
+
+    static void drawn(LivingEntityPatch<?> patch, ItemStack katana, OpenMatrix4f[] poses, Matrix4f saya) {
+        if (patch.getOriginal() != Minecraft.getInstance().player || !com.messickmedia.slayercraft.client.smoke.SmokeDriver.ON) return;
+        Matrix4f blade = OpenMatrix4f.exportToMojangMatrix(RenderEngine.getInstance().getItemRenderer(katana).getCorrectionMatrix(patch, InteractionHand.MAIN_HAND, poses));
+        MISS[0] = saya.getTranslation(new Vector3f()).distance(blade.getTranslation(new Vector3f()));
+        MISS[1] = (float) Math.toDegrees(saya.transformDirection(new Vector3f(0, 1, 0)).normalize().angle(blade.transformDirection(new Vector3f(0, 1, 0)).normalize()));
     }
 
     private Sheath() {}

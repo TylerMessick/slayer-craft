@@ -64,7 +64,7 @@ import java.util.function.Consumer;
 /** CI only (-Dslayercraft.smoke=true): plays the path from ingots to the Fifth Form through the same calls a player's clicks make, checks each step and takes pictures. */
 @EventBusSubscriber(modid = SlayerCraft.ID, value = Dist.CLIENT)
 public final class SmokeDriver {
-    private static final boolean ON = Boolean.getBoolean("slayercraft.smoke");
+    public static final boolean ON = Boolean.getBoolean("slayercraft.smoke");
     private static final Minecraft MC = Minecraft.getInstance();
 
     record Step(int delay, Runnable run) {}
@@ -447,9 +447,10 @@ public final class SmokeDriver {
             add(3, () -> shot(n + "1_going_in"));
             add(12, () -> shot(n + "1_going_in_b"));
             add(3, () -> { shot(n + "2_home"); home("sheathed stance", 0.03f); });
-            if (!eye) { add(20, () -> camera(CameraType.THIRD_PERSON_BACK)); add(2, () -> shot(n + "2_home_back")); add(6, cam); }
+            if (!eye) { add(20, () -> camera(CameraType.THIRD_PERSON_BACK)); add(2, () -> { shot(n + "2_home_back"); home("sheathed stance, a second later", 0.03f); });
+                add(10, () -> MC.options.keyUp.setDown(true)); add(2, () -> { shot(n + "2_walking"); home("walking in the stance", 0.06f); }); add(6, () -> MC.options.keyUp.setDown(false)); add(6, cam); }
             else later("first person shows the sheathed stance", () -> com.messickmedia.slayercraft.client.FirstPerson.now().equals("fp_sheath"));
-            add(20, () -> cmd("summon slayercraft:stray_demon 58.6 -60 2.8 {Rotation:[-140f,0f],NoAI:1b,Invulnerable:1b}"));
+            add(20, () -> { if (eye) cmd("summon slayercraft:stray_demon 58.6 -60 2.8 {Rotation:[-140f,0f],NoAI:1b,Invulnerable:1b}"); });
             add(1, SmokeDriver::click);
             add(1, () -> { MC.options.keyAttack.setDown(false); shot(n + "3_draw_a"); });
             add(1, () -> shot(n + "3_draw_b"));

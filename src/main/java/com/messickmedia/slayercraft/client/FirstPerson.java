@@ -258,7 +258,9 @@ public final class FirstPerson {
         if (saya() && (sayaWas || from == null || ease(pt) > 0.97f)) {
             Pose home = SlayerClips.get("fp_sheath").get().getPoseByTime(patch, 0, 1f);
             ps.pushPose();
-            ps.mulPose(Sheath.hand(patch, p.getMainHandItem(), poses, Sheath.between(patch.getArmature(), home)));
+            var at = Sheath.hand(patch, p.getMainHandItem(), poses, Sheath.between(patch.getArmature(), home));
+            Sheath.drawn(patch, p.getMainHandItem(), poses, at);
+            ps.mulPose(at);
             CarryLayer.scabbard(ps, e.getMultiBufferSource(), e.getPackedLight(), NichirinKatana.spec(p.getMainHandItem()).wrap());
             ps.popPose();
         } else if (!p.getOffhandItem().isEmpty()) items.getItemRenderer(p.getOffhandItem()).renderItemInHand(p.getOffhandItem(), patch, InteractionHand.OFF_HAND, poses, e.getMultiBufferSource(), ps, e.getPackedLight(), pt);

@@ -18,6 +18,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.joml.Matrix4f;
 import yesman.epicfight.api.animation.Joint;
 import yesman.epicfight.api.utils.math.MathUtils;
 import yesman.epicfight.api.utils.math.OpenMatrix4f;
@@ -73,16 +74,14 @@ final class CarryLayer<E extends LivingEntity, T extends LivingEntityPatch<E>, M
         Joint j = m == null ? null : patch.getArmature().searchJointByName(m.joint());
         if (j == null) return;
         ps.pushPose();
+        PoseStack hip = new PoseStack();
+        MathUtils.mulStack(hip, poses[j.getId()]);
+        hip.mulPose(m.at());
+        Matrix4f at = hip.last().pose();
         float grip = k.drawn ? Sheath.grip(patch, pt) : 0;
-        if (grip <= 0) {
-            MathUtils.mulStack(ps, poses[j.getId()]);
-            ps.mulPose(m.at());
-        } else {
-            PoseStack hip = new PoseStack();
-            MathUtils.mulStack(hip, poses[j.getId()]);
-            hip.mulPose(m.at());
-            ps.mulPose(Sheath.blend(hip.last().pose(), Sheath.hand(patch, e.getMainHandItem(), poses), grip));
-        }
+        if (grip > 0) at = Sheath.blend(at, Sheath.hand(patch, e.getMainHandItem(), poses), grip);
+        if (k.drawn) Sheath.drawn(patch, e.getMainHandItem(), poses, at);
+        ps.mulPose(at);
         draw(ps, b, light, k);
         ps.popPose();
     }
