@@ -65,7 +65,8 @@ final class Hud {
 
     // ---------------------------------------------------------------- bottom left: chosen form and breath
     private static void breath(GuiGraphics g, Minecraft mc, SlayerData d, float pt) {
-        int x = 10, y = g.guiHeight() - 42;
+        // clear of the hotbar: beside it when there is room, above its height when there is not
+        int x = 10, y = g.guiHeight() - (g.guiWidth() / 2 - 91 < 150 ? 88 : 42);
         WaterForm f = WaterForm.byId(d.selected);
         int since = ClientState.tick - ClientState.refusedAt;
         boolean no = since < 12 && since / 3 % 2 == 0;
@@ -95,7 +96,7 @@ final class Hud {
 
     // ---------------------------------------------------------------- held: all five forms
     private static void strip(GuiGraphics g, Minecraft mc, SlayerData d) {
-        int cell = 34, w = cell * 5, x = (g.guiWidth() - w) / 2, y = g.guiHeight() - 98 + (int) ((1 - stance) * 14);
+        int cell = 34, w = cell * 5, x = (g.guiWidth() - w) / 2, y = g.guiHeight() - 104 + (int) ((1 - stance) * 14);
         if (stance < .35f) return;
         for (WaterForm f : WaterForm.values()) {
             int cx = x + f.ordinal() * cell;
@@ -127,9 +128,10 @@ final class Hud {
             g.drawString(mc.font, line, 30, 21, DIM, true);
             return;
         } else line = Component.translatable(k + ".hint");
-        g.fill(8, 10, 10, 30, BREATH);
+        var rows = mc.font.split(line, Math.min(210, g.guiWidth() / 2 - 98));
+        g.fill(8, 10, 10, 20 + rows.size() * 10, BREATH);
         g.drawString(mc.font, head, 15, 10, 0xFFEAF4FC, true);
-        g.drawString(mc.font, line, 15, 21, DIM, true);
+        for (int i = 0; i < rows.size(); i++) g.drawString(mc.font, rows.get(i), 15, 21 + i * 10, DIM, true);
     }
 
     private static void arrow(GuiGraphics g, int x, int y, float deg) {

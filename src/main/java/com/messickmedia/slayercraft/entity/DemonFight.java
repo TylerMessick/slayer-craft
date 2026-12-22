@@ -96,7 +96,7 @@ final class DemonFight extends Goal {
                 begin(a);
             } else {
                 if (d.getRandom().nextInt(30) == 0) side = -side;
-                d.getMoveControl().strafe(dist < 2.0 ? -0.55f : dist > 2.7 ? 0.35f : 0f, 0.5f * side);
+                d.getMoveControl().strafe(dist < 2.0 ? -0.8f : dist > 2.7 ? 0.35f : 0f, 0.5f * side);
             }
         }
     }
@@ -128,13 +128,13 @@ final class DemonFight extends Goal {
         switch (attack) {
             case RAKE -> {
                 if (t < 9) d.face(target.position(), 16);
-                if (t == 9) { lunge(Mth.clamp(gap * 0.32, 0.12, 0.6)); roar(); }
+                if (t == 9) { lunge(Mth.clamp(gap * 0.32, 0, 0.6)); roar(); }
                 if (t >= 11 && t <= 13) claw(2.7, 60, 5, false);
             }
             case FRENZY -> {
                 if (t < 8 || t > 11 && t < 14 || t > 17 && t < 26) d.face(target.position(), 14);
-                if (t == 8 || t == 14) { landed = false; lunge(Mth.clamp(gap * 0.3, 0.1, 0.5)); roar(); }
-                if (t == 26) { landed = false; lunge(Mth.clamp(gap * 0.34, 0.15, 0.7)); roar(); }
+                if (t == 8 || t == 14) { landed = false; lunge(Mth.clamp(gap * 0.3, 0, 0.5)); roar(); }
+                if (t == 26) { landed = false; lunge(Mth.clamp(gap * 0.34, 0, 0.7)); roar(); }
                 if (t >= 9 && t <= 11 || t >= 15 && t <= 17) claw(2.6, 65, 4, false);
                 if (t >= 27 && t <= 30) claw(2.8, 50, 6, false);
             }

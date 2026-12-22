@@ -285,6 +285,7 @@ public final class WaterFx {
             double a0 = i * Math.PI * 2 / n, a1 = (i + 1) * Math.PI * 2 / n;
             float x0 = (float) Math.cos(a0), z0 = (float) Math.sin(a0), x1 = (float) Math.cos(a1), z1 = (float) Math.sin(a1);
             float ox = (float) (r.x - cam.x), oz = (float) (r.z - cam.z), y0 = (float) (r.y[i] - cam.y) + .025f, y1 = (float) (r.y[j] - cam.y) + .025f;
+            if (Math.abs(y0 - y1) > .55f) continue;                                         // broken by a step, never a wall
             float in = Math.max(0, rad - w), bump = r.foam ? (i % 2 == 0 ? h : h * .55f) : h;
             // outer slope, then a foam lip
             quad(vc, ox + x0 * in, y0, oz + z0 * in, ox + x1 * in, y1, oz + z1 * in, ox + x1 * rad, y1 + bump, oz + z1 * rad, ox + x0 * rad, y0 + bump, oz + z0 * rad, cr, cg, cb, a * .8f);

@@ -51,6 +51,7 @@ RAW = ['................', '................', '.....kkkk.......', '....kHRRRkk.
 ING = ['................', '................', '................', '.......kkkkkk...', '.....kkHHHHHRk..', '...kkHHHHHRRRdk.', '.kkHHHHHRRRRRdk.', 'kHHHHHRRRRRRdok.', 'kRRRRRRRRRRdook.', 'kRooooooooodook.', 'kRooooooooodok..', 'kdooooooooodk...', '.kkkkkkkkkkk....', '................', '................', '................']
 IC = {'k': (58, 12, 24), 'H': (255, 138, 116), 'R': (214, 62, 60), 'o': (158, 32, 44), 'd': (106, 22, 36)}
 for name, art in (('raw_scarlet_iron', RAW), ('scarlet_ingot', ING)):
+    if name == 'scarlet_ingot': IC = {'k': (30, 22, 32), 'H': (226, 214, 222), 'R': (164, 142, 158), 'o': (112, 88, 106), 'd': (196, 48, 48)}
     im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
     for y, row in enumerate(art):
         for x, ch in enumerate(row):

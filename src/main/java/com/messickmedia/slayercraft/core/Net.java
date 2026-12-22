@@ -30,7 +30,7 @@ public final class Net {
     // client -> server actions
     public static final int CAST = 0, CARRY = 1, CLASH = 2, LEARN = 3, SHOW = 4, SELECT = 5;
     // one-shot effects
-    public static final int FX_HIT = 0, FX_CLASH = 1, FX_BREAK = 2, FX_NECK = 3, FX_ASH = 4, FX_BURN = 5, FX_LEARN = 6;
+    public static final int FX_HIT = 0, FX_CLASH = 1, FX_BREAK = 2, FX_NECK = 3, FX_ASH = 4, FX_BURN = 5, FX_LEARN = 6, FX_FORGE = 7;
 
     public record Act(int action, int arg) implements CustomPacketPayload {
         static final Type<Act> TYPE = new Type<>(SlayerCraft.id("act"));
@@ -159,6 +159,9 @@ public final class Net {
     }
 
     public static void clashFx(ServerLevel l, Vec3 at, int chain) { fx(l, FX_CLASH, -1, at, chain); }
+
+    /** Hot scale flying off the anvil. */
+    public static void forgeFx(ServerLevel l, Vec3 at, int grade) { fx(l, FX_FORGE, -1, at, grade); }
 
     public static void breakFx(StrayDemon d) { fx((ServerLevel) d.level(), FX_BREAK, d.getId(), d.position().add(0, 1.2, 0), 1); }
 

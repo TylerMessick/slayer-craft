@@ -35,6 +35,14 @@ public final class FxHandler {
                 WaterFx.line(at, up.subtract(across.scale(.35)).normalize(), .6f + c * .1f, .06f, 4, 0xFFE0A0);
                 if (near) ClientState.shake(.3f);
             }
+            case Net.FX_FORGE -> {
+                int n = 10 + (int) f.power() * 14;
+                for (int i = 0; i < n; i++) {
+                    double a = Math.random() * 6.28, s = .05 + Math.random() * .13;
+                    WaterFx.cube(at.x + WaterFx.g(.12), at.y, at.z + WaterFx.g(.03), Math.cos(a) * s, .05 + Math.random() * .13, Math.sin(a) * s, .012f + (float) Math.random() * .016f, 1, .018f, 9 + i % 12, WaterFx.pick(WaterFx.SPARKS), true);
+                }
+                if (near) ClientState.shake(.12f + f.power() * .06f);
+            }
             case Net.FX_BREAK -> {
                 WaterFx.burst(at, 30, .19, WaterFx.SHARDS, .07f, .025f, 20, true);
                 WaterFx.ring(at.x, at.y - 1.2, at.z, .3f, 2.6f, .12f, 12, 0xC23A52, false);

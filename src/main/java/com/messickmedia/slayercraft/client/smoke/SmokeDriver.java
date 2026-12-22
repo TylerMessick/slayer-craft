@@ -149,7 +149,7 @@ public final class SmokeDriver {
 
     static void useForge() { MC.gameMode.useItemOn(MC.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(FORGE).add(0, .4, 0), Direction.UP, FORGE, false)); }
 
-    static void clearDemons() { cmd("kill @e[type=slayercraft:stray_demon]", "kill @e[type=item]", "kill @e[type=slayercraft:water_teacher]"); }
+    static void clearDemons() { server(p -> { for (Entity e : p.serverLevel().getAllEntities()) if (e instanceof StrayDemon || e instanceof WaterTeacher || e instanceof net.minecraft.world.entity.item.ItemEntity || e instanceof net.minecraft.world.entity.ExperienceOrb) e.discard(); }); }
 
     static StrayDemon demon() { return MC.level.getEntitiesOfClass(StrayDemon.class, MC.player.getBoundingBox().inflate(16)).stream().findFirst().orElse(null); }
 
@@ -237,10 +237,10 @@ public final class SmokeDriver {
         later("demon turned to ash", () -> demon() == null);
         later("nearest village found", () -> ClientState.data.goal != null);
         add(4, () -> shot("15_seek_objective"));
-        add(20, () -> cmd("summon slayercraft:stray_demon 0.5 -60 6.0 {Rotation:[180f,0f],NoAI:1b}", "time set 6000"));
+        add(20, () -> cmd("gamemode creative @s", "summon slayercraft:stray_demon 0.5 -60 6.0 {Rotation:[180f,0f]}", "time set 6000"));
         add(30, () -> shot("16_sun_burns"));
         until(() -> demon() == null || !demon().isAlive(), 260, "sunlight killed a demon");
-        add(10, () -> { clearDemons(); cmd("time set 14000", "title @s clear"); });
+        add(10, () -> { clearDemons(); cmd("time set 14000", "title @s clear", "gamemode survival @s"); });
     }
 
     private static void teacherPart() {
@@ -276,9 +276,9 @@ public final class SmokeDriver {
                 clearDemons();
                 MC.options.hideGui = true;
                 camera(CameraType.FIRST_PERSON);
-                cmd("tp @s 6.5 -60 1.5 90 8", "fill -3 -60 4 3 -60 5 minecraft:smooth_stone_slab");
+                cmd("effect clear @s minecraft:night_vision", "time set 13100", "tp @s 65.2 -60 1.9 90 8");
             });
-            add(14, () -> { cmd("summon slayercraft:water_teacher 0.5 -60 0.5 {Rotation:[-25f,0f],NoAI:1b}", "summon slayercraft:stray_demon 1.6 -60 3.0 {Rotation:[155f,0f],NoAI:1b}", "summon slayercraft:stray_demon -0.4 -60 4.4 {Rotation:[180f,0f],NoAI:1b}"); look(82, 9); });
+            add(14, () -> { cmd("summon slayercraft:water_teacher 60.5 -60 0.5 {Rotation:[-25f,0f],NoAI:1b}", "summon slayercraft:stray_demon 61.6 -60 3.0 {Rotation:[155f,0f],NoAI:1b}", "summon slayercraft:stray_demon 59.6 -60 4.4 {Rotation:[180f,0f],NoAI:1b}"); look(82, 9); });
             add(0, () -> server(p -> {
                 WaterTeacher t = p.level().getEntitiesOfClass(WaterTeacher.class, p.getBoundingBox().inflate(16)).getFirst();
                 t.setItemInHand(InteractionHand.MAIN_HAND, NichirinKatana.make(BladeSpec.WATER_BLUE, 100));
@@ -292,15 +292,15 @@ public final class SmokeDriver {
                 add(i + 1 < ts.length ? ts[i + 1] - ts[i] - 1 : 20, () -> shot("3" + (f.ordinal() + 1) + "_side_" + (char) ('a' + k)));
             }
         }
-        add(6, () -> { clearDemons(); MC.options.hideGui = false; cmd("fill -3 -60 4 3 -60 5 minecraft:air"); });
+        add(6, () -> { clearDemons(); MC.options.hideGui = false; });
     }
 
     /** The player's own casts, from behind, facing 40 degrees off the axis. */
     private static void formsByPlayer() {
         int[][] at = {{6, 9}, {9, 16}, {12, 26}, {12, 21}, {13, 21}};
         for (WaterForm f : WaterForm.values()) {
-            add(24, () -> { clearDemons(); cmd("tp @s 0.5 -60 0.5 40 14", "slayer breath"); camera(CameraType.THIRD_PERSON_BACK); });
-            add(20, () -> { cmd("summon slayercraft:stray_demon -1.4 -60 2.8 {Rotation:[-140f,0f],NoAI:1b}", "summon slayercraft:stray_demon -3.4 -60 3.6 {Rotation:[-140f,0f],NoAI:1b}"); look(40, 14); });
+            add(24, () -> { clearDemons(); cmd("tp @s 60.5 -60 0.5 40 14", "slayer breath"); camera(CameraType.THIRD_PERSON_BACK); });
+            add(20, () -> { cmd("summon slayercraft:stray_demon 58.6 -60 2.8 {Rotation:[-140f,0f],NoAI:1b}", "summon slayercraft:stray_demon 56.6 -60 3.6 {Rotation:[-140f,0f],NoAI:1b}"); look(40, 14); });
             float[] hp = {0};
             add(at[f.ordinal()][0], () -> { hp[0] = total(); Input.cast(f); });
             add(at[f.ordinal()][1] - at[f.ordinal()][0] - 1, () -> shot("4" + (f.ordinal() + 1) + "_cast_a"));
@@ -314,8 +314,8 @@ public final class SmokeDriver {
         add(1, () -> shot("49_no_breath"));
         later("refused without breath", () -> ClientState.refusedWhy == Forms.NO_BREATH);
         // mercy: the Fifth Form ends a broken demon
-        add(20, () -> { clearDemons(); cmd("slayer breath", "tp @s 0.5 -60 0.5 0 10"); });
-        add(12, () -> { cmd("summon slayercraft:stray_demon 0.5 -60 3.0 {Rotation:[180f,0f],NoAI:1b}"); look(0, 10); });
+        add(20, () -> { clearDemons(); cmd("slayer breath", "tp @s 60.5 -60 0.5 0 10"); });
+        add(12, () -> { cmd("summon slayercraft:stray_demon 60.5 -60 3.0 {Rotation:[180f,0f],NoAI:1b}"); look(0, 10); });
         add(6, () -> server(p -> p.level().getEntitiesOfClass(StrayDemon.class, p.getBoundingBox().inflate(12)).getFirst().breakStance(p, 200)));
         add(22, () -> Input.cast(WaterForm.BLESSED_RAIN));
         add(10, () -> shot("50_mercy_a"));
@@ -327,8 +327,8 @@ public final class SmokeDriver {
 
     /** A live demon: it comes, it strikes, steel meets claws. */
     private static void fight() {
-        add(20, () -> { clearDemons(); camera(CameraType.THIRD_PERSON_BACK); cmd("tp @s 0.5 -60 0.5 0 12", "effect give @s minecraft:regeneration infinite 3 true"); });
-        add(1, () -> cmd("summon slayercraft:stray_demon 0.5 -60 9.0 {Rotation:[180f,0f]}"));
+        add(20, () -> { clearDemons(); camera(CameraType.THIRD_PERSON_BACK); cmd("tp @s 60.5 -60 0.5 0 12", "effect give @s minecraft:regeneration infinite 3 true"); });
+        add(1, () -> cmd("summon slayercraft:stray_demon 60.5 -60 9.0 {Rotation:[180f,0f]}"));
         until(() -> demon() != null && demon().distanceTo(MC.player) < 4.5, 200, "demon hunted the player");
         add(0, () -> shot("60_demon_comes"));
         until(() -> MC.player.hurtTime > 0, 300, "demon landed an attack");
@@ -337,9 +337,29 @@ public final class SmokeDriver {
         add(1, () -> shot("62_clash"));
         add(6, () -> { ClientState.clashPressed = true; Input.send(Net.CLASH, 0); });
         add(1, () -> shot("63_clash_press"));
-        add(80, () -> {});
-        add(0, () -> { StrayDemon d = demon(); log("SMOKE demon posture " + (d == null ? "gone" : d.posture() + " broken=" + d.broken())); });
-        add(20, () -> { camera(CameraType.FIRST_PERSON); clearDemons(); cmd("effect clear @s", "tp @s 0.5 -60 0.5 0 5"); });
+        add(6, () -> {});
+        add(4, () -> { StrayDemon d = demon(); log("SMOKE demon posture " + (d == null ? "gone" : d.posture() + " broken=" + d.broken())); });
+        // ordinary cuts with the attack button, Epic Fight's own combo
+        add(30, () -> { clearDemons(); cmd("tp @s 60.5 -60 0.5 0 12"); });
+        add(10, () -> { cmd("summon slayercraft:stray_demon 60.5 -60 2.6 {Rotation:[180f,0f],NoAI:1b}"); look(0, 12); });
+        float[] hp = {0};
+        add(0, () -> hp[0] = total());
+        for (int i = 0; i < 4; i++) {
+            int n = i;
+            add(7, () -> { MC.options.keyAttack.setDown(true); net.minecraft.client.KeyMapping.click(MC.options.keyAttack.getKey()); });
+            add(6, () -> { MC.options.keyAttack.setDown(false); shot("64_combo_" + (n + 1)); });
+        }
+        add(10, () -> {});
+        add(0, () -> { StrayDemon d = demon(); check(d != null && total() < hp[0] && d.posture() > 0, "ordinary cuts wound and shake its stance: health " + hp[0] + " to " + total() + ", stance " + (d == null ? -1 : d.posture())); });
+        // a broken stance, then one ordinary cut takes the head
+        add(8, () -> server(p -> p.level().getEntitiesOfClass(StrayDemon.class, p.getBoundingBox().inflate(12)).getFirst().breakStance(p, 200)));
+        for (int i = 0; i < 2; i++) {
+            add(7, () -> { MC.options.keyAttack.setDown(true); net.minecraft.client.KeyMapping.click(MC.options.keyAttack.getKey()); });
+            add(8, () -> MC.options.keyAttack.setDown(false));
+        }
+        add(4, () -> shot("65_neck_by_blade"));
+        later("an ordinary cut takes the head of a broken demon", () -> demon() == null || demon().severed());
+        add(20, () -> { camera(CameraType.FIRST_PERSON); clearDemons(); cmd("effect clear @s", "tp @s 60.5 -60 0.5 0 5"); });
     }
 
     private static void world() {
@@ -356,6 +376,7 @@ public final class SmokeDriver {
                 all++;
                 for (var s : b.value().getMobSettings().getMobs(MobCategory.MONSTER).unwrap()) {
                     if (s.type == Reg.DEMON.get()) demons++;
+                    else if (!(s.type.create(l) instanceof net.minecraft.world.entity.monster.Enemy)) continue;
                     else { bad++; log("SMOKE leftover " + BuiltInRegistries.ENTITY_TYPE.getKey(s.type) + " in " + b.key().location()); }
                 }
                 for (var step : b.value().getGenerationSettings().features()) for (var f : step) if (f.unwrapKey().map(k -> k.location().getNamespace().equals(SlayerCraft.ID)).orElse(false)) ore++;
@@ -363,10 +384,12 @@ public final class SmokeDriver {
             check(bad == 0 && demons == all && ore == all * 2, "biomes: " + all + " overworld, demon spawns " + demons + ", vanilla hostiles left " + bad + ", ore features " + ore);
         }));
         add(4, () -> cmd("time set 18000", "gamerule doMobSpawning true"));
-        add(700, () -> {});
+        add(700, () -> cmd("gamemode creative @s"));
         add(5, () -> server(p -> {
             Map<String, Integer> n = new TreeMap<>();
             for (Entity e : p.serverLevel().getAllEntities()) if (e.getType().getCategory() == MobCategory.MONSTER) n.merge(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString(), 1, Integer::sum);
+            int near = p.serverLevel().getEntitiesOfClass(StrayDemon.class, p.getBoundingBox().inflate(40)).size();
+            log("SMOKE demons within 40 blocks: " + near);
             check(n.getOrDefault("slayercraft:stray_demon", 0) > 0 && n.size() == 1, "natural night spawns: " + n);
             Entity d = p.serverLevel().getEntities(Reg.DEMON.get(), x -> true).stream().findFirst().map(x -> (Entity) x).orElse(null);
             if (d != null) log("SMOKE nearest natural demon at " + d.blockPosition());

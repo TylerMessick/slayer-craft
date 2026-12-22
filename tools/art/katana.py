@@ -121,7 +121,7 @@ hot = Image.new('RGBA', (16, 16))
 for y in range(16):
     for x in range(16):
         k = 0.5 + 0.5 * math.sin(x * .8 + y * .5) + random.random() * .35
-        hot.putpixel((x, y), clamp((255, 120 + 95 * k, 24 + 70 * k)))
+        hot.putpixel((x, y), clamp((255, 176 + 66 * k, 84 + 130 * k)))
 hot.save(os.path.join(A, 'textures/item/hot_steel.png'))
 with open(os.path.join(A, 'models/item/katana.mtl'), 'w') as f:
     for name, tex, tint in (('steel', 'katana', None), ('wrap', 'katana_wrap', 0), ('hot', 'hot_steel', None)):
@@ -201,7 +201,7 @@ disp = {'thirdperson_righthand': {'rotation': [0, 0, 0], 'translation': [0, 0, 0
         'thirdperson_lefthand': {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': one},
         'firstperson_righthand': {'rotation': [8, 8, 12], 'translation': [1.2, 1.6, .4], 'scale': [.8] * 3},
         'firstperson_lefthand': {'rotation': [8, -8, -12], 'translation': [1.2, 1.6, .4], 'scale': [.8] * 3},
-        'gui': {'rotation': [-12, 64, -44], 'translation': [-3, -3, 0], 'scale': [.74] * 3},
+        'gui': {'rotation': [0, 72, -45], 'translation': [-4.2, -4.2, 0], 'scale': [2.0, .80, 2.3]},
         'fixed': {'rotation': [0, 90, -45], 'translation': [-3.3, -3.3, 0], 'scale': [.78] * 3},
         'ground': {'rotation': [0, 0, 78], 'translation': [3, 1, 0], 'scale': [.7] * 3}}
 for n in ('nichirin_katana', 'nichirin_saya', 'hot_blade'):

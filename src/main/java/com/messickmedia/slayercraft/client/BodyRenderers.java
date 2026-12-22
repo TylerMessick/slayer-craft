@@ -141,7 +141,7 @@ final class BodyRenderers {
             float a = fade(e, pt);
             var vc = b.getBuffer(a < 1 ? RenderType.entityTranslucent(Parts.GRAIN) : RenderType.entityCutoutNoCull(Parts.GRAIN));
             boolean headless = e instanceof StrayDemon d && d.severed();
-            int overlay = OverlayTexture.pack(OverlayTexture.u(0), OverlayTexture.v(e.hurtTime > 0 && e.isAlive()));
+            int overlay = OverlayTexture.pack(OverlayTexture.u(0), OverlayTexture.v(e.hurtTime > 6 && e.isAlive()));
             for (var part : Parts.body(name).entrySet()) {
                 if (headless && part.getKey().equals("Head")) continue;
                 Joint j = patch.getArmature().searchJointByName(part.getKey());
@@ -160,6 +160,10 @@ final class BodyRenderers {
             addPatchedLayerAlways(Glow.class, new EfGlow<>("demon"));
             addPatchedLayerAlways(VanillaParts.class, new EfParts<>("demon"));
         }
+
+        /** A short flash when cut; none on a body that is already ash. */
+        @Override
+        protected int getOverlayCoord(StrayDemon e, DemonPatch p, float pt) { return OverlayTexture.pack(0, OverlayTexture.v(e.hurtTime > 6 && e.isAlive())); }
 
         @Override
         public void setJointTransforms(DemonPatch p, Armature arm, Pose pose, float pt) {

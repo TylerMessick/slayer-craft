@@ -129,8 +129,7 @@ public class ForgeBlockEntity extends BlockEntity {
         sound(lastGrade == 2 ? Reg.FORGE_PERFECT.get() : Reg.FORGE_STRIKE.get(), 1f, lastGrade == 0 ? 0.75f : 0.95f + blows * 0.03f);
         ServerLevel l = (ServerLevel) level;
         double x = worldPosition.getX() + 0.5, y = worldPosition.getY() + 1.0, z = worldPosition.getZ() + 0.5;
-        l.sendParticles(ParticleTypes.LAVA, x, y, z, 1 + lastGrade * 2, 0.12, 0.02, 0.12, 0);
-        l.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y, z, 5 + lastGrade * 9, 0.15, 0.03, 0.15, 0.25);
+        com.messickmedia.slayercraft.core.Net.forgeFx(l, new net.minecraft.world.phys.Vec3(x, y, z), lastGrade);
         if (blows >= BLOWS) {
             sound(Reg.FORGE_QUENCH.get(), 1f, 1f);
             go(Step.QUENCH);
@@ -147,7 +146,7 @@ public class ForgeBlockEntity extends BlockEntity {
             case HEAT -> { if (age >= HEAT_TICKS) f.go(Step.HAMMER); }
             case HAMMER -> { if (age >= COOLS_AFTER) f.go(Step.HEAT); }              // went cold: heated again, nothing lost
             case QUENCH -> {
-                if (age % 2 == 0) sl.sendParticles(ParticleTypes.CLOUD, pos.getX() + .5, pos.getY() + 1.05, pos.getZ() + .5, 2, .25, .04, .25, .015);
+                if (age % 2 == 0) sl.sendParticles(ParticleTypes.WHITE_SMOKE, pos.getX() + .5, pos.getY() + 1.0, pos.getZ() + .5, 1, .3, .02, .08, .012);
                 if (age >= QUENCH_TICKS) f.go(Step.WRAP);
             }
             default -> { }

@@ -42,6 +42,7 @@ public final class Path {
                 title(p, "title.slayercraft.slayer", "title.slayercraft.slayer.sub", 0x9CD2F7);
                 p.level().playSound(null, p.blockPosition(), Reg.LEARN.get(), SoundSource.PLAYERS, 0.8f, 0.8f);
                 Ef.grantSkills(p);
+                p.sendSystemMessage(Component.translatable("message.slayercraft.slayer").withStyle(ChatFormatting.AQUA));
                 Teachers.pointToVillage(p);
             });
         }
@@ -59,12 +60,11 @@ public final class Path {
         if (d.forms >= WaterForm.values().length) d.stage = Stage.MASTER;
         d.dirty = true;
         if (d.forms == 1) dyeKatanas(p);
-        Component name = f.ordinalName().append(": ").append(f.title());
         Timeline.in(f.length + 6, () -> {
             if (p.hasDisconnected()) return;
             p.connection.send(new ClientboundSetTitlesAnimationPacket(8, 50, 16));
-            p.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("title.slayercraft.learned")));
-            p.connection.send(new ClientboundSetTitleTextPacket(name.copy().withColor(0x8CC8F5)));
+            p.connection.send(new ClientboundSetSubtitleTextPacket(f.title()));
+            p.connection.send(new ClientboundSetTitleTextPacket(f.ordinalName().withColor(0x8CC8F5)));
             p.level().playSound(null, p.blockPosition(), Reg.LEARN.get(), SoundSource.PLAYERS, 1f, 1f);
             Net.learnFx(p);
         });

@@ -63,7 +63,7 @@ public class StrayDemon extends Monster {
     public static boolean canSpawn(EntityType<StrayDemon> type, ServerLevelAccessor level, MobSpawnType why, BlockPos pos, RandomSource rnd) {
         if (!Monster.checkMonsterSpawnRules(type, level, why, pos, rnd)) return false;
         if (why != MobSpawnType.NATURAL && why != MobSpawnType.CHUNK_GENERATION) return true;
-        return level.getEntitiesOfClass(StrayDemon.class, new net.minecraft.world.phys.AABB(pos).inflate(40, 24, 40)).size() < 4;
+        return level.getEntitiesOfClass(StrayDemon.class, new net.minecraft.world.phys.AABB(pos).inflate(56, 24, 56)).size() < 3;
     }
 
     @Override

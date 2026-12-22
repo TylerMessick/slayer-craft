@@ -57,6 +57,10 @@ public class WaterTeacher extends PathfinderMob {
         goalSelector.addGoal(6, new RandomLookAroundGoal(this));
     }
 
+    /** Never picked as a target by lock-on. */
+    @Override
+    public boolean canBeSeenAsEnemy() { return false; }
+
     public boolean performing() { return performing > 0; }
 
     @Override
