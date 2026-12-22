@@ -2,6 +2,7 @@ package com.messickmedia.slayercraft.client;
 
 import com.messickmedia.slayercraft.anim.SlayerClips;
 import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.entity.StrayDemon;
 import com.messickmedia.slayercraft.item.NichirinKatana;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
@@ -11,6 +12,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -133,6 +135,7 @@ public final class FirstPerson {
         }
         cutWas = was;
         drawn++;
+        if (mode == Mode.CUT) keepReach(p);
     }
 
     /** The clip for the attack Epic Fight is playing ("fp_cut_left#animation#phase"), or null. Also moves cutNow. */
@@ -148,6 +151,16 @@ public final class FirstPerson {
         cutNow = t < p.preDelay ? span(t, p.start, p.preDelay, p == a.phases[0] ? 0 : 3, 6) : t < p.contact ? span(t, p.preDelay, p.contact, 6, 9) : t < rest ? span(t, p.contact, rest, 9, 13) : span(t, rest, end, 13, 16);
         String key = a.getRegistryName() + "#" + a.getPhaseOrderByTime(t);
         return CUTS.computeIfAbsent(key, k -> way(patch, a, p)) + "#" + key;
+    }
+
+    /** Epic Fight steps forward with every cut, far enough to end up inside a demon. A cut stops at sword's length instead. */
+    private static void keepReach(LocalPlayer p) {
+        for (StrayDemon d : p.level().getEntitiesOfClass(StrayDemon.class, p.getBoundingBox().inflate(1.2, 0.5, 1.2))) {
+            Vec3 away = p.position().subtract(d.position()).multiply(1, 0, 1);
+            double dist = away.length(), want = 1.55 * d.getScale();
+            if (!d.isAlive() || dist >= want || dist < 1.0e-3) continue;
+            p.move(MoverType.SELF, away.scale(Math.min(0.5, want - dist) / dist));
+        }
     }
 
     private static float span(float t, float a, float b, float x, float y) { return b <= a ? y : Mth.lerp(Mth.clamp((t - a) / (b - a), 0, 1), x, y); }

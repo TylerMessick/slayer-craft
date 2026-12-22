@@ -397,6 +397,7 @@ public final class SmokeDriver {
             add(2, () -> { shot("81_fp_combo_" + (n + 1) + "a"); log("SMOKE view " + com.messickmedia.slayercraft.client.FirstPerson.now()); });
             add(1, () -> { MC.options.keyAttack.setDown(false); shot("81_fp_combo_" + (n + 1) + "b"); });
         }
+        later("a combo stops at sword's length", () -> { StrayDemon d = demon(); if (d == null) return false; double r = d.position().subtract(MC.player.position()).horizontalDistance(); log("SMOKE distance after combo " + r); return r > 1.2 && Math.abs(net.minecraft.util.Mth.wrapDegrees(Math.toDegrees(Math.atan2(-(d.getX() - MC.player.getX()), d.getZ() - MC.player.getZ())) - MC.player.getYRot())) < 80; });
         int[][] at = {{6, 9, 12}, {8, 12, 17}, {8, 16, 25}, {9, 15, 21}, {8, 15, 22}};
         for (WaterForm f : WaterForm.values()) {
             add(24, () -> { clearDemons(); cmd("tp @s 60.5 -60 0.5 40 5", "slayer breath"); });

@@ -338,19 +338,21 @@ clip('howler_walk', 24, [stagger(0, .27, -.27, 0, 0, 1, -.02), stagger(6, .02, -
 
 # =================================================================== FIRST PERSON
 # Seen from the player's own eye: 0.556 above the chest joint, looking along +Y. Only arms and blade are drawn, hips always face forward.
+# At rest the blade stands to the right of the crosshair with its flat turned to the eye, so it is seen and the enemy is too.
+EDGE = (-0.62, 0.42, -0.62)
 def fp(t, e='inout', **o):
-    g = dict(root=R(off=(0, 0, 0), yaw=0, lean=0, side=0), torso=Z0, chest=Z0, head=Z0, arm_r=A((0.17, 0.44, 0.16), pole=(0.9, -0.2, -0.8), blade=(-0.20, 0.72, 0.66), edge=(0.05, 0.66, -0.72)), arm_l=A('hilt', pole=(-0.9, -0.2, -0.8)))
+    g = dict(root=R(off=(0, 0, 0), yaw=0, lean=0, side=0), torso=Z0, chest=Z0, head=Z0, arm_r=A((0.27, 0.45, 0.15), pole=(0.9, -0.2, -0.8), blade=(-0.09, 0.64, 0.76), edge=EDGE), arm_l=A((-0.02, 0.36, 0.0), pole=(-0.9, -0.2, -0.8)))
     g.update(o); return K(t, e, **g)
 AR = lambda hand, blade, edge=None, pole=(0.9, -0.2, -0.8): A(hand, pole=pole, blade=blade, edge=edge)
-clip('fp_idle', 60, [fp(0), fp(30, arm_r=AR((0.172, 0.44, 0.148), (-0.195, 0.735, 0.645), (0.05, 0.66, -0.72))), fp(60)], loop=True)
-clip('fp_walk', 20, [fp(0, arm_r=AR((0.19, 0.44, 0.145), (-0.20, 0.74, 0.64), (0.05, 0.66, -0.72))), fp(5, arm_r=AR((0.17, 0.44, 0.17), (-0.21, 0.72, 0.66), (0.05, 0.66, -0.72))), fp(10, arm_r=AR((0.15, 0.44, 0.145), (-0.22, 0.74, 0.64), (0.05, 0.66, -0.72))),
-                     fp(15, arm_r=AR((0.17, 0.44, 0.17), (-0.21, 0.72, 0.66), (0.05, 0.66, -0.72))), fp(20, arm_r=AR((0.19, 0.44, 0.145), (-0.20, 0.74, 0.64), (0.05, 0.66, -0.72)))], loop=True)
-def fr(t, x, z): return fp(t, arm_r=AR((0.27 + x, 0.36, 0.10 + z), (-0.62, 0.62, 0.48), (0.1, 0.60, -0.78)), arm_l=A((-0.36, 0.30 - x * 4, 0.02 - z), pole=(-0.8, -0.8, -0.4)))
+clip('fp_idle', 60, [fp(0), fp(30, arm_r=AR((0.272, 0.45, 0.138), (-0.085, 0.655, 0.75), EDGE)), fp(60)], loop=True)
+def fw(t, x, z): return fp(t, arm_r=AR((0.27 + x, 0.45, 0.15 + z), (-0.09 - x * .5, 0.64 - z, 0.76), EDGE))
+clip('fp_walk', 20, [fw(0, .018, -.012), fw(5, 0, .012), fw(10, -.018, -.012), fw(15, 0, .012), fw(20, .018, -.012)], loop=True)
+def fr(t, x, z): return fp(t, arm_r=AR((0.33 + x, 0.40, 0.11 + z), (-0.34, 0.66, 0.67), EDGE), arm_l=A((-0.36, 0.30 - x * 4, 0.02 - z), pole=(-0.8, -0.8, -0.4)))
 clip('fp_run', 12, [fr(0, .025, -.01), fr(3, 0, .03), fr(6, -.025, -.01), fr(9, 0, .03), fr(12, .025, -.01)], loop=True)
 clip('fp_guard', 40, [fp(0, arm_r=AR((0.27, 0.42, 0.33), (-0.94, 0.12, 0.30), (0.1, 0.9, 0.2))), fp(20, arm_r=AR((0.27, 0.42, 0.322), (-0.94, 0.12, 0.30), (0.1, 0.9, 0.2))), fp(40, arm_r=AR((0.27, 0.42, 0.33), (-0.94, 0.12, 0.30), (0.1, 0.9, 0.2)))], loop=True)
 clip('fp_draw', 10, [fp(0, arm_r=AR((0.10, 0.20, -0.20), (-0.80, -0.50, -0.20), (-0.3, 0.8, -0.5)), arm_l=A((-0.24, 0.16, -0.16), pole=PL)), fp(5, 'in', arm_r=AR((0.36, 0.42, 0.24), (0.62, 0.70, 0.35), cw((0.6, 0.7))), arm_l=A((-0.30, 0.20, -0.06), pole=PL)), fp(10, 'out3')])
 # a plain cut, for when Epic Fight's battle mode is off
-clip('fp_swing', 8, [fp(0), fp(2, 'out', arm_r=AR((0.34, 0.40, 0.30), (0.36, 0.0, 0.93), (0.1, 0.95, 0.1)), arm_l=A((-0.42, 0.04, -0.28), pole=PL)), fp(4.5, 'in', arm_r=AR((-0.10, 0.52, 0.15), (-0.62, 0.74, 0.26), (-0.5, -0.3, -0.8))), fp(8, 'inout', arm_l=A('hilt', pole=(-0.9, -0.2, -0.8)))])
+clip('fp_swing', 8, [fp(0), fp(2, 'out', arm_r=AR((0.34, 0.40, 0.30), (0.36, 0.0, 0.93), (0.1, 0.95, 0.1)), arm_l=A((-0.42, 0.04, -0.28), pole=PL)), fp(4.5, 'in', arm_r=AR((-0.10, 0.52, 0.15), (-0.62, 0.74, 0.26), (-0.5, -0.3, -0.8))), fp(8, 'inout')])
 # free left hand, for a torch or shield
 clip('fp_free', 2, [fp(0, arm_l=A((-0.31, 0.46, 0.20), pole=(-0.8, -0.4, -0.8), blade=(0.12, 0.25, 0.96))), fp(2)], loop=True)
 # In the cuts the hands stay low and the blade leans up into view; the free arm keeps out of the picture.
