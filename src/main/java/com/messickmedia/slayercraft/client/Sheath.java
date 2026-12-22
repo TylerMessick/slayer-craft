@@ -32,6 +32,8 @@ final class Sheath {
     private static final class Grip {
         float k;
         double at = -1;
+        boolean want;
+        int tick = Integer.MIN_VALUE;
     }
 
     private static final Map<Integer, Grip> GRIPS = new HashMap<>();
@@ -76,17 +78,19 @@ final class Sheath {
 
     static float grip(LivingEntityPatch<?> patch, float pt) {
         var e = patch.getOriginal();
-        boolean want = inHand(patch);
         Grip g = GRIPS.get(e.getId());
         if (g == null) {
-            if (!want) return 0;
             if (GRIPS.size() > 64) GRIPS.clear();
             GRIPS.put(e.getId(), g = new Grip());
         }
+        if (g.tick != e.tickCount) {
+            g.tick = e.tickCount;
+            g.want = inHand(patch);
+        }
+        boolean want = g.want;
         double now = e.tickCount + pt, d = g.at < 0 ? 0 : Mth.clamp(now - g.at, 0, 5);
         g.at = now;
         g.k = Mth.clamp(g.k + (float) (want ? d / 3 : -d / 6), 0, 1);
-        if (g.k <= 0 && !want) GRIPS.remove(e.getId());
         return g.k * g.k * (3 - 2 * g.k);
     }
 
@@ -119,13 +123,14 @@ final class Sheath {
         return new Matrix4f().translationRotate(p, q);
     }
 
+    private static final boolean TEST = Boolean.getBoolean("slayercraft.smoke");
     private static final float[] MISS = {9, 180};
 
     /** For the test scene: how far the blade is from being home in the scabbard, in blocks and degrees, as last drawn for the player. */
     public static float[] miss() { return MISS; }
 
     static void drawn(LivingEntityPatch<?> patch, ItemStack katana, OpenMatrix4f[] poses, Matrix4f saya) {
-        if (patch.getOriginal() != Minecraft.getInstance().player || !com.messickmedia.slayercraft.client.smoke.SmokeDriver.ON) return;
+        if (patch.getOriginal() != Minecraft.getInstance().player || !TEST) return;
         Matrix4f blade = OpenMatrix4f.exportToMojangMatrix(RenderEngine.getInstance().getItemRenderer(katana).getCorrectionMatrix(patch, InteractionHand.MAIN_HAND, poses));
         MISS[0] = saya.getTranslation(new Vector3f()).distance(blade.getTranslation(new Vector3f()));
         MISS[1] = (float) Math.toDegrees(saya.transformDirection(new Vector3f(0, 1, 0)).normalize().angle(blade.transformDirection(new Vector3f(0, 1, 0)).normalize()));

@@ -79,6 +79,11 @@ public final class Trails {
 
     public static void clear() { LIVE.clear(); }
 
+    static boolean any(Style s) {
+        for (Trail t : LIVE) if (t.form.style == s) return true;
+        return false;
+    }
+
     /** After entities have moved: record where the blade was during the tick that just ended. */
     public static void tick() {
         if (Minecraft.getInstance().level == null) {

@@ -34,16 +34,39 @@ jobs:
             timeout 2700 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runSmokeClient -Pscene=$SCENE --no-daemon > client-gradle-$SCENE.log 2>&1 || true
             mv run-smoke run-smoke-$SCENE
           done
+      - name: Two players on a dedicated server
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          MESA_GL_VERSION_OVERRIDE: "4.5"
+        run: |
+          mkdir -p run-server run-smoke-host run-smoke-guest
+          echo eula=true > run-server/eula.txt
+          printf "online-mode=false\nlevel-type=minecraft\\\\:flat\nspawn-protection=0\nview-distance=6\nsimulation-distance=6\ngamemode=survival\nmax-tick-time=-1\nsync-chunk-writes=false\nallow-flight=true\n" > run-server/server.properties
+          python3 - <<'PY'
+          import hashlib, json, uuid
+          def off(n): h = bytearray(hashlib.md5(('OfflinePlayer:' + n).encode()).digest()); h[6] = h[6] & 15 | 48; h[8] = h[8] & 63 | 128; return str(uuid.UUID(bytes=bytes(h)))
+          json.dump([{'uuid': off(n), 'name': n, 'level': 4, 'bypassesPlayerLimit': False} for n in ('Slayer', 'Guest')], open('run-server/ops.json', 'w'))
+          PY
+          for S in host guest; do printf "onboardAccessibility:false\npauseOnLostFocus:false\nnarrator:0\nsoundCategory_master:0.0\nguiScale:3\nrenderDistance:4\nmaxFps:20\ntutorialStep:none\njoinedFirstServer:true\nskipMultiplayerWarning:true\n" > run-smoke-$S/options.txt; done
+          timeout 1500 ./gradlew runSmokeServer --no-daemon < <(sleep 1500) > server.log 2>&1 &
+          for i in $(seq 1 60); do grep -q 'Done (' server.log 2>/dev/null && break; sleep 5; done
+          timeout 1200 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runSmokeGuest --no-daemon > client-gradle-guest.log 2>&1 &
+          sleep 45
+          timeout 1200 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runSmokeHost --no-daemon > client-gradle-host.log 2>&1 || true
+          sleep 15; mkdir -p run-smoke-host/logs; if [ -d run-server/crash-reports ]; then echo "SMOKE FAIL the server crashed" >> run-smoke-host/smoke.log; fi
+          grep -h "at com.messickmedia\|/ERROR.*slayercraft" run-server/logs/latest.log | sed 's/^/SMOKE FAIL server: /' | head -20 >> run-smoke-host/smoke.log || true
+          pkill -f run-server || true
       - name: Check the scenes
         id: check
         run: |
-          R=0; for S in villages path; do echo "== $S"; python3 tools/check_smoke.py run-smoke-$S || R=1; done; exit $R
+          R=0; for S in villages path host guest; do echo "== $S"; python3 tools/check_smoke.py run-smoke-$S || R=1; done; exit $R
       - name: Publish jar, logs and pictures to the ci branch
         if: always()
         run: |
           O=/tmp/out; mkdir -p $O
           cp build/libs/*.jar build.log client-gradle-*.log $O/ 2>/dev/null || true
-          for S in villages path; do
+          cp server.log $O/ 2>/dev/null || true
+          for S in villages path host guest; do
             mkdir -p $O/$S/shots; cp run-smoke-$S/smoke.log run-smoke-$S/smoke-check.txt $O/$S/ 2>/dev/null || true
             cp run-smoke-$S/logs/latest.log $O/$S/client.log 2>/dev/null || true; cp -r run-smoke-$S/crash-reports $O/$S/ 2>/dev/null || true
             for f in run-smoke-$S/screenshots/*.png; do [ -f "$f" ] && convert "$f" -quality 88 "$O/$S/shots/$(basename "${f%.png}").jpg"; done

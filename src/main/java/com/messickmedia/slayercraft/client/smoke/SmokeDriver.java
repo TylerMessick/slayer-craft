@@ -82,12 +82,17 @@ public final class SmokeDriver {
             else if (MC.screen instanceof TitleScreen && ++title > 20) {
                 started = true;
                 log("SMOKE begin");
+                if (CoopScene.HOST || CoopScene.GUEST) { CoopScene.connect(); return; }
                 MC.createWorldOpenFlows().createFreshLevel("smoke", new LevelSettings("smoke", GameType.SURVIVAL, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT),
                         new WorldOptions(77L, true, false), r -> r.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow("villages".equals(System.getProperty("slayercraft.scene")) ? WorldPresets.NORMAL : WorldPresets.FLAT).value().createWorldDimensions(), new TitleScreen());
             }
             return;
         }
+        if (CoopScene.GUEST && built && MC.level == null) { log("SMOKE OK"); MC.stop(); return; }
+        if (CoopScene.HOST && !built && MC.screen instanceof net.minecraft.client.gui.screens.DisconnectedScreen && ++title % 100 == 0) CoopScene.connect();      // the server is still starting
+        if (CoopScene.GUEST && !built && MC.screen instanceof net.minecraft.client.gui.screens.DisconnectedScreen && ++title % 100 == 0) CoopScene.connect();
         if (MC.level == null || MC.player == null) return;
+        if (CoopScene.GUEST && built) CoopScene.guestTick();
         if (MC.screen != null && !MC.screen.getClass().getName().contains("slayercraft")) {
             if (built) MC.setScreen(null);
             return;
@@ -96,7 +101,8 @@ public final class SmokeDriver {
             built = true;
             log("SMOKE in world");
             if ("villages".equals(System.getProperty("slayercraft.scene"))) VillageTour.scene();
-            else scene();
+            else if (CoopScene.HOST) CoopScene.host();
+            else if (!CoopScene.GUEST) scene();
         }
         maxCubes = Math.max(maxCubes, WaterFx.cubesAlive());
         if (wait > 0) { wait--; return; }
@@ -110,6 +116,12 @@ public final class SmokeDriver {
         }
         wait = s.delay;
     }
+
+    @SubscribeEvent
+    static void heard(net.neoforged.neoforge.client.event.ClientChatReceivedEvent e) { if (ON && CoopScene.GUEST) CoopScene.told(e.getMessage().getString()); }
+
+    /** What effects cost since last asked. */
+    static void cost(String what) { add(0, () -> { double[] c = WaterFx.cost(); log("SMOKE cost " + what + ": " + String.format(java.util.Locale.ROOT, "%.3f ms average, %.2f ms worst, over %.0f frames", c[0], c[1], c[2])); }); }
 
     // ---------------------------------------------------------------- helpers
     static void add(int wait, Runnable r) { STEPS.add(new Step(wait, r)); }
@@ -655,7 +667,9 @@ public final class SmokeDriver {
         add(3, () -> shot("a1_flame_strip"));
         add(10, () -> Input.forceStance = false);
         for (Style s : new Style[]{Style.WATER, Style.MIST, Style.FLAME}) { add(6, () -> Input.send(Net.STYLE, 0)); later("one key goes round to " + s.id(), () -> ClientState.data.style == s); }
+        cost("before");
         formsByTeacher(Style.FLAME, FLAME_AT);
+        cost("flame forms");
         for (Form f : Style.FLAME.forms()) for (int view = 0; view < 2; view++) {
             boolean eye = view == 1;
             int[] t = FLAME_AT[f.index];
@@ -692,6 +706,32 @@ public final class SmokeDriver {
         add(2, () -> server(p -> { StrayDemon d = live(); check(d.posture() >= v[0] - .1f && d.getHealth() < v[1], "a burning demon neither steadies nor heals: stance " + v[0] + " to " + d.posture() + ", health " + v[1] + " to " + d.getHealth()); }));
         add(110, () -> {});
         add(2, () -> server(p -> check(!live().alight() && live().posture() < v[0], "the fire goes out, and it steadies again")));
+        // two slayers never block each other's cuts
+        add(20, () -> { clearDemons(); });
+        add(20, () -> cmd("summon slayercraft:stray_demon 60.5 -60 43.5 {Rotation:[180f,0f],NoAI:1b,Kind:\"brute\"}"));
+        add(2, () -> server(p -> {
+            StrayDemon d = live();
+            var friend = net.neoforged.neoforge.common.util.FakePlayerFactory.get(p.serverLevel(), new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "Friend"));
+            float a = d.getHealth();
+            Duel.formHit(p, d, Form.UNKNOWING_FIRE, 5, 1, 10);
+            float b = d.getHealth();
+            Duel.formHit(p, d, Form.UNKNOWING_FIRE, 5, 1, 10);
+            float c = d.getHealth();
+            Duel.formHit(friend, d, Form.UNKNOWING_FIRE, 5, 1, 10);
+            check(b < a && c == b && d.getHealth() < c, "one cut each, however close together: " + a + ", " + b + ", " + c + ", " + d.getHealth());
+        }));
+        // as bad as it gets: ten burning demons in a field of mist, and the Ninth Form through the middle
+        add(20, () -> { clearDemons(); camera(CameraType.THIRD_PERSON_BACK); cmd("time set 13200", "effect give @s minecraft:night_vision infinite 0 true", "tp @s 60.5 -60 40.5 0 14", "slayer breath"); look(0, 14); });
+        for (int i = 0; i < 10; i++) { int k = i; add(0, () -> cmd("summon slayercraft:stray_demon " + (56.5 + k % 5 * 2) + " -60 " + (46.5 + k / 5 * 3) + " {Rotation:[180f,0f],NoAI:1b}")); }
+        add(20, () -> server(p -> { for (int i = 0; i < 24; i++) MistField.spread(p, p.position().add(i % 6 * 4 - 10, 0, i / 6 * 4), 3.4f, 260); p.serverLevel().getEntitiesOfClass(StrayDemon.class, p.getBoundingBox().inflate(30)).forEach(d -> d.ignite(p, 200)); }));
+        cost("before");
+        add(30, () -> Input.cast(Form.RENGOKU));
+        add(30, () -> shot("a7_worst_case"));
+        cost("worst case");
+        add(200, () -> clearDemons());
+        cost("clearing");
+        add(60, () -> {});
+        add(0, () -> { double[] c = WaterFx.cost(); check(c[2] < 200, "nothing is drawn once nothing is left: " + (int) c[2] + " frames"); });
         // asking after the others
         add(20, () -> { clearDemons(); camera(CameraType.FIRST_PERSON); cmd("tp @s 80.5 -60 0.5 0 5"); look(0, 5); server(p -> { Reg.data(p).forms(Style.WATER, 0); Reg.data(p).forms(Style.MIST, 0); }); });
         add(20, () -> cmd("summon slayercraft:water_teacher 80.5 -60 3.2 {Style:\"flame\",Rotation:[180f,0f],NoAI:1b}"));

@@ -1,14 +1,11 @@
 package com.messickmedia.slayercraft.client.fx;
 
 import com.messickmedia.slayercraft.SlayerCraft;
-import com.messickmedia.slayercraft.client.ClientState;
 import com.messickmedia.slayercraft.entity.DemonKind;
 import com.messickmedia.slayercraft.entity.StrayDemon;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -29,13 +26,12 @@ final class Aura {
         };
     }
 
-    static void render(VertexConsumer vc, ClientLevel l, Vec3 cam, float pt) {
-        if (!ClientState.data.slayer()) return;
-        for (Entity e : l.entitiesForRendering()) {
-            if (!(e instanceof StrayDemon d) || d.severed() || d.deathTime > 0 || d.isInvisible()) continue;
+    static void render(VertexConsumer vc, Vec3 cam, float pt) {
+        for (StrayDemon d : WaterFx.DEMONS) {
+            if (d.isRemoved() || d.severed() || d.deathTime > 0 || d.isInvisible()) continue;
             Vec3 at = d.getPosition(pt).subtract(cam);
             double far = at.length();
-            if (far > FAR) continue;
+            if (far > FAR || !WaterFx.seen(d.getX(), d.getY(), d.getZ(), 1.6, 4)) continue;
             draw(vc, d, at, (float) far, pt);
         }
     }

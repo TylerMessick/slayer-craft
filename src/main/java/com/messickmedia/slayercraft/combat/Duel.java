@@ -20,14 +20,15 @@ public final class Duel {
     /** The follow-up window shrinks as a chain goes on. LAG is grace for the round trip. */
     private static final int[] WINDOW = {0, 8, 6, 5, 4, 4};
     private static final int LAG = 3, MAX_CHAIN = 5;
-    private static final Map<LivingEntity, long[]> LAST_CUT = new WeakHashMap<>();
+    /** For each enemy, when each swordsman last cut it. Kept apart, so two slayers never block each other's cuts. */
+    private static final Map<LivingEntity, it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap> LAST_CUT = new WeakHashMap<>();
 
     /** One beat of a breathing form lands. */
     public static void formHit(ServerPlayer p, LivingEntity t, Form f, float dmg, float posture, int once) {
         long now = p.level().getGameTime();
-        long[] last = LAST_CUT.computeIfAbsent(t, k -> new long[]{-100});
-        if (now - last[0] < once) return;
-        last[0] = now;
+        var last = LAST_CUT.computeIfAbsent(t, k -> new it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap());
+        if (last.containsKey(p.getId()) && now - last.get(p.getId()) < once) return;
+        last.put(p.getId(), now);
         SlayerData d = Reg.data(p);
         d.lastCombat = now;
         Net.hitFx(p, t, f);

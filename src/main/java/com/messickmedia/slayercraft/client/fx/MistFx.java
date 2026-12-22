@@ -82,6 +82,7 @@ public final class MistFx {
         int i = next * F;
         C[i] = x; C[i + 1] = y; C[i + 2] = z; C[i + 3] = vx; C[i + 4] = vy; C[i + 5] = vz; C[i + 6] = size; C[i + 7] = C[i + 8] = life; C[i + 9] = R.nextInt(4);
         next = (next + 1) % MAX;
+        loose = Math.max(1, loose);
     }
 
     static void drop(double x, double y, double z, double vx, double vy, double vz) {
@@ -204,17 +205,24 @@ public final class MistFx {
     static void clear() {
         BANKS.clear();
         CRESCENTS.clear();
+        loose = 0;
         java.util.Arrays.fill(C, 0);
         Ghosts.clear();
     }
 
+    private static int loose;
+
+    static boolean any() { return loose > 0 || !BANKS.isEmpty() || !CRESCENTS.isEmpty() || Ghosts.any(); }
+
     static void tick() {
         double now = WaterFx.time;
+        loose = 0;
         BANKS.removeIf(b -> now > b.start + b.life);
         CRESCENTS.removeIf(c -> now > c.start + c.life);
         for (int i = 0; i < C.length; i += F) {
             if (C[i + 7] <= 0) continue;
             C[i + 7]--;
+            loose++;
             C[i] += C[i + 3]; C[i + 1] += C[i + 4]; C[i + 2] += C[i + 5];
             C[i + 3] *= .88; C[i + 4] *= .94; C[i + 5] *= .88;
         }
@@ -229,7 +237,7 @@ public final class MistFx {
         double now = WaterFx.time - 1 + pt;
         for (Bank b : BANKS) {
             double dx = b.x - cam.x, dy = b.y - cam.y, dz = b.z - cam.z;
-            if (dx * dx + dz * dz > 60 * 60) continue;
+            if (dx * dx + dz * dz > 60 * 60 || !WaterFx.seen(b.x, b.y, b.z, b.r + 1.5, 3)) continue;
             float age = (float) (now - b.start), k = Mth.clamp(age / 14f, 0, 1) * Mth.clamp((b.life - age) / 45f, 0, 1);
             if (k <= 0) continue;
             float open = .55f + .45f * Mth.sin(Mth.clamp(age / 22f, 0, 1) * Mth.HALF_PI);

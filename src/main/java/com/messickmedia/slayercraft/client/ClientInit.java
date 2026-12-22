@@ -92,7 +92,9 @@ public final class ClientInit implements Net.Client {
     public void fx(Net.Fx fx) { FxHandler.handle(fx, living(fx.entity())); }
 
     @Override
-    public void worn(Net.Worn w) { ClientState.WORN.put(w.entity(), w); }
+    public void worn(Net.Worn w) { if (ClientState.WORN.size() > 256 && Minecraft.getInstance().level != null) ClientState.WORN.keySet().removeIf((int id) -> Minecraft.getInstance().level.getEntity(id) == null);
+        ClientState.WORN.put(w.entity(), w);
+    }
 
     @Override
     public void window(int ticks, int chain) { ClientState.clash(ticks, chain); }

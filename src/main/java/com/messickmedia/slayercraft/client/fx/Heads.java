@@ -40,6 +40,8 @@ final class Heads {
 
     static void clear() { HEADS.clear(); }
 
+    static boolean any() { return !HEADS.isEmpty(); }
+
     static void tick() {
         for (int i = HEADS.size() - 1; i >= 0; i--) {
             Head h = HEADS.get(i);

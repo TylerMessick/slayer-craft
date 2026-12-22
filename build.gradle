@@ -37,6 +37,23 @@ neoForge {
             programArguments.addAll '--width', '1280', '--height', '720', '--username', 'Slayer'
             gameDirectory = project.file('run-smoke')
         }
+        // CI: a dedicated server and two clients on it
+        smokeServer {
+            server()
+            programArgument '--nogui'
+            jvmArgument '-Xmx1400m'
+            gameDirectory = project.file('run-server')
+        }
+        ['host': 'Slayer', 'guest': 'Guest'].each { scene, who ->
+            create("smoke${scene.capitalize()}") {
+                client()
+                systemProperty 'slayercraft.smoke', 'true'
+                systemProperty 'slayercraft.scene', scene
+                jvmArgument '-Xmx1700m'
+                programArguments.addAll '--width', scene == 'host' ? '1280' : '320', '--height', scene == 'host' ? '720' : '180', '--username', who
+                gameDirectory = project.file("run-smoke-${scene}")
+            }
+        }
         configureEach { logLevel = org.slf4j.event.Level.INFO }
     }
     mods { "${mod_id}" { sourceSet(sourceSets.main) } }

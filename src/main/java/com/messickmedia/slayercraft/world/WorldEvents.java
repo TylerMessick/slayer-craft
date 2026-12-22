@@ -30,7 +30,7 @@ public final class WorldEvents {
         bus.addListener(WorldEvents::join);
         bus.addListener((PlayerTickEvent.Post e) -> {
             if (e.getEntity() instanceof ServerPlayer p && p.tickCount % 20 == 7 && p.level().dimension() == Level.OVERWORLD) {
-                Teachers.visit(p);
+                Teachers.visit(p, p.tickCount % 200 == 7);
                 SlayerData d = Reg.data(p);
                 if (d.stage == Stage.SEEK) p.level().getEntitiesOfClass(com.messickmedia.slayercraft.entity.BreathTeacher.class, p.getBoundingBox().inflate(72, 24, 72)).stream()
                         .min(java.util.Comparator.comparingDouble(p::distanceToSqr)).ifPresent(t -> {
@@ -38,14 +38,14 @@ public final class WorldEvents {
                             d.goal = t.blockPosition();          // close now: the marker follows the man himself
                             d.dirty = true;
                         });
-                if (d.stage == Stage.SEEK && d.goal == null && p.tickCount % 1200 == 7) Teachers.pointToVillage(p);
+                if (d.stage == Stage.SEEK && d.goal == null && p.tickCount % 3600 == 7) Teachers.pointToVillage(p);
             }
         });
         bus.addListener(WorldEvents::commands);
     }
 
     public static boolean vanillaHostile(Entity e) {
-        return e instanceof Enemy && e instanceof Mob && "minecraft".equals(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace());
+        return e instanceof Enemy && e instanceof Mob && !(e instanceof net.minecraft.world.entity.boss.wither.WitherBoss) && "minecraft".equals(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace());
     }
 
     /**
@@ -56,6 +56,7 @@ public final class WorldEvents {
         if (!(e.getLevel() instanceof ServerLevel l) || l.dimension() != Level.OVERWORLD || !vanillaHostile(e.getEntity())) return;
         Mob m = (Mob) e.getEntity();
         if (m.hasCustomName() || m.getSpawnType() == MobSpawnType.COMMAND || m.getSpawnType() == MobSpawnType.SPAWN_EGG) return;
+        if (m instanceof net.minecraft.world.entity.raid.Raider r && r.getCurrentRaid() != null) r.getCurrentRaid().stop();
         e.setCanceled(true);
         if (e.loadedFromDisk() || l.random.nextInt(3) != 0) return;
         if (l.getEntitiesOfClass(StrayDemon.class, m.getBoundingBox().inflate(32, 16, 32)).size() >= 4) return;

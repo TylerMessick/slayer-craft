@@ -41,6 +41,7 @@ public final class FlameFx {
         int i = next * F;
         C[i] = x; C[i + 1] = y; C[i + 2] = z; C[i + 3] = vx; C[i + 4] = vy; C[i + 5] = vz; C[i + 6] = size * (.72 + R.nextDouble() * .62); C[i + 7] = C[i + 8] = life; C[i + 9] = R.nextInt(4);
         next = (next + 1) % MAX;
+        loose = Math.max(1, loose);
     }
 
     static void ember(double x, double y, double z, double vx, double vy, double vz) {
@@ -237,17 +238,25 @@ public final class FlameFx {
     static void clear() {
         java.util.Arrays.fill(C, 0);
         BURNS.clear();
+        loose = 0;
         TIGERS.clear();
         COILS.clear();
         CUTS.clear();
     }
 
+    private static int loose;
+
+    static boolean any() { return loose > 0 || !TIGERS.isEmpty() || !COILS.isEmpty() || !CUTS.isEmpty() || burnt(); }
+
+    static boolean burnt() { return !BURNS.isEmpty(); }
+
     static void tick() {
         double now = WaterFx.time;
-        Minecraft mc = Minecraft.getInstance();
+        loose = 0;
         for (int i = 0; i < C.length; i += F) {
             if (C[i + 7] <= 0) continue;
             C[i + 7]--;
+            loose++;
             C[i] += C[i + 3]; C[i + 1] += C[i + 4]; C[i + 2] += C[i + 5];
             C[i + 3] *= .86; C[i + 4] = C[i + 4] * .95 + .0022; C[i + 5] *= .86;
         }
@@ -281,7 +290,8 @@ public final class FlameFx {
             if ((int) age % 3 == 0) scorch(at.x, q.y, at.z, .8f, 30);
         }
         // demons that are alight
-        if (mc.level != null && mc.player != null) for (StrayDemon d : mc.level.getEntitiesOfClass(StrayDemon.class, mc.player.getBoundingBox().inflate(40, 20, 40), StrayDemon::alight)) {
+        for (StrayDemon d : WaterFx.DEMONS) {
+            if (!d.alight() || d.isRemoved()) continue;
             double w = d.getBbWidth() * .52, h = d.getBbHeight();
             for (int k = 0; k < 2; k++) {
                 double a = R.nextDouble() * 6.28;
@@ -304,7 +314,7 @@ public final class FlameFx {
         double now = WaterFx.time - 1 + pt;
         for (Burn b : BURNS) {
             float age = (float) (now - b.start), x = (float) (b.x - cam.x), z = (float) (b.z - cam.z);
-            if (age < 0 || x * x + z * z > 48 * 48) continue;
+            if (age < 0 || x * x + z * z > 48 * 48 || !WaterFx.seen(b.x, b.y[4], b.z, b.r, 1)) continue;
             float open = Mth.clamp(age / 4f, .3f, 1), soot = Mth.clamp((b.life - age) / 40f, 0, 1), hot = Mth.clamp(1.15f - age / b.fire, 0, 1) * (.82f + .18f * Mth.sin((float) now * .5f + b.turn * 3));
             for (int pass = 0; pass < 2; pass++) {
                 float u = pass == 0 ? .5f : 0, a = pass == 0 ? soot * .85f : hot, lift = .016f + pass * .008f;

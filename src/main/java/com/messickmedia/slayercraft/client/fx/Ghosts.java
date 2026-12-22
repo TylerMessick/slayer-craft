@@ -39,6 +39,8 @@ final class Ghosts {
 
     static void clear() { GHOSTS.clear(); }
 
+    static boolean any() { return !GHOSTS.isEmpty(); }
+
     static void render(MultiBufferSource.BufferSource buf, Vec3 cam, float pt, float bright) {
         if (GHOSTS.isEmpty()) return;
         boolean first = Minecraft.getInstance().options.getCameraType().isFirstPerson();

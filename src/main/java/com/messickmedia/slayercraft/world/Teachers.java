@@ -65,13 +65,14 @@ public final class Teachers extends SavedData {
     }
 
     /** Called once a second for players in the overworld. */
-    static void visit(ServerPlayer p) {
+    static void visit(ServerPlayer p, boolean tidy) {
         ServerLevel l = p.serverLevel();
         if (!l.isVillage(p.blockPosition())) return;
         StructureStart start = l.structureManager().getStructureWithPieceAt(p.blockPosition(), StructureTags.VILLAGE);
         if (!start.isValid()) return;
         Teachers saved = of(l);
         long key = start.getChunkPos().toLong();
+        if (!tidy && saved.villages.containsKey(key)) return;                      // settled: only looked over every ten seconds
         Style style = taught(l, start.getChunkPos());
         BoundingBox all = start.getBoundingBox();
         List<BreathTeacher> here = l.getEntitiesOfClass(BreathTeacher.class, new net.minecraft.world.phys.AABB(all.minX(), all.minY() - 8, all.minZ(), all.maxX(), all.maxY() + 24, all.maxZ()), t -> !t.hasCustomName());

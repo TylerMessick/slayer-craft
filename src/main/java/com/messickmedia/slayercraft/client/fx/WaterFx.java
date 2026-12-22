@@ -196,6 +196,7 @@ public final class WaterFx {
         RINGS.clear();
         WAVES.clear();
         LINES.clear();
+        DEMONS.clear();
         Heads.clear();
         MistFx.clear();
         FlameFx.clear();
@@ -203,9 +204,21 @@ public final class WaterFx {
 
     public static int cubesAlive() { return alive; }
 
+    private static ClientLevel world;
+    /** Demons near enough to matter to effects, gathered once a tick. */
+    static final ArrayList<com.messickmedia.slayercraft.entity.StrayDemon> DEMONS = new ArrayList<>();
+
     private static void tick() {
         time++;
-        if (Minecraft.getInstance().level == null) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != world) {                    // another dimension or world: its ground is not the same ground
+            world = mc.level;
+            clear();
+            Trails.clear();
+        }
+        DEMONS.clear();
+        if (mc.level == null) return;
+        if (mc.player != null) DEMONS.addAll(mc.level.getEntitiesOfClass(com.messickmedia.slayercraft.entity.StrayDemon.class, mc.player.getBoundingBox().inflate(44, 28, 44)));
         int n = 0;
         for (int i = 0; i < C.length; i += F) {
             if (C[i + 9] <= 0) continue;
@@ -247,48 +260,81 @@ public final class WaterFx {
     private static void render(RenderLevelStageEvent e) {
         Minecraft mc = Minecraft.getInstance();
         ClientLevel l = mc.level;
-        if (l == null) return;
+        if (l == null || l != world) return;
+        boolean slayer = ClientState.data.slayer() && !DEMONS.isEmpty(), wet = !WAVES.isEmpty() || Trails.any(Style.WATER), solid = alive > 0 || !RINGS.isEmpty() || !LINES.isEmpty();
+        if (!slayer && !wet && !solid && !Heads.any() && !MistFx.any() && !Trails.any(Style.MIST) && !FlameFx.any() && !Trails.any(Style.FLAME)) return;       // most of the time
+        long began = PROBE ? System.nanoTime() : 0;
+        SIGHT = e.getFrustum();
         Vec3 cam = e.getCamera().getPosition();
         float pt = e.getPartialTick().getGameTimeDeltaPartialTick(false);
         // water glows a little in the dark but never outshines the scene
         BlockPos at = BlockPos.containing(cam);
         float sky = l.getBrightness(LightLayer.SKY, at) / 15f * l.getSkyDarken(pt), bright = Mth.clamp(.62f + .38f * Math.max(sky, l.getBrightness(LightLayer.BLOCK, at) / 15f), .62f, 1f);
         MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
-        VertexConsumer water = buf.getBuffer(WATER);
-        Trails.render(water, cam, pt, bright, Style.WATER);
-        for (Wave w : WAVES) wave(water, w, cam, pt, bright);
-        buf.endBatch(WATER);
-        VertexConsumer burnt = buf.getBuffer(FlameFx.SCORCH);
-        FlameFx.ground(burnt, cam, pt);
-        buf.endBatch(FlameFx.SCORCH);
+        if (wet) {
+            VertexConsumer water = buf.getBuffer(WATER);
+            Trails.render(water, cam, pt, bright, Style.WATER);
+            for (Wave w : WAVES) wave(water, w, cam, pt, bright);
+            buf.endBatch(WATER);
+        }
+        if (FlameFx.burnt()) {
+            FlameFx.ground(buf.getBuffer(FlameFx.SCORCH), cam, pt);
+            buf.endBatch(FlameFx.SCORCH);
+        }
+        if (solid) {
         VertexConsumer grain = buf.getBuffer(GRAIN);
         for (Ring r : RINGS) ring(grain, r, cam, pt, bright);
         if (alive > 0) cubes(grain, cam, pt, bright);
         for (Line k : LINES) line(grain, k, cam, pt);
         buf.endBatch(GRAIN);
-        VertexConsumer hides = buf.getBuffer(FlameFx.HIDES);
-        FlameFx.tigers(hides, cam, pt);
-        buf.endBatch(FlameFx.HIDES);
-        VertexConsumer fire = buf.getBuffer(FlameFx.BODY);
-        FlameFx.bodies(fire, cam, pt);
-        Trails.render(fire, cam, pt, 1, Style.FLAME);
-        buf.endBatch(FlameFx.BODY);
-        VertexConsumer tongues = buf.getBuffer(FlameFx.PUFF);
-        FlameFx.loose(tongues, cam, e.getCamera().rotation(), pt);
-        buf.endBatch(FlameFx.PUFF);
+        }
+        if (FlameFx.any() || Trails.any(Style.FLAME)) {
+            FlameFx.tigers(buf.getBuffer(FlameFx.HIDES), cam, pt);
+            buf.endBatch(FlameFx.HIDES);
+            VertexConsumer fire = buf.getBuffer(FlameFx.BODY);
+            FlameFx.bodies(fire, cam, pt);
+            Trails.render(fire, cam, pt, 1, Style.FLAME);
+            buf.endBatch(FlameFx.BODY);
+            FlameFx.loose(buf.getBuffer(FlameFx.PUFF), cam, e.getCamera().rotation(), pt);
+            buf.endBatch(FlameFx.PUFF);
+        }
         Heads.render(buf, cam, pt, l);
         // mist over everything on the ground, then its cuts, then what a slayer senses through it
         Ghosts.render(buf, cam, pt, bright);
-        VertexConsumer puffs = buf.getBuffer(MistFx.PUFF);
-        MistFx.render(puffs, cam, e.getCamera().rotation(), pt, bright);
-        buf.endBatch(MistFx.PUFF);
-        VertexConsumer veil = buf.getBuffer(MistFx.VEIL);
-        MistFx.crescents(veil, cam, pt, bright);
-        Trails.render(veil, cam, pt, bright, Style.MIST);
-        buf.endBatch(MistFx.VEIL);
-        Aura.render(buf.getBuffer(Aura.TYPE), l, cam, pt);
-        buf.endBatch(Aura.TYPE);
+        if (MistFx.any() || Trails.any(Style.MIST)) {
+            MistFx.render(buf.getBuffer(MistFx.PUFF), cam, e.getCamera().rotation(), pt, bright);
+            buf.endBatch(MistFx.PUFF);
+            VertexConsumer veil = buf.getBuffer(MistFx.VEIL);
+            MistFx.crescents(veil, cam, pt, bright);
+            Trails.render(veil, cam, pt, bright, Style.MIST);
+            buf.endBatch(MistFx.VEIL);
+        }
+        if (slayer) {
+            Aura.render(buf.getBuffer(Aura.TYPE), cam, pt);
+            buf.endBatch(Aura.TYPE);
+        }
+        if (PROBE) {
+            long took = System.nanoTime() - began;
+            spent += took;
+            worst = Math.max(worst, took);
+            frames++;
+        }
     }
+
+    // ---- measured only in the test client
+    private static final boolean PROBE = Boolean.getBoolean("slayercraft.smoke");
+    private static long spent, worst, frames;
+
+    /** Milliseconds a frame spent on effects since last asked: average, worst, frames that had any. */
+    public static double[] cost() {
+        double[] c = {frames == 0 ? 0 : spent / 1e6 / frames, worst / 1e6, frames};
+        spent = worst = frames = 0;
+        return c;
+    }
+
+    private static net.minecraft.client.renderer.culling.Frustum SIGHT;
+
+    static boolean seen(double x, double y, double z, double r, double h) { return SIGHT == null || SIGHT.isVisible(new net.minecraft.world.phys.AABB(x - r, y - 1, z - r, x + r, y + h, z + r)); }
 
     private static void wave(VertexConsumer vc, Wave w, Vec3 cam, float pt, float bright) {
         float t = (float) (time - w.start - 1 + pt) / w.life;

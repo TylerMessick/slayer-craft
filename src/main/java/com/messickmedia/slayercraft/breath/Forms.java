@@ -34,7 +34,7 @@ public final class Forms {
         long now = p.level().getGameTime();
         if (!NichirinKatana.holding(p)) return NO_BLADE;
         if (!d.knows(f)) return UNKNOWN;
-        if (now < d.busyUntil || !p.isAlive() || p.isSpectator() || p.isPassenger()) return BUSY;
+        if (now < d.busyUntil || !p.isAlive() || p.isSpectator() || p.isPassenger() || p.isSleeping()) return BUSY;
         if (d.breath < f.cost && !p.getAbilities().instabuild) return NO_BREATH;
         if (!p.getAbilities().instabuild) d.breath -= f.cost;
         d.choose(f);
