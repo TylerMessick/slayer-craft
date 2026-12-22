@@ -37,7 +37,7 @@ final class Hud {
         boolean blade = NichirinKatana.holding(mc.player);
         stance = Mth.lerp(Math.min(1, frame * .6f), stance, Input.stance() ? 1 : 0);
         shownBreath = Mth.lerp(Math.min(1, frame * .35f), shownBreath, d.breath);
-        if (blade && d.forms > 0) breath(g, mc, d, pt);
+        if (blade && d.forms > 0 && !(mc.screen instanceof TeacherScreen) && (stance < .35f || g.guiWidth() / 2 - 91 >= 150)) breath(g, mc, d, pt);
         if (stance > .02f) strip(g, mc, d);
         objective(g, mc, d);
         foe(g, mc);

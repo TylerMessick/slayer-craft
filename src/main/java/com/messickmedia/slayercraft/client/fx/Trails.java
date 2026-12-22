@@ -158,7 +158,7 @@ public final class Trails {
     private static final float[] V = {0.03f, 0.62f, 0.97f, 0.62f};
 
     private static void put(VertexConsumer vc, double[] c, int k, float u, float a, float sh) {
-        WaterFx.vertex(vc, (float) c[k * 3], (float) c[k * 3 + 1], (float) c[k * 3 + 2], sh, sh, sh, Mth.clamp(a, 0, 1), u, V[k]);
+        WaterFx.vertex(vc, (float) c[k * 3], (float) c[k * 3 + 1], (float) c[k * 3 + 2], sh, sh, sh, Mth.clamp(a, 0, 1) * WaterFx.clear((float) c[k * 3], (float) c[k * 3 + 1], (float) c[k * 3 + 2]), u, V[k]);
     }
 
     private Trails() {}

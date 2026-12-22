@@ -223,6 +223,9 @@ public final class WaterFx {
     }
 
     // ---------------------------------------------------------------- drawing
+    /** Water thins out right in front of the eye, so no form ever covers the view. */
+    static float clear(float x, float y, float z) { return Mth.clamp((Mth.sqrt(x * x + y * y + z * z) - 1.5f) / 2.2f, 0, 1); }
+
     static void vertex(VertexConsumer vc, float x, float y, float z, float r, float g, float b, float a, float u, float v) {
         vc.addVertex(x, y, z).setColor(r, g, b, a).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(0, 1, 0);
     }
@@ -271,7 +274,8 @@ public final class WaterFx {
     private static void wp(VertexConsumer vc, Wave w, float[] p, float s, float rise, float ox, float oy, float oz, float sh, float a) {
         float edge = Mth.sqrt(Math.max(0, 1 - s * s * .86f)), h = p[1] * w.height * rise * edge, f = p[0] * (.6f + .4f * edge) * Math.min(1.4f, w.height), side = s * w.half - .0f;
         float bow = -(s * s) * w.half * .35f;
-        vertex(vc, ox + w.dx * (f + bow) - w.dz * side, oy + h, oz + w.dz * (f + bow) + w.dx * side, sh, sh, sh, a, (s * w.half + (float) (time * .02)) * .42f, p[2]);
+        float x = ox + w.dx * (f + bow) - w.dz * side, y = oy + h, z = oz + w.dz * (f + bow) + w.dx * side;
+        vertex(vc, x, y, z, sh, sh, sh, a * clear(x, y, z), (s * w.half + (float) (time * .02)) * .42f, p[2]);
     }
 
     private static void ring(VertexConsumer vc, Ring r, Vec3 cam, float pt, float bright) {
@@ -286,11 +290,11 @@ public final class WaterFx {
             float x0 = (float) Math.cos(a0), z0 = (float) Math.sin(a0), x1 = (float) Math.cos(a1), z1 = (float) Math.sin(a1);
             float ox = (float) (r.x - cam.x), oz = (float) (r.z - cam.z), y0 = (float) (r.y[i] - cam.y) + .025f, y1 = (float) (r.y[j] - cam.y) + .025f;
             if (Math.abs(y0 - y1) > .55f) continue;                                         // broken by a step, never a wall
-            float in = Math.max(0, rad - w), bump = r.foam ? (i % 2 == 0 ? h : h * .55f) : h;
+            float in = Math.max(0, rad - w), bump = r.foam && i % 2 != 0 ? h * .55f : h, next = r.foam && j % 2 != 0 ? h * .55f : h;
             // outer slope, then a foam lip
-            quad(vc, ox + x0 * in, y0, oz + z0 * in, ox + x1 * in, y1, oz + z1 * in, ox + x1 * rad, y1 + bump, oz + z1 * rad, ox + x0 * rad, y0 + bump, oz + z0 * rad, cr, cg, cb, a * .8f);
+            quad(vc, ox + x0 * in, y0, oz + z0 * in, ox + x1 * in, y1, oz + z1 * in, ox + x1 * rad, y1 + next, oz + z1 * rad, ox + x0 * rad, y0 + bump, oz + z0 * rad, cr, cg, cb, a * .8f);
             float o = rad + w * .5f, f = r.foam ? 1 : .9f;
-            quad(vc, ox + x0 * rad, y0 + bump, oz + z0 * rad, ox + x1 * rad, y1 + bump, oz + z1 * rad, ox + x1 * o, y1, oz + z1 * o, ox + x0 * o, y0, oz + z0 * o, .93f * f * bright, .98f * f * bright, bright, a);
+            quad(vc, ox + x0 * rad, y0 + bump, oz + z0 * rad, ox + x1 * rad, y1 + next, oz + z1 * rad, ox + x1 * o, y1, oz + z1 * o, ox + x0 * o, y0, oz + z0 * o, .93f * f * bright, .98f * f * bright, bright, a);
         }
     }
 
@@ -310,7 +314,8 @@ public final class WaterFx {
             if (life <= 0) continue;
             float k = life / C[i + 10], s = C[i + 6] * Math.min(1, k * 2.2f) * .5f, h = s * C[i + 7];
             float x = (float) (bx + C[i] - C[i + 3] * back), y = (float) (by + C[i + 1] - C[i + 4] * back), z = (float) (bz + C[i + 2] - C[i + 5] * back);
-            if (x * x + y * y + z * z > 48 * 48) continue;
+            float far = x * x + y * y + z * z;
+            if (far > 48 * 48 || far < 1.7f) continue;
             int c = RGB[n];
             float m = GLOW[n] ? 1 : bright, r = (c >> 16 & 255) / 255f * m, g = (c >> 8 & 255) / 255f * m, b = (c & 255) / 255f * m;
             box(vc, x, y, z, s, h, r, g, b, Math.min(1, k * 3));

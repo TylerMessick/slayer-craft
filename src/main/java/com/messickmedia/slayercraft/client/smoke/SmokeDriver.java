@@ -395,6 +395,13 @@ public final class SmokeDriver {
             if (d != null) log("SMOKE nearest natural demon at " + d.blockPosition());
         }));
         add(2, () -> shot("70_night"));
+        // the nearest real village: a teacher is waiting there without anyone placing him
+        add(30, () -> { clearDemons(); cmd("gamerule doMobSpawning false", "time set 1000"); server(p -> { SlayerData d = Reg.data(p); d.stage = Stage.SEEK; com.messickmedia.slayercraft.world.Teachers.pointToVillage(p); }); });
+        until(() -> ClientState.data.goal != null, 100, "village located");
+        add(200, () -> cmd("tp @s " + ClientState.data.goal.getX() + " -60 " + ClientState.data.goal.getZ()));
+        until(() -> !MC.level.getEntitiesOfClass(WaterTeacher.class, MC.player.getBoundingBox().inflate(80)).isEmpty(), 200, "a water teacher lives in the village");
+        add(30, () -> { var t = MC.level.getEntitiesOfClass(WaterTeacher.class, MC.player.getBoundingBox().inflate(80)).getFirst(); cmd("tp @s " + (t.getX() + 3) + " " + t.getY() + " " + (t.getZ() + 3) + " 135 5"); });
+        add(2, () -> shot("71_village_teacher"));
     }
 
     static void log(String s) {
