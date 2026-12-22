@@ -75,7 +75,7 @@ jobs:
             mkdir -p $O/$S/shots; cp run-smoke-$S/smoke.log run-smoke-$S/smoke-check.txt $O/$S/ 2>/dev/null || true
             cp run-smoke-$S/logs/latest.log $O/$S/client.log 2>/dev/null || true; cp -r run-smoke-$S/crash-reports $O/$S/ 2>/dev/null || true
             for f in run-smoke-$S/screenshots/*.png; do [ -f "$f" ] && convert "$f" -quality 88 "$O/$S/shots/$(basename "${f%.png}").jpg"; done
-          done
+          done; true
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "out-${{ matrix.scene }}", path: out, retention-days: 3 }
