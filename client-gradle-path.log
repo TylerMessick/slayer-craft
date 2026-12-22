@@ -1,0 +1,1553 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Creating Minecraft artifacts without recompilation.
+
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :generateModMetadata UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+
+> Task :downloadAssets
+Loaded 131 artifacts from /home/runner/work/slayer-craft/slayer-craft/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 17
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/c1feca4b523888876f22164a64feb377e463085f/17.json
+100/3890 downloads
+200/3890 downloads
+300/3890 downloads
+400/3890 downloads
+500/3890 downloads
+600/3890 downloads
+700/3890 downloads
+800/3890 downloads
+900/3890 downloads
+1000/3890 downloads
+1100/3890 downloads
+1200/3890 downloads
+1300/3890 downloads
+1400/3890 downloads
+1500/3890 downloads
+1600/3890 downloads
+1700/3890 downloads
+1800/3890 downloads
+1900/3890 downloads
+2000/3890 downloads
+2100/3890 downloads
+2200/3890 downloads
+2300/3890 downloads
+2400/3890 downloads
+2500/3890 downloads
+2600/3890 downloads
+2700/3890 downloads
+2800/3890 downloads
+2900/3890 downloads
+3000/3890 downloads
+3100/3890 downloads
+3200/3890 downloads
+3300/3890 downloads
+3400/3890 downloads
+3500/3890 downloads
+3600/3890 downloads
+3700/3890 downloads
+3800/3890 downloads
+Downloaded 3890 files with a total size of 790 MiB
+
+> Task :writeSmokeClientLegacyClasspath
+> Task :prepareSmokeClientRun
+
+> Task :runSmokeClient
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[21:42:12] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeclientdev, --version, 21.1.268, --assetIndex, 17, --assetsDir, /home/runner/.gradle/caches/neoformruntime/assets, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.268, --fml.neoFormVersion, 20240808.144430, --width, 1280, --height, 720, --username, Slayer]
+[21:42:12] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[21:42:12] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[21:42:12] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: Loading ImmediateWindowProvider fmlearlywindow
+[21:42:13] [main/INFO] [EARLYDISPLAY/]: Trying GL version 4.6
+[21:42:15] [main/INFO] [EARLYDISPLAY/]: Trying GL version 4.5
+[21:42:16] [main/INFO] [EARLYDISPLAY/]: Requested GL version 4.5 got version 4.5
+[21:42:16] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%23126!/ Service=ModLauncher Env=CLIENT
+[21:42:16] [pool-2-thread-1/INFO] [EARLYDISPLAY/]: GL info: llvmpipe (LLVM 22.1.2, 256 bits) GL version 4.5 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1, Mesa
+[21:42:16] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 3 dependencies adding them to mods collection
+[21:42:16] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Epic Fight 21.17.3.1 (epicfight)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.268 (neoforge)
+		Slayer Craft 2.5.0 (slayercraft)
+		Xaero's Minimap 26.6.0 (xaerominimap)
+		Xaero's World Map 1.47.0 (xaeroworldmap)
+		XaeroLib 1.7.3 (xaerolib)
+[21:42:17] [main/INFO] [ne.ne.fm.lo.FMLServiceProvider/CORE]: Loading coremod script-engine for [xaerominimap, xaeroworldmap]
+[21:42:19] [main/INFO] [mixin/]: Compatibility level set to JAVA_17
+[21:42:19] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[21:42:19] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeclientdev' with arguments [--version, 21.1.268, --gameDir, ., --assetsDir, /home/runner/.gradle/caches/neoformruntime/assets, --assetIndex, 17, --width, 1280, --height, 720, --username, Slayer]
+[21:42:19] [main/WARN] [mixin/]: Reference map 'xaerolib.refmap.json' for xaerolib.mixins.json could not be read. If this is a development environment you can ignore this message
+[21:42:19] [main/WARN] [mixin/]: Reference map 'xaerominimap.refmap.json' for xaerohud.mixins.json could not be read. If this is a development environment you can ignore this message
+[21:42:19] [main/WARN] [mixin/]: Reference map 'xaerominimap.refmap.json' for xaerominimap.mixins.json could not be read. If this is a development environment you can ignore this message
+[21:42:19] [main/WARN] [mixin/]: Reference map 'epicfight.mixins.refmap.json' for epicfight.mixins.json could not be read. If this is a development environment you can ignore this message
+[21:42:19] [main/WARN] [mixin/]: Reference map 'xaeroworldmap.refmap.json' for xaeroworldmap.mixins.json could not be read. If this is a development environment you can ignore this message
+[21:42:20] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[21:42:24] [Datafixer Bootstrap/INFO] [mojang/DataFixerBuilder]: 229 Datafixer optimizations took 749 milliseconds
+[21:42:34] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[21:42:34] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[21:42:34] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[21:42:34] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[21:42:34] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[21:42:34] [Render thread/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/slayer-craft/slayer-craft/build/moddev/artifacts/neoforge-21.1.268.jar%23177!/assets/.mcassetsroot' uses unexpected schema
+[21:42:34] [Render thread/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/slayer-craft/slayer-craft/build/moddev/artifacts/neoforge-21.1.268.jar%23177!/data/.mcassetsroot' uses unexpected schema
+[21:42:34] [Render thread/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[21:42:34] [Render thread/INFO] [minecraft/Minecraft]: Setting user: Slayer
+[21:42:35] [Render thread/INFO] [minecraft/Minecraft]: Backend library: LWJGL version 3.3.3+5
+[21:42:36] [modloading-worker-0/INFO] [xa.hu.mi.MinimapLogs/]: Xaero's Minimap: World Map found!
+[21:42:36] [modloading-worker-0/INFO] [xa.hu.mi.MinimapLogs/]: No Optifine!
+[21:42:36] [modloading-worker-0/INFO] [xa.hu.mi.MinimapLogs/]: Xaero's Minimap: No Vivecraft!
+[21:42:36] [modloading-worker-0/INFO] [xa.li.XaeroLib/]: Registering common data for channel xaerolib:main!
+[21:42:36] [modloading-worker-0/INFO] [xa.li.XaeroLib/]: Registering client data for channel xaerolib:main!
+[21:42:36] [modloading-worker-0/INFO] [xa.li.XaeroLib/]: Loading primary common config for channel xaerolib:main!
+[21:42:36] [modloading-worker-0/INFO] [xa.li.XaeroLib/]: Loading server config profiles for channel xaerolib:main!
+[21:42:36] [modloading-worker-0/INFO] [xa.li.XaeroLib/]: Loading primary client config for channel xaerolib:main!
+[21:42:36] [modloading-worker-0/INFO] [xa.li.XaeroLib/]: Loading client config profiles for channel xaerolib:main!
+[21:42:36] [modloading-worker-0/INFO] [xa.co.HudMod/]: Registering common data for channel xaerominimap:main!
+[21:42:36] [modloading-worker-0/INFO] [xa.co.HudMod/]: Registering client data for channel xaerominimap:main!
+[21:42:36] [modloading-worker-0/INFO] [xa.co.HudMod/]: Loading primary common config for channel xaerominimap:main!
+[21:42:36] [modloading-worker-0/INFO] [xa.co.HudMod/]: Loading server config profiles for channel xaerominimap:main!
+[21:42:36] [modloading-worker-0/INFO] [xa.co.HudMod/]: Loading primary client config for channel xaerominimap:main!
+[21:42:36] [modloading-worker-0/INFO] [xa.co.HudMod/]: Loading client config profiles for channel xaerominimap:main!
+[21:42:36] [modloading-worker-0/INFO] [xa.ma.WorldMap/]: Registering common data for channel xaeroworldmap:main!
+[21:42:36] [modloading-worker-0/INFO] [xa.ma.WorldMap/]: Registering client data for channel xaeroworldmap:main!
+[21:42:36] [modloading-worker-0/INFO] [xa.ma.WorldMap/]: Loading primary common config for channel xaeroworldmap:main!
+[21:42:36] [modloading-worker-0/INFO] [xa.ma.WorldMap/]: Loading server config profiles for channel xaeroworldmap:main!
+[21:42:36] [modloading-worker-0/INFO] [xa.ma.WorldMap/]: Loading primary client config for channel xaeroworldmap:main!
+[21:42:36] [modloading-worker-0/INFO] [xa.ma.WorldMap/]: Loading client config profiles for channel xaeroworldmap:main!
+[21:42:36] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.268, for MC 1.21.1
+[21:42:37] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:combo_counter] for epicfight:combo_attacks
+[21:42:37] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:penalty_restore_counter, epicfight:penalty] for epicfight:guard
+[21:42:37] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:penalty_restore_counter, epicfight:penalty] for epicfight:impact_guard
+[21:42:37] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:penalty_restore_counter, epicfight:penalty, epicfight:parry_motion_counter, epicfight:last_active] for epicfight:parrying
+[21:42:37] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:resisting_damage_type, epicfight:stacks, epicfight:tick_record] for epicfight:adaptive_skin
+[21:42:37] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:tick_record] for epicfight:adrenaline_fiend
+[21:42:37] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:stacks, epicfight:entity_id] for epicfight:bonebreaker
+[21:42:37] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:tick_record, epicfight:entity_id] for epicfight:vengeance
+[21:42:37] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:fall_distance, epicfight:slam_protect_next_fall] for epicfight:meteor_slam
+[21:42:37] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:stacks] for epicfight:revelation
+[21:42:37] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:slam_protect_next_fall] for epicfight:demolition_leap
+[21:42:37] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:slam_protect_next_fall, epicfight:jump_key_pressed_last_tick, epicfight:jump_count] for epicfight:phantom_ascent
+[21:42:37] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:last_hit_count] for epicfight:grasping_spire
+[21:42:37] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:sheath] for epicfight:battojutsu
+[21:42:37] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:combo_counter] for epicfight:blade_rush
+[21:42:37] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:thrown_trident_entity_id] for epicfight:everlasting_allegiance
+[21:42:37] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:sheath] for epicfight:battojutsu_passive
+[21:42:37] [modloading-sync-worker/WARN] [ne.ne.ne.co.ModConfigSpec/CORE]: Configuration LoadedConfig[config=SynchronizedConfig{DataHolder:{access_token=, refresh_token=, provider=NULL, ingame=SynchronizedConfig{DataHolder:{show_target_indicator=true, health_bar_show_option=HURT, show_epicfight_attributes=true, target_outline_color=0.0, mine_block_guide_option=CROSSHAIR, enable_target_entity_guide=true, blood_effects=true, use_compute_shader=false, use_persistent_buffer=false, ground_slams=true, max_hit_projectiles=30, first_person_model=true, enable_player_vanilla_model=true, enable_cosmetics=true, enable_pov_action=true, long_press_count=2, camera_auto_switch=false, key_conflict_resolve_scope=INTERACTION, preference_work=ADAPTIVE, camera_perspective_toggle_mode=VANILLA, combat_preferred_items=[], mining_preferred_items=[], camera=SynchronizedConfig{DataHolder:{camera_mode=ON_AIMING, horizontal_location=-5, vertical_location=0, zoom=3, lock_on_quick_shift=true, lock_on_range=20}}, ui=SynchronizedConfig{DataHolder:{stamina_bar_x=120, stamina_bar_y=10, stamina_bar_x_base=RIGHT, stamina_bar_y_base=BOTTOM, weapon_innate_x=42, weapon_innate_y=48, weapon_innate_x_base=RIGHT, weapon_innate_y_base=BOTTOM, passives_x=70, passives_y=36, passives_x_base=RIGHT, passives_y_base=BOTTOM, passives_align_direction=HORIZONTAL, charging_bar_x=-119, charging_bar_y=60, charging_bar_x_base=CENTER, charging_bar_y_base=CENTER}}}}}}, path=/home/runner/work/slayer-craft/slayer-craft/run-smoke/config/epicfight-client.toml, modConfig=net.neoforged.fml.config.ModConfig@47544cfa] is not correct. Correcting
+[21:42:37] [modloading-sync-worker/WARN] [ne.ne.ne.co.ModConfigSpec/CORE]: Incorrect key ingame.camera.zoom was corrected from 3 to its default, 6. 
+[21:42:37] [modloading-sync-worker/INFO] [epicfight/]: Epic Fight web server connection helper: Initialize
+[21:42:37] [modloading-sync-worker/INFO] [epicfight/]: Created temporary lib configNativeFile at: /home/runner/work/slayer-craft/slayer-craft/run-smoke/config/epicfight/native/ServerCommunicationHelper.so
+[21:42:37] [modloading-sync-worker/INFO] [epicfight/]: Epic Fight web server connection helper: supported
+[21:42:38] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[21:42:38] [Render thread/ERROR] [mojang/Narrator]: Error while loading the narrator
+com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:69) ~[text2speech-1.17.9.jar%23110!/:?] {}
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?] {}
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.268.jar%23177!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.268.jar%23177!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+libflite.so: cannot open shared object file: No such file or directory
+libflite.so: cannot open shared object file: No such file or directory
+Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/slayer-craft/slayer-craft/build/classes/java/main:/home/runner/work/slayer-craft/slayer-craft/build/resources/main:/home/runner/work/slayer-craft/slayer-craft/build/moddev/artifacts/neoforge-21.1.268.jar:/home/runner/work/slayer-craft/slayer-craft/build/moddev/artifacts/neoforge-21.1.268-client-extra-aka-minecraft-resources.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/DevLaunch/1.0.2/2e0e9a67793d5bfdedee4f9ea00934dbf3f2e22d/DevLaunch-1.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/epic-fight/21.17.3.1-mc1.21.1-neoforge/fb199b7bbea2fc402da28ab586e73f47e32f8fc0/epic-fight-21.17.3.1-mc1.21.1-neoforge.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/xaeros-minimap/neoforge-1.21.1-26.6.0/551e8e2aa3498b506cc949a74606cdc0380e5e00/xaeros-minimap-neoforge-1.21.1-26.6.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/xaeros-world-map/neoforge-1.21.1-1.47.0/2936c9cb9dfbdab145fe6f1e8ae2c68915246a5f/xaeros-world-map-neoforge-1.21.1-1.47.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/earlydisplay/4.0.45/dc7a8b1370054dd0e2d70c1db4ddf4092793c115/earlydisplay-4.0.45.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/loader/4.0.45/4a0968c2ec6234d58e0a9ed97acafc08cc8f33b5/loader-4.0.45.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.accesstransformers/at-modlauncher/10.0.1/5aba50202aceead086bc09fbc2751c9f05cb4890/at-modlauncher-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/accesstransformers/10.0.1/fd83b5725f76eae9115e9355fa1c456a6a441400/accesstransformers-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/bus/8.0.5/5b2d33285ab5d1554e9798ad98c40d6ea3868bd5/bus-8.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/coremods/7.0.3/9147e6f638b4272b3bd5fc8f92ad37802512c6c/coremods-7.0.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/modlauncher/11.0.5/b8f0d49294f733fdb6173931b263553e943dc950/modlauncher-11.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/mergetool/2.0.0/52fe1949be64e3303aabaaa21e315f551db9c9f4/mergetool-2.0.0-api.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/toml/3.8.3/90b2fd6efcb4a7d5b9810cf78f9d824994d717f2/toml-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/core/3.8.3/b442a95f09e349927f5a945ecb594455870fcf4f/core-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarSelector/0.4.1/fb3cc7a58af22ad2880adb98af6d518128c47dae/JarJarSelector-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarMetadata/0.4.1/f8da03683dc81694556dc3e177c5e3bb77ae6fcb/JarJarMetadata-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.maven/maven-artifact/3.8.5/4433f50c07debefaed0553bd0068f4f48d449313/maven-artifact-3.8.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.jodah/typetools/0.6.3/a01aaa6ddaea9ec07ec4f209487b7a46a526283a/typetools-0.6.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecrell/terminalconsoleappender/1.3.0/b562e9bb61235c9520e26282cdee71f8f802d1fc/terminalconsoleappender-1.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.openjdk.nashorn/nashorn-core/15.4/f67f5ffaa5f5130cf6fb9b133da00c7df3b532a5/nashorn-core-15.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.14.0/1ed471194b02f2c6cb734a0cd6f6f107c673afae/commons-lang3-3.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/bootstraplauncher/2.0.2/1a2d076cbc33b0520cbacd591224427b2a20047d/bootstraplauncher-2.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/securejarhandler/3.0.8/c0ef95cecd8699a0449053ac7d9c160748d902cd/securejarhandler-3.0.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-commons/9.10.1/4229e4c55fd8e01c23f9fe9884075cc628aacc50/asm-commons-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-util/9.10.1/7bb9d450e8d4cbf9f9e04096c44bbfe7fba80b15/asm-util-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-analysis/9.10.1/8d49f14d51f632cb1d87c88d1ceaf50db0d8af1b/asm-analysis-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-tree/9.10.1/e244332a17564c1d1572449399a842de35881be2/asm-tree-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.10.1/ada2141c0cc52ee8f5c48cd5fa4ce0e794f22236/asm-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarFileSystems/0.4.1/78f59f89defcd032ed788b151ca6a0d40ace796a/JarJarFileSystems-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.sf.jopt-simple/jopt-simple/5.0.4/4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c/jopt-simple-5.0.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-io/commons-io/2.15.1/f11560da189ab563a5c8e351941415430e9304ea/commons-io-2.15.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/logging/1.2.7/24cb95ffb0e3433fd6e844c04e68009e504ca1c0/logging-1.2.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-slf4j2-impl/2.22.1/d7e6693c2606cb7e7335047d7bb96dec52db5665/log4j-slf4j2-impl-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-core/2.22.1/7183a25510a02ad00cc6a95d3b3d2a7d3c5a8dc4/log4j-core-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-api/2.22.1/bea6fede6328fabafd7e68363161a7ea6605abd1/log4j-api-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/guava/32.1.2-jre/5e64ec7e056456bef3a4bc4c6fdaef71e8ab6318/guava-32.1.2-jre.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson/2.10.1/b3add478d4382b78ea20b1671390a858002feb6c/gson-2.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.9/7cf2726fdcfbc8610f9a71fb3ed639871f315340/slf4j-api-2.0.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.antlr/antlr4-runtime/4.13.1/17125bae1d965624e265ef49552f6465a2bfa307/antlr4-runtime-4.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecraftforge/srgutils/0.4.15/ca408b131759478f164e010fae0d73997e125fb5/srgutils-0.4.15.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.codehaus.plexus/plexus-utils/3.3.0/cf43b5391de623b36fe066a21127baef82c64022/plexus-utils-3.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-reader/3.20.0/8f15415b022a25b473e8e16c28ae913186ffb9c4/jline-reader-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.machinezoo.noexception/noexception/1.7.1/b65330c98e38a1f915fa54a6e5eca496505e3f0a/noexception-1.7.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.github.oshi/oshi-core/6.4.10/b1d8ab82d11d92fd639b56d639f8f46f739dd5fa/oshi-core-6.4.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.1/1dcf1de382a0bf95a3d8b0849546c88bac1292c9/failureaccess-1.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.ibm.icu/icu4j/73.2/61ad4ef7f9131fcf6d25c34b817f90d6da06c9e9/icu4j-73.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/authlib/6.0.54/de8bc95660e1b2fe8793fd427a7a10dcec5b3ea7/authlib-6.0.54.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/blocklist/1.0.10/5c685c5ffa94c4cd39496c7184c1d122e515ecef/blocklist-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/brigadier/1.3.10/d15b53a14cf20fdcaa98f731af5dda654452c010/brigadier-1.3.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/datafixerupper/8.0.16/67d4de6d7f95d89bcf5862995fb854ebaec02a34/datafixerupper-8.0.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/patchy/2.2.10/da05971b07cbb379d002cf7eaec6a2048211fefc/patchy-2.2.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/text2speech/1.17.9/3cad216e3a7f0c19b4b394388bc9ffc446f13b14/text2speech-1.17.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.16.0/4e3eb3d79888d76b54e28b350915b5dc3919c9de/commons-codec-1.16.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-logging/commons-logging/1.2/4bfc12adfe4842bf07b657f0369c4cb522955686/commons-logging-1.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-buffer/4.1.97.Final/f8f3d8644afa5e6e1a40a3a6aeb9d9aa970ecb4f/netty-buffer-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec/4.1.97.Final/384ba4d75670befbedb45c4d3b497a93639c206d/netty-codec-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-common/4.1.97.Final/7cceacaf11df8dc63f23d0fb58e9d4640fc88404/netty-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-handler/4.1.97.Final/abb86c6906bf512bf2b797a41cd7d2e8d3cd7c36/netty-handler-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-resolver/4.1.97.Final/cec8348108dc76c47cf87c669d514be52c922144/netty-resolver-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-epoll/4.1.97.Final/795da37ded759e862457a82d9d92c4d39ce8ecee/netty-transport-classes-epoll-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-unix-common/4.1.97.Final/d469d84265ab70095b01b40886cabdd433b6e664/netty-transport-native-unix-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport/4.1.97.Final/f37380d23c9bb079bc702910833b2fd532c9abd0/netty-transport-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/it.unimi.dsi/fastutil/8.5.12/c24946d46824bd528054bface3231d2ecb7e95e8/fastutil-8.5.12.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna-platform/5.14.0/28934d48aed814f11e4c584da55c49fa7032b31b/jna-platform-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.14.0/67bf3eaea4f0718cb376a181a629e5f88fa1c9dd/jna-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.26.0/659feffdd12280201c8aacb8f7be94f9a883c824/commons-compress-1.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpclient/4.5.13/e5f6cae5ca7ecaac1ec2827a9e2d65ae2869cada/httpclient-4.5.13.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpcore/4.4.16/51cf043c87253c9f58b539c9f7e44c8894223850/httpcore-4.4.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jcraft/jorbis/0.0.17/8872d22b293e8f5d7d56ff92be966e6dc28ebdc6/jorbis-0.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.5/22566d58af70ad3d72308bab63b8339906deb649/joml-1.10.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/a0db6c84a8becc8ca05f9dbfa985edc348a824c7/lwjgl-freetype-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/149070a5480900347071b7074779531f25a6e3dc/lwjgl-freetype-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/efa1eb78c5ccd840e9f329717109b5e892d72f8e/lwjgl-glfw-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/a03684c5e4b1b1dbbe0d29dbbdc27b985b6840f2/lwjgl-glfw-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/b543467b7ff3c6920539a88ee602d34098628be5/lwjgl-jemalloc-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/4f86728bf449b1dd61251c4e0ac01df1389cb51e/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/daada81ceb5fc0c291fbfdd4433cb8d9423577f2/lwjgl-openal-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/3037360cc4595079bea240af250b6d1a527e0905/lwjgl-openal-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/2f6b0147078396a58979125a4c947664e98293a/lwjgl-opengl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/62c70a4b00ca5391882b0f4b787c1588d24f1c86/lwjgl-opengl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/25dd6161988d7e65f71d5065c99902402ee32746/lwjgl-stb-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/fd1271ccd9d85eff2fa31f3fd543e02ccfaf5041/lwjgl-stb-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/82d755ca94b102e9ca77283b9e2dc46d1b15fbe5/lwjgl-tinyfd-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/d8d58daa0c3e5fd906fee96f5fddbcbc07cc308b/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/29589b5f87ed335a6c7e7ee6a5775f81f97ecb84/lwjgl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/1713758e3660ba66e1e954396fd18126038b33c0/lwjgl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lz4/lz4-java/1.8.0/4b986a99445e49ea5fbf5d149c4b63f6ed6c6780/lz4-java-1.8.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-terminal/3.20.0/d0ddcc708ddf527a3454c941b7b9225cc83a15ff/jline-terminal-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/5514744c588190ffda076b35a9b8c9f24946a960/netty-transport-native-epoll-4.1.97.Final-linux-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/54188f271e388e7f313aea995e82f58ce2cdb809/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/b421526c5f297295adef1c886e5246c39d4ac629/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.findbugs/jsr305/3.0.2/25ea2e8b0c338a877313bd4672d3fe056ea78f0d/jsr305-3.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.checkerframework/checker-qual/3.33.0/de2b60b62da487644fc11f734e73c8b0b431238f/checker-qual-3.33.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.errorprone/error_prone_annotations/2.18.0/89b684257096f548fa39a7df9fdaa409d4d4df91/error_prone_annotations-2.18.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.j2objc/j2objc-annotations/2.8/c85270e307e7b822f1086b93689124b89768e273/j2objc-annotations-2.8.jar)
+	at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:325) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+	at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+	at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?] {}
+	... 23 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.Native.open(Native Method) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:213) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.268.jar%23177!/:?] {re:classloading,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:A,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.268.jar%23177!/:?] {re:classloading,pl:runtimedistcleaner:A}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+		at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.Native.open(Native Method) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:226) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.268.jar%23177!/:?] {re:classloading,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:A,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.268.jar%23177!/:?] {re:classloading,pl:runtimedistcleaner:A}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+		at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+	Suppressed: java.io.IOException: Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/slayer-craft/slayer-craft/build/classes/java/main:/home/runner/work/slayer-craft/slayer-craft/build/resources/main:/home/runner/work/slayer-craft/slayer-craft/build/moddev/artifacts/neoforge-21.1.268.jar:/home/runner/work/slayer-craft/slayer-craft/build/moddev/artifacts/neoforge-21.1.268-client-extra-aka-minecraft-resources.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/DevLaunch/1.0.2/2e0e9a67793d5bfdedee4f9ea00934dbf3f2e22d/DevLaunch-1.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/epic-fight/21.17.3.1-mc1.21.1-neoforge/fb199b7bbea2fc402da28ab586e73f47e32f8fc0/epic-fight-21.17.3.1-mc1.21.1-neoforge.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/xaeros-minimap/neoforge-1.21.1-26.6.0/551e8e2aa3498b506cc949a74606cdc0380e5e00/xaeros-minimap-neoforge-1.21.1-26.6.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/xaeros-world-map/neoforge-1.21.1-1.47.0/2936c9cb9dfbdab145fe6f1e8ae2c68915246a5f/xaeros-world-map-neoforge-1.21.1-1.47.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/earlydisplay/4.0.45/dc7a8b1370054dd0e2d70c1db4ddf4092793c115/earlydisplay-4.0.45.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/loader/4.0.45/4a0968c2ec6234d58e0a9ed97acafc08cc8f33b5/loader-4.0.45.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.accesstransformers/at-modlauncher/10.0.1/5aba50202aceead086bc09fbc2751c9f05cb4890/at-modlauncher-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/accesstransformers/10.0.1/fd83b5725f76eae9115e9355fa1c456a6a441400/accesstransformers-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/bus/8.0.5/5b2d33285ab5d1554e9798ad98c40d6ea3868bd5/bus-8.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/coremods/7.0.3/9147e6f638b4272b3bd5fc8f92ad37802512c6c/coremods-7.0.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/modlauncher/11.0.5/b8f0d49294f733fdb6173931b263553e943dc950/modlauncher-11.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/mergetool/2.0.0/52fe1949be64e3303aabaaa21e315f551db9c9f4/mergetool-2.0.0-api.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/toml/3.8.3/90b2fd6efcb4a7d5b9810cf78f9d824994d717f2/toml-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/core/3.8.3/b442a95f09e349927f5a945ecb594455870fcf4f/core-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarSelector/0.4.1/fb3cc7a58af22ad2880adb98af6d518128c47dae/JarJarSelector-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarMetadata/0.4.1/f8da03683dc81694556dc3e177c5e3bb77ae6fcb/JarJarMetadata-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.maven/maven-artifact/3.8.5/4433f50c07debefaed0553bd0068f4f48d449313/maven-artifact-3.8.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.jodah/typetools/0.6.3/a01aaa6ddaea9ec07ec4f209487b7a46a526283a/typetools-0.6.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecrell/terminalconsoleappender/1.3.0/b562e9bb61235c9520e26282cdee71f8f802d1fc/terminalconsoleappender-1.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.openjdk.nashorn/nashorn-core/15.4/f67f5ffaa5f5130cf6fb9b133da00c7df3b532a5/nashorn-core-15.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.14.0/1ed471194b02f2c6cb734a0cd6f6f107c673afae/commons-lang3-3.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/bootstraplauncher/2.0.2/1a2d076cbc33b0520cbacd591224427b2a20047d/bootstraplauncher-2.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/securejarhandler/3.0.8/c0ef95cecd8699a0449053ac7d9c160748d902cd/securejarhandler-3.0.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-commons/9.10.1/4229e4c55fd8e01c23f9fe9884075cc628aacc50/asm-commons-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-util/9.10.1/7bb9d450e8d4cbf9f9e04096c44bbfe7fba80b15/asm-util-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-analysis/9.10.1/8d49f14d51f632cb1d87c88d1ceaf50db0d8af1b/asm-analysis-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-tree/9.10.1/e244332a17564c1d1572449399a842de35881be2/asm-tree-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.10.1/ada2141c0cc52ee8f5c48cd5fa4ce0e794f22236/asm-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarFileSystems/0.4.1/78f59f89defcd032ed788b151ca6a0d40ace796a/JarJarFileSystems-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.sf.jopt-simple/jopt-simple/5.0.4/4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c/jopt-simple-5.0.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-io/commons-io/2.15.1/f11560da189ab563a5c8e351941415430e9304ea/commons-io-2.15.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/logging/1.2.7/24cb95ffb0e3433fd6e844c04e68009e504ca1c0/logging-1.2.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-slf4j2-impl/2.22.1/d7e6693c2606cb7e7335047d7bb96dec52db5665/log4j-slf4j2-impl-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-core/2.22.1/7183a25510a02ad00cc6a95d3b3d2a7d3c5a8dc4/log4j-core-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-api/2.22.1/bea6fede6328fabafd7e68363161a7ea6605abd1/log4j-api-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/guava/32.1.2-jre/5e64ec7e056456bef3a4bc4c6fdaef71e8ab6318/guava-32.1.2-jre.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson/2.10.1/b3add478d4382b78ea20b1671390a858002feb6c/gson-2.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.9/7cf2726fdcfbc8610f9a71fb3ed639871f315340/slf4j-api-2.0.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.antlr/antlr4-runtime/4.13.1/17125bae1d965624e265ef49552f6465a2bfa307/antlr4-runtime-4.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecraftforge/srgutils/0.4.15/ca408b131759478f164e010fae0d73997e125fb5/srgutils-0.4.15.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.codehaus.plexus/plexus-utils/3.3.0/cf43b5391de623b36fe066a21127baef82c64022/plexus-utils-3.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-reader/3.20.0/8f15415b022a25b473e8e16c28ae913186ffb9c4/jline-reader-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.machinezoo.noexception/noexception/1.7.1/b65330c98e38a1f915fa54a6e5eca496505e3f0a/noexception-1.7.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.github.oshi/oshi-core/6.4.10/b1d8ab82d11d92fd639b56d639f8f46f739dd5fa/oshi-core-6.4.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.1/1dcf1de382a0bf95a3d8b0849546c88bac1292c9/failureaccess-1.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.ibm.icu/icu4j/73.2/61ad4ef7f9131fcf6d25c34b817f90d6da06c9e9/icu4j-73.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/authlib/6.0.54/de8bc95660e1b2fe8793fd427a7a10dcec5b3ea7/authlib-6.0.54.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/blocklist/1.0.10/5c685c5ffa94c4cd39496c7184c1d122e515ecef/blocklist-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/brigadier/1.3.10/d15b53a14cf20fdcaa98f731af5dda654452c010/brigadier-1.3.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/datafixerupper/8.0.16/67d4de6d7f95d89bcf5862995fb854ebaec02a34/datafixerupper-8.0.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/patchy/2.2.10/da05971b07cbb379d002cf7eaec6a2048211fefc/patchy-2.2.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/text2speech/1.17.9/3cad216e3a7f0c19b4b394388bc9ffc446f13b14/text2speech-1.17.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.16.0/4e3eb3d79888d76b54e28b350915b5dc3919c9de/commons-codec-1.16.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-logging/commons-logging/1.2/4bfc12adfe4842bf07b657f0369c4cb522955686/commons-logging-1.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-buffer/4.1.97.Final/f8f3d8644afa5e6e1a40a3a6aeb9d9aa970ecb4f/netty-buffer-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec/4.1.97.Final/384ba4d75670befbedb45c4d3b497a93639c206d/netty-codec-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-common/4.1.97.Final/7cceacaf11df8dc63f23d0fb58e9d4640fc88404/netty-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-handler/4.1.97.Final/abb86c6906bf512bf2b797a41cd7d2e8d3cd7c36/netty-handler-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-resolver/4.1.97.Final/cec8348108dc76c47cf87c669d514be52c922144/netty-resolver-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-epoll/4.1.97.Final/795da37ded759e862457a82d9d92c4d39ce8ecee/netty-transport-classes-epoll-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-unix-common/4.1.97.Final/d469d84265ab70095b01b40886cabdd433b6e664/netty-transport-native-unix-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport/4.1.97.Final/f37380d23c9bb079bc702910833b2fd532c9abd0/netty-transport-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/it.unimi.dsi/fastutil/8.5.12/c24946d46824bd528054bface3231d2ecb7e95e8/fastutil-8.5.12.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna-platform/5.14.0/28934d48aed814f11e4c584da55c49fa7032b31b/jna-platform-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.14.0/67bf3eaea4f0718cb376a181a629e5f88fa1c9dd/jna-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.26.0/659feffdd12280201c8aacb8f7be94f9a883c824/commons-compress-1.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpclient/4.5.13/e5f6cae5ca7ecaac1ec2827a9e2d65ae2869cada/httpclient-4.5.13.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpcore/4.4.16/51cf043c87253c9f58b539c9f7e44c8894223850/httpcore-4.4.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jcraft/jorbis/0.0.17/8872d22b293e8f5d7d56ff92be966e6dc28ebdc6/jorbis-0.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.5/22566d58af70ad3d72308bab63b8339906deb649/joml-1.10.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/a0db6c84a8becc8ca05f9dbfa985edc348a824c7/lwjgl-freetype-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/149070a5480900347071b7074779531f25a6e3dc/lwjgl-freetype-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/efa1eb78c5ccd840e9f329717109b5e892d72f8e/lwjgl-glfw-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/a03684c5e4b1b1dbbe0d29dbbdc27b985b6840f2/lwjgl-glfw-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/b543467b7ff3c6920539a88ee602d34098628be5/lwjgl-jemalloc-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/4f86728bf449b1dd61251c4e0ac01df1389cb51e/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/daada81ceb5fc0c291fbfdd4433cb8d9423577f2/lwjgl-openal-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/3037360cc4595079bea240af250b6d1a527e0905/lwjgl-openal-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/2f6b0147078396a58979125a4c947664e98293a/lwjgl-opengl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/62c70a4b00ca5391882b0f4b787c1588d24f1c86/lwjgl-opengl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/25dd6161988d7e65f71d5065c99902402ee32746/lwjgl-stb-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/fd1271ccd9d85eff2fa31f3fd543e02ccfaf5041/lwjgl-stb-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/82d755ca94b102e9ca77283b9e2dc46d1b15fbe5/lwjgl-tinyfd-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/d8d58daa0c3e5fd906fee96f5fddbcbc07cc308b/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/29589b5f87ed335a6c7e7ee6a5775f81f97ecb84/lwjgl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/1713758e3660ba66e1e954396fd18126038b33c0/lwjgl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lz4/lz4-java/1.8.0/4b986a99445e49ea5fbf5d149c4b63f6ed6c6780/lz4-java-1.8.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-terminal/3.20.0/d0ddcc708ddf527a3454c941b7b9225cc83a15ff/jline-terminal-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/5514744c588190ffda076b35a9b8c9f24946a960/netty-transport-native-epoll-4.1.97.Final-linux-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/54188f271e388e7f313aea995e82f58ce2cdb809/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/b421526c5f297295adef1c886e5246c39d4ac629/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.findbugs/jsr305/3.0.2/25ea2e8b0c338a877313bd4672d3fe056ea78f0d/jsr305-3.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.checkerframework/checker-qual/3.33.0/de2b60b62da487644fc11f734e73c8b0b431238f/checker-qual-3.33.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.errorprone/error_prone_annotations/2.18.0/89b684257096f548fa39a7df9fdaa409d4d4df91/error_prone_annotations-2.18.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.j2objc/j2objc-annotations/2.8/c85270e307e7b822f1086b93689124b89768e273/j2objc-annotations-2.8.jar)
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.Native.extractFromResourcePath(Native.java:1141) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.268.jar%23177!/:?] {re:classloading,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:A,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.268.jar%23177!/:?] {re:classloading,pl:runtimedistcleaner:A}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+		at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+[21:42:38] [Render thread/INFO] [minecraft/ReloadableResourceManager]: Reloading ResourceManager: vanilla, mod_resources, mod/xaerolib, mod/xaerominimap, mod/epicfight, mod/slayercraft, mod/xaeroworldmap, mod/neoforge
+[21:42:38] [Worker-Main-1/INFO] [xa.li.XaeroLib/]: Loading XaeroLib common 1/2!
+[21:42:39] [Worker-Main-1/INFO] [minecraft/UnihexProvider]: Found unifont_all_no_pua-15.1.05.hex, loading
+[21:42:40] [Worker-Main-1/INFO] [minecraft/UnihexProvider]: Found unifont_jp_patch-15.1.05.hex, loading
+[21:42:43] [Worker-Main-1/WARN] [minecraft/SpriteLoader]: Texture epicfight:item/wooden_tachi with size 30x30 limits mip level from 4 to 1
+[21:42:45] [Worker-Main-1/INFO] [xa.li.XaeroLib/]: Loading XaeroLib client 1/2!
+[21:42:46] [Worker-Main-1/WARN] [xa.li.XaeroLib/]: io exception while checking patreon: Online mod data expired! Date: Sun Dec 20 09:35:27 UTC 2026
+[21:42:46] [Worker-Main-1/INFO] [xa.mi.XaeroMinimap/]: Loading Xaero's Minimap - Stage 1/2
+[21:42:46] [Worker-Main-1/INFO] [xa.ma.WorldMap/]: Loading Xaero's World Map - Stage 1/2
+[21:42:46] [Render thread/INFO] [xa.li.XaeroLib/]: Loading XaeroLib common 2/2!
+[21:42:46] [Render thread/INFO] [xa.li.XaeroLib/]: Loading XaeroLib client 2/2!
+[21:42:46] [Render thread/INFO] [xa.mi.XaeroMinimap/]: Loading Xaero's Minimap - Stage 2/2
+[21:42:46] [Render thread/WARN] [xa.hu.mi.MinimapLogs/]: io exception while checking versions: Online mod data expired! Date: Sun Dec 20 09:35:27 UTC 2026
+[21:42:46] [Render thread/INFO] [xa.hu.mi.MinimapLogs/]: Registered player tracker system: minimap_synced
+[21:42:46] [Render thread/WARN] [epicfight/]: [Computer Shader Acceleration] OpenGL Version: 4.5 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+[21:42:46] [Render thread/WARN] [epicfight/]: [Computer Shader Acceleration] Compute Shader: Supported
+[21:42:46] [Render thread/INFO] [xa.ma.WorldMap/]: Loading Xaero's World Map - Stage 2/2
+[21:42:46] [Render thread/INFO] [xa.ma.WorldMap/]: New world map region cache hash code: 114814065
+[21:42:46] [Render thread/ERROR] [xa.ma.WorldMap/]: io exception while checking versions: Online mod data expired! Date: Sun Dec 20 09:35:27 UTC 2026
+[21:42:46] [Render thread/INFO] [xa.ma.WorldMap/]: Registered player tracker system: map_synced
+[21:42:46] [Render thread/INFO] [xa.ma.WorldMap/]: Xaero's WorldMap Mod: Xaero's minimap found!
+[21:42:46] [Render thread/INFO] [xa.ma.WorldMap/]: Registered player tracker system: minimap_synced
+[21:42:46] [Render thread/INFO] [xa.ma.WorldMap/]: No Optifine!
+[21:42:46] [Render thread/INFO] [xa.ma.WorldMap/]: Xaero's World Map: No Vivecraft!
+[21:42:47] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='sfx.slam_light', args=[]} for sound event: epicfight:sfx.slam_light
+[21:42:47] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='skill.adrenaline', args=[]} for sound event: epicfight:skill.adrenaline
+[21:42:47] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='skill.endurance', args=[]} for sound event: epicfight:skill.endurance
+[21:42:47] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='skill.adaptive_skin_increase', args=[]} for sound event: epicfight:skill.adaptive_skin_increase
+[21:42:47] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='skill.stamina_pillager_death', args=[]} for sound event: epicfight:skill.stamina_pillager_death
+[21:42:47] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='ui.hover', args=[]} for sound event: epicfight:ui.hover
+[21:42:47] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='skill.swordmaster', args=[]} for sound event: epicfight:skill.swordmaster
+[21:42:47] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='skill.vengeance', args=[]} for sound event: epicfight:skill.vengeance
+[21:42:47] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='skill.emergency_escape', args=[]} for sound event: epicfight:skill.emergency_escape
+[21:42:47] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='skill.technician', args=[]} for sound event: epicfight:skill.technician
+[21:42:47] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='skill.catharsis', args=[]} for sound event: epicfight:skill.catharsis
+[21:42:47] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='entity.hit.old_fall', args=[]} for sound event: epicfight:entity.hit.old_fall
+[21:42:47] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='sfx.slam_heavy', args=[]} for sound event: epicfight:sfx.slam_heavy
+[21:42:47] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='skill.adaptive_skin_decrease', args=[]} for sound event: epicfight:skill.adaptive_skin_decrease
+[21:42:47] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='entity.wither.wither_spell_armor', args=[]} for sound event: epicfight:entity.wither.wither_spell_armor
+[21:42:47] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='skill.hypervitality', args=[]} for sound event: epicfight:skill.hypervitality
+[21:42:47] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:item.goat_horn.play
+[21:42:47] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[21:42:47] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: epicfight:sfx.no_sound
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+[21:42:47] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at TRANSFORMER/minecraft@1.21.1/com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:302) ~[neoforge-21.1.268.jar%23177!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/com.mojang.blaze3d.audio.Library.init(Library.java:154) ~[neoforge-21.1.268.jar%23177!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:107) ~[neoforge-21.1.268.jar%23177!/:?] {re:classloading,pl:accesstransformer:B,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundEngine.reload(SoundEngine.java:99) ~[neoforge-21.1.268.jar%23177!/:?] {re:classloading,pl:accesstransformer:B,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:128) ~[neoforge-21.1.268.jar%23177!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:42) ~[neoforge-21.1.268.jar%23177!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:19) ~[neoforge-21.1.268.jar%23177!/:?] {re:classloading}
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:718) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482) ~[?:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$new$3(SimpleReloadInstance.java:69) ~[neoforge-21.1.268.jar%23177!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:148) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,re:computing_frames,re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:122) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:111) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.runTick(Minecraft.java:1155) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.run(Minecraft.java:807) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:230) ~[neoforge-21.1.268.jar%23177!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+[21:42:47] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x512x4 minecraft:textures/atlas/blocks.png-atlas
+[21:42:47] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[21:42:47] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[21:42:47] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[21:42:47] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[21:42:47] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[21:42:47] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[21:42:47] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[21:42:47] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[21:42:47] [Render thread/ERROR] [epicfight/]: Can't load layer file minecraft:animated_layers/player/waveycapes.json for entity.minecraft.player: dev.tr7zw.waveycapes.renderlayers.CustomCapeRenderLayer (This is develop-only message and neglectable if the resource is not belong to you)
+[21:42:47] [Render thread/ERROR] [epicfight/]: Can't load layer file minecraft:animated_layers/player/waveycapes.json for entity.minecraft.player: dev.tr7zw.waveycapes.renderlayers.CustomCapeRenderLayer (This is develop-only message and neglectable if the resource is not belong to you)
+[21:42:47] [Render thread/ERROR] [epicfight/]: Can't load layer file minecraft:animated_layers/player/waveycapes.json for entity.minecraft.player: dev.tr7zw.waveycapes.renderlayers.CustomCapeRenderLayer (This is develop-only message and neglectable if the resource is not belong to you)
+[21:42:47] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 2048x1024x0 minecraft:textures/atlas/particles.png-atlas
+[21:42:47] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[21:42:47] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[21:42:47] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[21:42:47] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
+[21:42:47] [Render thread/WARN] [minecraft/ShaderInstance]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[21:42:48] [Render thread/INFO] [xa.li.XaeroLib/]: Successfully reloaded the XaeroLib shaders!
+[21:42:49] [Render thread/INFO] [ne.ne.ne.cl.en.an.js.AnimationLoader/]: Loaded 0 entity animations
+[21:42:50] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE begin
+[21:42:51] [Worker-Main-1/INFO] [epicfight/]: Generated conditional modifier: epicfight:bokken/generated/modifier/ochs
+[21:42:51] [Worker-Main-1/INFO] [epicfight/]: Generated moveset modifier: epicfight:bokken/generated/modifier/ochs
+[21:42:51] [Render thread/INFO] [minecraft/RecipeManager]: Loaded 1330 recipes
+[21:42:52] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 1431 advancements
+[21:42:52] [Render thread/WARN] [epicfight/]: Skill epicfight:air_slash doesn't exist in the registry.
+[21:42:52] [Render thread/INFO] [epicfight/]: Pulling epicfight:crossbow from register
+[21:42:52] [Render thread/INFO] [epicfight/]: Pulling epicfight:pickaxe from register
+[21:42:52] [Render thread/INFO] [epicfight/]: Pulling epicfight:uchigatana from register
+[21:42:52] [Render thread/INFO] [epicfight/]: Pulling epicfight:hoe from register
+[21:42:52] [Render thread/INFO] [epicfight/]: Pulling epicfight:longsword from register
+[21:42:52] [Render thread/INFO] [epicfight/]: Pulling epicfight:axe from register
+[21:42:52] [Render thread/INFO] [epicfight/]: Pulling epicfight:fist from register
+[21:42:52] [Render thread/INFO] [epicfight/]: Pulling epicfight:tachi from register
+[21:42:52] [Render thread/INFO] [epicfight/]: Pulling epicfight:bokken from register
+[21:42:52] [Render thread/INFO] [epicfight/]: Pulling epicfight:map from register
+[21:42:52] [Render thread/INFO] [epicfight/]: Pulling epicfight:shovel from register
+[21:42:52] [Render thread/INFO] [epicfight/]: Pulling epicfight:shield from register
+[21:42:52] [Render thread/INFO] [epicfight/]: Pulling epicfight:bow from register
+[21:42:52] [Render thread/INFO] [epicfight/]: Pulling epicfight:armor from register
+[21:42:52] [Render thread/INFO] [epicfight/]: Pulling epicfight:trident from register
+[21:42:52] [Render thread/INFO] [epicfight/]: Pulling epicfight:dagger from register
+[21:42:52] [Render thread/INFO] [epicfight/]: Pulling epicfight:spear from register
+[21:42:52] [Render thread/INFO] [epicfight/]: Pulling epicfight:greatsword from register
+[21:42:52] [Render thread/INFO] [epicfight/]: Pulling epicfight:sword from register
+[21:42:52] [Render thread/WARN] [epicfight/]: Error while deserializing datapack for minecraft:wooden_sword: No value present
+[21:42:53] [Server thread/INFO] [minecraft/IntegratedServer]: Starting integrated minecraft server version 1.21.1
+[21:42:53] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[21:42:55] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[21:42:56] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[21:42:56] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[21:42:56] [Server thread/INFO] [minecraft/IntegratedServer]: Changing view distance to 6, from 10
+[21:42:56] [Server thread/INFO] [minecraft/IntegratedServer]: Changing simulation distance to 6, from 0
+[21:42:57] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[21:42:57] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[21:42:57] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 1038 ms
+[21:42:58] [Server thread/INFO] [minecraft/PlayerList]: Slayer[local:E:2e92435b] logged in with entity id 1 at (1.5, -60.0, -1.5)
+[21:42:58] [Server thread/INFO] [minecraft/MinecraftServer]: Slayer joined the game
+[21:42:58] [Render thread/INFO] [xa.hu.mi.MinimapLogs/]: Minimap required item set to nothing.
+[21:42:58] [Render thread/INFO] [xa.hu.mi.MinimapLogs/]: New Xaero hud session initialized!
+[21:42:59] [Render thread/INFO] [xa.ma.WorldMap/]: Fullscreen map required item set to nothing.
+[21:42:59] [Render thread/INFO] [xa.ma.WorldMap/]: New world map session initialized!
+[21:43:00] [Render thread/INFO] [xa.hu.mi.MinimapLogs/]: Minimap updated server level id: -1856221323 for world ResourceKey[minecraft:dimension / minecraft:overworld]
+[21:43:00] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 2 advancements
+[21:43:01] [Render thread/INFO] [xa.hu.mi.MinimapLogs/]: Reloading radar icon resources...
+[21:43:01] [Render thread/INFO] [xa.hu.mi.MinimapLogs/]: Reloaded radar icon resources!
+[21:43:04] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE in world
+[21:43:04] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Gamerule doDaylightCycle is now set to: false]
+[21:43:04] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Gamerule doMobSpawning is now set to: false]
+[21:43:04] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Gamerule doWeatherCycle is now set to: false]
+[21:43:04] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Gamerule sendCommandFeedback is now set to: false]
+[21:43:04] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 1000]
+[21:43:04] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the weather to clear]
+[21:43:04] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[21:43:04] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Villager'/7, l='ServerLevel[smoke]', x=-69.23, y=-59.00, z=74.50] died, message: 'Villager was killed'
+[21:43:04] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Cartographer'/8, l='ServerLevel[smoke]', x=-67.14, y=-59.00, z=75.92] died, message: 'Cartographer was killed'
+[21:43:04] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Villager'/9, l='ServerLevel[smoke]', x=-92.50, y=-58.00, z=46.50] died, message: 'Villager was killed'
+[21:43:04] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Villager'/10, l='ServerLevel[smoke]', x=-92.50, y=-58.00, z=72.50] died, message: 'Villager was killed'
+[21:43:04] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Villager'/13, l='ServerLevel[smoke]', x=-118.50, y=-58.00, z=72.50] died, message: 'Villager was killed'
+[21:43:04] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Villager'/14, l='ServerLevel[smoke]', x=-124.50, y=-58.00, z=44.50] died, message: 'Villager was killed'
+[21:43:04] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Killed 6 entities]
+[21:43:05] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Gamerule doDaylightCycle is now set to: false
+[21:43:05] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Gamerule doMobSpawning is now set to: false
+[21:43:05] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Gamerule doWeatherCycle is now set to: false
+[21:43:05] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The difficulty did not change; it is already set to normal
+[21:43:08] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Changed the block at 2, -60, 3]
+[21:43:08] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Changed the block at 4, -60, 3]
+[21:43:08] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Changed the block at 4, -59, 3]
+[21:43:08] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Replaced a slot on Slayer with [Scarlet Iron Ingot]]
+[21:43:08] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Replaced a slot on Slayer with [String]]
+[21:43:08] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 0.600000, -60.000000, 3.500000]
+[21:43:08] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 9 advancements
+[21:43:10] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 01_forge_empty
+[21:43:10] [Thread-16/ERROR] [epicfight/]: Failed at connecting Epic Fight web server: java.net.ConnectException
+[21:43:11] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 02_forge_heating
+[21:43:14] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok ingots heated
+[21:43:15] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok marker reached the bright mark for blow 1
+[21:43:17] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok marker reached the bright mark for blow 2
+[21:43:18] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 03_forge_blow2
+[21:43:18] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok marker reached the bright mark for blow 3
+[21:43:22] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok marker reached the bright mark for blow 4
+[21:43:22] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 03_forge_blow4
+[21:43:23] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok marker reached the bright mark for blow 5
+[21:43:25] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok blade quenched
+[21:43:25] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 04_forge_wrap
+[21:43:26] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok katana received
+[21:43:26] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE katana quality 94
+[21:43:26] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 05_katana_made
+[21:43:27] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok stage is HUNT after forging
+[21:43:27] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Cleared titles for Slayer]
+[21:43:27] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Removed 4 item(s) from player Slayer]
+[21:43:27] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 14000]
+[21:43:27] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[21:43:28] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:43:29] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 06_carry_hip
+[21:43:31] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 07_carry_back
+[21:43:32] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 08_held
+[21:43:33] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 09_first_person
+[21:43:33] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 0.500000, -60.000000, -20.500000]
+[21:43:34] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 09_walk
+[21:43:35] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 09_run
+[21:43:37] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 09_sneak
+[21:43:40] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok walked, ran, jumped, sneaked and guarded with the blade out
+[21:43:40] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 0.500000, -60.000000, -20.500000]
+[21:43:41] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 09_fp_walk
+[21:43:42] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 09_fp_run
+[21:43:44] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 09_fp_sneak
+[21:43:46] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok walked, ran, jumped, sneaked and guarded with the blade out
+[21:43:46] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[21:43:46] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 14000]
+[21:43:46] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Applied effect Night Vision to Slayer]
+[21:43:47] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:43:48] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 10_demon_front
+[21:43:49] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 11_demon_broken
+[21:43:49] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 45 advancements
+[21:43:49] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 12_neck_cut
+[21:43:50] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 13_head_falls
+[21:43:50] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 14_ash
+[21:43:51] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] You tire slowly and heal fast now. Right-click guards, Left Alt steps aside.
+[21:43:51] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] A village 303 blocks from here has a teacher of Water Breathing.
+[21:43:54] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok became a slayer
+[21:43:54] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok demon turned to ash
+[21:43:55] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok nearest village found
+[21:43:55] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 15_seek_objective
+[21:43:55] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set own game mode to Creative Mode]
+[21:43:55] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:43:55] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:43:56] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 16_sun_burns
+[21:44:01] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok sunlight killed a demon
+[21:44:01] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 14000]
+[21:44:01] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Cleared titles for Slayer]
+[21:44:01] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set own game mode to Survival Mode]
+[21:44:02] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Water Teacher]
+[21:44:03] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 20_teacher
+[21:44:05] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 21_teacher_talk
+[21:44:05] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok stage is LEARN after meeting
+[21:44:09] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 23_teacher_shows
+[21:44:09] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok learned form 1
+[21:44:09] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 24_learned
+[21:44:09] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Cleared titles for Slayer]
+[21:44:16] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok learned form 2
+[21:44:16] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Cleared titles for Slayer]
+[21:44:22] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 22_teacher_lesson3
+[21:44:23] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok learned form 3
+[21:44:24] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Cleared titles for Slayer]
+[21:44:31] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok learned form 4
+[21:44:31] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Cleared titles for Slayer]
+[21:44:38] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok learned form 5
+[21:44:38] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Cleared titles for Slayer]
+[21:44:42] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok stage is MASTER
+[21:44:42] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok blade turned blue
+[21:44:42] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 25_form_strip
+[21:44:43] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Removed effect Night Vision from Slayer]
+[21:44:43] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13100]
+[21:44:43] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 65.200000, -60.000000, 1.900000]
+[21:44:45] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Water Teacher]
+[21:44:45] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:44:45] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:44:46] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 31_side_a
+[21:44:46] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 31_side_b
+[21:44:46] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 31_side_c
+[21:44:47] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13100]
+[21:44:47] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 65.200000, -60.000000, 1.900000]
+[21:44:47] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Target doesn't have the requested effect
+[21:44:48] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Water Teacher]
+[21:44:48] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:44:48] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:44:50] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 32_side_a
+[21:44:50] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 32_side_b
+[21:44:50] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 32_side_c
+[21:44:50] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 32_side_d
+[21:44:51] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13100]
+[21:44:51] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 65.200000, -60.000000, 1.900000]
+[21:44:51] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Target doesn't have the requested effect
+[21:44:53] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Water Teacher]
+[21:44:53] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:44:53] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:44:54] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 33_side_a
+[21:44:54] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 33_side_b
+[21:44:55] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 33_side_c
+[21:44:55] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 33_side_d
+[21:44:56] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13100]
+[21:44:56] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 65.200000, -60.000000, 1.900000]
+[21:44:56] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Target doesn't have the requested effect
+[21:44:57] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Water Teacher]
+[21:44:57] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:44:57] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:44:59] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 34_side_a
+[21:44:59] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 34_side_b
+[21:44:59] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 34_side_c
+[21:45:00] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 34_side_d
+[21:45:01] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13100]
+[21:45:01] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 65.200000, -60.000000, 1.900000]
+[21:45:01] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Target doesn't have the requested effect
+[21:45:02] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Water Teacher]
+[21:45:02] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:45:02] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:45:03] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 35_side_a
+[21:45:04] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 35_side_b
+[21:45:04] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 35_side_c
+[21:45:04] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 35_side_d
+[21:45:06] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:45:07] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:45:07] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:45:08] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 41_cast_a
+[21:45:09] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 41_cast_b
+[21:45:10] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok form 1 hurt demons, spent breath
+[21:45:11] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:45:12] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:45:12] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:45:14] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 42_cast_a
+[21:45:14] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 42_cast_b
+[21:45:15] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok form 2 hurt demons, spent breath
+[21:45:16] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:45:18] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:45:18] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:45:19] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 43_cast_a
+[21:45:20] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 43_cast_b
+[21:45:21] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok form 3 hurt demons, spent breath
+[21:45:22] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:45:24] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:45:24] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:45:25] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 44_cast_a
+[21:45:26] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 44_cast_b
+[21:45:27] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok form 4 hurt demons, spent breath
+[21:45:28] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:45:29] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:45:29] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:45:31] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 45_cast_a
+[21:45:32] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 45_cast_b
+[21:45:33] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok form 5 hurt demons, spent breath
+[21:45:35] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 49_no_breath
+[21:45:35] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok refused without breath
+[21:45:35] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:45:36] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:45:38] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 50_mercy_a
+[21:45:39] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 51_mercy_b
+[21:45:41] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok mercy ended the demon
+[21:45:41] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:45:41] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Applied effect Regeneration to Slayer]
+[21:45:42] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:45:43] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok demon hunted the player
+[21:45:43] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 60_demon_comes
+[21:45:44] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok demon landed an attack
+[21:45:44] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 61_demon_hits
+[21:45:45] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 62_clash
+[21:45:45] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 63_clash_press
+[21:45:45] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE demon posture 29.0 broken=false
+[21:45:46] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:45:47] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:45:48] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 64_combo_1
+[21:45:49] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 64_combo_2
+[21:45:50] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 64_combo_3
+[21:45:51] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 64_combo_4
+[21:45:51] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok ordinary cuts wound and shake its stance: health 64.0 to 35.80269, stance 36.0
+[21:45:54] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 65_neck_by_blade
+[21:45:54] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok an ordinary cut takes the head of a broken demon
+[21:45:54] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Removed every effect from Slayer]
+[21:45:54] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:45:55] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:45:55] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:45:57] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 80_fp_idle
+[21:45:57] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok first person draws the katana
+[21:45:58] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 80_fp_walk_a
+[21:45:58] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 80_fp_walk_b
+[21:45:59] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 80_fp_run_a
+[21:45:59] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 80_fp_run_b
+[21:46:01] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 80_fp_guard
+[21:46:01] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok guard raises the blade in view
+[21:46:02] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 80_fp_draw
+[21:46:02] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Replaced a slot on Slayer with [Torch]]
+[21:46:03] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 80_fp_torch
+[21:46:04] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Replaced a slot on Slayer with [Air]]
+[21:46:04] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:46:04] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:46:05] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 81_fp_combo_1a
+[21:46:05] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE view fp_cut_left#epicfight:biped/combat/uchigatana_auto1#0
+[21:46:05] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 81_fp_combo_1b
+[21:46:06] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 81_fp_combo_2a
+[21:46:06] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE view fp_cut_right#epicfight:biped/combat/uchigatana_auto2#0
+[21:46:06] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 81_fp_combo_2b
+[21:46:06] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 81_fp_combo_3a
+[21:46:06] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE view fp_cut_left#epicfight:biped/combat/uchigatana_auto3#0
+[21:46:07] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 81_fp_combo_3b
+[21:46:07] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 81_fp_combo_4a
+[21:46:07] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE view fp_cut_left#epicfight:biped/combat/uchigatana_auto1#0
+[21:46:07] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 81_fp_combo_4b
+[21:46:08] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 81_fp_combo_5a
+[21:46:08] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE view fp_cut_right#epicfight:biped/combat/uchigatana_auto2#0
+[21:46:08] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 81_fp_combo_5b
+[21:46:08] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE distance after combo 1.5500000000000016
+[21:46:08] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok a combo stops at sword's length
+[21:46:08] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:46:09] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:46:11] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 82_fp_form1a
+[21:46:11] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 82_fp_form1b
+[21:46:11] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 82_fp_form1c
+[21:46:12] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:46:13] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:46:15] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 82_fp_form2a
+[21:46:15] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 82_fp_form2b
+[21:46:15] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 82_fp_form2c
+[21:46:17] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:46:18] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:46:19] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 82_fp_form3a
+[21:46:20] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 82_fp_form3b
+[21:46:20] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 82_fp_form3c
+[21:46:21] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:46:23] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:46:24] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 82_fp_form4a
+[21:46:25] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 82_fp_form4b
+[21:46:25] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 82_fp_form4c
+[21:46:26] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:46:27] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:46:29] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 82_fp_form5a
+[21:46:29] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 82_fp_form5b
+[21:46:30] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 82_fp_form5c
+[21:46:31] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:46:31] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:46:31] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Applied effect Regeneration to Slayer]
+[21:46:33] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_sheath_0_out
+[21:46:38] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok stands still, blade goes back
+[21:46:39] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_sheath_1_going_in_0
+[21:46:39] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_sheath_1_going_in_1
+[21:46:39] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_sheath_1_going_in
+[21:46:39] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_sheath_1_going_in_b
+[21:46:40] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_sheath_2_home
+[21:46:40] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok sheathed stance: blade is 6.2553823E-7 blocks and 0.0 degrees from home
+[21:46:41] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_sheath_2_home_back
+[21:46:41] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok sheathed stance, a second later: blade is 3.231354E-7 blocks and 0.0 degrees from home
+[21:46:42] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_sheath_2_walking
+[21:46:42] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok walking in the stance: blade is 9.90479E-7 blocks and 0.0 degrees from home
+[21:46:42] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_sheath_2_running
+[21:46:44] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_sheath_3_draw_a
+[21:46:44] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_sheath_3_draw_b
+[21:46:44] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_sheath_3_draw_c
+[21:46:44] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_sheath_3_draw_d
+[21:46:46] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_sheath_4_back_on_hip
+[21:46:46] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_sheath_5_skill_a
+[21:46:47] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_sheath_5_skill_b
+[21:46:47] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok sheath attack, before the draw: blade is 0.0064707054 blocks and 0.4414621 degrees from home
+[21:46:47] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_sheath_5_skill_c
+[21:46:47] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_sheath_5_skill_d
+[21:46:47] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_sheath_5_skill_e
+[21:46:47] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_sheath_5_skill_f
+[21:46:47] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_sheath_5_skill_g
+[21:46:49] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:46:49] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:46:49] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[21:46:51] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_fp_sheath_0_out
+[21:46:57] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok stands still, blade goes back
+[21:46:57] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_fp_sheath_1_going_in_0
+[21:46:57] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_fp_sheath_1_going_in_1
+[21:46:57] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_fp_sheath_1_going_in
+[21:46:57] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_fp_sheath_1_going_in_b
+[21:46:58] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_fp_sheath_2_home
+[21:46:58] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok sheathed stance: blade is 0.0014419617 blocks and 0.0 degrees from home
+[21:46:58] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok first person shows the sheathed stance
+[21:46:58] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:46:59] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_fp_sheath_3_draw_a
+[21:46:59] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_fp_sheath_3_draw_b
+[21:46:59] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_fp_sheath_3_draw_c
+[21:46:59] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_fp_sheath_3_draw_d
+[21:47:01] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_fp_sheath_4_back_on_hip
+[21:47:01] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_fp_sheath_5_skill_a
+[21:47:02] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_fp_sheath_5_skill_b
+[21:47:02] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok sheath attack, before the draw: blade is 0.015254479 blocks and 0.0 degrees from home
+[21:47:02] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_fp_sheath_5_skill_c
+[21:47:02] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_fp_sheath_5_skill_d
+[21:47:02] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_fp_sheath_5_skill_e
+[21:47:02] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_fp_sheath_5_skill_f
+[21:47:02] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 99_fp_sheath_5_skill_g
+[21:47:04] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:47:04] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:47:05] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:47:05] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Brute]
+[21:47:05] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stalker]
+[21:47:05] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Howler]
+[21:47:07] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 83_kinds
+[21:47:07] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok four kinds in the world
+[21:47:07] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:47:08] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Brute]
+[21:47:10] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 83_brute
+[21:47:10] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:47:11] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stalker]
+[21:47:12] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 83_stalker
+[21:47:13] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:47:14] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Howler]
+[21:47:15] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 83_howler
+[21:47:16] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 14000]
+[21:47:16] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Applied effect Night Vision to Slayer]
+[21:47:16] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Applied effect Resistance to Slayer]
+[21:47:16] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[21:47:16] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:47:17] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Brute]
+[21:47:18] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok brute uses SLAM
+[21:47:18] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 84_brute_a
+[21:47:18] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 84_brute_b
+[21:47:19] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 84_brute_c
+[21:47:19] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 84_brute_d
+[21:47:19] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:47:21] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stalker]
+[21:47:26] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok stalker uses LEAPBACK
+[21:47:26] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 84_stalker_a
+[21:47:26] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 84_stalker_b
+[21:47:26] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 84_stalker_c
+[21:47:27] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:47:28] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Howler]
+[21:47:28] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok howler uses HOWL
+[21:47:29] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 84_howler_a
+[21:47:29] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 84_howler_b
+[21:47:29] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 84_howler_c
+[21:47:30] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:47:31] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Brute]
+[21:47:34] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok a nearly beaten demon rages
+[21:47:34] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 85_rage_a
+[21:47:34] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 85_rage_b
+[21:47:34] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Removed every effect from Slayer]
+[21:47:35] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:47:35] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Applied effect Night Vision to Slayer]
+[21:47:36] [Server thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok random kinds: {brute 92hp=10, howler 58hp=15, stalker 50hp=25, stray 64hp=30}
+[21:47:36] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Removed every effect from Slayer]
+[21:47:36] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Applied effect Night Vision to Slayer]
+[21:47:36] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:47:36] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 80.500000, -60.000000, 0.500000]
+[21:47:37] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Mist Teacher]
+[21:47:39] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 90_mist_teacher
+[21:47:39] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok the teacher has a style of his own
+[21:47:41] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 90_mist_talk1
+[21:47:42] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok learned mist form 1
+[21:47:42] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Cleared titles for Slayer]
+[21:47:47] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok learned mist form 2
+[21:47:47] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Cleared titles for Slayer]
+[21:47:53] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok learned mist form 3
+[21:47:53] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Cleared titles for Slayer]
+[21:47:59] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok learned mist form 4
+[21:47:59] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Cleared titles for Slayer]
+[21:48:05] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok learned mist form 5
+[21:48:05] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Cleared titles for Slayer]
+[21:48:12] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok learned mist form 6
+[21:48:12] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Cleared titles for Slayer]
+[21:48:17] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 90_mist_talk7
+[21:48:18] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok learned mist form 7
+[21:48:18] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Cleared titles for Slayer]
+[21:48:22] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok mist is mastered, water is kept
+[21:48:22] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok blade turned pale
+[21:48:23] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 91_mist_strip
+[21:48:23] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Removed effect Night Vision from Slayer]
+[21:48:23] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13100]
+[21:48:23] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 65.200000, -60.000000, 1.900000]
+[21:48:25] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Mist Teacher]
+[21:48:25] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:48:25] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:48:26] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 92_side_1_side_a
+[21:48:26] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 92_side_1_side_b
+[21:48:26] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 92_side_1_side_c
+[21:48:27] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13100]
+[21:48:27] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 65.200000, -60.000000, 1.900000]
+[21:48:27] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Target doesn't have the requested effect
+[21:48:28] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Mist Teacher]
+[21:48:28] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:48:28] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:48:30] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 92_side_2_side_a
+[21:48:30] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 92_side_2_side_b
+[21:48:30] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 92_side_2_side_c
+[21:48:31] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 92_side_2_side_d
+[21:48:32] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13100]
+[21:48:32] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 65.200000, -60.000000, 1.900000]
+[21:48:32] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Target doesn't have the requested effect
+[21:48:33] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Mist Teacher]
+[21:48:33] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:48:33] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:48:34] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 92_side_3_side_a
+[21:48:34] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 92_side_3_side_b
+[21:48:35] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 92_side_3_side_c
+[21:48:36] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13100]
+[21:48:36] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 65.200000, -60.000000, 1.900000]
+[21:48:36] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Target doesn't have the requested effect
+[21:48:37] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Mist Teacher]
+[21:48:37] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:48:37] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:48:38] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 92_side_4_side_a
+[21:48:38] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 92_side_4_side_b
+[21:48:39] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 92_side_4_side_c
+[21:48:40] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13100]
+[21:48:40] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 65.200000, -60.000000, 1.900000]
+[21:48:40] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Target doesn't have the requested effect
+[21:48:41] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Mist Teacher]
+[21:48:41] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:48:41] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:48:42] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 92_side_5_side_a
+[21:48:43] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 92_side_5_side_b
+[21:48:43] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 92_side_5_side_c
+[21:48:43] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 92_side_5_side_d
+[21:48:44] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 92_side_5_side_e
+[21:48:45] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13100]
+[21:48:45] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 65.200000, -60.000000, 1.900000]
+[21:48:45] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Target doesn't have the requested effect
+[21:48:46] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Mist Teacher]
+[21:48:46] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:48:46] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:48:47] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 92_side_6_side_a
+[21:48:47] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 92_side_6_side_b
+[21:48:48] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 92_side_6_side_c
+[21:48:48] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 92_side_6_side_d
+[21:48:49] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13100]
+[21:48:49] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 65.200000, -60.000000, 1.900000]
+[21:48:49] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Target doesn't have the requested effect
+[21:48:50] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Mist Teacher]
+[21:48:50] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:48:50] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:48:52] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 92_side_7_side_a
+[21:48:52] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 92_side_7_side_b
+[21:48:52] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 92_side_7_side_c
+[21:48:53] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 92_side_7_side_d
+[21:48:53] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 92_side_7_side_e
+[21:48:54] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:48:54] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:48:56] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:48:56] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:48:57] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 93_mist1a
+[21:48:58] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 93_mist1b
+[21:48:58] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 93_mist1c
+[21:48:59] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok mist form 1 hurt demons, spent breath
+[21:48:59] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:48:59] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:49:01] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:49:01] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:49:02] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 94_fp_mist1a
+[21:49:02] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 94_fp_mist1b
+[21:49:02] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 94_fp_mist1c
+[21:49:04] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok mist form 1 ends clear of the demon: 1.8253364271482895
+[21:49:04] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:49:04] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:49:05] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:49:05] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:49:07] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 93_mist2a
+[21:49:07] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 93_mist2b
+[21:49:08] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 93_mist2c
+[21:49:08] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 93_mist2d
+[21:49:09] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok mist form 2 hurt demons, spent breath
+[21:49:09] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:49:09] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:49:11] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:49:11] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:49:12] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 94_fp_mist2a
+[21:49:13] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 94_fp_mist2b
+[21:49:13] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 94_fp_mist2c
+[21:49:13] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 94_fp_mist2d
+[21:49:15] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok mist form 2 ends clear of the demon: 1.9024848442329376
+[21:49:15] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:49:15] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:49:16] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:49:16] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:49:18] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 93_mist3a
+[21:49:18] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 93_mist3b
+[21:49:18] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 93_mist3c
+[21:49:19] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok mist form 3 hurt demons, spent breath
+[21:49:20] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:49:20] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:49:21] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:49:21] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:49:23] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 94_fp_mist3a
+[21:49:23] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 94_fp_mist3b
+[21:49:23] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 94_fp_mist3c
+[21:49:24] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok mist form 3 ends clear of the demon: 2.2033173774501065
+[21:49:25] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:49:25] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:49:26] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:49:26] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:49:27] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 93_mist4a
+[21:49:28] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 93_mist4b
+[21:49:28] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 93_mist4c
+[21:49:29] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok mist form 4 hurt demons, spent breath
+[21:49:29] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:49:29] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:49:31] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:49:31] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:49:32] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 94_fp_mist4a
+[21:49:32] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 94_fp_mist4b
+[21:49:33] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 94_fp_mist4c
+[21:49:34] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:49:34] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:49:36] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:49:36] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:49:37] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 93_mist5a
+[21:49:38] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 93_mist5b
+[21:49:38] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 93_mist5c
+[21:49:38] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 93_mist5d
+[21:49:39] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 93_mist5e
+[21:49:40] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok mist form 5 hurt demons, spent breath
+[21:49:40] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:49:40] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:49:42] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:49:42] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:49:43] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 94_fp_mist5a
+[21:49:44] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 94_fp_mist5b
+[21:49:44] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 94_fp_mist5c
+[21:49:44] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 94_fp_mist5d
+[21:49:45] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 94_fp_mist5e
+[21:49:46] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok mist form 5 ends clear of the demon: 1.8933365165043798
+[21:49:46] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:49:46] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:49:47] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:49:47] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:49:49] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 93_mist6a
+[21:49:49] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 93_mist6b
+[21:49:50] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 93_mist6c
+[21:49:50] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 93_mist6d
+[21:49:51] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok mist form 6 hurt demons, spent breath
+[21:49:51] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:49:51] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:49:53] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:49:53] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:49:54] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 94_fp_mist6a
+[21:49:55] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 94_fp_mist6b
+[21:49:55] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 94_fp_mist6c
+[21:49:55] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 94_fp_mist6d
+[21:49:56] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok mist form 6 ends clear of the demon: 1.589927887494397
+[21:49:56] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:49:56] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:49:58] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:49:58] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:50:00] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 93_mist7a
+[21:50:00] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 93_mist7b
+[21:50:00] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 93_mist7c
+[21:50:01] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 93_mist7d
+[21:50:01] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 93_mist7e
+[21:50:02] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok mist form 7 hurt demons, spent breath
+[21:50:02] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:50:02] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:50:04] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:50:04] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:50:06] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 94_fp_mist7a
+[21:50:06] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 94_fp_mist7b
+[21:50:06] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 94_fp_mist7c
+[21:50:07] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 94_fp_mist7d
+[21:50:07] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 94_fp_mist7e
+[21:50:08] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok mist form 7 ends clear of the demon: 2.041589496466771
+[21:50:09] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13200]
+[21:50:09] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, -30.500000]
+[21:50:09] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Applied effect Regeneration to Slayer]
+[21:50:25] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok a form leaves mist to step into
+[21:50:26] [Server thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok the server hides him too
+[21:50:26] [Server thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok faster inside mist
+[21:50:26] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:50:27] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok a demon loses him in the mist
+[21:50:27] [Server thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok and the lesson counts it: 1
+[21:50:28] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 96_lost
+[21:50:28] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 96_ambush
+[21:50:29] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok a cut out of the mist is heavier: 6.4944 against 4.3296013
+[21:50:30] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok changed to water
+[21:50:30] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 97_two_styles
+[21:50:31] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok and back to mist
+[21:50:31] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 40.500000]
+[21:50:32] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Arrow]
+[21:50:33] [Server thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok arrows are blown back
+[21:50:34] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Removed every effect from Slayer]
+[21:50:34] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Applied effect Night Vision to Slayer]
+[21:50:34] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:50:34] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 80.500000, -60.000000, 0.500000]
+[21:50:35] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Flame Teacher]
+[21:50:37] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a0_flame_teacher
+[21:50:37] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok a teacher of flame
+[21:50:39] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a0_flame_talk1
+[21:50:40] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok learned flame form 1
+[21:50:40] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Cleared titles for Slayer]
+[21:50:45] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok learned flame form 2
+[21:50:46] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Cleared titles for Slayer]
+[21:50:51] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok learned flame form 3
+[21:50:51] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Cleared titles for Slayer]
+[21:50:57] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok learned flame form 4
+[21:50:57] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Cleared titles for Slayer]
+[21:51:04] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok learned flame form 5
+[21:51:04] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Cleared titles for Slayer]
+[21:51:10] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a0_flame_talk6
+[21:51:11] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok learned flame form 6
+[21:51:11] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a0_ninth_title
+[21:51:11] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Cleared titles for Slayer]
+[21:51:15] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok flame is mastered, the others are kept
+[21:51:15] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok blade turned red
+[21:51:16] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a1_flame_strip
+[21:51:17] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok one key goes round to water
+[21:51:17] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok one key goes round to mist
+[21:51:18] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok one key goes round to flame
+[21:51:18] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE cost before: 0.730 ms average, 125.48 ms worst, over 4699 frames
+[21:51:18] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Removed effect Night Vision from Slayer]
+[21:51:18] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13100]
+[21:51:18] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 65.200000, -60.000000, 1.900000]
+[21:51:19] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Flame Teacher]
+[21:51:19] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:51:19] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:51:20] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_1_side_a
+[21:51:20] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_1_side_b
+[21:51:20] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_1_side_c
+[21:51:21] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_1_side_d
+[21:51:22] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13100]
+[21:51:22] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 65.200000, -60.000000, 1.900000]
+[21:51:22] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Target doesn't have the requested effect
+[21:51:23] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Flame Teacher]
+[21:51:23] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:51:23] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:51:24] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_2_side_a
+[21:51:24] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_2_side_b
+[21:51:24] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_2_side_c
+[21:51:25] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_2_side_d
+[21:51:26] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13100]
+[21:51:26] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 65.200000, -60.000000, 1.900000]
+[21:51:26] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Target doesn't have the requested effect
+[21:51:27] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Flame Teacher]
+[21:51:27] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:51:27] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:51:28] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_3_side_a
+[21:51:28] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_3_side_b
+[21:51:28] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_3_side_c
+[21:51:29] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_3_side_d
+[21:51:30] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13100]
+[21:51:30] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 65.200000, -60.000000, 1.900000]
+[21:51:30] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Target doesn't have the requested effect
+[21:51:31] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Flame Teacher]
+[21:51:31] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:51:31] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:51:32] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_4_side_a
+[21:51:33] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_4_side_b
+[21:51:33] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_4_side_c
+[21:51:33] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_4_side_d
+[21:51:34] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13100]
+[21:51:34] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 65.200000, -60.000000, 1.900000]
+[21:51:34] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Target doesn't have the requested effect
+[21:51:36] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 66.600000, -60.000000, 3.400000]
+[21:51:36] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Applied effect Night Vision to Slayer]
+[21:51:36] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Flame Teacher]
+[21:51:36] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:51:36] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:51:37] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_5_side_a
+[21:51:37] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_5_side_b
+[21:51:37] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_5_side_c
+[21:51:38] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_5_side_d
+[21:51:38] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_5_side_e
+[21:51:38] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_5_side_f
+[21:51:39] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Removed effect Night Vision from Slayer]
+[21:51:39] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13100]
+[21:51:39] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 65.200000, -60.000000, 1.900000]
+[21:51:40] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 66.600000, -60.000000, 3.400000]
+[21:51:40] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Applied effect Night Vision to Slayer]
+[21:51:40] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Flame Teacher]
+[21:51:40] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:51:40] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:51:42] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_6_side_a
+[21:51:42] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_6_side_b
+[21:51:42] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_6_side_c
+[21:51:43] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_6_side_d
+[21:51:43] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_6_side_e
+[21:51:43] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a2_side_6_side_f
+[21:51:45] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE cost flame forms: 1.412 ms average, 10.20 ms worst, over 586 frames
+[21:51:45] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13000]
+[21:51:45] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:51:45] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[21:51:48] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:51:48] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:51:49] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame1a
+[21:51:49] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame1b
+[21:51:49] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame1c
+[21:51:50] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame1d
+[21:51:50] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok flame form 1 hurt demons and set them alight
+[21:51:50] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:51:50] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:51:51] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[21:51:53] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:51:53] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:51:55] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame1a
+[21:51:55] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame1b
+[21:51:55] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame1c
+[21:51:55] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame1d
+[21:51:56] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13000]
+[21:51:56] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:51:56] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[21:51:59] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:51:59] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:52:01] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame2a
+[21:52:01] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame2b
+[21:52:01] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame2c
+[21:52:01] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame2d
+[21:52:02] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok flame form 2 hurt demons and set them alight
+[21:52:02] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:52:02] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:52:02] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[21:52:05] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:52:05] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:52:06] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame2a
+[21:52:07] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame2b
+[21:52:07] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame2c
+[21:52:07] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame2d
+[21:52:08] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13000]
+[21:52:08] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:52:08] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[21:52:11] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:52:11] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:52:12] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame3a
+[21:52:12] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame3b
+[21:52:13] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame3c
+[21:52:13] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame3d
+[21:52:14] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok flame form 3 hurt demons and set them alight
+[21:52:14] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:52:14] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:52:14] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[21:52:17] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:52:17] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:52:18] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame3a
+[21:52:19] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame3b
+[21:52:19] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame3c
+[21:52:19] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame3d
+[21:52:20] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13000]
+[21:52:20] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:52:20] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[21:52:23] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:52:23] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:52:25] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame4a
+[21:52:25] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame4b
+[21:52:25] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame4c
+[21:52:25] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame4d
+[21:52:26] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok flame form 4 hurt demons and set them alight
+[21:52:27] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:52:27] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:52:27] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[21:52:30] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:52:30] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:52:31] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame4a
+[21:52:31] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame4b
+[21:52:32] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame4c
+[21:52:32] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame4d
+[21:52:33] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13000]
+[21:52:33] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:52:33] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[21:52:36] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:52:36] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:52:38] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame5a
+[21:52:38] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame5b
+[21:52:38] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame5c
+[21:52:39] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame5d
+[21:52:39] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame5e
+[21:52:39] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame5f
+[21:52:40] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok flame form 5 hurt demons and set them alight
+[21:52:40] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:52:40] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:52:40] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[21:52:43] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:52:43] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:52:44] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame5a
+[21:52:45] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame5b
+[21:52:45] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame5c
+[21:52:45] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame5d
+[21:52:45] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame5e
+[21:52:46] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame5f
+[21:52:47] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13000]
+[21:52:47] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:52:47] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[21:52:50] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:52:50] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:52:51] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame6a
+[21:52:52] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame6b
+[21:52:52] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame6c
+[21:52:52] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame6d
+[21:52:52] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame6e
+[21:52:53] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_flame6f
+[21:52:54] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok flame form 6 hurt demons and set them alight
+[21:52:54] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a3_line
+[21:52:55] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:52:55] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 0.500000]
+[21:52:55] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[21:52:58] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:52:58] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:52:59] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame6a
+[21:53:00] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame6b
+[21:53:00] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame6c
+[21:53:00] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame6d
+[21:53:00] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame6e
+[21:53:01] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_flame6f
+[21:53:02] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a4_fp_line
+[21:53:03] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13200]
+[21:53:03] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Removed every effect from Slayer]
+[21:53:03] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Applied effect Night Vision to Slayer]
+[21:53:03] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 40.500000]
+[21:53:08] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:53:08] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Arrow]
+[21:53:09] [Server thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok the Fourth Form swallows a blow and shakes the demon: health 20.0 of 20.0, stance 0.0 to 16.0
+[21:53:09] [Server thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok he is not pushed back
+[21:53:09] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a5_guard
+[21:53:09] [Server thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok arrows burn up in it
+[21:53:11] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a5_alight
+[21:53:15] [Server thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok a burning demon neither steadies nor heals: stance 56.0 to 56.0, health 58.261723 to 50.261723
+[21:53:21] [Server thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok the fire goes out, and it steadies again
+[21:53:22] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Brute]
+[21:53:23] [Server thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok one cut each, however close together: 92.0, 86.588, 86.588, 81.422
+[21:53:23] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13200]
+[21:53:23] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 60.500000, -60.000000, 40.500000]
+[21:53:23] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[21:53:24] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:53:24] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:53:24] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:53:24] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:53:24] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:53:24] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:53:25] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:53:25] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:53:25] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:53:25] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:53:26] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE cost before: 0.317 ms average, 6.91 ms worst, over 1515 frames
+[21:53:28] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a7_worst_case
+[21:53:29] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE cost worst case: 2.095 ms average, 9.26 ms worst, over 19 frames
+[21:53:39] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE cost clearing: 0.523 ms average, 2.75 ms worst, over 109 frames
+[21:53:42] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok nothing is drawn once nothing is left: 0 frames
+[21:53:42] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 80.500000, -60.000000, 0.500000]
+[21:53:43] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Flame Teacher]
+[21:53:46] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot a6_ask
+[21:53:47] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Removed every effect from Slayer]
+[21:53:47] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13600]
+[21:53:47] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 20.500000, -60.000000, -30.500000]
+[21:53:49] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:53:49] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Brute]
+[21:53:49] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stalker]
+[21:53:49] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Howler]
+[21:53:51] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 98_energy_night
+[21:53:53] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 98_energy_mist
+[21:53:54] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 0.500000, -60.000000, -60.500000]
+[21:53:54] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[21:53:55] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 98_energy_not_a_slayer
+[21:53:56] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 98_energy_slayer
+[21:53:56] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:53:56] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to -90.500000, -60.000000, -90.500000]
+[21:53:56] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Removed 3 item(s) from player Slayer]
+[21:53:56] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Target has no effects to remove
+[21:53:58] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok no crow before you are a slayer
+[21:53:58] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Replaced a slot on Slayer with [Nichirin Katana]]
+[21:54:02] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok the crow has come
+[21:54:02] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot b1_crow_flies
+[21:54:04] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot b2_crow_walking
+[21:54:05] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot b2_crow_running
+[21:54:05] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok it keeps up
+[21:54:09] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok it lands when you stand still
+[21:54:09] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot b3_crow_sits
+[21:54:12] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok it sits on your shoulder
+[21:54:13] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot b4_crow_shoulder
+[21:54:15] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot b5_crow_talks
+[21:54:15] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok the crow's screen is open
+[21:54:16] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok Lower Six is sealed until a breathing is mastered
+[21:54:19] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot b6_crow_talks_six
+[21:54:19] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok a hunt is given
+[21:54:20] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE the hunt is 115 blocks off, 3 demons
+[21:54:22] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE minimap: {mission=xaero.common.minimap.waypoints.Waypoint@386b55ce}
+[21:54:22] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok the hunt is marked on Xaero's minimap
+[21:54:24] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot b7_crow_leads
+[21:54:24] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Applied effect Resistance to Slayer]
+[21:54:24] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to -189.500000, -60.000000, -140.500000]
+[21:54:24] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok it waits for night
+[21:54:24] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot b8_wait_for_night
+[21:54:25] [Server thread/INFO] [minecraft/IntegratedServer]: Saving and pausing game...
+[21:54:25] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[smoke]'/minecraft:overworld
+[21:54:25] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[smoke]'/minecraft:the_end
+[21:54:25] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[smoke]'/minecraft:the_nether
+[21:54:27] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot b8_large_map
+[21:54:27] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok the hunt is on Xaero's large map
+[21:54:28] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 14000]
+[21:54:28] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Applied effect Night Vision to Slayer]
+[21:54:29] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok the demons come
+[21:54:29] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot b9_hunt
+[21:54:29] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok one is gone without a fight
+[21:54:34] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok and is put back
+[21:54:35] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 48 advancements
+[21:54:35] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok the hunt is over
+[21:54:39] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot b10_hunt_done
+[21:54:39] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok the crow pays
+[21:54:40] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok the mark is gone from the minimap
+[21:54:40] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok still in the world
+[21:54:40] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 13200]
+[21:54:40] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to -90.500000, -60.000000, -90.500000]
+[21:54:40] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Rokuhara, Lower Six]
+[21:54:40] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[21:54:41] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok the crow is out of the way or in the picture, and he is here
+[21:54:41] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d1_six_front
+[21:54:42] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to -90.500000, -60.000000, -93.100000]
+[21:54:42] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d1_six_near
+[21:54:42] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to -85.900000, -60.000000, -100.500000]
+[21:54:43] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d1_six_back
+[21:54:43] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to -87.300000, -60.000000, -92.100000]
+[21:54:46] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d2_fold_08
+[21:54:46] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d2_fold_11
+[21:54:46] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d2_fold_17
+[21:54:46] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d2_fold_23
+[21:54:47] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d2_fold_30
+[21:54:47] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d2_fold_34
+[21:54:51] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d2_grasp_12
+[21:54:51] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d2_grasp_17
+[21:54:51] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d2_grasp_20
+[21:54:55] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d2_palms_12
+[21:54:55] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d2_palms_17
+[21:54:55] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d2_palms_26
+[21:54:56] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d2_palms_hands0
+[21:54:56] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d2_palms_hands1
+[21:54:56] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d2_palms_hands2
+[21:54:56] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d2_palms_hands3
+[21:55:00] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d2_call_06
+[21:55:00] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d2_call_12
+[21:55:04] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d2_pounce_11
+[21:55:04] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d2_pounce_16
+[21:55:04] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d2_pounce_20
+[21:55:07] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d2_wail_08
+[21:55:08] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d2_wail_14
+[21:55:09] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[21:55:09] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to -90.500000, -60.000000, -90.500000]
+[21:55:12] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok sent for Lower Six
+[21:55:13] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok he is marked on the minimap
+[21:55:13] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d3_six_marked
+[21:55:13] [Server thread/INFO] [minecraft/IntegratedServer]: Saving and pausing game...
+[21:55:13] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[smoke]'/minecraft:overworld
+[21:55:13] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[smoke]'/minecraft:the_end
+[21:55:13] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[smoke]'/minecraft:the_nether
+[21:55:16] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d3_large_map
+[21:55:16] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE large map: xaero.map.gui.GuiMap@6bf1cb6f: Lower Six at 43 -77; 
+[21:55:16] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok he is marked on Xaero's large map
+[21:55:16] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 14000]
+[21:55:16] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Removed every effect from Slayer]
+[21:55:16] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Applied effect Night Vision to Slayer]
+[21:55:16] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Applied effect Resistance to Slayer]
+[21:55:16] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Applied effect Regeneration to Slayer]
+[21:55:16] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 57.500000, -60.000000, -76.500000]
+[21:55:17] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok he is there
+[21:55:18] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d4_six_meets_you
+[21:55:19] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d5_fight_00
+[21:55:20] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d5_fight_01
+[21:55:21] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d5_fight_02
+[21:55:23] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d5_fight_03
+[21:55:24] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d5_fight_04
+[21:55:25] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d5_fight_05
+[21:55:26] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d5_fight_06
+[21:55:27] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d5_fight_07
+[21:55:28] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d5_fight_08
+[21:55:29] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d5_fight_09
+[21:55:30] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d5_fight_10
+[21:55:31] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d5_fight_11
+[21:55:32] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d5_fight_12
+[21:55:33] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d5_fight_13
+[21:55:34] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d5_fight_14
+[21:55:35] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d5_fight_15
+[21:55:36] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d5_fight_16
+[21:55:37] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d5_fight_17
+[21:55:38] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d5_fight_18
+[21:55:39] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d5_fight_19
+[21:55:40] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d5_fight_20
+[21:55:41] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d5_fight_21
+[21:55:43] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d5_fight_22
+[21:55:44] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d5_fight_23
+[21:55:45] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d5_fight_24
+[21:55:46] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d5_fight_25
+[21:55:46] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE cost fighting Lower Six: 0.380 ms average, 7.19 ms worst, over 1017 frames
+[21:55:46] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok he fights, and he is seen
+[21:55:47] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d6_broken_0
+[21:55:47] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d6_cut_0a
+[21:55:48] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d6_cut_0b
+[21:55:48] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok cut 1 takes a pair of arms
+[21:55:49] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d7_phase2_0
+[21:55:50] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d7_phase2_1
+[21:55:51] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d7_phase2_2
+[21:55:52] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d7_phase2_3
+[21:55:53] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d7_phase2_4
+[21:55:54] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d7_phase2_5
+[21:55:54] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d7_phase2_6
+[21:55:55] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d7_phase2_7
+[21:55:56] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d7_phase2_8
+[21:55:57] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d6_broken_1
+[21:55:58] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d6_cut_1a
+[21:55:59] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d6_cut_1b
+[21:55:59] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok cut 2 takes a pair of arms
+[21:56:00] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d7_phase3_0
+[21:56:01] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d7_phase3_1
+[21:56:01] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d7_phase3_2
+[21:56:02] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d7_phase3_3
+[21:56:03] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d7_phase3_4
+[21:56:04] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d7_phase3_5
+[21:56:05] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d7_phase3_6
+[21:56:06] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d7_phase3_7
+[21:56:07] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d7_phase3_8
+[21:56:08] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d6_broken_2
+[21:56:08] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d6_cut_2a
+[21:56:09] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 49 advancements
+[21:56:09] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d6_cut_2b
+[21:56:09] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok the third takes his head
+[21:56:09] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok Lower Six has fallen, and breath is deeper
+[21:56:12] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot d8_six_fallen
+[21:56:12] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok back again
+[21:56:12] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 1000]
+[21:56:13] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok he leaves before the sun, and the mission stands
+[21:56:13] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 14000]
+[21:56:15] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok he returns at night
+[21:56:15] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok given up: he is gone
+[21:56:16] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Removed every effect from Slayer]
+[21:56:16] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Applied effect Night Vision to Slayer]
+[21:56:16] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Cleared titles for Slayer]
+[21:56:16] [Server thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok vanilla zombies do not spawn (0)
+[21:56:16] [Server thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok biomes: 53 overworld, demon spawns 53, vanilla hostiles left 0, ore features 106
+[21:56:17] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 18000]
+[21:56:17] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Gamerule doMobSpawning is now set to: true]
+[21:56:17] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set own game mode to Creative Mode]
+[21:56:52] [Server thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE demons within 40 blocks: 4
+[21:56:52] [Server thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok natural night spawns: {slayercraft:stray_demon=29}
+[21:56:52] [Server thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE nearest natural demon at BlockPos{x=-28, y=-60, z=40}
+[21:56:52] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 70_night
+[21:56:53] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Gamerule doMobSpawning is now set to: false]
+[21:56:53] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 1000]
+[21:56:53] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] A village 493 blocks from here has a teacher of Water Breathing.
+[21:56:54] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok village located
+[21:56:55] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 320.500000, -60.000000, -495.500000]
+[21:57:04] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok a water teacher lives in the village
+[21:57:04] [Server thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok one teacher here, and he teaches water
+[21:57:04] [Server thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok a village that teaches water is at BlockPos{x=320, y=0, z=-496}
+[21:57:04] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] A village 0 blocks from here has a teacher of Water Breathing.
+[21:57:04] [Server thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok a village that teaches mist is at BlockPos{x=192, y=0, z=-752}
+[21:57:05] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] A village 286 blocks from here has a teacher of Mist Breathing.
+[21:57:05] [Server thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE ok a village that teaches flame is at BlockPos{x=-160, y=0, z=48}
+[21:57:05] [Server thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE looking for all of them took 235 ms
+[21:57:05] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 304.500000, -60.000000, -501.762207]
+[21:57:05] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] A village 725 blocks from here has a teacher of Flame Breathing.
+[21:57:06] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE shot 71_village_teacher
+[21:57:06] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE max cubes 533
+[21:57:06] [Render thread/INFO] [co.me.sl.SlayerCraft/]: SMOKE OK
+[21:57:06] [Render thread/INFO] [minecraft/Minecraft]: Stopping!
+[21:57:06] [Render thread/INFO] [xa.hu.mi.MinimapLogs/]: Xaero hud session finalized.
+[21:57:06] [Render thread/INFO] [xa.ma.WorldMap/]: Finalizing world map session...
+[21:57:06] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Slayer lost connection: Disconnected
+[21:57:06] [Server thread/INFO] [minecraft/MinecraftServer]: Slayer left the game
+[21:57:06] [Server thread/INFO] [minecraft/ServerCommonPacketListenerImpl]: Stopping singleplayer server as player logged out
+[21:57:06] [Thread-5/INFO] [xa.ma.WorldMap/]: World map cleaned normally!
+[21:57:06] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[21:57:06] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[21:57:06] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[21:57:06] [Render thread/INFO] [xa.ma.WorldMap/]: World map session finalized.
+[21:57:06] [Render thread/ERROR] [epicfight/]: Can't load layer file minecraft:animated_layers/player/waveycapes.json for entity.minecraft.player: dev.tr7zw.waveycapes.renderlayers.CustomCapeRenderLayer (This is develop-only message and neglectable if the resource is not belong to you)
+[21:57:08] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[smoke]'/minecraft:overworld
+[21:57:08] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[smoke]'/minecraft:the_end
+[21:57:08] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[smoke]'/minecraft:the_nether
+[21:57:08] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (smoke): All chunks are saved
+[21:57:08] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[21:57:08] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[21:57:08] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+[21:57:09] [Render thread/INFO] [epicfight/]: Data keys [epicfight:combo_counter] for epicfight:combo_attacks
+[21:57:09] [Render thread/INFO] [epicfight/]: Data keys [epicfight:penalty_restore_counter, epicfight:penalty] for epicfight:guard
+[21:57:09] [Render thread/INFO] [epicfight/]: Data keys [epicfight:penalty_restore_counter, epicfight:penalty] for epicfight:impact_guard
+[21:57:09] [Render thread/INFO] [epicfight/]: Data keys [epicfight:penalty_restore_counter, epicfight:penalty, epicfight:parry_motion_counter, epicfight:last_active] for epicfight:parrying
+[21:57:09] [Render thread/INFO] [epicfight/]: Data keys [epicfight:resisting_damage_type, epicfight:stacks, epicfight:tick_record] for epicfight:adaptive_skin
+[21:57:09] [Render thread/INFO] [epicfight/]: Data keys [epicfight:tick_record] for epicfight:adrenaline_fiend
+[21:57:09] [Render thread/INFO] [epicfight/]: Data keys [epicfight:stacks, epicfight:entity_id] for epicfight:bonebreaker
+[21:57:09] [Render thread/INFO] [epicfight/]: Data keys [epicfight:tick_record, epicfight:entity_id] for epicfight:vengeance
+[21:57:09] [Render thread/INFO] [epicfight/]: Data keys [epicfight:fall_distance, epicfight:slam_protect_next_fall] for epicfight:meteor_slam
+[21:57:09] [Render thread/INFO] [epicfight/]: Data keys [epicfight:stacks] for epicfight:revelation
+[21:57:09] [Render thread/INFO] [epicfight/]: Data keys [epicfight:slam_protect_next_fall] for epicfight:demolition_leap
+[21:57:09] [Render thread/INFO] [epicfight/]: Data keys [epicfight:slam_protect_next_fall, epicfight:jump_key_pressed_last_tick, epicfight:jump_count] for epicfight:phantom_ascent
+[21:57:09] [Render thread/INFO] [epicfight/]: Data keys [epicfight:last_hit_count] for epicfight:grasping_spire
+[21:57:09] [Render thread/INFO] [epicfight/]: Data keys [epicfight:sheath] for epicfight:battojutsu
+[21:57:09] [Render thread/INFO] [epicfight/]: Data keys [epicfight:combo_counter] for epicfight:blade_rush
+[21:57:09] [Render thread/INFO] [epicfight/]: Data keys [epicfight:thrown_trident_entity_id] for epicfight:everlasting_allegiance
+[21:57:09] [Render thread/INFO] [epicfight/]: Data keys [epicfight:sheath] for epicfight:battojutsu_passive
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1797975710708.json
+
+BUILD SUCCESSFUL in 15m 24s
+8 actionable tasks: 4 executed, 4 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.2.1/userguide/configuration_cache_enabling.html
