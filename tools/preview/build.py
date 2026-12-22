@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Builds preview.html: the models, clips and water effect of this version in one self-contained page."""
+import base64, json, os, sys, glob
+HERE = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(HERE, '../..'); A = os.path.join(R, 'src/main/resources/assets/slayercraft')
+sys.path.insert(0, os.path.join(R, 'tools/anim'))
+from efmath import BIPED
+def png(p): return 'data:image/png;base64,' + base64.b64encode(open(os.path.join(A, 'textures', p), 'rb').read()).decode()
+def obj(name):
+    v, vt, vn, out, cur = [], [], [], {}, None
+    for l in open(os.path.join(A, 'models/item', name + '.obj')):
+        s = l.split()
+        if not s: continue
+        if s[0] == 'v': v.append([float(x) - .5 for x in s[1:4]])
+        elif s[0] == 'vt': vt.append([float(x) for x in s[1:3]])
+        elif s[0] == 'vn': vn.append([float(x) for x in s[1:4]])
+        elif s[0] == 'usemtl': cur = out.setdefault(s[1], {'p': [], 'n': [], 't': []})
+        elif s[0] == 'f':
+            q = [[int(i) - 1 for i in c.split('/')] for c in s[1:]]
+            for tri in ((0, 1, 2), (0, 2, 3)):
+                for k in tri: cur['p'] += [round(x, 4) for x in v[q[k][0]]]; cur['t'] += [round(x, 4) for x in vt[q[k][1]]]; cur['n'] += [round(x, 3) for x in vn[q[k][2]]]
+    return out
+man = json.load(open(os.path.join(R, 'tools/anim/manifest.json')))
+def clip(f):
+    d = json.load(open(f))
+    for a in d['animation']:
+        a['time'] = [round(t, 3) for t in a['time']]
+        for t in a['transform']: t['loc'] = [round(x, 4) for x in t['loc']]; t['rot'] = [round(x, 4) for x in t['rot']]; t['sca'] = [round(x, 3) for x in t['sca']]
+    return d
+data = {'bones': BIPED, 'clips': {os.path.basename(f)[:-5]: clip(f) for f in sorted(glob.glob(A + '/animmodels/animations/biped/*.json'))}, 'manifest': man,
+        'parts': {k: json.load(open(A + '/parts/%s.json' % k))['parts'] for k in ('demon', 'teacher')},
+        'textures': {'demon': png('entity/demon.png'), 'demon_glow': png('entity/demon_glow.png'), 'teacher': png('entity/teacher.png'), 'katana': png('item/katana.png'), 'wrap': png('item/katana_wrap.png'),
+                     'water': png('fx/water.png'), 'grain': png('fx/grain.png')},
+        'katana': obj('nichirin_katana'), 'saya': obj('nichirin_saya'), 'meta': json.load(open(A + '/parts/carry.json')) | {'tint': '#2f6fd0'}}
+three = open(os.environ.get('THREE', '/tmp/dec/node_modules/three/build/three.min.js')).read()
+page = open(os.path.join(HERE, 'page.html')).read()
+out = page.replace('/*THREE*/', three).replace('/*DATA*/', 'const DATA=' + json.dumps(data, separators=(',', ':')) + ';').replace('/*VIEWER*/', open(os.path.join(HERE, 'viewer.js')).read())
+dst = sys.argv[1] if len(sys.argv) > 1 else '/tmp/preview.html'
+open(dst, 'w').write(out); print(dst, len(out) // 1024, 'KB')

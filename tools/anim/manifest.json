@@ -1,0 +1,155 @@
+{
+  "water_1": {
+    "length_ticks": 20,
+    "layer": "full",
+    "phases": {
+      "windup": 5,
+      "contact": 6,
+      "contact_end": 9,
+      "lock": 12
+    },
+    "loop": false
+  },
+  "water_2": {
+    "length_ticks": 26,
+    "layer": "full",
+    "phases": {
+      "windup": 5,
+      "contact": 7,
+      "contact_end": 16,
+      "lock": 19
+    },
+    "loop": false
+  },
+  "water_3": {
+    "length_ticks": 40,
+    "layer": "full",
+    "phases": {
+      "windup": 4,
+      "contact": 5,
+      "contact_end": 34,
+      "lock": 35
+    },
+    "loop": false
+  },
+  "water_4": {
+    "length_ticks": 32,
+    "layer": "full",
+    "phases": {
+      "windup": 5,
+      "contact": 6,
+      "contact_end": 22,
+      "lock": 26
+    },
+    "loop": false
+  },
+  "water_5": {
+    "length_ticks": 36,
+    "layer": "full",
+    "phases": {
+      "windup": 12,
+      "contact": 15,
+      "contact_end": 19,
+      "lock": 28
+    },
+    "loop": false
+  },
+  "clash": {
+    "length_ticks": 12,
+    "layer": "full",
+    "phases": {
+      "contact": 1,
+      "lock": 5
+    },
+    "loop": false
+  },
+  "draw_back": {
+    "length_ticks": 12,
+    "layer": "upper",
+    "phases": {},
+    "loop": false
+  },
+  "teacher_idle": {
+    "length_ticks": 80,
+    "layer": "living",
+    "phases": {},
+    "loop": true
+  },
+  "teacher_bow": {
+    "length_ticks": 36,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
+  "demon_idle": {
+    "length_ticks": 48,
+    "layer": "living",
+    "phases": {},
+    "loop": true
+  },
+  "demon_walk": {
+    "length_ticks": 24,
+    "layer": "living",
+    "phases": {},
+    "loop": true
+  },
+  "demon_run": {
+    "length_ticks": 12,
+    "layer": "living",
+    "phases": {},
+    "loop": true
+  },
+  "demon_rake": {
+    "length_ticks": 24,
+    "layer": "full",
+    "phases": {
+      "windup": 9,
+      "contact": 11,
+      "contact_end": 13
+    },
+    "loop": false
+  },
+  "demon_frenzy": {
+    "length_ticks": 40,
+    "layer": "full",
+    "phases": {
+      "windup": 8,
+      "contact": 9,
+      "contact_end": 30
+    },
+    "loop": false
+  },
+  "demon_pounce": {
+    "length_ticks": 34,
+    "layer": "full",
+    "phases": {
+      "windup": 12,
+      "contact": 14,
+      "contact_end": 21
+    },
+    "loop": false
+  },
+  "demon_recoil": {
+    "length_ticks": 16,
+    "layer": "full",
+    "phases": {
+      "lock": 12
+    },
+    "loop": false
+  },
+  "demon_broken": {
+    "length_ticks": 64,
+    "layer": "full",
+    "phases": {
+      "down": 13,
+      "up": 50
+    },
+    "loop": false
+  },
+  "demon_death": {
+    "length_ticks": 40,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  }
+}

@@ -1,0 +1,16 @@
+newmtl steel
+Ka 1 1 1
+Kd 1 1 1
+map_Kd slayercraft:item/katana
+
+newmtl wrap
+Ka 1 1 1
+Kd 1 1 1
+forge_TintIndex 0
+map_Kd slayercraft:item/katana_wrap
+
+newmtl hot
+Ka 1 1 1
+Kd 1 1 1
+map_Kd slayercraft:item/hot_steel
+

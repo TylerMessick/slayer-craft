@@ -1,0 +1,133 @@
+{
+ "loader": "neoforge:obj",
+ "model": "slayercraft:models/item/nichirin_katana.obj",
+ "flip_v": true,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "gui_light": "side",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "slayercraft:item/katana"
+ },
+ "display": {
+  "thirdperson_righthand": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    8,
+    8,
+    12
+   ],
+   "translation": [
+    1.2,
+    1.6,
+    0.4
+   ],
+   "scale": [
+    0.8,
+    0.8,
+    0.8
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    8,
+    -8,
+    -12
+   ],
+   "translation": [
+    1.2,
+    1.6,
+    0.4
+   ],
+   "scale": [
+    0.8,
+    0.8,
+    0.8
+   ]
+  },
+  "gui": {
+   "rotation": [
+    -12,
+    64,
+    -44
+   ],
+   "translation": [
+    -3,
+    -3,
+    0
+   ],
+   "scale": [
+    0.74,
+    0.74,
+    0.74
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    90,
+    -45
+   ],
+   "translation": [
+    -3.3,
+    -3.3,
+    0
+   ],
+   "scale": [
+    0.78,
+    0.78,
+    0.78
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    78
+   ],
+   "translation": [
+    3,
+    1,
+    0
+   ],
+   "scale": [
+    0.7,
+    0.7,
+    0.7
+   ]
+  }
+ }
+}

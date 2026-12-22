@@ -1,0 +1,275 @@
+"""Every Slayer Craft clip, authored as readable keys (see ef_anim.py). X right, Y forward, Z up, metres; 20 ticks = 1 s.
+Hands default to the 'body' frame: origin at the chest joint, turning with the hips only."""
+from ef_anim import K, S, R, A, L
+import math
+B = dict(r='body', l='body')
+PR, PL = (0.55, -0.6, -0.7), (-0.55, -0.6, -0.7)      # elbows down and out
+def cw(d): return (d[1], -d[0], 0.0)                    # edge of a level cut travelling left -> front -> right
+def ccw(d): return (-d[1], d[0], 0.0)                   # right -> front -> left
+Z0 = S(0, 0, 0)
+
+# chudan: blade level with the enemy's throat, right foot leading
+def stance(t, e='inout', **o):
+    g = dict(root=R(off=(0, 0, -0.05), yaw=0, lean=0, side=0), torso=S(0, 4, 0), chest=S(-6, 5, 0), head=S(5, -6, 0),
+             arm_r=A((0.07, 0.36, -0.10), pole=PR, blade=(-0.10, 0.88, 0.46), edge=(0, 0.45, -0.9)),
+             arm_l=A('hilt', pole=PL), leg_r=L((0.14, 0.17, 0), (0.1, 1, 0), 0), leg_l=L((-0.15, -0.20, 0), (-0.25, 1, 0), 0))
+    g.update(o)
+    return K(t, e, **g)
+
+CLIPS = {}
+def clip(name, length, keys, layer='full', **phases):
+    CLIPS[name] = dict(layer=layer, length=length, frames=B, phases=phases, keys=keys, loop=phases.pop('loop', False))
+
+# =================================================================== WATER BREATHING
+# First Form: Water Surface Slash. Coil at the left hip, then one level cut as flat as still water.
+clip('water_1', 20, [
+    stance(0),
+    K(4, 'out', root=R(off=(0, 0, -0.13), yaw=-22, lean=6), torso=S(-22, 5, 0), chest=S(-30, 6, -4), head=S(44, -8, 0),
+      arm_r=A((-0.27, 0.20, -0.16), pole=(0.7, 0.5, -0.4), blade=(-0.72, -0.69, 0.06), edge=(-0.69, 0.72, 0)),
+      arm_l=A((-0.33, 0.06, -0.22), pole=(-0.8, -0.6, -0.2)),
+      leg_r=L((0.13, 0.12, 0)), leg_l=L((-0.17, -0.22, 0))),
+    K(5.2, 'in', torso=S(-19, 5, 0), chest=S(-27, 7, -4)),
+    K(6.4, 'lin', root=R(off=(0, 0.02, -0.19), yaw=2, lean=11), torso=S(2, 6, 0), chest=S(4, 7, 0), head=S(-6, -10, 0),
+      arm_r=A((0.02, 0.50, 0.04), pole=(0.7, -0.2, -0.6), blade=(-0.12, 0.99, 0.0), edge=cw((-0.12, 0.99))),
+      arm_l=A((-0.40, 0.10, -0.12), pole=(-0.8, -0.6, -0.4)),
+      leg_r=L((0.16, 0.42, 0)), leg_l=L((-0.18, -0.34, 0.0))),
+    K(7.6, 'out', root=R(off=(0, 0.04, -0.21), yaw=22, lean=10), torso=S(20, 5, 0), chest=S(26, 5, 3), head=S(-52, -8, 0),
+      arm_r=A((0.52, 0.26, 0.08), pole=(0.3, -0.8, -0.5), blade=(0.97, 0.10, 0.03), edge=cw((0.97, 0.10))),
+      arm_l=A((-0.42, -0.14, -0.02), pole=(-0.6, -0.8, -0.3))),
+    K(11, 'out3', root=R(off=(0, 0.04, -0.20), yaw=28, lean=8), torso=S(24, 4, 0), chest=S(30, 3, 4), head=S(-64, -6, 0),
+      arm_r=A((0.55, 0.06, 0.10), blade=(0.72, -0.68, 0.10), edge=cw((0.72, -0.68))),
+      arm_l=A((-0.44, -0.20, 0.02))),
+    stance(20),
+], windup=5, contact=6, contact_end=9, lock=12)
+
+# Second Form: Water Wheel. Spring off both feet, tuck, and turn over once with the blade fixed at the rim of the wheel.
+WB = dict(blade=(0.0, 0.80, 0.60), edge=(0, 0.60, -0.80))
+clip('water_2', 26, [
+    stance(0),
+    K(4, 'out', root=R(off=(0, -0.02, -0.26), lean=16), torso=S(0, 14, 0), chest=S(8, 12, 0), head=S(-6, -34, 0),
+      arm_r=A((0.24, -0.04, 0.42), pole=(1, 0.3, 0.0), blade=(0.05, -0.80, 0.55), edge=(0, 0.55, 0.80)),
+      arm_l=A('hilt', pole=(-1, 0.3, 0.1)), leg_r=L((0.15, 0.10, 0)), leg_l=L((-0.15, -0.14, 0))),
+    K(6, 'in', root=R(off=(0, 0, 0.02), lean=6), torso=S(0, -6, 0), chest=S(0, -10, 0), head=S(0, 4, 0),
+      arm_r=A((0.10, 0.12, 0.62), pole=(1, 0.1, -0.2), blade=(0.0, -0.45, 0.89), edge=(0, 0.89, 0.45)),
+      leg_r=L((0.13, -0.05, 0.12), (0, 1, 0), 0.6), leg_l=L((-0.13, -0.16, 0.10), (0, 1, 0), 0.6)),
+    K(8.5, 'lin', root=R(off=(0, 0, 0.10), lean=95), torso=S(0, 12, 0), chest=S(0, 12, 0), head=S(0, 8, 0),
+      arm_r=A((0.05, 0.46, 0.24), pole=(1, -0.1, -0.4), **WB),
+      leg_r=L((0.13, 0.20, 0.36), (0, 1, 0.3), 1), leg_l=L((-0.13, 0.12, 0.30), (0, 1, 0.3), 1)),
+    K(12, 'lin', root=R(off=(0, 0, 0.12), lean=245), torso=S(0, 16, 0), chest=S(0, 14, 0),
+      arm_r=A((0.05, 0.48, 0.20), **WB), leg_r=L((0.13, 0.22, 0.40), None, 1), leg_l=L((-0.13, 0.14, 0.34), None, 1)),
+    K(15, 'out', root=R(off=(0, 0.02, -0.18), lean=378), torso=S(0, 14, 0), chest=S(0, 10, 0), head=S(0, -30, 0),
+      arm_r=A((0.04, 0.44, -0.22), pole=PR, blade=(0.0, 0.90, -0.42), edge=(0, -0.42, -0.90)),
+      leg_r=L((0.15, 0.32, 0), (0, 1, 0), 0), leg_l=L((-0.16, -0.26, 0), (-0.2, 1, 0), 0)),
+    K(18, 'out3', root=R(off=(0, 0.02, -0.30), lean=386), torso=S(0, 16, 0), arm_r=A((0.04, 0.40, -0.30), blade=(0.0, 0.86, -0.50))),
+    stance(26, root=R(off=(0, 0, -0.05), yaw=0, lean=360, side=0)),
+], windup=5, contact=7, contact_end=16, lock=19)
+
+# Third Form: Flowing Dance. Five cuts joined without a stop, the body turning through the middle one.
+clip('water_3', 40, [
+    stance(0),
+    K(3, 'out', root=R(off=(0, 0, -0.08), yaw=18), chest=S(24, -4, 6), torso=S(12, 0, 4), head=S(-40, -2, 0),
+      arm_r=A((0.40, 0.02, 0.44), pole=(1, -0.3, -0.3), blade=(0.55, -0.40, 0.73), edge=(0.2, 0.9, 0.35)), arm_l=A((-0.12, 0.34, 0.20), pole=PL)),
+    # 1: high right to low left
+    K(6.5, 'inout', root=R(off=(0.04, 0, -0.17), yaw=-16, lean=10), torso=S(-14, 8, -6), chest=S(-26, 10, -8), head=S(44, -12, 0),
+      arm_r=A((-0.26, 0.38, -0.24), pole=(0.8, 0.1, -0.5), blade=(-0.74, 0.55, -0.38), edge=(-0.45, -0.1, -0.85)),
+      arm_l=A((-0.42, -0.04, 0.05), pole=(-0.6, -0.8, 0)), leg_r=L((0.08, 0.34, 0)), leg_l=L((-0.20, -0.26, 0))),
+    K(8.5, 'inout', root=R(yaw=-26, lean=8), chest=S(-32, 4, -4),
+      arm_r=A((-0.36, 0.16, -0.10), blade=(-0.80, -0.55, -0.20), edge=(-0.40, 0.5, 0.75))),
+    # 2: low left, rising to the right
+    K(12, 'inout', root=R(off=(-0.04, 0, -0.08), yaw=20, lean=-2), torso=S(14, -4, 6), chest=S(26, -8, 8), head=S(-46, 6, 0),
+      arm_r=A((0.42, 0.24, 0.40), pole=(0.8, -0.6, -0.4), blade=(0.70, 0.38, 0.60), edge=(0.55, 0.1, -0.05)),
+      arm_l=A((-0.40, 0.10, -0.20), pole=PL), leg_r=L((0.18, -0.10, 0)), leg_l=L((-0.10, 0.30, 0))),
+    K(14, 'inout', root=R(yaw=44), arm_r=A((0.50, -0.02, 0.18), blade=(0.86, -0.50, 0.12), edge=cw((0.86, -0.5)))),
+    # 3: one full turn, blade level at arm's length, water trailing behind
+    K(21, 'inout', root=R(off=(0, 0, -0.18), yaw=360, lean=6), torso=S(18, 4, 0), chest=S(24, 2, 0), head=S(-30, -4, 0),
+      arm_r=A((0.52, 0.20, 0.02), pole=(0.4, -0.8, -0.5), blade=(0.96, 0.26, -0.04), edge=cw((0.96, 0.26))),
+      arm_l=A((-0.46, -0.06, 0.06), pole=(-0.4, -0.9, 0)), leg_r=L((0.16, 0.30, 0)), leg_l=L((-0.18, -0.28, 0))),
+    # 4: returning level cut, right to left
+    K(23, 'inout', root=R(yaw=372), arm_r=A((0.50, 0.02, 0.10), blade=(0.80, -0.55, 0.22), edge=ccw((0.8, -0.55)))),
+    K(27, 'inout', root=R(off=(0, 0, -0.20), yaw=340, lean=8), torso=S(-16, 6, 0), chest=S(-26, 6, -4), head=S(42, -8, 0),
+      arm_r=A((-0.30, 0.38, 0.00), pole=(0.8, 0.2, -0.5), blade=(-0.90, 0.42, -0.05), edge=ccw((-0.9, 0.42))),
+      arm_l=A((-0.38, 0.02, -0.26), pole=PL), leg_r=L((0.10, 0.10, 0)), leg_l=L((-0.20, -0.16, 0))),
+    # 5: gathered overhead and let fall straight down
+    K(30, 'inout', root=R(off=(0, 0, 0.0), yaw=360, lean=-4), torso=S(0, -6, 0), chest=S(0, -8, 0), head=S(0, 2, 0),
+      arm_r=A((0.08, 0.10, 0.56), pole=(1, 0.2, 0), blade=(0.0, -0.62, 0.78), edge=(0, 0.78, 0.62)), arm_l=A('hilt', pole=(-1, 0.2, 0)),
+      leg_r=L((0.14, 0.24, 0)), leg_l=L((-0.15, -0.20, 0))),
+    K(33, 'in', root=R(off=(0, 0.02, -0.24), lean=14), torso=S(0, 12, 0), chest=S(0, 10, 0), head=S(0, -26, 0),
+      arm_r=A((0.04, 0.44, -0.26), pole=PR, blade=(0.0, 0.88, -0.46), edge=(0, -0.46, -0.88)), leg_r=L((0.15, 0.44, 0)), leg_l=L((-0.18, -0.34, 0))),
+    K(35, 'out3', root=R(off=(0, 0.02, -0.26))),
+    stance(40, root=R(off=(0, 0, -0.05), yaw=360, lean=0, side=0)),
+], windup=4, contact=5, contact_end=34, lock=35)
+
+# Fourth Form: Striking Tide. Three heavy cuts, each a wave breaking on the same shore.
+clip('water_4', 32, [
+    stance(0),
+    K(4, 'out', root=R(off=(0, -0.03, -0.12), yaw=26, lean=-2), torso=S(20, 0, 4), chest=S(30, -4, 6), head=S(-54, 0, 0),
+      arm_r=A((0.36, -0.08, 0.38), pole=(1, -0.1, -0.2), blade=(0.50, -0.66, 0.55), edge=(0.75, 0.62, 0.1)), arm_l=A('hilt', pole=(-0.3, 0.6, -0.8)),
+      leg_r=L((0.18, 0.04, 0)), leg_l=L((-0.15, -0.26, 0))),
+    K(6.5, 'in', root=R(off=(0, 0.03, -0.24), yaw=-14, lean=12), torso=S(-14, 8, -4), chest=S(-24, 10, -6), head=S(34, -14, 0),
+      arm_r=A((-0.18, 0.44, -0.16), pole=(0.8, 0, -0.6), blade=(-0.55, 0.80, -0.22), edge=(-0.72, -0.55, -0.4)),
+      leg_r=L((0.14, 0.44, 0)), leg_l=L((-0.20, -0.32, 0))),
+    K(8, 'out', root=R(yaw=-30), chest=S(-34, 8, -4), arm_r=A((-0.38, 0.22, -0.18), pole=(0.8, 0.6, -0.4), blade=(-0.92, -0.32, -0.2), edge=(-0.3, 0.9, 0.2))),
+    K(11, 'inout', root=R(off=(0, 0, -0.14), yaw=-34, lean=2), torso=S(-20, 2, -2), chest=S(-34, 0, -6), head=S(66, -2, 0),
+      arm_r=A((-0.34, 0.06, 0.26), pole=(0.5, 0.8, 0), blade=(-0.58, -0.66, 0.46), edge=(-0.75, 0.66, 0)), leg_l=L((-0.20, -0.10, 0))),
+    K(13.5, 'in', root=R(off=(0, 0.03, -0.24), yaw=16, lean=12), torso=S(14, 8, 4), chest=S(24, 10, 6), head=S(-40, -14, 0),
+      arm_r=A((0.24, 0.42, -0.12), pole=(0.6, -0.5, -0.7), blade=(0.55, 0.80, -0.22), edge=(0.72, -0.55, -0.4)),
+      leg_l=L((-0.14, 0.42, 0)), leg_r=L((0.22, -0.28, 0))),
+    K(15, 'out', root=R(yaw=32), chest=S(34, 8, 4), arm_r=A((0.44, 0.16, -0.14), blade=(0.92, -0.32, -0.2), edge=(-0.3, -0.9, 0.2))),
+    # third: the whole body winds under it, then the largest wave
+    K(19, 'inout', root=R(off=(0, -0.02, -0.02), yaw=8, lean=-8), torso=S(4, -8, 0), chest=S(8, -12, 0), head=S(-12, 10, 0),
+      arm_r=A((0.10, -0.02, 0.58), pole=(1, 0.2, 0), blade=(0.05, -0.86, 0.50), edge=(0, 0.50, 0.86)), arm_l=A('hilt', pole=(-1, 0.2, 0)),
+      leg_r=L((0.16, 0.10, 0.10)), leg_l=L((-0.16, -0.20, 0))),
+    K(21.5, 'in3', root=R(off=(0, 0.04, -0.32), yaw=0, lean=20), torso=S(0, 14, 0), chest=S(0, 14, 0), head=S(0, -38, 0),
+      arm_r=A((0.03, 0.46, -0.28), pole=PR, blade=(0.0, 0.82, -0.57), edge=(0, -0.57, -0.82)), leg_r=L((0.16, 0.52, 0)), leg_l=L((-0.20, -0.38, 0))),
+    K(25, 'out3', root=R(off=(0, 0.04, -0.34)), arm_r=A((0.03, 0.44, -0.31))),
+    stance(32),
+], windup=5, contact=6, contact_end=22, lock=26)
+
+# Fifth Form: Blessed Rain After the Drought. No force in it: the blade is lifted, and passes.
+clip('water_5', 36, [
+    stance(0),
+    K(8, 'inout', root=R(off=(0, 0, 0.0)), torso=Z0, chest=S(10, -2, 0), head=S(-8, 6, 0),
+      arm_r=A((0.24, 0.20, 0.26), pole=(0.8, -0.2, -0.7), blade=(0.06, -0.06, 1.0), edge=(-0.2, 1, 0)), arm_l=A('hilt', pole=PL),
+      leg_r=L((0.11, 0.05, 0)), leg_l=L((-0.11, -0.05, 0))),
+    K(12, 'inout', root=R(yaw=12), chest=S(20, -2, 0), head=S(-28, 8, 0),
+      arm_r=A((0.40, 0.02, 0.24), pole=(0.8, -0.5, -0.5), blade=(0.80, -0.50, 0.33), edge=ccw((0.8, -0.5)))),
+    K(16.5, 'inout', root=R(off=(0, 0.03, -0.07), yaw=-6, lean=3), torso=S(-8, 2, 0), chest=S(-14, 2, 0), head=S(24, 6, 0),
+      arm_r=A((-0.10, 0.48, 0.10), pole=(0.8, -0.1, -0.6), blade=(-0.35, 0.93, 0.02), edge=ccw((-0.35, 0.93))), arm_l=A((-0.36, 0.06, -0.24), pole=PL),
+      leg_r=L((0.13, 0.36, 0)), leg_l=L((-0.14, -0.20, 0))),
+    K(19, 'inout', root=R(yaw=-22), torso=S(-14, 2, 0), chest=S(-26, 0, 0), head=S(48, 8, 0),
+      arm_r=A((-0.40, 0.26, 0.10), pole=(0.8, 0.5, -0.4), blade=(-0.97, -0.22, -0.02), edge=ccw((-0.97, -0.22)))),
+    # the blade lowers with the rain, head bowed
+    K(26, 'inout', root=R(off=(0, 0, -0.02), yaw=-10, lean=2), torso=S(-4, 3, 0), chest=S(-8, 4, 0), head=S(14, 26, 0),
+      arm_r=A((0.34, 0.12, -0.30), pole=PR, blade=(0.32, 0.62, -0.72), edge=(0.5, -0.5, -0.3)), arm_l=A((-0.37, 0.04, -0.29), pole=PL)),
+    K(30, 'lin'),
+    stance(36),
+], windup=12, contact=15, contact_end=19, lock=28)
+
+# =================================================================== SWORDSMAN EXTRAS
+# blades meet and throw both fighters apart
+clip('clash', 12, [
+    stance(0),
+    K(1.5, 'snap', root=R(off=(0, 0.02, -0.14), lean=10), chest=S(-14, 12, 0), arm_r=A((-0.02, 0.42, 0.10), blade=(-0.45, 0.42, 0.79), edge=(0.2, 0.9, -0.35)),
+      leg_r=L((0.15, 0.30, 0)), leg_l=L((-0.17, -0.30, 0))),
+    K(4, 'out', root=R(off=(0, -0.02, -0.18), lean=-8), torso=S(8, -8, 0), chest=S(16, -10, 0), head=S(-20, 8, 0),
+      arm_r=A((0.26, 0.24, 0.30), blade=(0.35, 0.10, 0.93), edge=(0.2, 0.95, -0.1)), leg_r=L((0.14, 0.10, 0.03)), leg_l=L((-0.18, -0.36, 0))),
+    K(7, 'inout', root=R(off=(0, 0, -0.16), lean=2)),
+    stance(12),
+], contact=1, lock=5)
+
+# katana drawn over the right shoulder (back carry)
+clip('draw_back', 12, [
+    K(0, arm_r=A((0.38, 0.0, -0.28), pole=PR, blade=(0.2, 0.7, -0.7), edge=(0.2, -0.7, -0.7)), arm_l=A((-0.38, 0.0, -0.28), pole=PL)),
+    K(4, 'inout', chest=S(10, -2, 6), head=S(-6, 0, 0), arm_r=A((0.24, -0.10, 0.50), pole=(0.9, 0.4, 0.3), blade=(-0.45, -0.35, -0.82), edge=(0.1, -0.9, 0.3))),
+    K(7, 'in', chest=S(4, -4, 0), arm_r=A((0.34, 0.10, 0.62), pole=(1, 0, 0), blade=(0.15, -0.55, 0.82), edge=(0.1, 0.8, 0.5))),
+    K(9.5, 'out', chest=S(-6, 5, 0), arm_r=A((0.08, 0.38, 0.0), pole=PR, blade=(-0.08, 0.85, 0.52), edge=(0, 0.5, -0.85)), arm_l=A('hilt', pole=PL)),
+    K(12, 'inout', arm_r=A((0.07, 0.36, -0.10), blade=(-0.10, 0.88, 0.46), edge=(0, 0.45, -0.9))),
+], layer='upper')
+
+# =================================================================== WATER TEACHER
+SLEEVES = dict(arm_r=A((-0.10, 0.27, -0.06), pole=(0.9, -0.3, -0.5)), arm_l=A((0.10, 0.25, -0.03), pole=(-0.9, -0.3, -0.5)))
+clip('teacher_idle', 80, [
+    K(0, torso=S(0, 1, 0), chest=S(0, 2, 0), head=S(0, 4, 0), **SLEEVES),
+    K(40, 'inout', torso=S(0, 0, 0), chest=S(0, -1, 0), head=S(0, 1, 0), arm_r=A((-0.10, 0.27, -0.045)), arm_l=A((0.10, 0.25, -0.015))),
+    K(80, 'inout', torso=S(0, 1, 0), chest=S(0, 2, 0), head=S(0, 4, 0), **SLEEVES),
+], loop=True)
+clip('teacher_bow', 36, [
+    K(0, **SLEEVES),
+    K(12, 'inout', torso=S(0, 22, 0), chest=S(0, 20, 0), head=S(0, 16, 0), arm_r=A((0.22, 0.10, -0.38), pole=PR), arm_l=A((-0.22, 0.10, -0.38), pole=PL)),
+    K(22, 'lin'),
+    K(36, 'inout', torso=Z0, chest=Z0, head=Z0, **SLEEVES),
+])
+
+# =================================================================== THE DEMON (Shambler): low, forward, all claws
+CL, CR = (-0.9, -0.5, 0.2), (0.9, -0.5, 0.2)
+def prowl(t, e='inout', **o):
+    g = dict(root=R(off=(0, 0, -0.16), yaw=0, lean=16, side=0), torso=S(0, 14, 0), chest=S(0, 12, 0), head=S(0, -34, 0),
+             arm_r=A((0.34, 0.26, -0.30), pole=CR), arm_l=A((-0.34, 0.22, -0.34), pole=CL),
+             leg_r=L((0.23, 0.12, 0), (0.45, 1, 0)), leg_l=L((-0.23, -0.14, 0), (-0.45, 1, 0)))
+    g.update(o); return K(t, e, **g)
+clip('demon_idle', 48, [
+    prowl(0),
+    prowl(12, chest=S(4, 15, 3), head=S(-8, -36, 10), arm_r=A((0.36, 0.28, -0.26)), arm_l=A((-0.35, 0.20, -0.30))),
+    prowl(24, root=R(off=(0.02, 0, -0.18), lean=17), chest=S(0, 11, 0), head=S(6, -32, -4)),
+    prowl(27, 'snap', head=S(16, -30, -22), arm_l=A((-0.33, 0.26, -0.26))),
+    prowl(34, head=S(10, -32, -14)),
+    prowl(48),
+], loop=True)
+def step(t, fr, fl, zr, zl, sway, arm, bob):
+    return prowl(t, 'inout' if t else 'inout', root=R(off=(sway * 0.03, 0, -0.17 + bob), lean=18, yaw=sway * 7, side=sway * 3), chest=S(-sway * 12, 13, 0), head=S(sway * 6, -36, 0),
+                 leg_r=L((0.20, fr, zr), (0.4, 1, 0)), leg_l=L((-0.20, fl, zl), (-0.4, 1, 0)),
+                 arm_r=A((0.34, 0.20 + arm * 0.16, -0.28)), arm_l=A((-0.34, 0.20 - arm * 0.16, -0.28)))
+clip('demon_walk', 24, [step(0, .30, -.30, 0, 0, 1, -1, 0), step(6, .02, -.06, 0, .14, 0, 0, .03), step(12, -.30, .30, 0, 0, -1, 1, 0),
+                        step(18, -.06, .02, .14, 0, 0, 0, .03), step(24, .30, -.30, 0, 0, 1, -1, 0)], loop=True)
+def dash(t, fr, fl, zr, zl, s, bob):
+    return prowl(t, 'inout', root=R(off=(0, 0, -0.16 + bob), lean=34, yaw=s * 8), torso=S(0, 16, 0), chest=S(-s * 14, 10, 0), head=S(s * 5, -56, 0),
+                 leg_r=L((0.14, fr, zr), (0.2, 1, 0)), leg_l=L((-0.14, fl, zl), (-0.2, 1, 0)),
+                 arm_r=A((0.44, -0.24 - s * 0.10, -0.06), pole=(0.7, 0.2, 0.7)), arm_l=A((-0.44, -0.24 + s * 0.10, -0.06), pole=(-0.7, 0.2, 0.7)))
+clip('demon_run', 12, [dash(0, .40, -.46, 0, .10, 1, 0), dash(3, -.02, -.10, 0, .30, 0, .05), dash(6, -.46, .40, .10, 0, -1, 0),
+                       dash(9, -.10, -.02, .30, 0, 0, .05), dash(12, .40, -.46, 0, .10, 1, 0)], loop=True)
+# rake: right claw, high to low across the body
+clip('demon_rake', 24, [
+    prowl(0),
+    prowl(8, 'out', root=R(off=(0, -0.05, -0.18), yaw=26, lean=4), torso=S(16, 2, 4), chest=S(30, -4, 8), head=S(-58, -10, 0), arm_r=A((0.44, -0.16, 0.42), pole=(1, -0.2, 0.3)), arm_l=A((-0.26, 0.36, -0.06))),
+    prowl(9.5, 'in', root=R(off=(0, -0.05, -0.19), yaw=28, lean=4)),
+    prowl(12, 'in', root=R(off=(0, 0.06, -0.26), yaw=-18, lean=24), torso=S(-14, 14, -4), chest=S(-30, 14, -8), head=S(44, -40, 0), arm_r=A((-0.24, 0.46, -0.22), pole=(1, 0.2, 0.2), stretch=1.18), arm_l=A((-0.44, -0.10, -0.10)),
+          leg_r=L((0.15, 0.46, 0)), leg_l=L((-0.20, -0.32, 0))),
+    prowl(14, 'out', root=R(off=(0, 0.06, -0.27), yaw=-26, lean=24), arm_r=A((-0.36, 0.22, -0.34), stretch=1.0), torso=S(-16, 14, 0), chest=S(-34, 14, -6), head=S(56, -42, 0), leg_r=L((0.15, 0.46, 0)), leg_l=L((-0.20, -0.32, 0))),
+    prowl(24),
+], windup=9, contact=11, contact_end=13)
+# frenzy: left, right, then both claws closing together
+clip('demon_frenzy', 40, [
+    prowl(0),
+    prowl(7, 'out', root=R(yaw=-24, lean=6, off=(0, 0, -0.18)), chest=S(-28, -2, -6), head=S(48, -14, 0), arm_l=A((-0.44, -0.12, 0.36), pole=(-1, -0.2, 0.3)), arm_r=A((0.28, 0.34, -0.10))),
+    prowl(10.5, 'in', root=R(yaw=16, lean=22, off=(0, 0.04, -0.24)), chest=S(28, 14, 6), head=S(-40, -38, 0), arm_l=A((0.22, 0.46, -0.20), pole=(-1, 0.2, 0.2), stretch=1.15), arm_r=A((0.46, -0.08, 0.20)), leg_l=L((-0.14, 0.40, 0)), leg_r=L((0.2, -0.28, 0))),
+    prowl(13, 'inout', root=R(yaw=26, lean=10, off=(0, 0, -0.2)), chest=S(32, 2, 6), head=S(-54, -20, 0), arm_l=A((0.10, 0.30, -0.30), stretch=1.0), arm_r=A((0.46, -0.16, 0.38), pole=(1, -0.2, 0.3)), leg_l=L((-0.14, 0.30, 0)), leg_r=L((0.2, -0.2, 0))),
+    prowl(16.5, 'in', root=R(yaw=-16, lean=24, off=(0, 0.04, -0.25)), chest=S(-28, 14, -6), head=S(40, -40, 0), arm_r=A((-0.24, 0.46, -0.20), pole=(1, 0.2, 0.2), stretch=1.15), arm_l=A((-0.44, -0.06, 0.1)), leg_r=L((0.14, 0.44, 0)), leg_l=L((-0.2, -0.28, 0))),
+    prowl(24, 'inout', root=R(yaw=0, lean=-8, off=(0, -0.04, -0.10)), torso=S(0, -8, 0), chest=S(0, -12, 0), head=S(0, 2, 0), arm_r=A((0.54, 0.02, 0.34), pole=(0.6, -0.9, 0), stretch=1.0), arm_l=A((-0.54, 0.02, 0.34), pole=(-0.6, -0.9, 0))),
+    prowl(26, 'in'), 
+    prowl(26.01, 'lin', root=R(yaw=0, lean=-8, off=(0, -0.04, -0.10)), torso=S(0, -8, 0), chest=S(0, -12, 0), head=S(0, 2, 0), arm_r=A((0.54, 0.02, 0.34), pole=(0.6, -0.9, 0)), arm_l=A((-0.54, 0.02, 0.34), pole=(-0.6, -0.9, 0))),
+    prowl(29, 'in', root=R(yaw=0, lean=28, off=(0, 0.08, -0.26)), torso=S(0, 16, 0), chest=S(0, 16, 0), head=S(0, -48, 0), arm_r=A((-0.06, 0.52, -0.06), pole=(1, 0, 0.2), stretch=1.2), arm_l=A((0.06, 0.52, -0.12), pole=(-1, 0, 0.2), stretch=1.2), leg_r=L((0.16, 0.48, 0)), leg_l=L((-0.2, -0.32, 0))),
+    prowl(32, 'out', root=R(lean=28, off=(0, 0.08, -0.28)), arm_r=A((0.02, 0.44, -0.22), stretch=1.0), arm_l=A((-0.02, 0.44, -0.28), stretch=1.0), leg_r=L((0.16, 0.48, 0)), leg_l=L((-0.2, -0.32, 0))),
+    prowl(40),
+], windup=8, contact=9, contact_end=30)
+del CLIPS['demon_frenzy']['keys'][7]          # (kept simple: one held antic key, not two)
+# pounce: on all fours, then through the air
+clip('demon_pounce', 34, [
+    prowl(0),
+    prowl(9, 'out', root=R(off=(0, -0.10, -0.40), lean=46), torso=S(0, 16, 0), chest=S(0, 10, 0), head=S(0, -66, 0), arm_r=A((0.30, 0.42, -0.30), pole=(1, -0.3, 0.6)), arm_l=A((-0.30, 0.42, -0.30), pole=(-1, -0.3, 0.6)), leg_r=L((0.24, -0.16, 0), (0.7, 1, 0)), leg_l=L((-0.24, -0.20, 0), (-0.7, 1, 0))),
+    prowl(12, 'in', root=R(off=(0, -0.12, -0.42), lean=48), torso=S(0, 16, 0), chest=S(0, 10, 0), head=S(0, -66, 0), arm_r=A((0.30, 0.42, -0.28), pole=(1, -0.3, 0.6)), arm_l=A((-0.30, 0.42, -0.28), pole=(-1, -0.3, 0.6)), leg_r=L((0.24, -0.16, 0), (0.7, 1, 0)), leg_l=L((-0.24, -0.20, 0), (-0.7, 1, 0))),
+    prowl(15, 'snap', root=R(off=(0, 0, 0.02), lean=58), torso=S(0, -6, 0), chest=S(0, -10, 0), head=S(0, -40, 0), arm_r=A((0.30, 0.30, 0.52), pole=(1, -0.4, 0)), arm_l=A((-0.30, 0.30, 0.52), pole=(-1, -0.4, 0)), leg_r=L((0.14, -0.10, 0.0), (0.2, 1, 0), 1), leg_l=L((-0.14, -0.22, 0.06), (-0.2, 1, 0), 1)),
+    prowl(20, 'in', root=R(off=(0, 0.04, -0.22), lean=34), torso=S(0, 18, 0), chest=S(0, 18, 0), head=S(0, -52, 0), arm_r=A((0.12, 0.50, -0.24), pole=(1, 0, 0.2), stretch=1.18), arm_l=A((-0.12, 0.50, -0.24), pole=(-1, 0, 0.2), stretch=1.18), leg_r=L((0.18, 0.20, 0), (0.3, 1, 0), 0), leg_l=L((-0.18, -0.24, 0), (-0.3, 1, 0), 0)),
+    prowl(24, 'out', root=R(off=(0, 0.02, -0.34), lean=36), arm_r=A((0.24, 0.40, -0.36), stretch=1.0), arm_l=A((-0.24, 0.40, -0.36), stretch=1.0), leg_r=L((0.2, 0.2, 0), (0.5, 1, 0), 0), leg_l=L((-0.2, -0.24, 0), (-0.5, 1, 0), 0)),
+    prowl(34),
+], windup=12, contact=14, contact_end=21)
+# thrown off by a clash or parry
+clip('demon_recoil', 16, [
+    prowl(0),
+    prowl(2, 'snap', root=R(off=(0, -0.04, -0.12), lean=-16, yaw=14), torso=S(6, -12, 0), chest=S(14, -16, 0), head=S(-10, 10, 8), arm_r=A((0.48, -0.10, 0.42), pole=(0.6, -0.9, 0)), arm_l=A((-0.46, 0.10, 0.10), pole=(-0.6, -0.9, 0)), leg_r=L((0.16, 0.02, 0)), leg_l=L((-0.2, -0.40, 0))),
+    prowl(7, 'out', root=R(off=(0, -0.04, -0.20), lean=-8, yaw=10), torso=S(4, -6, 0), chest=S(8, -8, 0), head=S(-8, -4, 4), arm_r=A((0.46, 0.0, 0.10)), leg_l=L((-0.2, -0.40, 0))),
+    prowl(16),
+], lock=12)
+# stance broken: down on one knee, throat open
+KNEE = dict(root=R(off=(0, -0.02, -0.40), lean=18, yaw=0), torso=S(0, 14, 0), chest=S(0, 14, 0), head=S(0, -8, 12),
+            arm_r=A((0.30, 0.34, -0.52), pole=(0.9, -0.4, 0.4)), arm_l=A((-0.42, 0.02, -0.44), pole=(-0.8, -0.5, 0.2)),
+            leg_r=L((0.18, 0.26, 0), (0.3, 1, 0)), leg_l=L((-0.17, -0.44, 0.04), (-0.1, 1, -0.6)))
+clip('demon_broken', 64, [
+    prowl(0),
+    prowl(4, 'snap', root=R(off=(0, -0.06, -0.12), lean=-20), torso=S(0, -14, 0), chest=S(0, -16, 0), head=S(0, 24, 0), arm_r=A((0.52, -0.08, 0.10)), arm_l=A((-0.52, -0.08, 0.04)), leg_l=L((-0.2, -0.36, 0))),
+    K(13, 'in', **KNEE),
+    K(24, 'inout', root=R(off=(0, -0.02, -0.42)), chest=S(0, 18, 0), head=S(0, 0, 14)),
+    K(36, 'inout', root=R(off=(0, -0.02, -0.40)), chest=S(0, 13, 0), head=S(0, -10, 8)),
+    K(48, 'inout', root=R(off=(0, -0.02, -0.42)), chest=S(0, 18, 0), head=S(0, 0, 14)),
+    prowl(58), prowl(64),
+], down=13, up=50)
+# neck cut: stands a moment too long, then folds
+clip('demon_death', 40, [
+    K(0, 'lin', **KNEE),
+    K(3, 'snap', root=R(off=(0, -0.02, -0.38), lean=4), torso=S(0, 0, 0), chest=S(10, -6, 0)),
+    K(14, 'inout', arm_r=A((0.36, 0.10, -0.40)), arm_l=A((-0.36, 0.10, -0.40))),
+    K(24, 'in', root=R(off=(0, 0.10, -0.52), lean=62), torso=S(0, 16, 0), chest=S(0, 14, 0), arm_r=A((0.34, 0.44, -0.10)), arm_l=A((-0.34, 0.40, -0.12)), leg_r=L((0.18, -0.10, 0.02), (0.2, 1, -0.6))),
+    K(28, 'back', root=R(off=(0, 0.12, -0.60), lean=76)),
+    K(40, 'lin'),
+])
+
+for _n in ('teacher_idle', 'demon_idle', 'demon_walk', 'demon_run'): CLIPS[_n]['layer'] = 'living'

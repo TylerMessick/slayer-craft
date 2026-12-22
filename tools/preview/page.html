@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Slayer Craft: Water update models</title>
+<style>
+:root{--ink:#e8eef6;--dim:#92a3ba;--line:#26344a;--sea:#5fb2f0;--bg:#0c121c}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;overflow:hidden}
+canvas{position:fixed;inset:0;display:block;touch-action:none}
+nav{position:fixed;left:20px;top:18px;bottom:18px;width:246px;overflow:auto;padding-right:6px}
+h1{font-size:21px;margin:0 0 14px;font-weight:600}h2{font-size:13px;color:var(--dim);font-weight:400;margin:16px 0 5px}
+button{display:block;width:100%;min-height:38px;text-align:left;background:none;border:0;border-left:2px solid var(--line);color:var(--ink);font:inherit;padding:6px 11px;cursor:pointer}
+button:hover{background:#142034}button:focus-visible{outline:2px solid var(--sea)}button[aria-pressed=true]{border-left-color:var(--sea);background:#13233a}
+#bar{position:fixed;left:290px;right:24px;bottom:20px;display:flex;gap:14px;align-items:center;color:var(--dim)}#bar button{width:auto;border:1px solid var(--line);padding:6px 14px;color:var(--ink)}input[type=range]{flex:1;accent-color:var(--sea)}
+#note{position:fixed;left:290px;right:24px;bottom:66px;max-width:60ch;color:var(--dim)}
+@media(max-width:760px){nav{top:auto;left:0;right:0;bottom:0;width:auto;height:42%;padding:12px 14px;background:#0c121ce8}#bar{left:14px;right:14px;top:10px;bottom:auto}#note{display:none}}
+</style></head><body><canvas id="c"></canvas><nav id="nav"><h1>Slayer Craft: Water</h1></nav>
+<p id="note"></p><div id="bar"><button id="play">Pause</button><button id="slow" aria-pressed="false">Slow</button><input id="t" type="range" min="0" max="1" step=".001" aria-label="Time"><span id="tick"></span></div>
+<script>/*THREE*/</script><script>/*DATA*/
+/*VIEWER*/
+const R = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, .05, 60);
+scene.background = new THREE.Color(0x0c121c); scene.add(new THREE.HemisphereLight(0xcfe2ff, 0x3a3040, 2.1)); const sun = new THREE.DirectionalLight(0xfff0dc, 2.2); sun.position.set(2.5, 5, -4); scene.add(sun);
+const floor = new THREE.GridHelper(10, 10, 0x2a3a52, 0x18243a); scene.add(floor);
+const LIST = [['Water Breathing', [['water_1', 'First Form: Water Surface Slash', 'teacher', 'One level cut from the left hip.'], ['water_2', 'Second Form: Water Wheel', 'teacher', 'A forward flip with the blade on the rim of the wheel.'], ['water_3', 'Third Form: Flowing Dance', 'teacher', 'Five cuts joined without a stop.'], ['water_4', 'Fourth Form: Striking Tide', 'teacher', 'Three heavy cuts, each one a wave.'], ['water_5', 'Fifth Form: Blessed Rain After the Drought', 'teacher', 'A single painless cut that ends a broken demon.']]],
+  ['The Shambler', [['demon_idle', 'Idle', 'demon', 'The only demon in this version. It replaces every hostile mob at night.'], ['demon_walk', 'Prowl', 'demon', ''], ['demon_run', 'Charge', 'demon', ''], ['demon_rake', 'Rake', 'demon', ''], ['demon_frenzy', 'Frenzy', 'demon', 'Left, right, then both claws together.'], ['demon_pounce', 'Pounce', 'demon', 'The red glint marks it: dodge, do not block.'], ['demon_recoil', 'Thrown back by a clash', 'demon', ''], ['demon_broken', 'Stance broken', 'demon', 'The opening for a neck cut.'], ['demon_death', 'Neck cut', 'demon', '']]],
+  ['Water teacher', [['teacher_idle', 'At rest', 'teacher', 'Found in every village.'], ['teacher_bow', 'Bow', 'teacher', '']]], ['Katana', [['clash', 'Blades clash', 'teacher', ''], ['draw_back', 'Draw from the back', 'teacher', 'Hip or back carry, your choice.']]]];
+const figs = { teacher: new Figure('teacher'), demon: new Figure('demon') }; for (const k in figs) scene.add(figs[k].root);
+let cur, time = 0, playing = true, speed = 1, yaw = .7, pitch = .16, dist = 4.6, wmesh, trail = [];
+const nav = document.getElementById('nav'), btns = {};
+for (const [h, items] of LIST) { const e = document.createElement('h2'); e.textContent = h; nav.append(e); for (const it of items) { const b = document.createElement('button'); b.textContent = it[1]; b.onclick = () => pick(it); btns[it[0]] = b; nav.append(b); } }
+function bake(it) { trail = []; if (!it[0].startsWith('water_')) return; const f = figs.teacher, len = DATA.manifest[it[0]].length_ticks / 20, ph = DATA.manifest[it[0]].phases; for (let t = (ph.contact - 2) / 20; t <= Math.min(len, (ph.contact_end + 1) / 20); t += 1 / 80) { f.pose(it[0], t); const [a, b] = f.blade(); trail.push({ a, b, t }); } }
+function pick(it) { cur = it; time = 0; for (const k in btns) btns[k].setAttribute('aria-pressed', k === it[0]); for (const k in figs) figs[k].root.visible = k === it[2]; figs.teacher.sword.visible = !it[0].startsWith('teacher'); figs.teacher.carry(it[0] === 'draw_back' ? 'back' : 'hip'); document.getElementById('note').textContent = it[3]; bake(it); }
+const mat = waterMat(); wmesh = new THREE.Mesh(new THREE.BufferGeometry(), mat); wmesh.frustumCulled = false; scene.add(wmesh);
+function draw() { const f = figs[cur[2]], len = DATA.manifest[cur[0]].length_ticks / 20; f.pose(cur[0], Math.min(time, len)); const life = cur[0] === 'water_3' ? .8 : .5, s = trail.filter(q => q.t <= time && time - q.t < life), g = ribbon(s, time, life); wmesh.visible = !!g; if (g) { wmesh.geometry.dispose(); wmesh.geometry = g; }
+  const w = innerWidth, h = innerHeight; R.setPixelRatio(Math.min(2, devicePixelRatio)); R.setSize(w, h, false); cam.aspect = w / h; if (w > 760) cam.setViewOffset(w, h, -120, 0, w, h); else cam.setViewOffset(w, h, 0, h * .18, w, h); cam.updateProjectionMatrix();
+  cam.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, 1.05 + Math.sin(pitch) * dist, -Math.cos(yaw) * Math.cos(pitch) * dist); cam.lookAt(0, 1.0, 0); R.render(scene, cam); }
+let last = performance.now(); const slider = document.getElementById('t'), tick = document.getElementById('tick');
+function loop(n) { const len = DATA.manifest[cur[0]].length_ticks / 20, tail = trail.length ? .5 : DATA.manifest[cur[0]].loop ? 0 : .3; if (playing) time += Math.min(.05, (n - last) / 1000) * speed; last = n; if (time > len + tail) time = 0; slider.value = time / (len + tail); tick.textContent = Math.round(time * 20) + ' t'; draw(); if (!window.HOLD) requestAnimationFrame(loop); }
+slider.oninput = () => { playing = false; document.getElementById('play').textContent = 'Play'; time = slider.value * (DATA.manifest[cur[0]].length_ticks / 20 + (trail.length ? .5 : .3)); };
+document.getElementById('play').onclick = e => { playing = !playing; e.target.textContent = playing ? 'Pause' : 'Play'; }; document.getElementById('slow').onclick = e => { speed = speed === 1 ? .25 : 1; e.target.setAttribute('aria-pressed', speed !== 1); };
+const cv = document.getElementById('c'); let drag; cv.onpointerdown = e => drag = [e.clientX, e.clientY]; onpointerup = () => drag = null; onpointermove = e => { if (!drag) return; yaw += (e.clientX - drag[0]) * .008; pitch = Math.max(-.2, Math.min(1.3, pitch + (e.clientY - drag[1]) * .006)); drag = [e.clientX, e.clientY]; }; cv.addEventListener('wheel', e => { dist = Math.max(1.6, Math.min(9, dist * (1 + e.deltaY * .001))); }, { passive: true });
+window.shot = (id, t, y, p, d) => { for (const [, l] of LIST) for (const it of l) if (it[0] === id) pick(it); yaw = y ?? yaw; pitch = p ?? pitch; dist = d ?? dist; time = t; draw(); };
+pick(LIST[0][1][0]); requestAnimationFrame(loop);
+</script></body></html>
