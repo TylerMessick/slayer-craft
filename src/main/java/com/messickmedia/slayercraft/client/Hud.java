@@ -1,0 +1,204 @@
+package com.messickmedia.slayercraft.client;
+
+import com.messickmedia.slayercraft.SlayerCraft;
+import com.messickmedia.slayercraft.block.ForgeBlockEntity;
+import com.messickmedia.slayercraft.breath.Forms;
+import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.data.SlayerData;
+import com.messickmedia.slayercraft.data.Stage;
+import com.messickmedia.slayercraft.entity.StrayDemon;
+import com.messickmedia.slayercraft.item.NichirinKatana;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.BlockHitResult;
+
+/** Quiet by default: breath and form while the katana is out, the next step on the path, and the demon's stance. */
+final class Hud {
+    private static final int INK = 0xE60A1220, EDGE = 0xFF2A4468, BREATH = 0xFF4FA6EC, PALE = 0xFFBFE4FA, DIM = 0xFF8FA0B6;
+    private static final ResourceLocation[] ICONS = new ResourceLocation[5];
+    private static final ResourceLocation LOCK = SlayerCraft.id("textures/gui/form_locked.png");
+    private static float shownBreath = 100, stance;
+
+    static {
+        for (int i = 0; i < 5; i++) ICONS[i] = SlayerCraft.id("textures/gui/form_" + (i + 1) + ".png");
+    }
+
+    static void render(GuiGraphics g, DeltaTracker dt) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.options.hideGui || mc.player.isSpectator()) return;
+        float pt = dt.getGameTimeDeltaPartialTick(false), frame = Math.min(1, dt.getGameTimeDeltaTicks());
+        SlayerData d = ClientState.data;
+        boolean blade = NichirinKatana.holding(mc.player);
+        stance = Mth.lerp(Math.min(1, frame * .6f), stance, Input.stance() ? 1 : 0);
+        shownBreath = Mth.lerp(Math.min(1, frame * .35f), shownBreath, d.breath);
+        if (blade && d.forms > 0) breath(g, mc, d, pt);
+        if (stance > .02f) strip(g, mc, d);
+        objective(g, mc, d);
+        foe(g, mc);
+        clash(g, mc, pt);
+        forge(g, mc, pt);
+    }
+
+    static void frame(GuiGraphics g, int x, int y, int w, int h, int border) {
+        g.fill(x, y, x + w, y + h, INK);
+        g.fill(x, y, x + w, y + 1, border);
+        g.fill(x, y + h - 1, x + w, y + h, border);
+        g.fill(x, y, x + 1, y + h, border);
+        g.fill(x + w - 1, y, x + w, y + h, border);
+    }
+
+    static void icon(GuiGraphics g, WaterForm f, boolean known, int x, int y) { g.blit(known ? ICONS[f.ordinal()] : LOCK, x, y, 0, 0, 24, 24, 24, 24); }
+
+    private static void small(GuiGraphics g, Font f, Component c, int x, int y, int color) {
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        g.pose().scale(.75f, .75f, 1);
+        g.drawString(f, c, 0, 0, color, true);
+        g.pose().popPose();
+    }
+
+    // ---------------------------------------------------------------- bottom left: chosen form and breath
+    private static void breath(GuiGraphics g, Minecraft mc, SlayerData d, float pt) {
+        int x = 10, y = g.guiHeight() - 42;
+        WaterForm f = WaterForm.byId(d.selected);
+        int since = ClientState.tick - ClientState.refusedAt;
+        boolean no = since < 12 && since / 3 % 2 == 0;
+        frame(g, x, y, 30, 30, no ? 0xFFD0485A : EDGE);
+        icon(g, f, true, x + 3, y + 3);
+        int busy = ClientState.busy();
+        if (busy > 0 && ClientState.form != null) {
+            int h = (int) (28 * Math.min(1, (busy - pt) / (ClientState.form.lock - 4f)));
+            g.fill(x + 1, y + 29 - h, x + 29, y + 29, 0x90060C16);
+        }
+        small(g, mc.font, f.title(), x + 35, y + 3, 0xFFEAF4FC);
+        int w = 96, by = y + 13;
+        g.fill(x + 34, by, x + 36 + w, by + 9, INK);
+        int fill = Math.round(w * shownBreath / SlayerData.MAX_BREATH);
+        g.fill(x + 35, by + 1, x + 35 + fill, by + 8, BREATH);
+        g.fill(x + 35, by + 1, x + 35 + fill, by + 2, PALE);
+        // a small swell runs along the surface
+        for (int i = 0; i < fill; i += 1) if (Math.sin(i * .35 + (ClientState.tick + pt) * .18) > .72) g.fill(x + 35 + i, by + 2, x + 36 + i, by + 3, PALE);
+        int cost = x + 35 + Math.round(w * f.cost / SlayerData.MAX_BREATH);
+        g.fill(cost, by + 1, cost + 1, by + 8, d.breath >= f.cost ? 0xFFEAF6FF : 0xFFE05A68);
+        Component hint = since < 30 && ClientState.refusedWhy == Forms.NO_BREATH ? Component.translatable("hud.slayercraft.no_breath")
+                : Component.translatable("hud.slayercraft.keys", key(Input.CAST), key(Input.STANCE));
+        small(g, mc.font, hint, x + 35, y + 25, since < 30 && ClientState.refusedWhy == Forms.NO_BREATH ? 0xFFF08A94 : DIM);
+    }
+
+    private static Component key(KeyMapping k) { return k.getTranslatedKeyMessage(); }
+
+    // ---------------------------------------------------------------- held: all five forms
+    private static void strip(GuiGraphics g, Minecraft mc, SlayerData d) {
+        int cell = 34, w = cell * 5, x = (g.guiWidth() - w) / 2, y = g.guiHeight() - 98 + (int) ((1 - stance) * 14);
+        if (stance < .35f) return;
+        for (WaterForm f : WaterForm.values()) {
+            int cx = x + f.ordinal() * cell;
+            boolean known = d.knows(f), sel = known && d.selected == f.ordinal();
+            frame(g, cx + 2, y - (sel ? 3 : 0), 30, 30, sel ? 0xFFD9F0FF : EDGE);
+            icon(g, f, known, cx + 5, y + 3 - (sel ? 3 : 0));
+            g.drawCenteredString(mc.font, String.valueOf(f.ordinal() + 1), cx + 17, y + 31, known ? 0xFFEAF4FC : 0xFF5C6A80);
+        }
+        WaterForm s = WaterForm.byId(d.selected);
+        Component name = s.ordinalName().append(": ").append(s.title());
+        g.drawCenteredString(mc.font, name, g.guiWidth() / 2, y - 16, 0xFFEAF4FC);
+    }
+
+    // ---------------------------------------------------------------- top left: the next step
+    private static void objective(GuiGraphics g, Minecraft mc, SlayerData d) {
+        if (d.stage == Stage.MASTER || mc.getDebugOverlay().showDebugScreen()) return;
+        Component head, line;
+        String k = "objective.slayercraft." + d.stage.name().toLowerCase(java.util.Locale.ROOT);
+        head = Component.translatable(k);
+        if (d.stage == Stage.LEARN && d.lesson() != null) {
+            WaterForm f = d.lesson();
+            head = f.ordinalName();
+            line = d.lessonDone() ? Component.translatable("objective.slayercraft.return") : Component.translatable("objective.slayercraft.count", f.taskText(), d.progress, f.need);
+        } else if (d.stage == Stage.SEEK && d.goal != null) {
+            double dx = d.goal.getX() + .5 - mc.player.getX(), dz = d.goal.getZ() + .5 - mc.player.getZ();
+            line = Component.translatable("objective.slayercraft.distance", (int) Math.sqrt(dx * dx + dz * dz));
+            arrow(g, 17, 24, (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90 - mc.player.getYRot());
+            g.drawString(mc.font, head, 30, 10, 0xFFEAF4FC, true);
+            g.drawString(mc.font, line, 30, 21, DIM, true);
+            return;
+        } else line = Component.translatable(k + ".hint");
+        g.fill(8, 10, 10, 30, BREATH);
+        g.drawString(mc.font, head, 15, 10, 0xFFEAF4FC, true);
+        g.drawString(mc.font, line, 15, 21, DIM, true);
+    }
+
+    private static void arrow(GuiGraphics g, int x, int y, float deg) {
+        g.pose().pushPose();
+        g.pose().translate(x, y - 4, 0);
+        g.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(deg));
+        for (int i = 0; i < 8; i++) g.fill(-(i + 1) / 2 - (i > 5 ? 0 : 0), -7 + i, (i + 1) / 2 + 1, -6 + i, i < 2 ? PALE : BREATH);
+        g.fill(-1, 1, 2, 7, BREATH);
+        g.pose().popPose();
+    }
+
+    // ---------------------------------------------------------------- top middle: the demon's stance
+    private static void foe(GuiGraphics g, Minecraft mc) {
+        StrayDemon f = ClientState.foe;
+        if (f == null || f.distanceToSqr(mc.player) > 26 * 26) return;
+        int cx = g.guiWidth() / 2, y = 16, w = 150;
+        g.drawCenteredString(mc.font, f.getDisplayName(), cx, y - 1, 0xFFE8DCE4);
+        float hp = f.isAlive() ? f.getHealth() / f.getMaxHealth() : 0, post = f.posture() / 100f;
+        g.fill(cx - w / 2 - 1, y + 10, cx + w / 2 + 1, y + 13, INK);
+        g.fill(cx - w / 2, y + 11, cx - w / 2 + (int) (w * hp), y + 12, 0xFFB3364A);
+        // stance fills from the middle outward and glows as it nears breaking
+        g.fill(cx - w / 2 - 1, y + 15, cx + w / 2 + 1, y + 21, INK);
+        int half = (int) (w / 2f * post), c = f.broken() ? (ClientState.tick / 2 % 2 == 0 ? 0xFFFFF2D8 : 0xFFFFB454) : post > .75f ? 0xFFFFB454 : 0xFFD9A24A;
+        g.fill(cx - half, y + 16, cx + half, y + 20, c);
+        g.fill(cx, y + 15, cx + 1, y + 21, 0xFFEFE6D2);
+        if (f.broken() && f.isAlive()) g.drawCenteredString(mc.font, Component.translatable("hud.slayercraft.cut"), cx, y + 26, 0xFFFFE9C4);
+        else if (f.glint()) g.drawCenteredString(mc.font, Component.translatable("hud.slayercraft.dodge"), cx, y + 26, 0xFFFF6470);
+    }
+
+    // ---------------------------------------------------------------- under the crosshair: clash follow-up
+    private static void clash(GuiGraphics g, Minecraft mc, float pt) {
+        float t = ClientState.tick - ClientState.clashAt + pt;
+        int cx = g.guiWidth() / 2, y = g.guiHeight() / 2 + 18;
+        if (ClientState.clashLen == 0) {
+            if (t < 14) g.drawCenteredString(mc.font, Component.translatable("hud.slayercraft.clash_won"), cx, y, 0xFFFFE9C4);
+            return;
+        }
+        if (t > ClientState.clashLen + 2) return;
+        float left = Mth.clamp(1 - t / (ClientState.clashLen + 2), 0, 1);
+        int w = (int) (46 * left);
+        g.fill(cx - 48, y + 11, cx + 48, y + 15, INK);
+        g.fill(cx - w, y + 12, cx + w, y + 14, ClientState.clashPressed ? 0xFF7FD18A : 0xFFFFD070);
+        g.drawCenteredString(mc.font, Component.translatable("hud.slayercraft.clash", mc.options.keyAttack.getTranslatedKeyMessage()), cx, y, 0xFFFFE9C4);
+    }
+
+    // ---------------------------------------------------------------- looking at a forge
+    private static void forge(GuiGraphics g, Minecraft mc, float pt) {
+        if (!(mc.hitResult instanceof BlockHitResult h) || !(mc.level.getBlockEntity(h.getBlockPos()) instanceof ForgeBlockEntity f)) return;
+        int cx = g.guiWidth() / 2, y = g.guiHeight() / 2 + 20, w = 140;
+        Component c = switch (f.step()) {
+            case INGOTS -> Component.translatable("hud.slayercraft.forge.ingots", f.ingots(), ForgeBlockEntity.INGOTS);
+            case HEAT -> Component.translatable("hud.slayercraft.forge.heat");
+            case HAMMER -> Component.translatable("hud.slayercraft.forge.hammer", f.blows() + 1, ForgeBlockEntity.BLOWS, mc.options.keyUse.getTranslatedKeyMessage());
+            case QUENCH -> Component.translatable("hud.slayercraft.forge.quench");
+            case WRAP -> Component.translatable("hud.slayercraft.forge.wrap");
+        };
+        g.drawCenteredString(mc.font, c, cx, y, 0xFFF6E6D0);
+        if (f.step() == ForgeBlockEntity.Step.HAMMER) {
+            int x = cx - w / 2, b = y + 12;
+            frame(g, x - 2, b - 1, w + 4, 10, 0xFF5A4636);
+            float z = f.zone();
+            g.fill(x + (int) ((z - ForgeBlockEntity.GOOD) * w), b, x + (int) ((z + ForgeBlockEntity.GOOD) * w), b + 8, 0xFF8A4A22);
+            g.fill(x + Math.round((z - ForgeBlockEntity.PERFECT) * w), b, x + Math.round((z + ForgeBlockEntity.PERFECT) * w) + 1, b + 8, 0xFFFFC766);
+            int m = x + (int) (f.marker(f.age(pt)) * w);
+            g.fill(m - 1, b - 3, m + 2, b + 11, 0xFFFFFFFF);
+            float age = f.age(pt);
+            if (f.blows() > 0 && age < 16) g.drawCenteredString(mc.font, Component.translatable("hud.slayercraft.forge.grade" + f.lastGrade()), cx, b + 14 - (int) (age * .3f), f.lastGrade() == 2 ? 0xFFFFD98A : f.lastGrade() == 1 ? 0xFFE2C9A8 : 0xFF9A8F88);
+        }
+    }
+
+    private Hud() {}
+}

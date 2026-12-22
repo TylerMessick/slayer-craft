@@ -1,0 +1,70 @@
+package com.messickmedia.slayercraft.client;
+
+import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.core.Net;
+import com.messickmedia.slayercraft.data.SlayerData;
+import com.messickmedia.slayercraft.entity.StrayDemon;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import net.minecraft.client.Minecraft;
+
+/** What this client knows: its own slayer data, who wears a katana, and short-lived HUD state. Times are client game ticks. */
+public final class ClientState {
+    public static SlayerData data = new SlayerData();
+    public static final Int2ObjectOpenHashMap<Net.Worn> WORN = new Int2ObjectOpenHashMap<>();
+    public static int tick;
+    public static WaterForm form, refusedForm;
+    public static int formAt = -1000, refusedAt = -1000, refusedWhy;
+    public static int clashAt = -1000, clashLen, clashChain;
+    public static boolean clashPressed;
+    public static StrayDemon foe;
+    public static int foeAt = -1000;
+    public static float trauma;
+
+    static void formStart(WaterForm f) {
+        form = f;
+        formAt = tick;
+    }
+
+    /** Ticks until another form can begin (0 = now). */
+    public static int busy() {
+        return form == null ? 0 : Math.max(0, formAt + form.lock - 4 - tick);
+    }
+
+    static void clash(int ticks, int chain) {
+        clashChain = chain;
+        clashPressed = false;
+        clashAt = tick;
+        clashLen = ticks;
+        shake(ticks == 0 ? 0.5f : 0.35f + chain * 0.06f);
+    }
+
+    static void refuse(int why, WaterForm f) {
+        refusedWhy = why;
+        refusedForm = f;
+        refusedAt = tick;
+    }
+
+    public static void shake(float amount) { trauma = Math.min(1f, trauma + amount); }
+
+    static void tick() {
+        tick++;
+        trauma = Math.max(0, trauma - 0.07f);
+        if (foe != null && (foe.isRemoved() || tick - foeAt > 120)) foe = null;
+        if (Minecraft.getInstance().crosshairPickEntity instanceof StrayDemon d) watch(d);
+    }
+
+    public static void watch(StrayDemon d) {
+        foe = d;
+        foeAt = tick;
+    }
+
+    static void reset() {
+        data = new SlayerData();
+        WORN.clear();
+        form = null;
+        foe = null;
+        trauma = 0;
+    }
+
+    private ClientState() {}
+}

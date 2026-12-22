@@ -1,0 +1,165 @@
+package com.messickmedia.slayercraft.client.fx;
+
+import com.messickmedia.slayercraft.breath.WaterForm;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+import yesman.epicfight.api.animation.Joint;
+import yesman.epicfight.api.animation.Pose;
+import yesman.epicfight.api.utils.math.OpenMatrix4f;
+import yesman.epicfight.world.capabilities.EpicFightCapabilities;
+import yesman.epicfight.world.capabilities.entitypatch.LivingEntityPatch;
+
+import java.util.ArrayList;
+
+/**
+ * Water that follows the real blade. While a form plays, the katana's position is read off the animated skeleton four times a tick
+ * (whatever the frame rate) into a ring of samples; the renderer sweeps a lens-shaped body of water through them.
+ */
+public final class Trails {
+    private static final int PER_TICK = 4, CAP = 256, STRIDE = 7;
+    private static final ArrayList<Trail> LIVE = new ArrayList<>();
+    private static final Vec3 GUARD = new Vec3(0, 0, -0.28), TIP = new Vec3(0, 0.10, -1.30);
+
+    private static final class Trail {
+        final LivingEntity owner;
+        final WaterForm form;
+        final int from, to;
+        final float life, wide, thick;
+        /** ax ay az bx by bz time */
+        final double[] s = new double[CAP * STRIDE];
+        int head, count, age;
+
+        Trail(LivingEntity owner, WaterForm form) {
+            this.owner = owner;
+            this.form = form;
+            int[] w = switch (form) {
+                case SURFACE_SLASH -> new int[]{4, 11};
+                case WATER_WHEEL -> new int[]{5, 17};
+                case FLOWING_DANCE -> new int[]{3, 35};
+                case STRIKING_TIDE -> new int[]{4, 23};
+                case BLESSED_RAIN -> new int[]{11, 21};
+            };
+            from = w[0];
+            to = w[1];
+            life = switch (form) { case FLOWING_DANCE -> 15; case BLESSED_RAIN -> 16; case STRIKING_TIDE -> 9; default -> 11; };
+            wide = form == WaterForm.STRIKING_TIDE ? 1.65f : form == WaterForm.BLESSED_RAIN ? 1.2f : 1.42f;
+            thick = form == WaterForm.BLESSED_RAIN ? 0.05f : form == WaterForm.STRIKING_TIDE ? 0.17f : 0.11f;
+        }
+
+        int at(int i) { return Math.floorMod(head - count + i, CAP) * STRIDE; }
+    }
+
+    public static void start(LivingEntity e, WaterForm f) {
+        LIVE.add(new Trail(e, f));
+        WaterFx.begin(e, f);
+    }
+
+    public static void clear() { LIVE.clear(); }
+
+    /** After entities have moved: record where the blade was during the tick that just ended. */
+    public static void tick() {
+        if (Minecraft.getInstance().level == null) {
+            LIVE.clear();
+            return;
+        }
+        double now = WaterFx.time;
+        for (int n = LIVE.size() - 1; n >= 0; n--) {
+            Trail t = LIVE.get(n);
+            t.age++;
+            WaterFx.beat(t.owner, t.form, t.age);
+            if (t.age >= t.from && t.age <= t.to && t.owner.isAlive()) sample(t, now);
+            if (t.age > t.to + t.life + 2 || t.owner.isRemoved()) LIVE.remove(n);
+        }
+    }
+
+    private static void sample(Trail t, double now) {
+        LivingEntityPatch<?> patch = EpicFightCapabilities.getEntityPatch(t.owner, LivingEntityPatch.class);
+        if (patch == null) return;
+        Joint tool = patch.getArmature().searchJointByName("Tool_R");
+        if (tool == null) return;
+        for (int k = 1; k <= PER_TICK; k++) {
+            float pt = k / (float) PER_TICK;
+            Pose pose = patch.getAnimator().getPose(pt);
+            Vec3 p = t.owner.getPosition(pt);
+            OpenMatrix4f m = patch.getArmature().getBoundTransformFor(pose, tool);
+            m.mulFront(OpenMatrix4f.createTranslation((float) -p.x, (float) p.y, (float) -p.z).mulBack(patch.getModelMatrix(pt)));
+            Vec3 a = OpenMatrix4f.transform(m, GUARD), b = OpenMatrix4f.transform(m, TIP);
+            int i = t.head * STRIDE;
+            t.s[i] = -a.x; t.s[i + 1] = a.y; t.s[i + 2] = -a.z;
+            t.s[i + 3] = -b.x; t.s[i + 4] = b.y; t.s[i + 5] = -b.z;
+            t.s[i + 6] = now - 1 + pt;
+            t.head = (t.head + 1) % CAP;
+            t.count = Math.min(CAP, t.count + 1);
+        }
+        // the crest throws off drops and foam
+        int i = t.at(t.count - 1), j = t.at(Math.max(0, t.count - 1 - PER_TICK));
+        double vx = t.s[i + 3] - t.s[j + 3], vy = t.s[i + 4] - t.s[j + 4], vz = t.s[i + 5] - t.s[j + 5], v = Math.sqrt(vx * vx + vy * vy + vz * vz);
+        int drops = t.form == WaterForm.BLESSED_RAIN ? 1 : Math.min(5, (int) (v * 3.2));
+        for (int d = 0; d < drops; d++) {
+            double f = Math.random();
+            WaterFx.drop(t.s[j + 3] + vx * f, t.s[j + 4] + vy * f, t.s[j + 5] + vz * f, vx * 0.16, vy * 0.16 + 0.05, vz * 0.16, d % 3 != 0);
+        }
+    }
+
+    // ---------------------------------------------------------------- drawing
+    private static final double[] PREV = new double[12], CUR = new double[12];
+
+    static void render(VertexConsumer vc, Vec3 cam, float pt, float bright) {
+        double now = WaterFx.time - 1 + pt;
+        for (Trail t : LIVE) {
+            boolean have = false;
+            float pu = 0, pa = 0;
+            for (int n = 0; n < t.count; n++) {
+                int i = t.at(n);
+                double when = t.s[i + 6];
+                float age = (float) ((now - when) / t.life);
+                if (age >= 1) continue;
+                if (when > now) break;
+                section(t, n, age, cam);
+                float fade = 1 - age * age, u = (float) (when * 0.085);
+                if (have) {
+                    for (int k = 0; k < 4; k++) {
+                        int l = (k + 1) & 3;
+                        float sh = bright * (k == 0 || k == 3 ? 0.86f : 1f);
+                        put(vc, PREV, k, pu, pa, sh);
+                        put(vc, CUR, k, u, fade, sh);
+                        put(vc, CUR, l, u, fade, sh);
+                        put(vc, PREV, l, pu, pa, sh);
+                    }
+                }
+                System.arraycopy(CUR, 0, PREV, 0, 12);
+                have = true;
+                pu = u;
+                pa = fade;
+            }
+        }
+    }
+
+    /** Lens cross-section: inner edge, upper swell, crest, lower swell. It spreads outward and sags as it ages. */
+    private static void section(Trail t, int n, float age, Vec3 cam) {
+        double[] s = t.s;
+        int i = t.at(n), nx = t.at(Math.min(t.count - 1, n + 1)), pv = t.at(Math.max(0, n - 1));
+        double wx = s[i + 3] - s[i], wy = s[i + 4] - s[i + 1], wz = s[i + 5] - s[i + 2], len = Math.sqrt(wx * wx + wy * wy + wz * wz) + 1e-6;
+        wx /= len; wy /= len; wz /= len;
+        double dx = s[nx + 3] - s[pv + 3], dy = s[nx + 4] - s[pv + 4], dz = s[nx + 5] - s[pv + 5];
+        double cx = wy * dz - wz * dy, cy = wz * dx - wx * dz, cz = wx * dy - wy * dx, cl = Math.sqrt(cx * cx + cy * cy + cz * cz) + 1e-6;
+        double h = t.thick * Math.sin(Math.PI * Math.min(1, age * 1.6 + 0.12)) * (1 - age * age) / cl;
+        double in = len * (0.30 + age * 0.35), out = len * t.wide * (1 + age * 0.35), mid = in + (out - in) * 0.62, sag = age * age * 0.28;
+        double x = s[i] - cam.x, y = s[i + 1] - cam.y, z = s[i + 2] - cam.z;
+        CUR[0] = x + wx * in; CUR[1] = y + wy * in; CUR[2] = z + wz * in;
+        CUR[3] = x + wx * mid + cx * h; CUR[4] = y + wy * mid + cy * h - sag * 0.6; CUR[5] = z + wz * mid + cz * h;
+        CUR[6] = x + wx * out; CUR[7] = y + wy * out - sag; CUR[8] = z + wz * out;
+        CUR[9] = x + wx * mid - cx * h; CUR[10] = y + wy * mid - cy * h - sag * 0.6; CUR[11] = z + wz * mid - cz * h;
+    }
+
+    private static final float[] V = {0.03f, 0.62f, 0.97f, 0.62f};
+
+    private static void put(VertexConsumer vc, double[] c, int k, float u, float a, float sh) {
+        WaterFx.vertex(vc, (float) c[k * 3], (float) c[k * 3 + 1], (float) c[k * 3 + 2], sh, sh, sh, Mth.clamp(a, 0, 1), u, V[k]);
+    }
+
+    private Trails() {}
+}

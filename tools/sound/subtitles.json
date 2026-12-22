@@ -1,0 +1,23 @@
+{
+ "water_slash": "Water breaks",
+ "water_wheel": "Water wheels",
+ "water_flow": "Water flows",
+ "water_tide": "A tide strikes",
+ "water_rain": "Rain falls",
+ "breath": "Someone breathes deep",
+ "clash": "Blades clash",
+ "parry": "Blow deflected",
+ "stance_break": "Stance breaks",
+ "neck_cut": "A neck is cut",
+ "demon_idle": "Demon growls",
+ "demon_attack": "Demon strikes",
+ "demon_hurt": "Demon recoils",
+ "demon_warn": "Demon crouches",
+ "demon_death": "Demon crumbles",
+ "katana_draw": "Katana drawn",
+ "katana_sheathe": "Katana sheathed",
+ "forge_strike": "Hammer rings",
+ "forge_perfect": "Hammer rings true",
+ "forge_quench": "Steel hisses",
+ "learn": "A form is learned"
+}

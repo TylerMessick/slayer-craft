@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Writes every small JSON file (models, tags, recipes, loot, world generation, Epic Fight data, language)."""
+import json, os
+R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../src/main/resources/')
+def w(p, d): p = R + p; os.makedirs(os.path.dirname(p), exist_ok=True); json.dump(d, open(p, 'w'), indent=2, ensure_ascii=False)
+A, D = 'assets/slayercraft/', 'data/slayercraft/'
+# ---- models
+for o in ('scarlet_ore', 'deepslate_scarlet_ore'):
+    w(A + 'blockstates/%s.json' % o, {'variants': {'': {'model': 'slayercraft:block/' + o}}}); w(A + 'models/block/%s.json' % o, {'parent': 'minecraft:block/cube_all', 'textures': {'all': 'slayercraft:block/' + o}})
+    w(A + 'models/item/%s.json' % o, {'parent': 'slayercraft:block/' + o})
+for i in ('raw_scarlet_iron', 'scarlet_ingot'): w(A + 'models/item/%s.json' % i, {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'slayercraft:item/' + i}})
+for e in ('stray_demon', 'water_teacher'): w(A + 'models/item/%s_spawn_egg.json' % e, {'parent': 'minecraft:item/template_spawn_egg'})
+def el(f, t, tex, faces='nsewud', shade=True, light=0):
+    names = dict(n='north', s='south', e='east', w='west', u='up', d='down'); out = {}
+    for c in faces:
+        if c in 'ns': uv = [f[0], 16 - t[1], t[0], 16 - f[1]]
+        elif c in 'ew': uv = [f[2], 16 - t[1], t[2], 16 - f[1]]
+        else: uv = [f[0], f[2], t[0], t[2]]
+        out[names[c]] = {'uv': uv, 'texture': '#' + tex}
+    q = {'from': f, 'to': t, 'shade': shade, 'faces': out}
+    if light: q['neoforge_data'] = {'block_light': light, 'sky_light': light, 'ambient_occlusion': False}
+    return q
+els = [el([0, 0, 0], [16, 6, 16], 'brick'), el([0, 6, 0], [16, 8, 2], 'brick'), el([0, 6, 14], [16, 8, 16], 'brick'), el([0, 6, 2], [2, 8, 14], 'brick', 'ewu'), el([14, 6, 2], [16, 8, 14], 'brick', 'ewu'),
+       el([2, 6, 2], [14, 7, 14], 'coals', 'u', False, 15), el([5, 6, 5], [11, 9.5, 11], 'brick', 'nsew'), el([4, 9.5, 4.5], [12, 11, 11.5], 'iron'), el([6, 11, 6], [10, 12.5, 10], 'iron', 'nsew'),
+       el([1.5, 12.5, 5], [13, 15.2, 11], 'iron'), el([13, 13, 6], [15.5, 15.2, 10], 'iron'), el([15.5, 13.8, 7], [17.2, 15.2, 9], 'iron'), el([.4, 13.6, 5.8], [1.5, 15.2, 10.2], 'iron')]
+w(A + 'models/block/swordsmith_forge.json', {'parent': 'minecraft:block/block', 'render_type': 'minecraft:solid', 'ambientocclusion': True,
+  'textures': {'brick': 'slayercraft:block/forge_brick', 'coals': 'slayercraft:block/forge_coals', 'iron': 'slayercraft:block/forge_iron', 'particle': 'slayercraft:block/forge_brick'}, 'elements': els})
+w(A + 'blockstates/swordsmith_forge.json', {'variants': {'facing=' + f: {'model': 'slayercraft:block/swordsmith_forge', 'y': y} for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}})
+w(A + 'models/item/swordsmith_forge.json', {'parent': 'slayercraft:block/swordsmith_forge'})
+# ---- Epic Fight: the katana uses its uchigatana moveset; a cool white trail on ordinary cuts
+w(D + 'capabilities/weapons/nichirin_katana.json', {'type': 'epicfight:uchigatana', 'attributes': {'common': {'armor_negation': 12.0, 'impact': 0.8, 'max_strikes': 2}}})
+w(A + 'item_skins/nichirin_katana.json', {'trail': {'color': [196, 226, 250], 'begin_pos': [0.0, 0.0, -0.3], 'end_pos': [0.0, 0.08, -1.30], 'lifetime': 4, 'interpolations': 6, 'texture_path': 'epicfight:textures/particle/swing_trail.png', 'particle_type': 'epicfight:swing_trail'}})
+# ---- tags, loot, recipes
+w('data/minecraft/tags/block/mineable/pickaxe.json', {'values': ['slayercraft:scarlet_ore', 'slayercraft:deepslate_scarlet_ore', 'slayercraft:swordsmith_forge']})
+w('data/minecraft/tags/block/needs_stone_tool.json', {'values': ['slayercraft:scarlet_ore', 'slayercraft:deepslate_scarlet_ore']})
+w('data/minecraft/tags/item/swords.json', {'values': ['slayercraft:nichirin_katana']})
+w('data/minecraft/tags/damage_type/bypasses_armor.json', {'values': ['slayercraft:sunlight']}); w('data/minecraft/tags/damage_type/bypasses_cooldown.json', {'values': ['slayercraft:nichirin']})
+w('data/minecraft/tags/damage_type/no_knockback.json', {'values': ['slayercraft:nichirin', 'slayercraft:sunlight']})
+w(D + 'tags/item/handle_wraps.json', {'values': ['minecraft:string', 'minecraft:leather', '#minecraft:wool']})
+w(D + 'damage_type/nichirin.json', {'message_id': 'slayercraft.nichirin', 'scaling': 'never', 'exhaustion': 0.0}); w(D + 'damage_type/sunlight.json', {'message_id': 'slayercraft.sunlight', 'scaling': 'never', 'exhaustion': 0.0, 'effects': 'burning'})
+silk = [{'condition': 'minecraft:match_tool', 'predicate': {'predicates': {'minecraft:enchantments': [{'enchantments': 'minecraft:silk_touch', 'levels': {'min': 1}}]}}}]
+for o in ('scarlet_ore', 'deepslate_scarlet_ore'):
+    w(D + 'loot_table/blocks/%s.json' % o, {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:alternatives', 'children': [{'type': 'minecraft:item', 'name': 'slayercraft:' + o, 'conditions': silk},
+      {'type': 'minecraft:item', 'name': 'slayercraft:raw_scarlet_iron', 'functions': [{'function': 'minecraft:apply_bonus', 'enchantment': 'minecraft:fortune', 'formula': 'minecraft:ore_drops'}, {'function': 'minecraft:explosion_decay'}]}]}]}]})
+w(D + 'loot_table/blocks/swordsmith_forge.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': 'slayercraft:swordsmith_forge'}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+def drop(item, a, b, chance=1.0): return {'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': 'minecraft:' + item, 'functions': [{'function': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': a, 'max': b}}]}], **({'conditions': [{'condition': 'minecraft:random_chance', 'chance': chance}]} if chance < 1 else {})}
+# demons carry what the mobs they replaced used to drop, so nothing in the game becomes unobtainable
+w(D + 'loot_table/entities/stray_demon.json', {'type': 'minecraft:entity', 'pools': [drop('bone', 0, 2), drop('string', 0, 2), drop('gunpowder', 1, 2, .35), drop('slime_ball', 1, 2, .12), drop('ender_pearl', 1, 1, .06)]})
+def smelt(kind, src, t): w(D + 'recipe/scarlet_ingot_%s_%s.json' % (kind, src), {'type': 'minecraft:' + kind, 'category': 'misc', 'group': 'scarlet_ingot', 'ingredient': {'item': 'slayercraft:' + src}, 'result': {'id': 'slayercraft:scarlet_ingot'}, 'experience': 0.8, 'cookingtime': t})
+for s in ('raw_scarlet_iron', 'scarlet_ore', 'deepslate_scarlet_ore'): smelt('smelting', s, 200); smelt('blasting', s, 100)
+w(D + 'recipe/swordsmith_forge.json', {'type': 'minecraft:crafting_shaped', 'category': 'equipment', 'pattern': ['III', 'CKC', 'CCC'], 'key': {'I': {'item': 'minecraft:iron_ingot'}, 'C': {'tag': 'minecraft:stone_crafting_materials'}, 'K': {'tag': 'minecraft:coals'}}, 'result': {'id': 'slayercraft:swordsmith_forge', 'count': 1}})
+def adv(name, items): w(D + 'advancement/recipes/%s.json' % name, {'parent': 'minecraft:recipes/root', 'criteria': {'has': {'trigger': 'minecraft:inventory_changed', 'conditions': {'items': [{'items': i} for i in items]}}, 'known': {'trigger': 'minecraft:recipe_unlocked', 'conditions': {'recipe': 'slayercraft:' + name}}}, 'requirements': [['has', 'known']], 'rewards': {'recipes': ['slayercraft:' + name]}})
+adv('swordsmith_forge', ['minecraft:iron_ingot'])
+# ---- ore: plentiful near the sun, rarer below
+targets = [{'target': {'predicate_type': 'minecraft:tag_match', 'tag': 'minecraft:stone_ore_replaceables'}, 'state': {'Name': 'slayercraft:scarlet_ore'}}, {'target': {'predicate_type': 'minecraft:tag_match', 'tag': 'minecraft:deepslate_ore_replaceables'}, 'state': {'Name': 'slayercraft:deepslate_scarlet_ore'}}]
+w(D + 'worldgen/configured_feature/scarlet_ore.json', {'type': 'minecraft:ore', 'config': {'size': 6, 'discard_chance_on_air_exposure': 0.0, 'targets': targets}})
+def placed(n, count, h): w(D + 'worldgen/placed_feature/%s.json' % n, {'feature': 'slayercraft:scarlet_ore', 'placement': [{'type': 'minecraft:count', 'count': count}, {'type': 'minecraft:in_square'}, {'type': 'minecraft:height_range', 'height': h}, {'type': 'minecraft:biome'}]})
+placed('scarlet_ore_peaks', 14, {'type': 'minecraft:uniform', 'min_inclusive': {'absolute': 84}, 'max_inclusive': {'absolute': 256}}); placed('scarlet_ore_low', 6, {'type': 'minecraft:trapezoid', 'min_inclusive': {'absolute': 0}, 'max_inclusive': {'absolute': 100}})
+w(D + 'neoforge/biome_modifier/scarlet_ore.json', {'type': 'neoforge:add_features', 'biomes': '#minecraft:is_overworld', 'features': ['slayercraft:scarlet_ore_peaks', 'slayercraft:scarlet_ore_low'], 'step': 'underground_ores'})
+GONE = 'zombie zombie_villager husk drowned skeleton stray bogged creeper spider cave_spider enderman witch slime silverfish phantom pillager'.split()
+w(D + 'neoforge/biome_modifier/no_vanilla_hostiles.json', {'type': 'neoforge:remove_spawns', 'biomes': '#minecraft:is_overworld', 'entity_types': ['minecraft:' + g for g in GONE]})
+w(D + 'neoforge/biome_modifier/demons.json', {'type': 'neoforge:add_spawns', 'biomes': '#slayercraft:demon_country', 'spawners': {'type': 'slayercraft:stray_demon', 'weight': 100, 'minCount': 1, 'maxCount': 2}})
+w(D + 'tags/worldgen/biome/demon_country.json', {'values': ['#minecraft:is_overworld']}); w(D + 'neoforge/biome_modifier/quiet_fields.json', {'type': 'neoforge:none'})
+# ---- language
+form = lambda n, o, t, d: {'form.slayercraft.water_%d' % n: t, 'form.slayercraft.water_%d.ordinal' % n: o, 'form.slayercraft.water_%d.desc' % n: d}
+L = {'itemGroup.slayercraft': 'Slayer Craft', 'item.slayercraft.nichirin_katana': 'Nichirin Katana', 'item.slayercraft.nichirin_katana.forged': '%s forging (+%s%% damage)', 'item.slayercraft.nichirin_katana.neck': "Cuts a demon's neck once its stance is broken",
+     'item.slayercraft.grade.flawless': 'Flawless', 'item.slayercraft.grade.fine': 'Fine', 'item.slayercraft.grade.sound': 'Sound', 'item.slayercraft.grade.rough': 'Rough', 'item.slayercraft.nichirin_saya': 'Scabbard', 'item.slayercraft.hot_blade': 'Unfinished Blade',
+     'item.slayercraft.raw_scarlet_iron': 'Raw Scarlet Iron', 'item.slayercraft.scarlet_ingot': 'Scarlet Iron Ingot', 'item.slayercraft.stray_demon_spawn_egg': 'Demon Spawn Egg', 'item.slayercraft.water_teacher_spawn_egg': 'Water Teacher Spawn Egg',
+     'block.slayercraft.scarlet_ore': 'Scarlet Iron Ore', 'block.slayercraft.deepslate_scarlet_ore': 'Deepslate Scarlet Iron Ore', 'block.slayercraft.swordsmith_forge': "Swordsmith's Forge",
+     'entity.slayercraft.stray_demon': 'Demon', 'entity.slayercraft.water_teacher': 'Water Teacher', 'death.attack.slayercraft.nichirin': '%1$s was cut down', 'death.attack.slayercraft.nichirin.player': '%1$s was cut down by %2$s', 'death.attack.slayercraft.sunlight': '%1$s met the sun', 'death.attack.slayercraft.sunlight.player': '%1$s met the sun',
+     'key.categories.slayercraft': 'Slayer Craft', 'key.slayercraft.cast': 'Breathe the Chosen Form', 'key.slayercraft.stance': 'Show All Forms (Hold)', 'key.slayercraft.carry': 'Carry on Hip or Back',
+     **form(1, 'First Form', 'Water Surface Slash', 'One wide, level cut.'), **form(2, 'Second Form', 'Water Wheel', 'Leap, turn over, and cut the whole way round.'), **form(3, 'Third Form', 'Flowing Dance', 'Five joined cuts, steered as you move.'),
+     **form(4, 'Fourth Form', 'Striking Tide', 'Three heavy cuts that break a stance.'), **form(5, 'Fifth Form', 'Blessed Rain After the Drought', 'A gentle cut. Ending a demon with it restores you.'),
+     'task.slayercraft.none': 'Speak with the teacher', 'task.slayercraft.form_hits': 'Strike demons with a Water form', 'task.slayercraft.deflect': 'Clash with or deflect claws', 'task.slayercraft.slay': "Cut demons' necks", 'task.slayercraft.break': "Break demons' stances",
+     'objective.slayercraft.forge': 'Forge a Nichirin katana', 'objective.slayercraft.forge.hint': "Craft a Swordsmith's Forge. Mine scarlet iron, richest on high ground.", 'objective.slayercraft.hunt': 'Cut the neck of a demon', 'objective.slayercraft.hunt.hint': 'They come out at night. Break its stance, then strike.',
+     'objective.slayercraft.seek': 'Find a water teacher', 'objective.slayercraft.seek.hint': 'One lives in every village.', 'objective.slayercraft.distance': '%s blocks', 'objective.slayercraft.learn': 'Learn Water Breathing', 'objective.slayercraft.learn.hint': 'Speak with the teacher.', 'objective.slayercraft.return': 'Return to the teacher', 'objective.slayercraft.count': '%s: %s of %s',
+     'title.slayercraft.katana': 'Nichirin Katana', 'title.slayercraft.katana.sub': 'Now a demon can die by your hand', 'title.slayercraft.slayer': 'Demon Slayer', 'title.slayercraft.slayer.sub': 'You tire slowly and heal fast. Right-click guards, Left Alt steps.', 'title.slayercraft.learned': 'You have learned a form',
+     'message.slayercraft.village': 'A water teacher lives in a village %s blocks from here.', 'message.slayercraft.no_village': 'No village lies nearby. Travel, and look again.', 'message.slayercraft.regenerates': 'It will rise again. Only a Nichirin blade can end it.', 'message.slayercraft.forge.ingots': 'Needs %s more scarlet iron ingots', 'message.slayercraft.forge.string': 'The handle needs a wrap: string, leather or wool',
+     'hud.slayercraft.keys': '%s to breathe, hold %s for all', 'hud.slayercraft.no_breath': 'Not enough breath', 'hud.slayercraft.cut': 'Cut the neck', 'hud.slayercraft.dodge': 'Dodge', 'hud.slayercraft.clash': '%s to press', 'hud.slayercraft.clash_won': 'You press through',
+     'hud.slayercraft.forge.ingots': 'Scarlet iron: %s of %s', 'hud.slayercraft.forge.heat': 'The iron is heating', 'hud.slayercraft.forge.hammer': 'Blow %s of %s: %s on the bright mark', 'hud.slayercraft.forge.quench': 'Quenching', 'hud.slayercraft.forge.wrap': 'Wrap the handle: string, leather or wool', 'hud.slayercraft.forge.grade0': 'Off the mark', 'hud.slayercraft.forge.grade1': 'Good', 'hud.slayercraft.forge.grade2': 'Perfect',
+     'teacher.slayercraft.learn': 'Teach me %s', 'teacher.slayercraft.show': 'Show me %s', 'teacher.slayercraft.leave': 'Leave',
+     'teacher.slayercraft.forge': 'You smell of the road, not of steel. Forge a Nichirin katana, and then we will have something to talk about.', 'teacher.slayercraft.hunt': 'A new blade, and it has never been tested. Cut the neck of one demon. If you live, come back.',
+     'teacher.slayercraft.meet': 'So you killed one, %s. I heard it scream from here. You swing with your arms. Water does not swing, it moves. Stand there and watch my feet.',
+     'teacher.slayercraft.ready1': 'Stand there and watch my feet.', 'teacher.slayercraft.ready2': 'Your cut is level now. The next one is not. You will leave the ground and turn over once. Do not close your eyes.',
+     'teacher.slayercraft.ready3': 'You have met their claws and kept your feet. Now learn not to stop. Five cuts, one movement. Look where you want to go.', 'teacher.slayercraft.ready4': 'Five more villagers will sleep tonight. This form is not graceful. It is a tide, and it does not ask permission.',
+     'teacher.slayercraft.ready5': 'The last one I can teach you has no anger in it. Every demon was a person. When one kneels in front of you, let it feel rain instead of steel.',
+     'teacher.slayercraft.practice1': 'Come closer. We have not begun.', 'teacher.slayercraft.practice2': 'You know the shape of the First Form. Now use it on something that moves.', 'teacher.slayercraft.practice3': 'You are still afraid of their claws. Meet them. Strike as they strike, or turn them aside at the last moment.',
+     'teacher.slayercraft.practice4': 'The dance is pretty. The village is still not safe. Go out at night.', 'teacher.slayercraft.practice5': 'Stop hacking at them. Take away their balance first and the rest is easy.',
+     'teacher.slayercraft.master': 'I have nothing left to teach you, %s. Come by anyway. I will show you any of them again.'}
+L.update({'subtitles.slayercraft.' + k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sound/subtitles.json'))).items()})
+w(A + 'lang/en_us.json', L)
+os.remove(R + D + 'neoforge/biome_modifier/quiet_fields.json')
+print('data ok')

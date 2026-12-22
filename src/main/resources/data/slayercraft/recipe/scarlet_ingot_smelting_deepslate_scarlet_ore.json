@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "group": "scarlet_ingot",
+  "ingredient": {
+    "item": "slayercraft:deepslate_scarlet_ore"
+  },
+  "result": {
+    "id": "slayercraft:scarlet_ingot"
+  },
+  "experience": 0.8,
+  "cookingtime": 200
+}

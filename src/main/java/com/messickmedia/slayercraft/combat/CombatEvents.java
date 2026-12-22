@@ -1,0 +1,150 @@
+package com.messickmedia.slayercraft.combat;
+
+import com.messickmedia.slayercraft.anim.Ef;
+import com.messickmedia.slayercraft.breath.Timeline;
+import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.core.Net;
+import com.messickmedia.slayercraft.core.Reg;
+import com.messickmedia.slayercraft.data.SlayerData;
+import com.messickmedia.slayercraft.entity.StrayDemon;
+import com.messickmedia.slayercraft.item.NichirinKatana;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.food.FoodData;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/** Damage rules for demons, and the slayer's body: breath, slow hunger, fast healing. */
+public final class CombatEvents {
+    /** Share of normal hunger a slayer loses. */
+    public static final float HUNGER = 0.4f;
+    private static final float BREATH_REGEN = 0.42f, BREATH_REGEN_CALM = 1.1f;
+
+    public static void init(IEventBus bus) {
+        bus.addListener(EventPriority.HIGH, CombatEvents::incoming);
+        bus.addListener(EventPriority.LOWEST, CombatEvents::damage);
+        bus.addListener(CombatEvents::playerTick);
+        bus.addListener((ServerTickEvent.Post e) -> Timeline.tick());
+        bus.addListener((ServerStoppedEvent e) -> Timeline.clear());
+        bus.addListener((PlayerEvent.PlayerLoggedInEvent e) -> refresh(e.getEntity()));
+        bus.addListener((PlayerEvent.PlayerChangedDimensionEvent e) -> refresh(e.getEntity()));
+        bus.addListener((PlayerEvent.PlayerRespawnEvent e) -> {
+            SlayerData d = Reg.data(e.getEntity());
+            d.breath = SlayerData.MAX_BREATH;
+            d.busyUntil = d.clashUntil = 0;
+            refresh(e.getEntity());
+        });
+        bus.addListener((PlayerEvent.StartTracking e) -> {
+            if (e.getTarget() instanceof ServerPlayer seen && e.getEntity() instanceof ServerPlayer by) Net.worn(seen, by);
+        });
+    }
+
+    private static void refresh(net.minecraft.world.entity.player.Player p) {
+        SlayerData d = Reg.data(p);
+        d.dirty = true;
+        d.skillsGiven = false;
+        d.wornHash = Integer.MIN_VALUE;
+    }
+
+    private static boolean blade(DamageSource s) {
+        return s.is(Reg.NICHIRIN) || s.getEntity() instanceof ServerPlayer p && s.getDirectEntity() == p && NichirinKatana.holding(p);
+    }
+
+    private static void incoming(LivingIncomingDamageEvent e) {
+        if (e.getEntity().level().isClientSide) return;
+        DamageSource src = e.getSource();
+        if (e.getEntity() instanceof ServerPlayer p) {
+            SlayerData d = Reg.data(p);
+            long now = p.level().getGameTime();
+            // committed to a form: blows are half as heavy
+            if (now < d.busyUntil && src.getEntity() instanceof StrayDemon) e.setAmount(e.getAmount() * 0.5f);
+            return;
+        }
+        if (!(e.getEntity() instanceof StrayDemon demon) || src.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || src.is(Reg.SUNLIGHT)) return;
+        if (demon.severed()) return;
+        if (!(src.getEntity() instanceof ServerPlayer p)) return;
+        if (!blade(src)) return;
+        e.setAmount(e.getAmount() * NichirinKatana.spec(p.getMainHandItem()).bonus());
+        Reg.data(p).lastCombat = p.level().getGameTime();
+        if (src.is(Reg.NICHIRIN)) return;                       // forms were judged before they got here
+        if (demon.broken()) {
+            e.setCanceled(true);
+            Duel.neckCut(p, demon, false);
+        } else if (demon.striking() && facing(p, demon)) {
+            e.setCanceled(true);
+            Duel.clash(p, demon);
+        } else {
+            demon.addPosture(p, 9);
+            SlayerData d = Reg.data(p);
+            d.breath = Math.min(SlayerData.MAX_BREATH, d.breath + 4);
+            d.dirty = true;
+        }
+    }
+
+    private static boolean facing(ServerPlayer p, StrayDemon d) {
+        var to = d.position().subtract(p.position()).multiply(1, 0, 1).normalize();
+        var look = net.minecraft.world.phys.Vec3.directionFromRotation(0, p.getYRot());
+        var its = net.minecraft.world.phys.Vec3.directionFromRotation(0, d.getYRot());
+        return look.dot(to) > 0.25 && its.dot(to) < -0.25;
+    }
+
+    /** Wounds alone never kill a demon: at the last heart its stance breaks instead. */
+    private static void damage(LivingDamageEvent.Pre e) {
+        if (!(e.getEntity() instanceof StrayDemon demon) || demon.level().isClientSide || demon.severed()) return;
+        DamageSource src = e.getSource();
+        if (src.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || src.is(Reg.SUNLIGHT)) return;
+        float floor = demon.getHealth() - 1f;
+        if (e.getNewDamage() < floor) return;
+        e.setNewDamage(Math.max(0, floor));
+        if (demon.broken()) return;
+        boolean blade = blade(src);
+        demon.breakStance(src.getEntity() instanceof ServerPlayer p ? p : null, blade ? StrayDemon.BROKEN : 160);
+        if (!blade && src.getEntity() instanceof ServerPlayer p) {
+            p.displayClientMessage(Component.translatable("message.slayercraft.regenerates").withStyle(ChatFormatting.RED), true);
+        }
+    }
+
+    private static void playerTick(PlayerTickEvent.Post e) {
+        if (!(e.getEntity() instanceof ServerPlayer p)) return;
+        SlayerData d = Reg.data(p);
+        long now = p.level().getGameTime();
+        boolean calm = now - d.lastCombat > 100;
+        if (d.breath < SlayerData.MAX_BREATH && now >= d.busyUntil) {
+            d.breath = Math.min(SlayerData.MAX_BREATH, d.breath + (calm ? BREATH_REGEN_CALM : BREATH_REGEN));
+            if (now % 5 == 0) d.dirty = true;
+        }
+        if (d.slayer()) body(p, d, now);
+        if (!d.skillsGiven && p.tickCount > 20) {
+            d.skillsGiven = true;
+            if (d.slayer()) Ef.grantSkills(p);
+        }
+        if (now % 4 == 0) Net.wornIfChanged(p, d);
+        if (d.dirty) Net.sync(p, d);
+    }
+
+    /** Hunger drains at 40%; health returns quickly once the slayer is out of reach. */
+    private static void body(ServerPlayer p, SlayerData d, long now) {
+        FoodData food = p.getFoodData();
+        float ex = food.getExhaustionLevel();
+        if (ex > d.lastExhaustion) {
+            ex = d.lastExhaustion + (ex - d.lastExhaustion) * HUNGER;
+            food.setExhaustion(ex);
+        }
+        d.lastExhaustion = ex;
+        if (p.hurtTime == p.hurtDuration && p.hurtTime > 0) d.lastHurt = now;
+        if (p.getHealth() >= p.getMaxHealth() || food.getFoodLevel() <= 0 || !p.isAlive()) return;
+        long since = now - d.lastHurt;
+        if (since > 60 ? now % 10 == 0 : now % 50 == 0) p.heal(1);
+    }
+
+    private CombatEvents() {}
+}

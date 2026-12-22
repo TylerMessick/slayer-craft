@@ -1,0 +1,85 @@
+package com.messickmedia.slayercraft.anim;
+
+import com.messickmedia.slayercraft.SlayerCraft;
+import net.minecraft.world.entity.LivingEntity;
+import net.neoforged.bus.api.IEventBus;
+import yesman.epicfight.api.animation.AnimationManager;
+import yesman.epicfight.api.animation.AnimationManager.AnimationAccessor;
+import yesman.epicfight.api.animation.property.AnimationProperty.ActionAnimationProperty;
+import yesman.epicfight.api.animation.types.ActionAnimation;
+import yesman.epicfight.api.animation.types.EntityState;
+import yesman.epicfight.api.animation.types.StaticAnimation;
+import yesman.epicfight.gameasset.Armatures;
+import yesman.epicfight.world.capabilities.EpicFightCapabilities;
+import yesman.epicfight.world.capabilities.entitypatch.LivingEntityPatch;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/** Our clips, registered with Epic Fight like its own. The files come from tools/anim; lengths and ticks match clips.py. */
+public final class SlayerClips {
+    private enum Kind { ACTION, STEER, UPPER, LOOP, DEATH }
+
+    private record Clip(Kind kind, float blend, int lock) {}
+
+    private static final Map<String, Clip> CLIPS = new LinkedHashMap<>();
+    private static final Map<String, AnimationAccessor<? extends StaticAnimation>> READY = new LinkedHashMap<>();
+
+    static {
+        CLIPS.put("water_1", new Clip(Kind.ACTION, 0.10f, 12));
+        CLIPS.put("water_2", new Clip(Kind.ACTION, 0.10f, 19));
+        CLIPS.put("water_3", new Clip(Kind.STEER, 0.10f, 35));
+        CLIPS.put("water_4", new Clip(Kind.STEER, 0.10f, 26));
+        CLIPS.put("water_5", new Clip(Kind.ACTION, 0.15f, 28));
+        CLIPS.put("clash", new Clip(Kind.ACTION, 0.03f, 5));
+        CLIPS.put("draw_back", new Clip(Kind.UPPER, 0.08f, 0));
+        CLIPS.put("teacher_idle", new Clip(Kind.LOOP, 0.25f, 0));
+        CLIPS.put("teacher_bow", new Clip(Kind.ACTION, 0.20f, 30));
+        CLIPS.put("demon_idle", new Clip(Kind.LOOP, 0.20f, 0));
+        CLIPS.put("demon_walk", new Clip(Kind.LOOP, 0.15f, 0));
+        CLIPS.put("demon_run", new Clip(Kind.LOOP, 0.12f, 0));
+        CLIPS.put("demon_rake", new Clip(Kind.ACTION, 0.10f, 24));
+        CLIPS.put("demon_frenzy", new Clip(Kind.ACTION, 0.10f, 40));
+        CLIPS.put("demon_pounce", new Clip(Kind.ACTION, 0.12f, 34));
+        CLIPS.put("demon_recoil", new Clip(Kind.ACTION, 0.03f, 12));
+        CLIPS.put("demon_broken", new Clip(Kind.ACTION, 0.05f, 64));
+        CLIPS.put("demon_death", new Clip(Kind.DEATH, 0.10f, 40));
+    }
+
+    public static void init(IEventBus bus) {
+        bus.addListener(AnimationManager.AnimationRegistryEvent.class, e -> e.newBuilder(SlayerCraft.ID, SlayerClips::build));
+    }
+
+    private static void build(AnimationManager.AnimationBuilder b) {
+        READY.clear();
+        CLIPS.forEach((name, c) -> {
+            String path = "biped/" + name;
+            READY.put(name, switch (c.kind) {
+                case UPPER -> b.<StaticAnimation>nextAccessor(path, a -> new StaticAnimation(c.blend, false, a, Armatures.BIPED));
+                case LOOP -> b.<StaticAnimation>nextAccessor(path, a -> new StaticAnimation(c.blend, true, a, Armatures.BIPED));
+                default -> b.<ActionAnimation>nextAccessor(path, a -> {
+                    ActionAnimation anim = new ActionAnimation(c.blend, c.lock / 20f, a, Armatures.BIPED);
+                    anim.addProperty(ActionAnimationProperty.STOP_MOVEMENT, c.kind == Kind.ACTION);
+                    anim.addProperty(ActionAnimationProperty.MOVE_VERTICAL, false);
+                    if (c.kind == Kind.STEER) anim.addStateRemoveOld(EntityState.TURNING_LOCKED, false);
+                    if (c.kind == Kind.DEATH) anim.addProperty(ActionAnimationProperty.IS_DEATH_ANIMATION, true);
+                    return anim;
+                });
+            });
+        });
+    }
+
+    public static AnimationAccessor<? extends StaticAnimation> get(String name) {
+        return READY.get(name);
+    }
+
+    /** Plays a clip for everyone who can see the entity. Server side; quietly does nothing for entities Epic Fight does not animate. */
+    public static void play(LivingEntity e, String name) {
+        AnimationAccessor<? extends StaticAnimation> a = READY.get(name);
+        LivingEntityPatch<?> patch = EpicFightCapabilities.getEntityPatch(e, LivingEntityPatch.class);
+        if (a == null || patch == null || e.level().isClientSide) return;
+        patch.playAnimationSynchronized(a, 0f);
+    }
+
+    private SlayerClips() {}
+}

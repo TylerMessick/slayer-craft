@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""All sounds, synthesized from scratch (numpy + scipy) and encoded to mono OGG Vorbis."""
+import json, os, subprocess, tempfile, wave
+import numpy as np
+from scipy.signal import butter, sosfilt
+SR = 44100; A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../src/main/resources/assets/slayercraft'); rng = np.random.default_rng(7)
+n_ = lambda s: int(SR * s); tt = lambda s: np.arange(n_(s)) / SR; noise = lambda s: rng.standard_normal(n_(s))
+def flt(x, kind, f, o=2): return sosfilt(butter(o, np.array(f) / (SR / 2), kind, output='sos'), x)
+bp = lambda x, a, b: flt(x, 'band', [a, b]); lp = lambda x, f: flt(x, 'low', f); hp = lambda x, f: flt(x, 'high', f)
+def env(s, a, d, k=1.0): t = tt(s); return np.minimum(1, t / a) * np.exp(-np.maximum(0, t - a) / d) ** k
+def bell(s, c, w): return np.exp(-((tt(s) - c) / w) ** 2)
+def sweep(f0, f1, s, k=1.0): f = f0 * (f1 / f0) ** ((tt(s) / s) ** k); return np.sin(2 * np.pi * np.cumsum(f) / SR)
+def moving(x, f0, f1, q=.5, blocks=48):                 # band that glides from f0 to f1
+    out = np.zeros_like(x); L = len(x) // blocks + 1; w = np.hanning(2 * L)
+    for i in range(-1, blocks + 1):
+        a = i * L; f = f0 * (f1 / f0) ** np.clip((i + 1) / blocks, 0, 1); lo, hi = max(0, a), min(len(x), a + 2 * L)
+        if hi > lo: pre = max(0, lo - 1500); out[lo:hi] += bp(x[pre:hi], f * (1 - q), min(20000, f * (1 + q)))[lo - pre:] * w[lo - a:hi - a]
+    return out
+def bubbles(s, rate, lo=300, hi=1500):
+    y = np.zeros(n_(s))
+    for _ in range(int(rate * s)):
+        L = .02 + rng.random() * .07; f = lo * (hi / lo) ** rng.random(); b = sweep(f, f * (1.5 + rng.random()), L) * env(L, .003, L / 4); i = int(rng.random() * max(1, len(y) - len(b))); y[i:i + len(b)] += b * (.2 + rng.random() * .8)
+    return y
+def add(*xs): L = max(map(len, xs)); return sum(np.pad(x, (0, L - len(x))) for x in xs)
+def delay(x, s): return np.concatenate([np.zeros(n_(s)), x])
+def room(x, s=.35, g=.25): t = noise(s) * np.exp(-tt(s) * 14); y = np.convolve(x, lp(t, 5000))[:len(x) + n_(s)]; y = y / (abs(y).max() + 1e-9) * abs(x).max() * g; return add(x, y)
+def steel(s, f, bright=1.0, seed=0):
+    r = np.random.default_rng(seed); y = np.zeros(n_(s)); t = tt(s)
+    for k, m in enumerate((1, 1.51, 2.32, 2.76, 3.93, 5.19, 6.71, 8.4, 10.1)): y += np.sin(2 * np.pi * f * m * (1 + r.normal() * .004) * t + r.random() * 6) * np.exp(-t * (5 + k * 3.2)) * bright ** k / (1 + k * .35)
+    return y
+S = {}
+def rush(s, f0, f1, c, w, wet=1.0): return moving(noise(s), f0, f1) * bell(s, c, w) + lp(noise(s), 420) * bell(s, c + .05, w * 1.3) * .8 * wet + bubbles(s, 60, 400, 2200) * bell(s, c + .14, w * 1.8) * .35 * wet
+for i in range(3): S['water_slash%d' % (i + 1)] = room(add(rush(.75, 500 + i * 60, 3400 - i * 300, .13, .07), hp(noise(.75), 5000) * bell(.75, .15, .04) * .35))
+S['water_wheel'] = room(add(rush(1.2, 280, 1900, .33, .17), delay(rush(.8, 1900, 500, .15, .12), .35)))
+S['water_flow1'] = room(add(*[delay(rush(.7, 420 + 60 * k, 2300, .13, .08) * .8, .34 * k) for k in range(5)], bubbles(2.0, 40) * .25))
+S['water_tide1'] = room(rush(.9, 200, 1700, .16, .09)); S['water_tide2'] = room(add(rush(1.5, 120, 1300, .20, .13), sweep(95, 34, 1.5) * env(1.5, .01, .3) * 1.5, delay(hp(noise(1.1), 2600) * env(1.1, .02, .3) * .3, .18)), .6, .4)
+S['water_rain'] = room(add(moving(noise(1.3), 700, 2600, .35) * bell(1.3, .5, .2) * .5, *[delay(bubbles(.12, 40, 900, 3200) * .4, .5 + rng.random() * 1.6) for _ in range(26)], hp(noise(2.6), 3800) * bell(2.6, 1.3, .6) * .10), .8, .5)
+S['breath'] = add(moving(noise(.95), 900, 2500, .30) * bell(.95, .45, .22), bp(noise(.95), 300, 700) * bell(.95, .5, .2) * .25)
+for i in range(3): S['clash%d' % (i + 1)] = room(add(steel(.9, 1180 + 170 * i, .92, i) * .9, hp(noise(.12), 3000) * env(.12, .001, .015) * 1.6, sweep(300, 90, .15) * env(.15, .001, .04)), .5, .3)
+S['parry'] = room(add(steel(1.3, 1720, .95, 9), steel(1.3, 2580, .9, 10) * .5, hp(noise(.1), 4500) * env(.1, .001, .012) * 1.4), .6, .35)
+S['stance_break'] = room(add(sweep(150, 38, .9) * env(.9, .002, .2) * 1.6, bp(noise(.5), 250, 1500) * env(.5, .001, .06) * 1.3, *[delay(steel(.4, 700 + 300 * k, .7, k) * .3, .02 * k) for k in range(4)]), .6, .4)
+S['neck_cut'] = room(add(hp(noise(.35), 3500) * bell(.35, .05, .018) * 1.3, steel(1.6, 2100, .9, 4) * .5, delay(sweep(120, 40, .8) * env(.8, .01, .25), .07)), .9, .5)
+def throat(s, f0, f1, rough, forms): 
+    f = np.interp(tt(s) / s, np.linspace(0, 1, len(f1)), f1) * f0 * (1 + .03 * np.interp(tt(s), np.arange(0, s + .02, .02), rng.standard_normal(len(np.arange(0, s + .02, .02)))))
+    ph = np.cumsum(f) / SR; src = (2 * (ph % 1) - 1) * (1 + rough * np.sign(np.sin(2 * np.pi * ph / 2))) + noise(s) * .35; return np.tanh(sum(bp(src, a, b) * g for a, b, g in forms) * 1.7)
+F1 = [(220, 520, 1.1), (700, 1150, .8), (2100, 2900, .35)]
+S['demon_idle1'] = throat(1.3, 62, [1, 1.25, .9, .7], .6, F1) * bell(1.3, .55, .33); S['demon_idle2'] = throat(1.0, 54, [1.2, .9, 1.1, .8], .8, F1) * bell(1.0, .45, .24)
+S['demon_attack1'] = throat(.6, 95, [.8, 1.5, 1.0], .7, [(350, 800, 1), (1100, 1800, .9), (2600, 3600, .5)]) * env(.6, .03, .2); S['demon_attack2'] = throat(.55, 112, [1, 1.4, .8], .5, [(400, 900, 1), (1300, 2000, .9), (2800, 3800, .5)]) * env(.55, .02, .17)
+S['demon_hurt1'] = throat(.4, 130, [1.5, 1.0, .7], .5, [(500, 1000, 1), (1500, 2300, .8)]) * env(.4, .008, .12); S['demon_hurt2'] = throat(.38, 118, [1.3, 1.1, .6], .7, [(450, 900, 1), (1400, 2200, .8)]) * env(.38, .008, .11)
+S['demon_warn'] = room(add(throat(.8, 48, [1, 1.1, 1.9], .9, F1) * bell(.8, .5, .22), steel(.8, 3100, .7, 6) * bell(.8, .12, .06) * .5), .4, .3)
+S['demon_death'] = room(add(throat(1.6, 84, [1.4, 1.1, .7, .4], .8, F1) * env(1.6, .02, .5), delay(hp(noise(1.6), 1800) * bell(1.6, .7, .35) * .25, .4)), .8, .4)
+S['katana_draw'] = room(add(moving(noise(.45), 2500, 7000, .25) * bell(.45, .17, .07) * .8, delay(steel(1.0, 2350, .85, 3) * .4, .19)), .4, .25); S['katana_sheathe'] = add(moving(noise(.4), 5200, 1800, .3) * bell(.4, .15, .07) * .6, delay(bp(noise(.09), 700, 2600) * env(.09, .001, .012) * 1.8, .27))
+for i in range(2): S['forge_strike%d' % (i + 1)] = room(add(steel(1.1, 860 + 90 * i, .88, 20 + i), sweep(210, 70, .16) * env(.16, .001, .04) * 1.3, hp(noise(.07), 3500) * env(.07, .001, .01)), .5, .3)
+S['forge_perfect'] = room(add(steel(1.6, 1290, .95, 31), steel(1.6, 1935, .95, 32) * .7, sweep(210, 70, .16) * env(.16, .001, .04)), .7, .4); S['forge_quench'] = add(hp(noise(1.9), 2200) * env(1.9, .02, .5), bubbles(1.9, 70, 180, 900) * env(1.9, .05, .6) * .7)
+def bellnote(f, s): return sum(np.sin(2 * np.pi * f * m * tt(s)) * np.exp(-tt(s) * k) * g for m, k, g in ((1, 2.2, 1), (2.01, 3.5, .4), (3.02, 6, .18)))
+S['learn'] = room(add(*[delay(bellnote(f, 2.4) * .5, d) for f, d in ((293.66, 0), (440, .16), (587.33, .32), (698.46, .5))], rush(1.6, 300, 1800, .5, .25) * .3), 1.0, .5)
+SUB = {'water_slash': 3, 'water_flow': 1, 'water_tide': 2, 'clash': 3, 'demon_idle': 2, 'demon_attack': 2, 'demon_hurt': 2, 'forge_strike': 2}
+LINES = {'water_slash': 'Water breaks', 'water_wheel': 'Water wheels', 'water_flow': 'Water flows', 'water_tide': 'A tide strikes', 'water_rain': 'Rain falls', 'breath': 'Someone breathes deep', 'clash': 'Blades clash', 'parry': 'Blow deflected', 'stance_break': 'Stance breaks', 'neck_cut': 'A neck is cut', 'demon_idle': 'Demon growls', 'demon_attack': 'Demon strikes', 'demon_hurt': 'Demon recoils', 'demon_warn': 'Demon crouches', 'demon_death': 'Demon crumbles', 'katana_draw': 'Katana drawn', 'katana_sheathe': 'Katana sheathed', 'forge_strike': 'Hammer rings', 'forge_perfect': 'Hammer rings true', 'forge_quench': 'Steel hisses', 'learn': 'A form is learned'}
+os.makedirs(A + '/sounds', exist_ok=True)
+for f in os.listdir(A + '/sounds'): os.remove(A + '/sounds/' + f)
+for k, x in S.items():
+    x = x / (abs(x).max() + 1e-9) * .89; f = n_(.012); x[-f:] *= np.linspace(1, 0, f)
+    with tempfile.NamedTemporaryFile(suffix='.wav') as t:
+        with wave.open(t.name, 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32767).astype('<i2').tobytes())
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', t.name, '-c:a', 'libvorbis', '-q:a', '4', A + '/sounds/%s.ogg' % k], check=True)
+js = {k: {'subtitle': 'subtitles.slayercraft.' + k, 'sounds': ['slayercraft:' + k + str(i + 1) for i in range(SUB[k])] if k in SUB else ['slayercraft:' + k]} for k in LINES}
+json.dump(js, open(A + '/sounds.json', 'w'), indent=1); json.dump(LINES, open(os.path.dirname(os.path.abspath(__file__)) + '/subtitles.json', 'w'), indent=1); print(len(S), 'sounds')

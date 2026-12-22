@@ -1,0 +1,151 @@
+package com.messickmedia.slayercraft.core;
+
+import com.messickmedia.slayercraft.SlayerCraft;
+import com.messickmedia.slayercraft.block.ForgeBlock;
+import com.messickmedia.slayercraft.block.ForgeBlockEntity;
+import com.messickmedia.slayercraft.data.SlayerData;
+import com.messickmedia.slayercraft.entity.StrayDemon;
+import com.messickmedia.slayercraft.entity.WaterTeacher;
+import com.messickmedia.slayercraft.item.BladeSpec;
+import com.messickmedia.slayercraft.item.NichirinKatana;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DropExperienceBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+
+/** Everything the mod registers, in one place. */
+public final class Reg {
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(SlayerCraft.ID);
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SlayerCraft.ID);
+    private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, SlayerCraft.ID);
+    private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, SlayerCraft.ID);
+    private static final DeferredRegister<DataComponentType<?>> COMPONENTS = DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, SlayerCraft.ID);
+    private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, SlayerCraft.ID);
+    private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, SlayerCraft.ID);
+    private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, SlayerCraft.ID);
+
+    // ---------------------------------------------------------------- blocks
+    public static final DeferredBlock<Block> SCARLET_ORE = BLOCKS.register("scarlet_ore",
+            () -> new DropExperienceBlock(UniformInt.of(1, 3), BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE)));
+    public static final DeferredBlock<Block> DEEPSLATE_SCARLET_ORE = BLOCKS.register("deepslate_scarlet_ore",
+            () -> new DropExperienceBlock(UniformInt.of(1, 3), BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_IRON_ORE)));
+    public static final DeferredBlock<ForgeBlock> FORGE = BLOCKS.register("swordsmith_forge",
+            () -> new ForgeBlock(BlockBehaviour.Properties.of().strength(3f, 8f).sound(SoundType.STONE).noOcclusion().lightLevel(s -> 9)));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ForgeBlockEntity>> FORGE_ENTITY = BLOCK_ENTITIES.register("swordsmith_forge",
+            () -> BlockEntityType.Builder.of(ForgeBlockEntity::new, FORGE.get()).build(null));
+
+    // ---------------------------------------------------------------- blade data
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<BladeSpec>> BLADE = COMPONENTS.register("blade",
+            () -> DataComponentType.<BladeSpec>builder().persistent(BladeSpec.CODEC).networkSynchronized(BladeSpec.STREAM).build());
+
+    // ---------------------------------------------------------------- entities
+    public static final DeferredHolder<EntityType<?>, EntityType<StrayDemon>> DEMON = ENTITIES.register("stray_demon",
+            () -> EntityType.Builder.of(StrayDemon::new, MobCategory.MONSTER).sized(0.7f, 1.95f).eyeHeight(1.65f).clientTrackingRange(8).build("stray_demon"));
+    public static final DeferredHolder<EntityType<?>, EntityType<WaterTeacher>> TEACHER = ENTITIES.register("water_teacher",
+            () -> EntityType.Builder.of(WaterTeacher::new, MobCategory.MISC).sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10).build("water_teacher"));
+
+    // ---------------------------------------------------------------- items
+    public static final DeferredItem<Item> RAW_SCARLET_IRON = ITEMS.registerSimpleItem("raw_scarlet_iron");
+    public static final DeferredItem<Item> SCARLET_INGOT = ITEMS.registerSimpleItem("scarlet_ingot");
+    public static final DeferredItem<NichirinKatana> KATANA = ITEMS.register("nichirin_katana", () -> new NichirinKatana(new Item.Properties()));
+    /** Drawn on the hip or back; never obtainable. */
+    public static final DeferredItem<Item> SAYA = ITEMS.registerSimpleItem("nichirin_saya", new Item.Properties().stacksTo(1));
+    /** Drawn on the anvil while the blade is forged; never obtainable. */
+    public static final DeferredItem<Item> HOT_BLADE = ITEMS.registerSimpleItem("hot_blade", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<BlockItem> SCARLET_ORE_ITEM = ITEMS.registerSimpleBlockItem(SCARLET_ORE);
+    public static final DeferredItem<BlockItem> DEEPSLATE_SCARLET_ORE_ITEM = ITEMS.registerSimpleBlockItem(DEEPSLATE_SCARLET_ORE);
+    public static final DeferredItem<BlockItem> FORGE_ITEM = ITEMS.registerSimpleBlockItem(FORGE);
+    public static final DeferredItem<Item> DEMON_EGG = ITEMS.register("stray_demon_spawn_egg", () -> new DeferredSpawnEggItem(DEMON, 0x9E96AC, 0x96223A, new Item.Properties()));
+    public static final DeferredItem<Item> TEACHER_EGG = ITEMS.register("water_teacher_spawn_egg", () -> new DeferredSpawnEggItem(TEACHER, 0x223E70, 0xC9A35C, new Item.Properties()));
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.slayercraft")).icon(() -> NichirinKatana.make(BladeSpec.WATER_BLUE, 100))
+            .displayItems((p, out) -> {
+                out.accept(NichirinKatana.make(BladeSpec.WATER_BLUE, 100));
+                out.accept(NichirinKatana.make(BladeSpec.UNDYED, 100));
+                out.accept(FORGE_ITEM.get());
+                out.accept(SCARLET_ORE_ITEM.get());
+                out.accept(DEEPSLATE_SCARLET_ORE_ITEM.get());
+                out.accept(RAW_SCARLET_IRON.get());
+                out.accept(SCARLET_INGOT.get());
+                out.accept(DEMON_EGG.get());
+                out.accept(TEACHER_EGG.get());
+            }).build());
+
+    // ---------------------------------------------------------------- player data
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<SlayerData>> SLAYER = ATTACHMENTS.register("slayer",
+            () -> AttachmentType.serializable(SlayerData::new).copyOnDeath().build());
+
+    public static SlayerData data(Player p) {
+        return p.getData(SLAYER);
+    }
+
+    // ---------------------------------------------------------------- sounds
+    public static final DeferredHolder<SoundEvent, SoundEvent> WATER_SLASH = sound("water_slash"), WATER_WHEEL = sound("water_wheel"), WATER_FLOW = sound("water_flow"),
+            WATER_TIDE = sound("water_tide"), WATER_RAIN = sound("water_rain"), BREATH = sound("breath"), CLASH = sound("clash"), PARRY = sound("parry"),
+            STANCE_BREAK = sound("stance_break"), NECK_CUT = sound("neck_cut"), DEMON_IDLE = sound("demon_idle"), DEMON_ATTACK = sound("demon_attack"),
+            DEMON_HURT = sound("demon_hurt"), DEMON_WARN = sound("demon_warn"), DEMON_DEATH = sound("demon_death"), KATANA_DRAW = sound("katana_draw"),
+            KATANA_SHEATHE = sound("katana_sheathe"), FORGE_STRIKE = sound("forge_strike"), FORGE_PERFECT = sound("forge_perfect"),
+            FORGE_QUENCH = sound("forge_quench"), LEARN = sound("learn");
+
+    private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
+        return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(SlayerCraft.id(name)));
+    }
+
+    // ---------------------------------------------------------------- damage
+    public static final ResourceKey<DamageType> NICHIRIN = ResourceKey.create(Registries.DAMAGE_TYPE, SlayerCraft.id("nichirin"));
+    public static final ResourceKey<DamageType> SUNLIGHT = ResourceKey.create(Registries.DAMAGE_TYPE, SlayerCraft.id("sunlight"));
+
+    public static DamageSource damage(Level level, ResourceKey<DamageType> key, Entity by) {
+        return new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(key), by, by);
+    }
+
+    public static void init(IEventBus bus) {
+        BLOCKS.register(bus);
+        ITEMS.register(bus);
+        ENTITIES.register(bus);
+        BLOCK_ENTITIES.register(bus);
+        COMPONENTS.register(bus);
+        ATTACHMENTS.register(bus);
+        SOUNDS.register(bus);
+        TABS.register(bus);
+        bus.addListener((EntityAttributeCreationEvent e) -> {
+            e.put(DEMON.get(), StrayDemon.attributes().build());
+            e.put(TEACHER.get(), WaterTeacher.attributes().build());
+        });
+        bus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(DEMON.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, StrayDemon::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
+    }
+
+    private Reg() {}
+}

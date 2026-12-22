@@ -1,0 +1,137 @@
+{
+ "water_slash": {
+  "subtitle": "subtitles.slayercraft.water_slash",
+  "sounds": [
+   "slayercraft:water_slash1",
+   "slayercraft:water_slash2",
+   "slayercraft:water_slash3"
+  ]
+ },
+ "water_wheel": {
+  "subtitle": "subtitles.slayercraft.water_wheel",
+  "sounds": [
+   "slayercraft:water_wheel"
+  ]
+ },
+ "water_flow": {
+  "subtitle": "subtitles.slayercraft.water_flow",
+  "sounds": [
+   "slayercraft:water_flow1"
+  ]
+ },
+ "water_tide": {
+  "subtitle": "subtitles.slayercraft.water_tide",
+  "sounds": [
+   "slayercraft:water_tide1",
+   "slayercraft:water_tide2"
+  ]
+ },
+ "water_rain": {
+  "subtitle": "subtitles.slayercraft.water_rain",
+  "sounds": [
+   "slayercraft:water_rain"
+  ]
+ },
+ "breath": {
+  "subtitle": "subtitles.slayercraft.breath",
+  "sounds": [
+   "slayercraft:breath"
+  ]
+ },
+ "clash": {
+  "subtitle": "subtitles.slayercraft.clash",
+  "sounds": [
+   "slayercraft:clash1",
+   "slayercraft:clash2",
+   "slayercraft:clash3"
+  ]
+ },
+ "parry": {
+  "subtitle": "subtitles.slayercraft.parry",
+  "sounds": [
+   "slayercraft:parry"
+  ]
+ },
+ "stance_break": {
+  "subtitle": "subtitles.slayercraft.stance_break",
+  "sounds": [
+   "slayercraft:stance_break"
+  ]
+ },
+ "neck_cut": {
+  "subtitle": "subtitles.slayercraft.neck_cut",
+  "sounds": [
+   "slayercraft:neck_cut"
+  ]
+ },
+ "demon_idle": {
+  "subtitle": "subtitles.slayercraft.demon_idle",
+  "sounds": [
+   "slayercraft:demon_idle1",
+   "slayercraft:demon_idle2"
+  ]
+ },
+ "demon_attack": {
+  "subtitle": "subtitles.slayercraft.demon_attack",
+  "sounds": [
+   "slayercraft:demon_attack1",
+   "slayercraft:demon_attack2"
+  ]
+ },
+ "demon_hurt": {
+  "subtitle": "subtitles.slayercraft.demon_hurt",
+  "sounds": [
+   "slayercraft:demon_hurt1",
+   "slayercraft:demon_hurt2"
+  ]
+ },
+ "demon_warn": {
+  "subtitle": "subtitles.slayercraft.demon_warn",
+  "sounds": [
+   "slayercraft:demon_warn"
+  ]
+ },
+ "demon_death": {
+  "subtitle": "subtitles.slayercraft.demon_death",
+  "sounds": [
+   "slayercraft:demon_death"
+  ]
+ },
+ "katana_draw": {
+  "subtitle": "subtitles.slayercraft.katana_draw",
+  "sounds": [
+   "slayercraft:katana_draw"
+  ]
+ },
+ "katana_sheathe": {
+  "subtitle": "subtitles.slayercraft.katana_sheathe",
+  "sounds": [
+   "slayercraft:katana_sheathe"
+  ]
+ },
+ "forge_strike": {
+  "subtitle": "subtitles.slayercraft.forge_strike",
+  "sounds": [
+   "slayercraft:forge_strike1",
+   "slayercraft:forge_strike2"
+  ]
+ },
+ "forge_perfect": {
+  "subtitle": "subtitles.slayercraft.forge_perfect",
+  "sounds": [
+   "slayercraft:forge_perfect"
+  ]
+ },
+ "forge_quench": {
+  "subtitle": "subtitles.slayercraft.forge_quench",
+  "sounds": [
+   "slayercraft:forge_quench"
+  ]
+ },
+ "learn": {
+  "subtitle": "subtitles.slayercraft.learn",
+  "sounds": [
+   "slayercraft:learn"
+  ]
+ }
+}

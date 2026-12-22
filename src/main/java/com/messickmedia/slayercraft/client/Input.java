@@ -1,0 +1,114 @@
+package com.messickmedia.slayercraft.client;
+
+import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.client.fx.Trails;
+import com.messickmedia.slayercraft.core.Net;
+import com.messickmedia.slayercraft.item.NichirinKatana;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.util.Mth;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
+
+/** V breathes the chosen form. Hold X to see all five: 1-5 casts one at once, the wheel changes the choice. H moves the scabbard. */
+public final class Input {
+    private static final String CAT = "key.categories.slayercraft";
+    public static final KeyMapping CAST = key("cast", GLFW.GLFW_KEY_V), STANCE = key("stance", GLFW.GLFW_KEY_X), CARRY = key("carry", GLFW.GLFW_KEY_H);
+    /** A form pressed a moment too early waits here, so fast inputs are never swallowed. */
+    private static WaterForm queued;
+    private static int queuedAt;
+    private static boolean attackWas;
+    public static boolean forceStance;
+
+    private static KeyMapping key(String n, int code) { return new KeyMapping("key.slayercraft." + n, InputConstants.Type.KEYSYM, code, CAT); }
+
+    static void register(RegisterKeyMappingsEvent e) {
+        e.register(CAST);
+        e.register(STANCE);
+        e.register(CARRY);
+    }
+
+    static void init(IEventBus bus) {
+        bus.addListener((ClientTickEvent.Pre e) -> pre());
+        bus.addListener((ClientTickEvent.Post e) -> {
+            if (!Minecraft.getInstance().isPaused()) Trails.tick();
+        });
+        bus.addListener(Input::scroll);
+        bus.addListener((ViewportEvent.ComputeCameraAngles e) -> {
+            float s = ClientState.trauma * ClientState.trauma;
+            if (s < 0.001f) return;
+            double t = (ClientState.tick + e.getPartialTick()) * 2.1;
+            e.setRoll(e.getRoll() + (float) Math.sin(t * 1.3) * s * 2.6f);
+            e.setPitch(e.getPitch() + (float) Math.sin(t * 1.9 + 1) * s * 1.7f);
+            e.setYaw(e.getYaw() + (float) Math.sin(t * 1.6 + 2) * s * 1.7f);
+        });
+    }
+
+    public static boolean stance() {
+        Minecraft mc = Minecraft.getInstance();
+        return forceStance || mc.player != null && mc.screen == null && STANCE.isDown() && NichirinKatana.holding(mc.player) && ClientState.data.forms > 0;
+    }
+
+    private static void pre() {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer p = mc.player;
+        if (p == null || mc.isPaused()) return;
+        ClientState.tick();
+        FormMotion.tick(p);
+        if (stance()) {
+            for (int i = 0; i < 9; i++) while (mc.options.keyHotbarSlots[i].consumeClick()) if (i < WaterForm.values().length) cast(WaterForm.byId(i));
+        }
+        while (CAST.consumeClick()) if (mc.screen == null) cast(WaterForm.byId(ClientState.data.selected));
+        while (CARRY.consumeClick()) if (mc.screen == null) send(Net.CARRY, 0);
+        if (queued != null) {
+            if (ClientState.tick - queuedAt > 8) queued = null;
+            else if (ClientState.busy() == 0) {
+                WaterForm f = queued;
+                queued = null;
+                cast(f);
+            }
+        }
+        boolean attack = mc.screen == null && mc.options.keyAttack.isDown();
+        if (attack && !attackWas && ClientState.tick - ClientState.clashAt <= ClientState.clashLen + 2 && ClientState.clashLen > 0 && !ClientState.clashPressed) {
+            ClientState.clashPressed = true;
+            send(Net.CLASH, 0);
+        }
+        attackWas = attack;
+    }
+
+    public static void cast(WaterForm f) {
+        if (!ClientState.data.knows(f)) {
+            ClientState.refuse(com.messickmedia.slayercraft.breath.Forms.UNKNOWN, f);
+            return;
+        }
+        int busy = ClientState.busy();
+        if (busy > 0) {
+            if (busy <= 6) {
+                queued = f;
+                queuedAt = ClientState.tick;
+            }
+            return;
+        }
+        send(Net.CAST, f.ordinal());
+    }
+
+    private static void scroll(InputEvent.MouseScrollingEvent e) {
+        if (!stance()) return;
+        e.setCanceled(true);
+        int n = ClientState.data.forms, d = e.getScrollDeltaY() > 0 ? -1 : 1;
+        if (n == 0) return;
+        ClientState.data.selected = Mth.positiveModulo(ClientState.data.selected + d, n);
+        send(Net.SELECT, ClientState.data.selected);
+    }
+
+    public static void send(int action, int arg) { PacketDistributor.sendToServer(new Net.Act(action, arg)); }
+
+    private Input() {}
+}

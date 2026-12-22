@@ -1,0 +1,105 @@
+package com.messickmedia.slayercraft.client;
+
+import com.messickmedia.slayercraft.SlayerCraft;
+import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.client.fx.FxHandler;
+import com.messickmedia.slayercraft.client.fx.Trails;
+import com.messickmedia.slayercraft.client.fx.WaterFx;
+import com.messickmedia.slayercraft.core.Net;
+import com.messickmedia.slayercraft.core.Reg;
+import com.messickmedia.slayercraft.data.SlayerData;
+import com.messickmedia.slayercraft.item.NichirinKatana;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.common.NeoForge;
+import yesman.epicfight.api.client.event.EpicFightClientEventHooks;
+import yesman.epicfight.client.renderer.patched.entity.PatchedLivingEntityRenderer;
+
+@Mod(value = SlayerCraft.ID, dist = Dist.CLIENT)
+public final class ClientInit implements Net.Client {
+
+    public ClientInit(IEventBus bus) {
+        Net.client = this;
+        bus.addListener((RegisterKeyMappingsEvent e) -> Input.register(e));
+        bus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener(Parts.LOADER));
+        bus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.HOTBAR, SlayerCraft.id("hud"), Hud::render));
+        bus.addListener((RegisterColorHandlersEvent.Item e) -> e.register((stack, tint) -> tint == 0 ? 0xFF000000 | NichirinKatana.spec(stack).wrap() : -1,
+                Reg.KATANA.get(), Reg.SAYA.get()));
+        bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
+            e.registerEntityRenderer(Reg.DEMON.get(), BodyRenderers.Demon::new);
+            e.registerEntityRenderer(Reg.TEACHER.get(), BodyRenderers.Teacher::new);
+            e.registerBlockEntityRenderer(Reg.FORGE_ENTITY.get(), ForgeRenderer::new);
+        });
+        bus.addListener((EntityRenderersEvent.AddLayers e) -> {
+            for (PlayerSkin.Model m : e.getSkins()) if (e.getSkin(m) instanceof PlayerRenderer r) r.addLayer(new CarryLayer.Vanilla<>(r));
+        });
+        EpicFightClientEventHooks.Registry.ADD_PATCHED_ENTITY.registerEvent(e -> {
+            e.addPatchedEntityRenderer(Reg.DEMON.get(), t -> new BodyRenderers.PatchedDemon(e.getContext(), t).initLayerLast(e.getContext(), t));
+            e.addPatchedEntityRenderer(Reg.TEACHER.get(), t -> new BodyRenderers.PatchedTeacher(e.getContext(), t).initLayerLast(e.getContext(), t));
+        }, "slayercraft_bodies");
+        EpicFightClientEventHooks.Registry.MODIFY_PATCHED_ENTITY.registerEvent(e -> {
+            if (e.get(EntityType.PLAYER) instanceof PatchedLivingEntityRenderer<?, ?, ?, ?, ?> r) CarryLayer.addTo(r);
+        }, "slayercraft_carry");
+
+        var game = NeoForge.EVENT_BUS;
+        Input.init(game);
+        WaterFx.init(game);
+        game.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
+            ClientState.reset();
+            Trails.clear();
+            WaterFx.clear();
+        });
+    }
+
+    private static LivingEntity living(int id) {
+        return Minecraft.getInstance().level != null && Minecraft.getInstance().level.getEntity(id) instanceof LivingEntity l ? l : null;
+    }
+
+    @Override
+    public void sync(CompoundTag tag) {
+        SlayerData d = new SlayerData();
+        d.deserializeNBT(null, tag);
+        ClientState.data = d;
+    }
+
+    @Override
+    public void form(int entity, WaterForm f, float yaw) {
+        LivingEntity e = living(entity);
+        if (e == null) return;
+        Trails.start(e, f);
+        if (e == Minecraft.getInstance().player) {
+            ClientState.formStart(f);
+            FormMotion.start(f);
+        }
+    }
+
+    @Override
+    public void fx(Net.Fx fx) { FxHandler.handle(fx, living(fx.entity())); }
+
+    @Override
+    public void worn(Net.Worn w) { ClientState.WORN.put(w.entity(), w); }
+
+    @Override
+    public void window(int ticks, int chain) { ClientState.clash(ticks, chain); }
+
+    @Override
+    public void talk(int entity, String line) { Minecraft.getInstance().setScreen(new TeacherScreen(living(entity), line)); }
+
+    @Override
+    public void refused(int why, WaterForm f) { ClientState.refuse(why, f); }
+
+}

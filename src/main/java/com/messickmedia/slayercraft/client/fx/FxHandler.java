@@ -1,0 +1,93 @@
+package com.messickmedia.slayercraft.client.fx;
+
+import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.client.ClientState;
+import com.messickmedia.slayercraft.core.Net;
+import com.messickmedia.slayercraft.entity.StrayDemon;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+
+/** Turns one-shot effect events into cubes, rings and lines. */
+public final class FxHandler {
+
+    public static void handle(Net.Fx f, LivingEntity e) {
+        Vec3 at = new Vec3(f.x(), f.y(), f.z());
+        boolean near = Minecraft.getInstance().player != null && Minecraft.getInstance().player.distanceToSqr(at) < 100;
+        if (e instanceof StrayDemon d && f.kind() != Net.FX_BURN && f.kind() != Net.FX_ASH) ClientState.watch(d);
+        switch (f.kind()) {
+            case Net.FX_HIT -> {
+                boolean soft = (int) f.power() == WaterForm.BLESSED_RAIN.ordinal();
+                WaterFx.burst(at, soft ? 7 : 13, soft ? .07 : .15, WaterFx.BLUES, .075f, .022f, 15, false);
+                Vec3 look = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(at).normalize();
+                Vec3 across = look.cross(new Vec3(0, 1, 0)).normalize(), up = across.cross(look).normalize();
+                double a = Math.random() * Math.PI;
+                WaterFx.line(at.add(look.scale(.4)), across.scale(Math.cos(a)).add(up.scale(Math.sin(a))), 1.0f, .07f, 5, 0xF2FAFF);
+            }
+            case Net.FX_CLASH -> {
+                int c = (int) f.power();
+                for (int i = 0; i < 16 + c * 6; i++) {
+                    double s = .16 + c * .025;
+                    WaterFx.cube(at.x, at.y, at.z, WaterFx.g(s), WaterFx.g(s) + .06, WaterFx.g(s), .022f + (float) Math.random() * .03f, 1, .02f, 9 + i % 9, WaterFx.pick(WaterFx.SPARKS), true);
+                }
+                Vec3 look = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(at).normalize(), across = look.cross(new Vec3(0, 1, 0)).normalize(), up = across.cross(look).normalize();
+                WaterFx.line(at, across.add(up.scale(.35)).normalize(), .9f + c * .12f, .09f, 5, 0xFFF4D0);
+                WaterFx.line(at, up.subtract(across.scale(.35)).normalize(), .6f + c * .1f, .06f, 4, 0xFFE0A0);
+                if (near) ClientState.shake(.3f);
+            }
+            case Net.FX_BREAK -> {
+                WaterFx.burst(at, 30, .19, WaterFx.SHARDS, .07f, .025f, 20, true);
+                WaterFx.ring(at.x, at.y - 1.2, at.z, .3f, 2.6f, .12f, 12, 0xC23A52, false);
+                if (near) ClientState.shake(.4f);
+            }
+            case Net.FX_NECK -> {
+                boolean mercy = f.power() > 50;
+                double a = mercy ? f.power() - 100 : f.power();
+                Vec3 away = new Vec3(Math.cos(a), 0, Math.sin(a)), side = new Vec3(-away.z, .10, away.x).normalize();
+                WaterFx.line(at, side, mercy ? 3.0f : 2.2f, mercy ? .06f : .10f, mercy ? 11 : 8, 0xFFFFFF);
+                WaterFx.burst(at, 14, .08, mercy ? WaterFx.BLUES : WaterFx.EMBERS, .06f, .004f, 22, !mercy);
+                if (mercy) for (int i = 0; i < 26; i++) {
+                    double b = Math.random() * 6.28, r = Math.random() * 1.6;
+                    WaterFx.cube(at.x + Math.cos(b) * r, at.y + 1.6 + Math.random() * 1.2, at.z + Math.sin(b) * r, 0, -.2, 0, .022f, 6, .002f, 20, WaterFx.BLUES[3 + i % 2], false);
+                }
+                Heads.drop(at.add(0, .05, 0), away.x * .07 + side.x * .05, mercy ? .10 : .24, away.z * .07 + side.z * .05, e == null ? 0 : e.yBodyRot);
+                if (near) ClientState.shake(mercy ? .2f : .55f);
+            }
+            case Net.FX_ASH -> ASH.add(new Ash(at, (int) f.power()));
+            case Net.FX_BURN -> {
+                for (int i = 0; i < 9; i++) WaterFx.cube(at.x + WaterFx.g(.25), at.y + WaterFx.g(.45), at.z + WaterFx.g(.25), WaterFx.g(.01), .05 + Math.random() * .04, WaterFx.g(.01), .07f, 1, -.001f, 22,
+                        WaterFx.pick(i % 2 == 0 ? WaterFx.EMBERS : WaterFx.ASH), i % 2 == 0);
+            }
+            case Net.FX_LEARN -> {
+                for (int i = 0; i < 110; i++) {
+                    double a = i * .34, r = 1.5 - i * .009, v = .10;
+                    WaterFx.cube(at.x + Math.cos(a) * r, at.y + i * .021, at.z + Math.sin(a) * r, -Math.sin(a) * v, .035, Math.cos(a) * v, .055f + i % 3 * .02f, 1, -.0012f, 20 + i / 4, WaterFx.BLUES[1 + i % 4], false);
+                }
+                WaterFx.ring(at.x, at.y, at.z, .3f, 4f, .10f, 22, WaterFx.BLUES[2], true);
+            }
+            default -> { }
+        }
+    }
+
+    private static final class Ash {
+        final Vec3 at;
+        int left;
+        Ash(Vec3 at, int left) { this.at = at; this.left = left; }
+    }
+
+    private static final java.util.ArrayList<Ash> ASH = new java.util.ArrayList<>();
+
+    static {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> {
+            if (Minecraft.getInstance().isPaused()) return;
+            ASH.removeIf(a -> --a.left <= 0 || Minecraft.getInstance().level == null);
+            for (Ash a : ASH) for (int i = 0; i < 5; i++) {
+                boolean ember = i == 0;
+                WaterFx.cube(a.at.x + WaterFx.g(.3), a.at.y + .15 + Math.random() * 1.1, a.at.z + WaterFx.g(.3), .012 + WaterFx.g(.008), .025 + Math.random() * .025, WaterFx.g(.01), ember ? .045f : .075f, 1, -.0012f, 30,
+                        WaterFx.pick(ember ? WaterFx.EMBERS : WaterFx.ASH), ember);
+            }
+        });
+    }
+
+    private FxHandler() {}
+}

@@ -1,0 +1,206 @@
+package com.messickmedia.slayercraft.core;
+
+import com.messickmedia.slayercraft.SlayerCraft;
+import com.messickmedia.slayercraft.breath.Forms;
+import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.combat.Duel;
+import com.messickmedia.slayercraft.data.SlayerData;
+import com.messickmedia.slayercraft.entity.StrayDemon;
+import com.messickmedia.slayercraft.entity.WaterTeacher;
+import com.messickmedia.slayercraft.item.NichirinKatana;
+import com.messickmedia.slayercraft.anim.SlayerClips;
+import com.messickmedia.slayercraft.anim.Ef;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+
+/** Events only: the server says what started and where; each client draws and moves the rest itself. */
+public final class Net {
+    // client -> server actions
+    public static final int CAST = 0, CARRY = 1, CLASH = 2, LEARN = 3, SHOW = 4, SELECT = 5;
+    // one-shot effects
+    public static final int FX_HIT = 0, FX_CLASH = 1, FX_BREAK = 2, FX_NECK = 3, FX_ASH = 4, FX_BURN = 5, FX_LEARN = 6;
+
+    public record Act(int action, int arg) implements CustomPacketPayload {
+        static final Type<Act> TYPE = new Type<>(SlayerCraft.id("act"));
+        static final StreamCodec<ByteBuf, Act> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Act::action, ByteBufCodecs.VAR_INT, Act::arg, Act::new);
+        @Override public Type<Act> type() { return TYPE; }
+    }
+
+    public record Sync(CompoundTag tag) implements CustomPacketPayload {
+        static final Type<Sync> TYPE = new Type<>(SlayerCraft.id("sync"));
+        static final StreamCodec<ByteBuf, Sync> CODEC = ByteBufCodecs.COMPOUND_TAG.map(Sync::new, Sync::tag);
+        @Override public Type<Sync> type() { return TYPE; }
+    }
+
+    /** Someone began a form. */
+    public record Form(int entity, int form, float yaw) implements CustomPacketPayload {
+        static final Type<Form> TYPE = new Type<>(SlayerCraft.id("form"));
+        static final StreamCodec<ByteBuf, Form> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Form::entity, ByteBufCodecs.VAR_INT, Form::form, ByteBufCodecs.FLOAT, Form::yaw, Form::new);
+        @Override public Type<Form> type() { return TYPE; }
+    }
+
+    public record Fx(int kind, int entity, float x, float y, float z, float power) implements CustomPacketPayload {
+        static final Type<Fx> TYPE = new Type<>(SlayerCraft.id("fx"));
+        static final StreamCodec<ByteBuf, Fx> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Fx::kind, ByteBufCodecs.VAR_INT, Fx::entity, ByteBufCodecs.FLOAT, Fx::x,
+                ByteBufCodecs.FLOAT, Fx::y, ByteBufCodecs.FLOAT, Fx::z, ByteBufCodecs.FLOAT, Fx::power, Fx::new);
+        @Override public Type<Fx> type() { return TYPE; }
+    }
+
+    /** What a player wears at the hip or back. wrap = -1: no katana. */
+    public record Worn(int entity, int wrap, boolean back) implements CustomPacketPayload {
+        static final Type<Worn> TYPE = new Type<>(SlayerCraft.id("worn"));
+        static final StreamCodec<ByteBuf, Worn> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Worn::entity, ByteBufCodecs.INT, Worn::wrap, ByteBufCodecs.BOOL, Worn::back, Worn::new);
+        @Override public Type<Worn> type() { return TYPE; }
+    }
+
+    /** Clash follow-up window in ticks; 0 = won. */
+    public record Window(int ticks, int chain) implements CustomPacketPayload {
+        static final Type<Window> TYPE = new Type<>(SlayerCraft.id("window"));
+        static final StreamCodec<ByteBuf, Window> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Window::ticks, ByteBufCodecs.VAR_INT, Window::chain, Window::new);
+        @Override public Type<Window> type() { return TYPE; }
+    }
+
+    public record Talk(int entity, String line) implements CustomPacketPayload {
+        static final Type<Talk> TYPE = new Type<>(SlayerCraft.id("talk"));
+        static final StreamCodec<ByteBuf, Talk> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Talk::entity, ByteBufCodecs.STRING_UTF8, Talk::line, Talk::new);
+        @Override public Type<Talk> type() { return TYPE; }
+    }
+
+    public record Refused(int why, int form) implements CustomPacketPayload {
+        static final Type<Refused> TYPE = new Type<>(SlayerCraft.id("refused"));
+        static final StreamCodec<ByteBuf, Refused> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Refused::why, ByteBufCodecs.VAR_INT, Refused::form, Refused::new);
+        @Override public Type<Refused> type() { return TYPE; }
+    }
+
+    /** Filled in by the client, so a dedicated server never touches client classes. */
+    public interface Client {
+        void sync(CompoundTag tag);
+        void form(int entity, WaterForm f, float yaw);
+        void fx(Fx fx);
+        void worn(Worn w);
+        void window(int ticks, int chain);
+        void talk(int entity, String line);
+        void refused(int why, WaterForm f);
+    }
+
+    public static Client client;
+
+    public static void init(IEventBus bus) {
+        bus.addListener((RegisterPayloadHandlersEvent e) -> {
+            var r = e.registrar("2");
+            r.playToServer(Act.TYPE, Act.CODEC, (m, c) -> { if (c.player() instanceof ServerPlayer p) act(p, m); });
+            r.playToClient(Sync.TYPE, Sync.CODEC, (m, c) -> client.sync(m.tag));
+            r.playToClient(Form.TYPE, Form.CODEC, (m, c) -> client.form(m.entity, WaterForm.byId(m.form), m.yaw));
+            r.playToClient(Fx.TYPE, Fx.CODEC, (m, c) -> client.fx(m));
+            r.playToClient(Worn.TYPE, Worn.CODEC, (m, c) -> client.worn(m));
+            r.playToClient(Window.TYPE, Window.CODEC, (m, c) -> client.window(m.ticks, m.chain));
+            r.playToClient(Talk.TYPE, Talk.CODEC, (m, c) -> client.talk(m.entity, m.line));
+            r.playToClient(Refused.TYPE, Refused.CODEC, (m, c) -> client.refused(m.why, WaterForm.byId(m.form)));
+        });
+    }
+
+    private static void act(ServerPlayer p, Act m) {
+        SlayerData d = Reg.data(p);
+        switch (m.action) {
+            case CAST -> {
+                WaterForm f = WaterForm.byId(m.arg);
+                int why = Forms.cast(p, f);
+                if (why != Forms.OK) PacketDistributor.sendToPlayer(p, new Refused(why, f.ordinal()));
+            }
+            case SELECT -> {
+                if (m.arg >= 0 && m.arg < d.forms) d.selected = m.arg;
+                d.dirty = true;
+            }
+            case CARRY -> {
+                d.carryBack = !d.carryBack;
+                d.dirty = true;
+                Forms.sound(p, Reg.KATANA_SHEATHE, 0.6f, 1.1f);
+                wornIfChanged(p, d);
+            }
+            case CLASH -> Duel.clashFollowUp(p);
+            case LEARN, SHOW -> {
+                for (WaterTeacher t : p.level().getEntitiesOfClass(WaterTeacher.class, p.getBoundingBox().inflate(8))) {
+                    if (m.action == LEARN) t.teach(p);
+                    else t.show(p, m.arg);
+                    return;
+                }
+            }
+            default -> { }
+        }
+    }
+
+    public static void sync(ServerPlayer p, SlayerData d) {
+        d.dirty = false;
+        PacketDistributor.sendToPlayer(p, new Sync(d.serializeNBT(p.registryAccess())));
+    }
+
+    public static void form(LivingEntity e, WaterForm f) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(e, new Form(e.getId(), f.ordinal(), e.getYRot()));
+    }
+
+    private static void fx(ServerLevel l, int kind, int entity, Vec3 at, float power) {
+        PacketDistributor.sendToPlayersNear(l, null, at.x, at.y, at.z, 64, new Fx(kind, entity, (float) at.x, (float) at.y, (float) at.z, power));
+    }
+
+    public static void hitFx(ServerPlayer by, LivingEntity t, WaterForm f) {
+        fx(by.serverLevel(), FX_HIT, t.getId(), t.position().add(0, t.getBbHeight() * 0.6, 0), f.ordinal());
+    }
+
+    public static void clashFx(ServerLevel l, Vec3 at, int chain) { fx(l, FX_CLASH, -1, at, chain); }
+
+    public static void breakFx(StrayDemon d) { fx((ServerLevel) d.level(), FX_BREAK, d.getId(), d.position().add(0, 1.2, 0), 1); }
+
+    public static void neckFx(StrayDemon d, Entity by, boolean mercy) {
+        double a = Math.atan2(d.getZ() - by.getZ(), d.getX() - by.getX());
+        fx((ServerLevel) d.level(), FX_NECK, d.getId(), d.position().add(0, 1.55, 0), (float) a + (mercy ? 100 : 0));
+    }
+
+    public static void ashFx(StrayDemon d, int ticks) { fx((ServerLevel) d.level(), FX_ASH, d.getId(), d.position(), ticks); }
+
+    public static void burnFx(StrayDemon d) { fx((ServerLevel) d.level(), FX_BURN, d.getId(), d.position().add(0, 1, 0), 1); }
+
+    public static void learnFx(ServerPlayer p) { fx(p.serverLevel(), FX_LEARN, p.getId(), p.position(), 1); }
+
+    public static void clashWindow(ServerPlayer p, int ticks, int chain) { PacketDistributor.sendToPlayer(p, new Window(ticks, chain)); }
+
+    public static void teacher(ServerPlayer p, WaterTeacher t, String line) { PacketDistributor.sendToPlayer(p, new Talk(t.getId(), line)); }
+
+    // ---------------------------------------------------------------- the worn katana
+    private static Worn wornOf(ServerPlayer p) {
+        ItemStack found = NichirinKatana.is(p.getMainHandItem()) ? p.getMainHandItem() : NichirinKatana.is(p.getOffhandItem()) ? p.getOffhandItem() : ItemStack.EMPTY;
+        for (int i = 0; found.isEmpty() && i < 36; i++) if (NichirinKatana.is(p.getInventory().getItem(i))) found = p.getInventory().getItem(i);
+        return new Worn(p.getId(), found.isEmpty() ? -1 : NichirinKatana.spec(found).wrap(), Reg.data(p).carryBack);
+    }
+
+    public static void worn(ServerPlayer seen, ServerPlayer by) { PacketDistributor.sendToPlayer(by, wornOf(seen)); }
+
+    public static void wornIfChanged(ServerPlayer p, SlayerData d) {
+        Worn w = wornOf(p);
+        boolean drawn = NichirinKatana.holding(p);
+        int hash = w.hashCode() * 2 + (drawn ? 1 : 0);
+        if (hash == d.wornHash) return;
+        boolean first = d.wornHash == Integer.MIN_VALUE, was = (d.wornHash & 1) != 0;
+        d.wornHash = hash;
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, w);
+        if (first) return;
+        if (drawn && !was) {
+            Ef.battleStance(p);
+            Forms.sound(p, Reg.KATANA_DRAW, 0.8f, 1f);
+            if (d.carryBack) SlayerClips.play(p, "draw_back");
+        } else if (!drawn && was && w.wrap != -1) Forms.sound(p, Reg.KATANA_SHEATHE, 0.7f, 1f);
+    }
+
+    private Net() {}
+}

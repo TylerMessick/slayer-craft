@@ -1,0 +1,46 @@
+name: build
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install software OpenGL
+        run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri imagemagick >/dev/null
+      - name: Build
+        id: build
+        run: |
+          chmod +x gradlew
+          set -o pipefail
+          ./gradlew build --no-daemon 2>&1 | tee build.log
+      - name: Play the scene in a real client
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          MESA_GL_VERSION_OVERRIDE: "4.5"
+        run: |
+          mkdir -p run-smoke
+          printf 'onboardAccessibility:false\npauseOnLostFocus:false\nnarrator:0\nsoundCategory_master:0.0\nguiScale:3\nrenderDistance:6\nsimulationDistance:6\ntutorialStep:none\njoinedFirstServer:true\nskipMultiplayerWarning:true\n' > run-smoke/options.txt
+          timeout 2400 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runSmokeClient --no-daemon > client-gradle.log 2>&1 || true
+      - name: Check the scene
+        id: check
+        run: python3 tools/check_smoke.py run-smoke
+      - name: Publish jar, logs and pictures to the ci branch
+        if: always()
+        run: |
+          O=/tmp/out; mkdir -p $O
+          cp build/libs/*.jar build.log client-gradle.log run-smoke/smoke.log run-smoke/smoke-check.txt $O/ 2>/dev/null || true
+          cp run-smoke/logs/latest.log $O/client.log 2>/dev/null || true
+          cp -r run-smoke/crash-reports $O/ 2>/dev/null || true
+          mkdir -p $O/shots; for f in run-smoke/screenshots/*.png; do [ -f "$f" ] && convert "$f" -quality 88 "$O/shots/$(basename "${f%.png}").jpg"; done
+          cd $O && git init -q -b ci && git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add -A && git commit -qm "ci ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" "ci:ci-${GITHUB_REF_NAME}"

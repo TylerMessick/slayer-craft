@@ -1,0 +1,127 @@
+package com.messickmedia.slayercraft.combat;
+
+import com.messickmedia.slayercraft.anim.SlayerClips;
+import com.messickmedia.slayercraft.breath.Forms;
+import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.core.Net;
+import com.messickmedia.slayercraft.core.Reg;
+import com.messickmedia.slayercraft.data.SlayerData;
+import com.messickmedia.slayercraft.entity.StrayDemon;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.Map;
+import java.util.WeakHashMap;
+
+/** Steel against claw: clashes, parries, broken stances and the neck cut. Server side. */
+public final class Duel {
+    /** The follow-up window shrinks as a chain goes on. LAG is grace for the round trip. */
+    private static final int[] WINDOW = {0, 8, 6, 5, 4, 4};
+    private static final int LAG = 3, MAX_CHAIN = 5;
+    private static final Map<LivingEntity, long[]> LAST_CUT = new WeakHashMap<>();
+
+    /** One beat of a breathing form lands. */
+    public static void formHit(ServerPlayer p, LivingEntity t, WaterForm f, float dmg, float posture, int once) {
+        long now = p.level().getGameTime();
+        long[] last = LAST_CUT.computeIfAbsent(t, k -> new long[]{-100});
+        if (now - last[0] < once) return;
+        last[0] = now;
+        SlayerData d = Reg.data(p);
+        d.lastCombat = now;
+        Net.hitFx(p, t, f);
+        if (t instanceof StrayDemon demon) {
+            d.practice(WaterForm.Task.FORM_HITS, 1);
+            if (demon.broken()) {
+                neckCut(p, demon, f == WaterForm.BLESSED_RAIN);
+                return;
+            }
+            // a form always beats a bare claw: the demon's attack is cut short
+            if (demon.striking()) {
+                demon.recoil();
+                posture += 10;
+            }
+            demon.wound(p, dmg, posture);
+            return;
+        }
+        t.invulnerableTime = 0;
+        t.hurt(Reg.damage(p.level(), Reg.NICHIRIN, p), dmg);
+    }
+
+    /** An ordinary cut met the demon's own strike. */
+    public static void clash(ServerPlayer p, StrayDemon demon) {
+        SlayerData d = Reg.data(p);
+        long now = p.level().getGameTime();
+        d.clashChain = now <= d.clashUntil + 10 && d.clashFoe == demon.getId() ? Math.min(MAX_CHAIN, d.clashChain + 1) : 1;
+        d.clashFoe = demon.getId();
+        d.lastCombat = now;
+        int window = WINDOW[d.clashChain];
+        d.clashUntil = now + window + LAG;
+        SlayerClips.play(p, "clash");
+        demon.recoil();
+        Vec3 apart = p.position().subtract(demon.position()).multiply(1, 0, 1).normalize();
+        double force = 0.22 + d.clashChain * 0.05;
+        push(p, apart.scale(force));
+        push(demon, apart.scale(-force));
+        Vec3 at = p.getEyePosition().add(demon.getEyePosition()).scale(0.5).subtract(0, 0.25, 0);
+        Net.clashFx(p.serverLevel(), at, d.clashChain);
+        Forms.sound(p, Reg.CLASH, 1f, 0.94f + d.clashChain * 0.07f);
+        d.practice(WaterForm.Task.DEFLECT, 1);
+        Net.clashWindow(p, window, d.clashChain);
+    }
+
+    /** The player pressed attack inside the window. */
+    public static void clashFollowUp(ServerPlayer p) {
+        SlayerData d = Reg.data(p);
+        long now = p.level().getGameTime();
+        if (now > d.clashUntil || !(p.level().getEntity(d.clashFoe) instanceof StrayDemon demon) || !demon.isAlive() || demon.distanceToSqr(p) > 36) return;
+        d.clashUntil = 0;
+        if (d.clashChain < MAX_CHAIN && !demon.broken() && p.getRandom().nextFloat() < 0.38f) {
+            d.clashUntil = now;           // the demon answers in kind: meet again, faster
+            clash(p, demon);
+            return;
+        }
+        d.breath = Math.min(SlayerData.MAX_BREATH, d.breath + 12);
+        d.dirty = true;
+        demon.stagger(14);
+        demon.addPosture(p, 24 + 5 * d.clashChain);
+        Net.clashWindow(p, 0, d.clashChain);
+        Forms.sound(p, Reg.PARRY, 0.9f, 1.1f);
+        Net.clashFx(p.serverLevel(), demon.position().add(0, 1.3, 0), 5);
+    }
+
+    /** Epic Fight reported a perfect guard. */
+    public static void parried(ServerPlayer p, StrayDemon demon) {
+        SlayerData d = Reg.data(p);
+        d.breath = Math.min(SlayerData.MAX_BREATH, d.breath + 10);
+        d.dirty = true;
+        d.lastCombat = p.level().getGameTime();
+        demon.recoil();
+        demon.addPosture(p, 26);
+        d.practice(WaterForm.Task.DEFLECT, 1);
+        Net.clashFx(p.serverLevel(), p.getEyePosition().add(p.getLookAngle().scale(0.9)).subtract(0, 0.2, 0), 2);
+        Forms.sound(p, Reg.PARRY, 1f, 1f);
+    }
+
+    /** The end of every demon: its stance is broken and a Nichirin blade reaches its neck. */
+    public static void neckCut(LivingEntity by, StrayDemon demon, boolean mercy) {
+        if (demon.severed() || !demon.isAlive()) return;
+        demon.sever(by);
+        Net.neckFx(demon, by, mercy);
+        Forms.sound(demon, Reg.NECK_CUT, 1f, mercy ? 0.85f : 1f);
+        if (by instanceof ServerPlayer p) {
+            SlayerData d = Reg.data(p);
+            d.breath = Math.min(SlayerData.MAX_BREATH, d.breath + (mercy ? 40 : 15));
+            if (mercy) p.heal(4);
+            d.dirty = true;
+            Path.demonSlain(p);
+        }
+    }
+
+    public static void push(LivingEntity e, Vec3 v) {
+        e.setDeltaMovement(e.getDeltaMovement().scale(0.3).add(v.x, 0.08, v.z));
+        e.hurtMarked = true;
+    }
+
+    private Duel() {}
+}

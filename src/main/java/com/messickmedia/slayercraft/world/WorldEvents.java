@@ -1,0 +1,106 @@
+package com.messickmedia.slayercraft.world;
+
+import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.core.Reg;
+import com.messickmedia.slayercraft.data.SlayerData;
+import com.messickmedia.slayercraft.data.Stage;
+import com.messickmedia.slayercraft.entity.StrayDemon;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.level.Level;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+/** The overworld belongs to demons: every vanilla hostile mob there is gone. The Nether and the End are left as they are. */
+public final class WorldEvents {
+
+    public static void init(IEventBus bus) {
+        bus.addListener(WorldEvents::join);
+        bus.addListener((PlayerTickEvent.Post e) -> {
+            if (e.getEntity() instanceof ServerPlayer p && p.tickCount % 20 == 7 && p.level().dimension() == Level.OVERWORLD) {
+                Teachers.visit(p);
+                SlayerData d = Reg.data(p);
+                if (d.stage == Stage.SEEK && d.goal == null && p.tickCount % 1200 == 7) Teachers.pointToVillage(p);
+            }
+        });
+        bus.addListener(WorldEvents::commands);
+    }
+
+    public static boolean vanillaHostile(Entity e) {
+        return e instanceof Enemy && e instanceof Mob && "minecraft".equals(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace());
+    }
+
+    /**
+     * Natural spawns are already removed by the biome modifiers; this catches the rest (spawners, patrols, sieges, phantoms, old worlds).
+     * One in three leaves a demon in its place, so a spawner stays dangerous without becoming a horde. Named mobs are kept.
+     */
+    private static void join(EntityJoinLevelEvent e) {
+        if (!(e.getLevel() instanceof ServerLevel l) || l.dimension() != Level.OVERWORLD || !vanillaHostile(e.getEntity())) return;
+        Mob m = (Mob) e.getEntity();
+        if (m.hasCustomName() || m.getSpawnType() == MobSpawnType.COMMAND || m.getSpawnType() == MobSpawnType.SPAWN_EGG) return;
+        e.setCanceled(true);
+        if (e.loadedFromDisk() || l.random.nextInt(3) != 0) return;
+        if (l.getEntitiesOfClass(StrayDemon.class, m.getBoundingBox().inflate(32, 16, 32)).size() >= 4) return;
+        double x = m.getX(), y = m.getY(), z = m.getZ();
+        l.getServer().tell(new net.minecraft.server.TickTask(l.getServer().getTickCount() + 1, () -> {
+            StrayDemon d = Reg.DEMON.get().create(l);
+            if (d == null) return;
+            d.moveTo(x, y, z, l.random.nextFloat() * 360, 0);
+            if (l.noCollision(d)) l.addFreshEntity(d);
+        }));
+    }
+
+    private static void commands(RegisterCommandsEvent e) {
+        e.getDispatcher().register(Commands.literal("slayer").requires(s -> s.hasPermission(2))
+                .then(Commands.literal("forms").then(Commands.argument("count", IntegerArgumentType.integer(0, 5)).executes(c -> {
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    SlayerData d = Reg.data(p);
+                    d.forms = IntegerArgumentType.getInteger(c, "count");
+                    d.stage = d.forms >= 5 ? Stage.MASTER : Stage.LEARN;
+                    d.progress = 0;
+                    d.goal = null;
+                    d.breath = SlayerData.MAX_BREATH;
+                    d.dirty = true;
+                    com.messickmedia.slayercraft.anim.Ef.grantSkills(p);
+                    return 1;
+                })))
+                .then(Commands.literal("lesson").executes(c -> {
+                    SlayerData d = Reg.data(c.getSource().getPlayerOrException());
+                    WaterForm f = d.lesson();
+                    if (f == null) return 0;
+                    d.progress = f.need;
+                    d.dirty = true;
+                    return 1;
+                }))
+                .then(Commands.literal("breath").executes(c -> {
+                    SlayerData d = Reg.data(c.getSource().getPlayerOrException());
+                    d.breath = SlayerData.MAX_BREATH;
+                    d.dirty = true;
+                    return 1;
+                }))
+                .then(Commands.literal("break").then(Commands.argument("demon", EntityArgument.entity()).executes(c -> {
+                    if (!(EntityArgument.getEntity(c, "demon") instanceof StrayDemon d)) return 0;
+                    d.breakStance(c.getSource().getEntity() instanceof LivingEntity by ? by : null, StrayDemon.BROKEN);
+                    return 1;
+                })))
+                .then(Commands.literal("teacher").executes(c -> Teachers.place(c.getSource().getLevel(), c.getSource().getPlayerOrException().blockPosition()) == null ? 0 : 1))
+                .then(Commands.literal("reset").executes(c -> {
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    p.setData(Reg.SLAYER, new SlayerData());
+                    return 1;
+                })));
+    }
+
+    private WorldEvents() {}
+}
