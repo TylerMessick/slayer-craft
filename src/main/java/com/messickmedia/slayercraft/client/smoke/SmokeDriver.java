@@ -64,9 +64,9 @@ public final class SmokeDriver {
     private static final boolean ON = Boolean.getBoolean("slayercraft.smoke");
     private static final Minecraft MC = Minecraft.getInstance();
 
-    private record Step(int delay, Runnable run) {}
+    record Step(int delay, Runnable run) {}
 
-    private static final ArrayDeque<Step> STEPS = new ArrayDeque<>();
+    static final ArrayDeque<Step> STEPS = new ArrayDeque<>();
     private static boolean started, built;
     private static int title, wait, maxCubes, hammerWait;
     private static final BlockPos FORGE = new BlockPos(2, -60, 3);

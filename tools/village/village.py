@@ -34,7 +34,7 @@ def restyle(s, biome):
         t.b[q] = (ns + ':' + k, p)
     for q, v in t.n.items():
         for k in v:
-            if isinstance(v[k], str) and v[k].startswith('slayercraft:village/') and 'people' not in v[k]: v[k] = v[k].replace('village/', 'village/%s/' % biome)
+            if isinstance(v[k], str) and v[k].startswith('slayercraft:village/') and not v[k].endswith(('/people', '/golem')): v[k] = v[k].replace('village/', 'village/%s/' % biome)
             if k == 'final_state' and biome == 'desert' and v[k].endswith('dirt_path'): v[k] = 'minecraft:smooth_sandstone'
     return t
 
@@ -68,8 +68,9 @@ def person(name, id, **kw):
     s = S(); s.jigsaw(0, 0, 0, 'down_south', name='slayercraft:person')
     e = Compound({'blockPos': List[Int]([Int(0)] * 3), 'pos': List[Double]([Double(.5), Double(0), Double(.5)]), 'nbt': Compound({'id': String('minecraft:' + id), **kw})})
     s.save(D + 'structure/village/people/%s.nbt' % name, [e])
-def pool(path, items, fallback='minecraft:empty', kind='rigid', proc='minecraft:empty'):
-    w(D + 'worldgen/template_pool/village/%s.json' % path, {'fallback': fallback, 'elements': [{'weight': k, 'element': {'element_type': 'minecraft:single_pool_element', 'location': 'slayercraft:village/' + n, 'processors': proc, 'projection': kind}} for n, k in items]})
+def pool(path, items, fallback='minecraft:empty', kind='rigid', proc='minecraft:empty', none=0):
+    """none: weight of leaving the spot empty."""
+    w(D + 'worldgen/template_pool/village/%s.json' % path, {'fallback': fallback, 'elements': [{'weight': k, 'element': {'element_type': 'minecraft:single_pool_element', 'location': 'slayercraft:village/' + n, 'processors': proc, 'projection': kind}} for n, k in items] + ([{'weight': none, 'element': {'element_type': 'minecraft:empty_pool_element'}}] if none else [])})
 
 if __name__ == '__main__':
     shutil.rmtree(D + 'structure/village', ignore_errors=True); shutil.rmtree(D + 'worldgen/template_pool', ignore_errors=True)
@@ -81,12 +82,12 @@ if __name__ == '__main__':
         for n, s in {**houses, **roads}.items(): restyle(s, b).save(D + 'structure/village/%s/%s.nbt' % (b, n))
         P = lambda n: '%s/%s' % (b, n)
         pool(P('start'), [(P('bell_square'), 1)]); pool(P('houses'), [(P(n), v[3]) for n, v in B.ALL.items() if v[3]], 'slayercraft:village/%s/gardens' % b)
-        pool(P('gardens'), [(P('cherry_garden'), 2)] + ([(P('bamboo_grove'), 1)] if b in ('plains', 'savanna') else []))
+        pool(P('gardens'), [(P('cherry_garden'), 2)] + ([(P('bamboo_grove'), 1)] if b in ('plains', 'savanna') else []), none=4)
         pool(P('dojo'), [(P('dojo'), 1)]); pool(P('sacred'), [(P('shrine'), 3), (P('pagoda'), 2)]); pool(P('smith'), [(P('swordsmith'), 1)])
         ground = dict(kind='terrain_matching', proc='minecraft:empty' if b == 'desert' else 'minecraft:street_plains')
-        pool(P('streets'), [(P('straight'), 4), (P('long'), 3), (P('cross'), 2)], 'slayercraft:village/%s/ends' % b, **ground); pool(P('ends'), [(P('end'), 1)], **ground)
+        pool(P('streets'), [(P('straight'), 5), (P('long'), 3), (P('cross'), 1)], 'slayercraft:village/%s/ends' % b, **ground); pool(P('ends'), [(P('end'), 1)], **ground)
         for r, n in (('dojo', 'to_dojo'), ('sacred', 'to_shrine'), ('smith', 'past_smith'), ('west', 'long')): pool(P('road_' + r), [(P(n), 1)], **ground)
-        w(R + 'minecraft/worldgen/structure/village_%s.json' % b, {'type': 'minecraft:jigsaw', 'biomes': '#minecraft:has_structure/village_' + b, 'max_distance_from_center': 112, 'project_start_to_heightmap': 'WORLD_SURFACE_WG', 'size': 7,
+        w(R + 'minecraft/worldgen/structure/village_%s.json' % b, {'type': 'minecraft:jigsaw', 'biomes': '#minecraft:has_structure/village_' + b, 'max_distance_from_center': 92, 'project_start_to_heightmap': 'WORLD_SURFACE_WG', 'size': 6,
           'spawn_overrides': {}, 'start_height': {'absolute': 0}, 'start_pool': 'slayercraft:village/%s/start' % b, 'step': 'surface_structures', 'terrain_adaptation': 'beard_thin', 'use_expansion_hack': False})
     person('villager', 'villager'); person('child', 'villager', Age=Int(-24000)); person('golem', 'iron_golem', PlayerCreated=Byte(0))
     pool('people', [('people/villager', 6), ('people/child', 1)]); pool('golem', [('people/golem', 1)])

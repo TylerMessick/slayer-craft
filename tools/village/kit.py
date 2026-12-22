@@ -150,7 +150,7 @@ class S:
                         s.put(x + dx, y + h - 1 + dy, z + dz, 'cherry_leaves', persistent=True, distance=1)
         for _ in range(14):
             px, pz = x + s.r.randint(-3, 3), z + s.r.randint(-3, 3)
-            if not s.has(px, y, pz) and s.b.get((px, y - 1, pz), ('minecraft:grass_block',))[0].endswith('grass_block'): s.put(px, y, pz, 'pink_petals', flower_amount=s.r.randint(1, 4), facing='north')
+            if not s.has(px, y, pz) and s.b.get((px, y - 1, pz), ('',))[0].endswith('grass_block'): s.put(px, y, pz, 'pink_petals', flower_amount=s.r.randint(1, 4), facing='north')
     def lawn(s, x0, z0, x1, z1):
         for x in range(x0, x1 + 1):
             for z in range(z0, z1 + 1):

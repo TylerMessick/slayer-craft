@@ -64,10 +64,10 @@ final class VillageTour {
             BlockPos p = new BlockPos(0, 220, 0);
             for (BlockPos q : BlockPos.betweenClosed(p.offset(-1, -1, -1), p.offset(s.getSize()).offset(1, 1, 1))) if (!l.getBlockState(q).isAir()) l.setBlock(q, Blocks.AIR.defaultBlockState(), 2 | 16);
             for (BlockPos q : BlockPos.betweenClosed(p.below(), p.offset(s.getSize().getX(), -1, s.getSize().getZ()))) l.setBlock(q, Blocks.STONE.defaultBlockState(), 2 | 16);
-            s.placeInWorld(l, p, p, new StructurePlaceSettings().setKnownShape(true).addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK).setRotation(Rotation.NONE), l.random, 2 | 16);
+            s.placeInWorld(l, p, p, new StructurePlaceSettings().setKnownShape(true).addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK).addProcessor(net.minecraft.world.level.levelgen.structure.templatesystem.JigsawReplacementProcessor.INSTANCE).setRotation(Rotation.NONE), l.random, 2 | 16);
             for (BlockPos q : BlockPos.betweenClosed(p, p.offset(s.getSize()))) {
                 BlockState a = l.getBlockState(q), b = Block.updateFromNeighbourShapes(a, l, q);
-                if (a != b && !a.is(Blocks.JIGSAW)) loose.merge(path.replaceAll(".*/village/|.nbt", "") + ": " + BuiltInRegistries.BLOCK.getKey(a.getBlock()).getPath() + " at " + q.subtract(p).toShortString() + " " + diff(a, b), 1, Integer::sum);
+                if (a != b && !a.is(Blocks.WHEAT)) loose.merge(path.replaceAll(".*/village/|.nbt", "") + ": " + BuiltInRegistries.BLOCK.getKey(a.getBlock()).getPath() + " at " + q.subtract(p).toShortString() + " " + diff(a, b), 1, Integer::sum);
             }
         }
         for (BlockPos q : BlockPos.betweenClosed(0, 218, 0, 40, 262, 40)) if (!l.getBlockState(q).isAir()) l.setBlock(q, Blocks.AIR.defaultBlockState(), 2 | 16);
@@ -84,6 +84,24 @@ final class VillageTour {
         return s.toString();
     }
 
+    private static int settled;
+
+    /** Goes there, waits until the land around has arrived and been drawn, then takes the picture. */
+    private static void view(Runnable go, String shot) {
+        Minecraft mc = Minecraft.getInstance();
+        SmokeDriver.add(30, () -> { settled = 0; go.run(); });
+        int[] left = {900};
+        Runnable[] self = new Runnable[1];
+        self[0] = () -> {
+            boolean near = true;
+            for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) near &= mc.level.getChunkSource().hasChunk((mc.player.getBlockX() >> 4) + dx, (mc.player.getBlockZ() >> 4) + dz);
+            settled = near && mc.levelRenderer.hasRenderedAllSections() ? settled + 1 : 0;
+            if (settled < 25 && --left[0] > 0) SmokeDriver.STEPS.addFirst(new SmokeDriver.Step(0, self[0]));
+        };
+        SmokeDriver.add(0, self[0]);
+        if (shot != null) SmokeDriver.add(2, () -> SmokeDriver.shot(shot));
+    }
+
     static void scene() {
         SmokeDriver.add(60, () -> {
             Minecraft.getInstance().options.hideGui = true;
@@ -94,16 +112,12 @@ final class VillageTour {
         for (String kind : KINDS) {
             SmokeDriver.add(10, () -> { at = null; whole = dojo = smith = square = null; SmokeDriver.server(p -> find(p.serverLevel(), kind)); });
             SmokeDriver.until(() -> at != null, 2400, "found a " + kind + " village");
-            SmokeDriver.add(240, () -> { BlockPos c = square.getCenter(); eye(c.getX() - 50, square.minY() + 46, c.getZ() - 50, c.getX(), square.minY(), c.getZ()); });
-            SmokeDriver.add(2, () -> SmokeDriver.shot(kind + "_1_over"));
-            SmokeDriver.add(100, () -> { BlockPos c = square.getCenter(); eye(c.getX() + 34, square.minY() + 22, c.getZ() + 42, c.getX(), square.minY() + 2, c.getZ()); });
-            SmokeDriver.add(2, () -> SmokeDriver.shot(kind + "_2_square"));
-            SmokeDriver.add(100, () -> { if (dojo != null) { BlockPos c = dojo.getCenter(); eye(c.getX() - 26, dojo.minY() + 20, c.getZ() - 26, c.getX(), dojo.minY() + 3, c.getZ()); } });
-            SmokeDriver.add(2, () -> SmokeDriver.shot(kind + "_3_dojo"));
-            SmokeDriver.add(80, () -> { if (smith != null) smithy(); });
-            SmokeDriver.add(2, () -> SmokeDriver.shot(kind + "_4_swordsmith"));
-            // the teacher needs a real visitor
-            SmokeDriver.add(80, () -> SmokeDriver.cmd("tp @s " + square.getCenter().getX() + " " + (square.minY() + 1) + " " + (square.getCenter().getZ() + 4)));
+            view(() -> { BlockPos c = square.getCenter(); eye(c.getX() - 46, square.minY() + 44, c.getZ() - 46, c.getX(), square.minY(), c.getZ()); }, kind + "_1_over");
+            view(() -> { BlockPos c = square.getCenter(); eye(c.getX() + 30, square.minY() + 20, c.getZ() + 36, c.getX(), square.minY() + 2, c.getZ()); }, kind + "_2_square");
+            view(() -> { BlockPos c = dojo.getCenter(); eye(c.getX() - 28, dojo.minY() + 20, c.getZ() - 28, c.getX(), dojo.minY() + 3, c.getZ()); }, kind + "_3_dojo");
+            view(() -> { BlockPos c = smith.getCenter(); eye(c.getX() + 20, smith.minY() + 12, c.getZ() + 20, c.getX(), smith.minY() + 3, c.getZ()); }, null);
+            view(VillageTour::smithy, kind + "_4_swordsmith");
+            view(() -> SmokeDriver.cmd("tp @s " + square.getCenter().getX() + " " + (square.minY() + 1) + " " + (square.getCenter().getZ() + 4)), null);
             SmokeDriver.add(5, () -> SmokeDriver.server(p -> count(p.serverLevel(), kind)));
         }
         SmokeDriver.add(10, () -> { SmokeDriver.log("SMOKE OK"); Minecraft.getInstance().stop(); });
@@ -135,8 +149,8 @@ final class VillageTour {
             String k = e.getElement().toString().replaceAll(".*village/|].*|\\).*", "");
             n.merge(k, 1, Integer::sum);
             if (k.endsWith("/dojo")) dojo = e.getBoundingBox();
-            if (k.endsWith("/swordsmith") && smith == null) smith = e.getBoundingBox();
             if (k.endsWith("/bell_square")) square = e.getBoundingBox();
+            if (k.endsWith("/swordsmith") && (smith == null || square != null && e.getBoundingBox().getCenter().distSqr(square.getCenter()) < smith.getCenter().distSqr(square.getCenter()))) smith = e.getBoundingBox();
         }
         SmokeDriver.log("SMOKE " + kind + " at " + r.getFirst().toShortString() + " size " + whole.getXSpan() + "x" + whole.getZSpan() + " " + n);
         SmokeDriver.check(dojo != null && smith != null && square != null, kind + " village has a square, a dojo and a swordsmith");
