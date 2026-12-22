@@ -151,5 +151,139 @@
     "layer": "full",
     "phases": {},
     "loop": false
+  },
+  "demon_slam": {
+    "length_ticks": 40,
+    "layer": "full",
+    "phases": {
+      "windup": 16,
+      "contact": 19,
+      "contact_end": 20
+    },
+    "loop": false
+  },
+  "demon_leapback": {
+    "length_ticks": 16,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
+  "demon_rage": {
+    "length_ticks": 28,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
+  "brute_idle": {
+    "length_ticks": 60,
+    "layer": "living",
+    "phases": {},
+    "loop": true
+  },
+  "brute_walk": {
+    "length_ticks": 28,
+    "layer": "living",
+    "phases": {},
+    "loop": true
+  },
+  "stalker_idle": {
+    "length_ticks": 56,
+    "layer": "living",
+    "phases": {},
+    "loop": true
+  },
+  "stalker_walk": {
+    "length_ticks": 20,
+    "layer": "living",
+    "phases": {},
+    "loop": true
+  },
+  "stalker_run": {
+    "length_ticks": 11,
+    "layer": "living",
+    "phases": {},
+    "loop": true
+  },
+  "fp_idle": {
+    "length_ticks": 60,
+    "layer": "full",
+    "phases": {},
+    "loop": true
+  },
+  "fp_walk": {
+    "length_ticks": 20,
+    "layer": "full",
+    "phases": {},
+    "loop": true
+  },
+  "fp_run": {
+    "length_ticks": 12,
+    "layer": "full",
+    "phases": {},
+    "loop": true
+  },
+  "fp_guard": {
+    "length_ticks": 40,
+    "layer": "full",
+    "phases": {},
+    "loop": true
+  },
+  "fp_draw": {
+    "length_ticks": 10,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
+  "fp_swing": {
+    "length_ticks": 8,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
+  "fp_free": {
+    "length_ticks": 2,
+    "layer": "full",
+    "phases": {},
+    "loop": true
+  },
+  "fp_water_1": {
+    "length_ticks": 20,
+    "layer": "full",
+    "phases": {
+      "contact": 6
+    },
+    "loop": false
+  },
+  "fp_water_2": {
+    "length_ticks": 26,
+    "layer": "full",
+    "phases": {
+      "contact": 7
+    },
+    "loop": false
+  },
+  "fp_water_3": {
+    "length_ticks": 40,
+    "layer": "full",
+    "phases": {
+      "contact": 5
+    },
+    "loop": false
+  },
+  "fp_water_4": {
+    "length_ticks": 32,
+    "layer": "full",
+    "phases": {
+      "contact": 6
+    },
+    "loop": false
+  },
+  "fp_water_5": {
+    "length_ticks": 36,
+    "layer": "full",
+    "phases": {
+      "contact": 15
+    },
+    "loop": false
   }
 }

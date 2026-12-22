@@ -3,3 +3,4 @@ build/
 run/
 *.zip
 run-smoke*/
+__pycache__/

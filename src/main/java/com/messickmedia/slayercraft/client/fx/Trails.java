@@ -1,6 +1,7 @@
 package com.messickmedia.slayercraft.client.fx;
 
 import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.client.FirstPerson;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
@@ -31,6 +32,8 @@ public final class Trails {
         /** ax ay az bx by bz time */
         final double[] s = new double[CAP * STRIDE];
         int head, count, age;
+        /** Drawn round the player's own first-person view. */
+        boolean mine;
 
         Trail(LivingEntity owner, WaterForm form) {
             this.owner = owner;
@@ -75,24 +78,36 @@ public final class Trails {
         }
     }
 
+    private static final Vec3[] SEEN = new Vec3[2];
+
+    private static void put(Trail t, double ax, double ay, double az, double bx, double by, double bz, double when) {
+        int i = t.head * STRIDE;
+        t.s[i] = ax; t.s[i + 1] = ay; t.s[i + 2] = az;
+        t.s[i + 3] = bx; t.s[i + 4] = by; t.s[i + 5] = bz;
+        t.s[i + 6] = when;
+        t.head = (t.head + 1) % CAP;
+        t.count = Math.min(CAP, t.count + 1);
+    }
+
     private static void sample(Trail t, double now) {
         LivingEntityPatch<?> patch = EpicFightCapabilities.getEntityPatch(t.owner, LivingEntityPatch.class);
         if (patch == null) return;
         Joint tool = patch.getArmature().searchJointByName("Tool_R");
         if (tool == null) return;
+        t.mine = t.owner == Minecraft.getInstance().player && FirstPerson.showing();
         for (int k = 1; k <= PER_TICK; k++) {
             float pt = k / (float) PER_TICK;
+            if (t.mine) {
+                FirstPerson.blade(pt, GUARD, TIP, SEEN);
+                put(t, SEEN[0].x, SEEN[0].y, SEEN[0].z, SEEN[1].x, SEEN[1].y, SEEN[1].z, now - 1 + pt);
+                continue;
+            }
             Pose pose = patch.getAnimator().getPose(pt);
             Vec3 p = t.owner.getPosition(pt);
             OpenMatrix4f m = patch.getArmature().getBoundTransformFor(pose, tool);
             m.mulFront(OpenMatrix4f.createTranslation((float) -p.x, (float) p.y, (float) -p.z).mulBack(patch.getModelMatrix(pt)));
             Vec3 a = OpenMatrix4f.transform(m, GUARD), b = OpenMatrix4f.transform(m, TIP);
-            int i = t.head * STRIDE;
-            t.s[i] = -a.x; t.s[i + 1] = a.y; t.s[i + 2] = -a.z;
-            t.s[i + 3] = -b.x; t.s[i + 4] = b.y; t.s[i + 5] = -b.z;
-            t.s[i + 6] = now - 1 + pt;
-            t.head = (t.head + 1) % CAP;
-            t.count = Math.min(CAP, t.count + 1);
+            put(t, -a.x, a.y, -a.z, -b.x, b.y, -b.z, now - 1 + pt);
         }
         // the crest throws off drops and foam
         int i = t.at(t.count - 1), j = t.at(Math.max(0, t.count - 1 - PER_TICK));
@@ -105,11 +120,13 @@ public final class Trails {
     }
 
     // ---------------------------------------------------------------- drawing
+    private static boolean own;
     private static final double[] PREV = new double[12], CUR = new double[12];
 
     static void render(VertexConsumer vc, Vec3 cam, float pt, float bright) {
         double now = WaterFx.time - 1 + pt;
         for (Trail t : LIVE) {
+            own = t.mine;
             boolean have = false;
             float pu = 0, pa = 0;
             for (int n = 0; n < t.count; n++) {
@@ -158,8 +175,11 @@ public final class Trails {
     private static final float[] V = {0.03f, 0.62f, 0.97f, 0.62f};
 
     private static void put(VertexConsumer vc, double[] c, int k, float u, float a, float sh) {
-        WaterFx.vertex(vc, (float) c[k * 3], (float) c[k * 3 + 1], (float) c[k * 3 + 2], sh, sh, sh, Mth.clamp(a, 0, 1) * WaterFx.clear((float) c[k * 3], (float) c[k * 3 + 1], (float) c[k * 3 + 2]), u, V[k]);
+        WaterFx.vertex(vc, (float) c[k * 3], (float) c[k * 3 + 1], (float) c[k * 3 + 2], sh, sh, sh, Mth.clamp(a, 0, 1) * (own ? near((float) c[k * 3], (float) c[k * 3 + 1], (float) c[k * 3 + 2]) : WaterFx.clear((float) c[k * 3], (float) c[k * 3 + 1], (float) c[k * 3 + 2])), u, V[k]);
     }
+
+    /** The player's own water starts at arm's length and is never quite solid, so the enemy stays visible through it. */
+    private static float near(float x, float y, float z) { return 0.72f * Mth.clamp((Mth.sqrt(x * x + y * y + z * z) - 0.55f) / 0.6f, 0, 1); }
 
     private Trails() {}
 }

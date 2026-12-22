@@ -27,8 +27,8 @@ def clip(f):
         for t in a['transform']: t['loc'] = [round(x, 4) for x in t['loc']]; t['rot'] = [round(x, 4) for x in t['rot']]; t['sca'] = [round(x, 3) for x in t['sca']]
     return d
 data = {'bones': BIPED, 'clips': {os.path.basename(f)[:-5]: clip(f) for f in sorted(glob.glob(A + '/animmodels/animations/biped/*.json'))}, 'manifest': man,
-        'parts': {k: json.load(open(A + '/parts/%s.json' % k))['parts'] for k in ('demon', 'teacher')},
-        'textures': {'demon': png('entity/demon.png'), 'demon_glow': png('entity/demon_glow.png'), 'teacher': png('entity/teacher.png'), 'katana': png('item/katana.png'), 'wrap': png('item/katana_wrap.png'),
+        'parts': {k: json.load(open(A + '/parts/%s.json' % k))['parts'] for k in ('demon', 'demon_brute', 'demon_stalker', 'demon_howler', 'teacher')},
+        'textures': {**{k: png('entity/%s.png' % k) for v in ('brute', 'stalker', 'howler') for k in ('demon_' + v, 'demon_%s_glow' % v)}, 'demon': png('entity/demon.png'), 'demon_glow': png('entity/demon_glow.png'), 'teacher': png('entity/teacher.png'), 'katana': png('item/katana.png'), 'wrap': png('item/katana_wrap.png'),
                      'water': png('fx/water.png'), 'grain': png('fx/grain.png')},
         'katana': obj('nichirin_katana'), 'saya': obj('nichirin_saya'), 'meta': json.load(open(A + '/parts/carry.json')) | {'tint': '#2f6fd0'}}
 three = open(os.environ.get('THREE', '/tmp/dec/node_modules/three/build/three.min.js')).read()

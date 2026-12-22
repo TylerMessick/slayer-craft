@@ -272,4 +272,95 @@ clip('demon_death', 40, [
     K(40, 'lin'),
 ])
 
+# slam (Brute): both fists behind the head, a held breath, then the ground
+clip('demon_slam', 40, [
+    prowl(0),
+    prowl(9, 'out', root=R(off=(0, -0.05, -0.05), lean=-12), torso=S(0, -10, 0), chest=S(0, -16, 0), head=S(0, 14, 0), arm_r=A((0.24, -0.06, 0.60), pole=(1, 0.2, 0.1)), arm_l=A((-0.24, -0.06, 0.60), pole=(-1, 0.2, 0.1)), leg_r=L((0.24, 0.10, 0)), leg_l=L((-0.24, -0.16, 0))),
+    prowl(16, 'lin', root=R(off=(0, -0.07, -0.03), lean=-15), torso=S(0, -11, 0), chest=S(0, -18, 0), head=S(0, 18, 0), arm_r=A((0.22, -0.10, 0.60), pole=(1, 0.2, 0.1)), arm_l=A((-0.22, -0.10, 0.60), pole=(-1, 0.2, 0.1)), leg_r=L((0.24, 0.10, 0)), leg_l=L((-0.24, -0.16, 0))),
+    prowl(19, 'in3', root=R(off=(0, 0.08, -0.38), lean=40), torso=S(0, 20, 0), chest=S(0, 20, 0), head=S(0, -58, 0), arm_r=A((0.12, 0.48, -0.34), pole=(1, 0, 0.3), stretch=1.15), arm_l=A((-0.12, 0.48, -0.34), pole=(-1, 0, 0.3), stretch=1.15), leg_r=L((0.22, 0.42, 0)), leg_l=L((-0.24, -0.30, 0))),
+    prowl(27, 'out', root=R(off=(0, 0.08, -0.40), lean=41), torso=S(0, 20, 0), chest=S(0, 20, 0), head=S(0, -52, 0), arm_r=A((0.13, 0.46, -0.37), stretch=1.0), arm_l=A((-0.13, 0.46, -0.37), stretch=1.0), leg_r=L((0.22, 0.42, 0)), leg_l=L((-0.24, -0.30, 0))),
+    prowl(40),
+], windup=16, contact=19, contact_end=20)
+# leap back: off both hands, out of reach, already coiled
+clip('demon_leapback', 16, [
+    prowl(0),
+    prowl(3, 'out', root=R(off=(0, 0.02, -0.34), lean=34), head=S(0, -52, 0), arm_r=A((0.30, 0.40, -0.36)), arm_l=A((-0.30, 0.40, -0.36))),
+    prowl(7, 'snap', root=R(off=(0, -0.04, 0.02), lean=-14), torso=S(0, -8, 0), chest=S(0, -6, 0), head=S(0, 4, 0), arm_r=A((0.50, 0.22, 0.22)), arm_l=A((-0.50, 0.22, 0.22)), leg_r=L((0.18, 0.26, 0.10), (0.2, 1, 0), 1), leg_l=L((-0.18, 0.12, 0.04), (-0.2, 1, 0), 1)),
+    prowl(12, 'in', root=R(off=(0, -0.04, -0.36), lean=38), head=S(0, -58, 0), arm_r=A((0.30, 0.40, -0.34)), arm_l=A((-0.32, 0.36, -0.34)), leg_r=L((0.24, 0.06, 0), (0.5, 1, 0), 0), leg_l=L((-0.24, -0.26, 0), (-0.5, 1, 0), 0)),
+    prowl(16),
+])
+# rage: folds in, then opens to the sky
+clip('demon_rage', 28, [
+    prowl(0),
+    prowl(7, 'out', root=R(off=(0, 0, -0.34), lean=40), torso=S(0, 20, 0), chest=S(0, 20, 0), head=S(0, -4, 0), arm_r=A((0.10, 0.30, -0.10), pole=(1, 0, 0)), arm_l=A((-0.10, 0.30, -0.14), pole=(-1, 0, 0))),
+    prowl(11, 'snap', root=R(off=(0, -0.04, -0.08), lean=-16), torso=S(0, -14, 0), chest=S(0, -20, 0), head=S(0, -12, 0), arm_r=A((0.52, -0.10, 0.06), pole=(0.4, -1, 0)), arm_l=A((-0.52, -0.10, 0.06), pole=(-0.4, -1, 0))),
+    prowl(22, 'lin', root=R(off=(0, -0.05, -0.10), lean=-18), torso=S(0, -15, 0), chest=S(0, -22, 0), head=S(0, -14, 0), arm_r=A((0.53, -0.13, 0.10), pole=(0.4, -1, 0)), arm_l=A((-0.53, -0.13, 0.10), pole=(-0.4, -1, 0)), shake=dict(amp=2.2)),
+    prowl(28, shake=dict(amp=0.0)),
+])
+# the Brute stands up straight and takes its time
+def loom(t, e='inout', **o):
+    g = dict(root=R(off=(0, 0, -0.06), yaw=0, lean=6, side=0), torso=S(0, 8, 0), chest=S(0, 8, 0), head=S(0, -16, 0),
+             arm_r=A((0.46, 0.08, -0.26), pole=(0.9, -0.7, 0.1)), arm_l=A((-0.46, 0.08, -0.26), pole=(-0.9, -0.7, 0.1)),
+             leg_r=L((0.22, 0.08, 0), (0.3, 1, 0)), leg_l=L((-0.22, -0.08, 0), (-0.3, 1, 0)))
+    g.update(o); return K(t, e, **g)
+clip('brute_idle', 60, [loom(0), loom(24, chest=S(3, 3, 0), torso=S(0, 5, 0), head=S(-4, -8, 3), arm_r=A((0.49, 0.06, -0.22)), arm_l=A((-0.49, 0.06, -0.22))), loom(42, head=S(8, -14, -5)), loom(60)], loop=True)
+def tramp(t, fr, fl, zr, zl, s, bob):
+    return loom(t, 'inout', root=R(off=(s * .05, 0, -0.08 + bob), lean=9, yaw=s * 9, side=s * 5), chest=S(-s * 15, 9, -s * 3), head=S(s * 6, -20, 0), leg_r=L((0.20, fr, zr)), leg_l=L((-0.20, fl, zl)),
+                arm_r=A((0.46, 0.08 - s * 0.20, -0.24)), arm_l=A((-0.46, 0.08 + s * 0.20, -0.24)))
+clip('brute_walk', 28, [tramp(0, .28, -.28, 0, 0, 1, -.03), tramp(7, .02, -.06, 0, .13, 0, .02), tramp(14, -.28, .28, 0, 0, -1, -.03), tramp(21, -.06, .02, .13, 0, 0, .02), tramp(28, .28, -.28, 0, 0, 1, -.03)], loop=True)
+# the Stalker goes on all fours
+def crawl(t, e='inout', **o):
+    g = dict(root=R(off=(0, -0.06, -0.42), yaw=0, lean=62, side=0), torso=S(0, 8, 0), chest=S(0, 2, 0), head=S(0, -66, 0),
+             arm_r=A((0.30, 0.36, -0.34), pole=(1, -0.2, 0.9)), arm_l=A((-0.30, 0.36, -0.34), pole=(-1, -0.2, 0.9)),
+             leg_r=L((0.27, -0.10, 0), (0.9, 1, 0.2)), leg_l=L((-0.27, -0.24, 0), (-0.9, 1, 0.2)))
+    g.update(o); return K(t, e, **g)
+clip('stalker_idle', 56, [crawl(0), crawl(14, head=S(18, -62, 24), chest=S(3, 4, 0)), crawl(18, 'snap', head=S(-20, -60, -28)), crawl(34, head=S(-14, -64, -20), root=R(off=(0.02, -0.06, -0.44))), crawl(38, 'snap', head=S(0, -66, 0)), crawl(56)], loop=True)
+def creep(t, s, bob, e='inout', far=.17):
+    return crawl(t, e, root=R(off=(0, -0.06, -0.42 + bob), lean=62, yaw=s * 7, side=0), chest=S(-s * 9, 2, 0), head=S(s * 3, -66, s * 4), arm_r=A((0.30, 0.36 + s * far, -0.34 + (0.12 if bob > 0 and s >= 0 else 0))), arm_l=A((-0.30, 0.36 - s * far, -0.34 + (0.12 if bob > 0 and s < 0 else 0))),
+                 leg_r=L((0.27, -0.16 - s * far, 0)), leg_l=L((-0.27, -0.16 + s * far, 0)))
+clip('stalker_walk', 20, [creep(0, 1, 0), creep(5, 0, .03), creep(10, -1, 0), creep(15, -.01, .03), creep(20, 1, 0)], loop=True)
+def bound(t, reach, z, lean, legs):
+    return crawl(t, 'inout', root=R(off=(0, 0, -0.40 + z), lean=lean), torso=S(0, reach * 14, 0), chest=S(0, reach * 12, 0), head=S(0, -lean - reach * 20, 0), arm_r=A((0.20, 0.34 + (0.14 if reach < 0 else -.02), -0.26 + (0.34 if reach < 0 else -.06))), arm_l=A((-0.24, 0.30 + (0.14 if reach < 0 else -.02), -0.26 + (0.30 if reach < 0 else -.06))),
+                 leg_r=L((0.22, legs, 0.02 if reach > 0 else .14)), leg_l=L((-0.22, legs - .12, 0.0 if reach > 0 else .10)))
+clip('stalker_run', 11, [bound(0, 1, -.02, 64, .22), bound(4, -1, .08, 56, -.46), bound(8, .4, .0, 66, -.10), bound(11, 1, -.02, 64, .22)], loop=True)
+
+# =================================================================== FIRST PERSON
+# Seen from the player's own eye: 0.556 above the chest joint, looking along +Y. Only arms and blade are drawn, hips always face forward.
+def fp(t, e='inout', **o):
+    g = dict(root=R(off=(0, 0, 0), yaw=0, lean=0, side=0), torso=Z0, chest=Z0, head=Z0, arm_r=A((0.17, 0.44, 0.16), pole=(0.9, -0.2, -0.8), blade=(-0.20, 0.72, 0.66), edge=(0.05, 0.66, -0.72)), arm_l=A('hilt', pole=(-0.9, -0.2, -0.8)))
+    g.update(o); return K(t, e, **g)
+AR = lambda hand, blade, edge=None, pole=(0.9, -0.2, -0.8): A(hand, pole=pole, blade=blade, edge=edge)
+clip('fp_idle', 60, [fp(0), fp(30, arm_r=AR((0.172, 0.44, 0.148), (-0.195, 0.735, 0.645), (0.05, 0.66, -0.72))), fp(60)], loop=True)
+clip('fp_walk', 20, [fp(0, arm_r=AR((0.19, 0.44, 0.145), (-0.20, 0.74, 0.64), (0.05, 0.66, -0.72))), fp(5, arm_r=AR((0.17, 0.44, 0.17), (-0.21, 0.72, 0.66), (0.05, 0.66, -0.72))), fp(10, arm_r=AR((0.15, 0.44, 0.145), (-0.22, 0.74, 0.64), (0.05, 0.66, -0.72))),
+                     fp(15, arm_r=AR((0.17, 0.44, 0.17), (-0.21, 0.72, 0.66), (0.05, 0.66, -0.72))), fp(20, arm_r=AR((0.19, 0.44, 0.145), (-0.20, 0.74, 0.64), (0.05, 0.66, -0.72)))], loop=True)
+def fr(t, x, z): return fp(t, arm_r=AR((0.27 + x, 0.36, 0.10 + z), (-0.62, 0.62, 0.48), (0.1, 0.60, -0.78)), arm_l=A((-0.36, 0.30 - x * 4, 0.02 - z), pole=(-0.8, -0.8, -0.4)))
+clip('fp_run', 12, [fr(0, .025, -.01), fr(3, 0, .03), fr(6, -.025, -.01), fr(9, 0, .03), fr(12, .025, -.01)], loop=True)
+clip('fp_guard', 40, [fp(0, arm_r=AR((0.27, 0.42, 0.33), (-0.94, 0.12, 0.30), (0.1, 0.9, 0.2))), fp(20, arm_r=AR((0.27, 0.42, 0.322), (-0.94, 0.12, 0.30), (0.1, 0.9, 0.2))), fp(40, arm_r=AR((0.27, 0.42, 0.33), (-0.94, 0.12, 0.30), (0.1, 0.9, 0.2)))], loop=True)
+clip('fp_draw', 10, [fp(0, arm_r=AR((0.10, 0.20, -0.20), (-0.80, -0.50, -0.20), (-0.3, 0.8, -0.5)), arm_l=A((-0.24, 0.16, -0.16), pole=PL)), fp(5, 'in', arm_r=AR((0.36, 0.42, 0.24), (0.62, 0.70, 0.35), cw((0.6, 0.7))), arm_l=A((-0.30, 0.20, -0.06), pole=PL)), fp(10, 'out3')])
+# a plain cut, for when Epic Fight's battle mode is off
+clip('fp_swing', 8, [fp(0), fp(2, 'out', arm_r=AR((0.34, 0.40, 0.30), (0.36, 0.0, 0.93), (0.1, 0.95, 0.1)), arm_l=A((-0.42, 0.04, -0.28), pole=PL)), fp(4.5, 'in', arm_r=AR((-0.10, 0.52, 0.15), (-0.62, 0.74, 0.26), (-0.5, -0.3, -0.8))), fp(8, 'inout', arm_l=A('hilt', pole=(-0.9, -0.2, -0.8)))])
+# free left hand, for a torch or shield
+clip('fp_free', 2, [fp(0, arm_l=A((-0.36, 0.40, 0.14), pole=(-0.8, -0.4, -0.8))), fp(2)], loop=True)
+# In the cuts the hands stay low and the blade leans up into view; the free arm keeps out of the picture.
+HL = A((-0.42, 0.04, -0.28), pole=PL)
+PD = (0.6, 0.0, -1.0)
+def cut(t, e, hand, blade, edge, **o): return fp(t, e, arm_r=AR(hand, blade, edge, PD), **({'arm_l': HL} | o))
+UP = ((0.24, 0.40, 0.36), (-0.10, -0.22, 0.97), (0, 0.97, 0.22)); MID = ((0.10, 0.54, 0.22), (-0.07, 0.78, 0.62), (0, 0.62, -0.78)); DOWN = ((0.08, 0.52, 0.12), (-0.07, 0.97, 0.20), (0, 0.20, -0.97))
+clip('fp_water_1', 20, [fp(0), cut(4, 'out', (-0.22, 0.42, 0.19), (-0.70, 0.45, 0.55), ccw((-0.7, 0.45))), cut(5.2, 'in', (-0.24, 0.40, 0.19), (-0.76, 0.36, 0.54), (0.36, 0.76, 0)),
+    cut(6.4, 'lin', (0.02, 0.54, 0.19), (-0.22, 0.86, 0.46), cw((-0.22, 0.86))), cut(7.6, 'out', (0.32, 0.48, 0.19), (0.62, 0.66, 0.43), cw((0.62, 0.66))), cut(11.5, 'out3', (0.40, 0.42, 0.18), (0.74, 0.50, 0.45), cw((0.74, 0.5))), fp(20)], contact=6)
+# Second Form: the wheel, twice past the eye
+clip('fp_water_2', 26, [fp(0), cut(4.5, 'out', *UP), cut(7, 'in', *MID), cut(9, 'lin', *DOWN), cut(11.5, 'inout', *UP), cut(14, 'in', *MID), cut(16, 'out', *DOWN), cut(19, 'out3', (0.08, 0.51, 0.10), (-0.07, 0.98, 0.17), (0, 0.17, -0.98)), fp(26)], contact=7)
+# Third Form: five cuts, each beginning where the last one ended
+RH = ((0.36, 0.40, 0.30), (0.42, 0.10, 0.90), (0.2, 0.9, 0.1)); LL = ((-0.18, 0.50, 0.14), (-0.72, 0.64, 0.24), (-0.4, -0.1, -0.85)); RR = ((0.38, 0.44, 0.18), (0.72, 0.52, 0.45), cw((0.72, 0.52))); LR = ((-0.24, 0.42, 0.19), (-0.74, 0.44, 0.50), (0.4, 0.8, 0))
+clip('fp_water_3', 40, [fp(0), cut(3, 'out', *RH), cut(6.5, 'inout', *LL), cut(8.5, 'out', (-0.24, 0.46, 0.13), (-0.80, 0.52, 0.28), (0.3, 0.3, 0.85)), cut(12, 'inout', (0.28, 0.48, 0.28), (0.40, 0.42, 0.81), (0.5, 0.1, 0.6)), cut(14, 'out', *RR),
+    cut(15.5, 'inout', *LR), cut(18, 'inout', (0.02, 0.54, 0.20), (-0.20, 0.86, 0.46), cw((-0.2, 0.86))), cut(21, 'inout', *RR), cut(23, 'out', (0.40, 0.42, 0.20), (0.78, 0.40, 0.48), ccw((0.78, 0.4))), cut(25, 'inout', (0.06, 0.54, 0.20), (-0.02, 0.88, 0.47), ccw((-0.02, 0.88))), cut(27, 'inout', (-0.22, 0.46, 0.18), (-0.74, 0.50, 0.44), ccw((-0.74, 0.5))),
+    cut(30, 'inout', *UP), cut(32, 'in', *MID), cut(33.5, 'lin', *DOWN), cut(35, 'out3', (0.08, 0.51, 0.10), (-0.07, 0.98, 0.17), (0, 0.17, -0.98)), fp(40)], contact=5)
+# Fourth Form: left, right, and the sea
+clip('fp_water_4', 32, [fp(0), cut(4, 'out', *RH), cut(6.5, 'in', (-0.02, 0.54, 0.18), (-0.36, 0.82, 0.44), (-0.6, -0.4, -0.7)), cut(8, 'out', *LL), cut(11, 'inout', (-0.20, 0.42, 0.28), (-0.44, 0.10, 0.89), (-0.2, 0.9, 0)), cut(13.5, 'in', (0.16, 0.54, 0.18), (0.36, 0.82, 0.44), (0.6, -0.4, -0.7)), cut(15, 'out', (0.32, 0.50, 0.14), (0.72, 0.64, 0.24), (0.4, -0.1, -0.85)),
+    cut(19, 'inout', *UP), cut(20.8, 'in', *MID), cut(21.8, 'lin', *DOWN), cut(25, 'out3', (0.08, 0.51, 0.08), (-0.07, 0.99, 0.13), (0, 0.13, -0.99)), fp(32)], contact=6)
+# Fifth Form: raised like a prayer, then a slow line from right to left
+clip('fp_water_5', 36, [fp(0), fp(8, 'inout', arm_r=AR((0.10, 0.44, 0.20), (0.0, 0.12, 0.99), (0, 0.99, -0.12))), cut(12, 'inout', (0.36, 0.42, 0.20), (0.70, 0.46, 0.55), ccw((0.7, 0.46))), cut(16.5, 'inout', (0.04, 0.54, 0.20), (-0.10, 0.88, 0.47), ccw((-0.1, 0.88))),
+    cut(19, 'inout', (-0.24, 0.46, 0.18), (-0.72, 0.52, 0.46), ccw((-0.72, 0.52))), cut(26, 'inout', (0.20, 0.44, 0.10), (0.06, 0.96, 0.26), (0.2, 0.2, -0.95)), cut(30, 'lin', (0.20, 0.44, 0.10), (0.06, 0.96, 0.26), (0.2, 0.2, -0.95)), fp(36)], contact=15)
+
+for _n in ('brute_idle', 'brute_walk', 'stalker_idle', 'stalker_walk', 'stalker_run'): CLIPS[_n]['layer'] = 'living'
 for _n in ('teacher_idle', 'demon_idle', 'demon_walk', 'demon_run'): CLIPS[_n]['layer'] = 'living'

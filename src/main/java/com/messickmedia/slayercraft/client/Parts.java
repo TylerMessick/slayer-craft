@@ -35,7 +35,7 @@ public final class Parts {
     static final ResourceManagerReloadListener LOADER = rm -> {
         BODIES.clear();
         CARRY.clear();
-        for (String body : new String[]{"demon", "teacher"}) {
+        for (String body : new String[]{"demon", "demon_brute", "demon_stalker", "demon_howler", "teacher"}) {
             Map<String, List<Quad>> joints = new HashMap<>();
             for (JsonElement e : read(rm, body).getAsJsonArray("parts")) {
                 JsonObject part = e.getAsJsonObject();
@@ -110,8 +110,8 @@ public final class Parts {
     }
 
     /** Horns and jaw for a severed demon head, in the head's own space. */
-    public static void drawHead(PoseStack.Pose pose, VertexConsumer vc, int light, float alpha) {
-        draw(pose, vc, body("demon").getOrDefault("Head", List.of()), light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, alpha);
+    public static void drawHead(String look, PoseStack.Pose pose, VertexConsumer vc, int light, float alpha) {
+        draw(pose, vc, body(look).getOrDefault("Head", List.of()), light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, alpha);
     }
 
     private Parts() {}

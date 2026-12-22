@@ -118,6 +118,120 @@ json.dump({'parts': [
     {'joint': 'Torso', 'boxes': [{'f': [-.026, 0, -.026], 't': [.026, .10, .026], 'at': [0, .14, .115], 'rot': [122, 0, 0], 'c': '#5d4a68'}]},
 ]}, open(os.path.join(A, 'parts/demon.json'), 'w'), indent=1)
 
+# ============================================================ three more demons, each its own shape and face
+def base(skin, dark, claw, cloth, belt, claw_from=6):
+    k = Skin()
+    for p in ('head', 'body', 'arm_r', 'arm_l', 'leg_r', 'leg_l'): k.fill(p, shade(skin, 6, .24))
+    for p in ('arm_r', 'arm_l'):
+        for f in SIDES:
+            for y in range(claw_from, 12):
+                for x in range(4): k.dot(p, f, x, y, mix(mix(skin, dark, .4), claw, min(1, (y - claw_from + 1) / 5 + random.random() * .16)))
+        for x in range(4):
+            for y in range(4): k.dot(p, 'bottom', x, y, claw)
+    for p in ('leg_r', 'leg_l'):
+        k.fill(p, lambda f, x, y, w, h: None if f == 'bottom' or y > 6 + ((x * 5 + len(f)) % 4) else shade(cloth, 5, .3)(f, x, y, w, h))
+        for f in SIDES: [k.dot(p, f, x, 11, claw) for x in range(4)]
+    for f in SIDES:
+        for x in range(face('body', f)[2]):
+            for y in (9, 10, 11): k.dot('body', f, x, y, tuple(v * (.93 + (x + y) % 2 * .06) for v in cloth))
+            k.dot('body', f, x, 9, belt if x % 2 else tuple(v * .75 for v in belt))
+    return k
+def crop(k, col, back=6, side=3):
+    for f in ('back', 'right', 'left', 'top'):
+        _, _, w, h = face('head', f)
+        for x in range(w):
+            for y in range(h if f == 'top' else (back if f == 'back' else side) + random.randint(0, 2)): n = .8 + .4 * random.random(); k.dot('head', f, x, y, tuple(v * n for v in col))
+def box(f, t, at, rot, c, **o): return {'f': f, 't': t, 'at': at, 'rot': rot, 'c': c, **o}
+def out(n, parts): json.dump({'parts': parts}, open(os.path.join(A, 'parts/%s.json' % n), 'w'), indent=1)
+
+# ---- the Brute: brick-red, bull-horned, stone in its fists
+RED, REDD, STONE = (150, 82, 72), (92, 40, 42), (84, 78, 80); b = base(RED, REDD, STONE, (58, 46, 40), (150, 118, 72), 5)
+crop(b, (34, 22, 20), 3, 1)
+for x in range(8):
+    b.dot('head', 'front', x, 2, REDD); b.dot('head', 'front', x, 1, mix(RED, REDD, .5))
+for x in (1, 2, 5, 6): b.dot('head', 'front', x, 3, (30, 6, 8))
+for x in (2, 5): b.glow('head', 'front', x, 3, (255, 236, 150))
+for x in range(1, 7): b.dot('head', 'front', x, 6, (44, 10, 12)); b.dot('head', 'front', x, 7, mix(RED, REDD, .6))
+for x in (2, 3, 4, 5): b.dot('head', 'front', x, 6, (214, 200, 168) if x % 2 else (44, 10, 12))
+b.dot('head', 'front', 3, 4, REDD); b.dot('head', 'front', 4, 4, REDD); b.dot('head', 'front', 3, 5, (40, 12, 14)); b.dot('head', 'front', 4, 5, (40, 12, 14))
+for x, y in ((1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7)):                    # one long stitched scar
+    b.dot('body', 'front', x, y, (214, 150, 132))
+    if x % 2: b.dot('body', 'front', x, y - 1, (48, 20, 22)); b.dot('body', 'front', x, y + 1, (48, 20, 22))
+for x in (0, 1, 2, 5, 6, 7): b.dot('body', 'front', x, 4 if x in (1, 2, 5, 6) else 3, mix(RED, REDD, .7))
+for y in range(9): b.dot('body', 'back', 3 + y % 2, y, REDD)
+for p in ('arm_r', 'arm_l'):
+    for f in SIDES:
+        for x, y in ((0, 6), (2, 7), (1, 9), (3, 10), (0, 11)): b.dot(p, f, x, y, (128, 120, 118))
+        for x, y in ((1, 7), (2, 9), (0, 10)): b.dot(p, f, x, y, (48, 42, 46))
+b.save('demon_brute')
+out('demon_brute', [
+    {'joint': 'Head', 'boxes': [*[q for s in (-1, 1) for q in (
+        box([-.075, -.075, -.075], [.075, .075, .075], [s * .27, .37, -.06], [0, 0, 0], '#2c2226'),
+        box([-.062, 0, -.062], [.062, .19, .062], [s * .30, .37, -.06], [0, 0, -s * 88], '#3a2c2e'),
+        box([-.050, 0, -.050], [.050, .19, .050], [s * .46, .37, -.07], [-44, 0, -s * 46], '#57423e'),
+        box([-.034, 0, -.034], [.034, .17, .034], [s * .55, .47, -.20], [-72, 0, -s * 8], '#8d7462'),
+        box([-.016, 0, -.016], [.016, .12, .016], [s * .55, .52, -.35], [-58, 0, s * 4], '#d9c7a0'),
+        box([-.024, 0, -.024], [.024, .13, .024], [s * .13, .03, -.275], [-10, 0, s * 8], '#dccfac'))],
+        box([-.255, -.07, -.05], [.255, .055, .04], [0, .03, -.245], [6, 0, 0], '#7f4038'), box([-.265, -.035, -.03], [.265, .035, .03], [0, .345, -.255], [-14, 0, 0], '#6d332f')]},
+    *[{'joint': 'Hand_' + S, 'boxes': [box([-.155, .16, -.155], [.155, .36, .155], [0, 0, 0], [0, 0, 0], '#5b5557'), box([-.165, .20, -.05], [.165, .30, .06], [0, 0, 0], [0, 45, 0], '#6d6668'),
+        *[box([-.03, 0, -.03], [.03, .07, .03], [x, .35, z], [0, 45, 0], '#8b8382') for x in (-.08, .08) for z in (-.06, .08)]]} for S in 'RL'],
+    *[{'joint': 'Arm_' + S, 'boxes': [box([-.17, -.10, -.17], [.17, .05, .17], [0, 0, 0], [0, 0, 0], '#cdbf9c'), box([-.13, -.17, -.13], [.13, -.08, .13], [0, 0, 0], [0, 45, 0], '#b7a682'), box([-.03, -.30, -.03], [.03, -.14, .03], [0, 0, 0], [0, 45, 0], '#e2d6b6')]} for S in 'RL'],
+    {'joint': 'Torso', 'boxes': [box([-.285, -.02, -.16], [.285, .07, .16], [0, 0, 0], [0, 0, 0], '#a8864f'), *[box([-.035, -.20, -.03], [.035, 0, .03], [x, .0, -.165], [-6, 0, r], '#c8a566') for x, r in ((-.10, 6), (.02, -4))]]}])
+
+# ---- the Stalker: bone-white, faceless but for its lights, hair to the ground
+PALE, GREY = (204, 206, 216), (138, 142, 164); k = base(PALE, GREY, (36, 34, 48), (40, 44, 58), (90, 92, 112), 7)
+crop(k, (18, 18, 26), 8, 7)
+for x, y in ((1, 2), (6, 2), (2, 4), (5, 4)):
+    k.dot('head', 'front', x, y + 1, (40, 44, 60)); k.glow('head', 'front', x, y, (150, 255, 214))
+for y in range(5, 8): k.dot('head', 'front', 3, y, (34, 14, 26)); k.dot('head', 'front', 4, y, (34, 14, 26) if y != 6 else (226, 224, 216))
+k.dot('head', 'front', 2, 6, (226, 224, 216)); k.dot('head', 'front', 5, 7, (226, 224, 216))
+for x in (0, 7):
+    for y in range(8): k.dot('head', 'front', x, y, (20, 20, 28))
+for y in (2, 4, 6, 8):
+    for x in range(8):
+        if x not in (3, 4): k.dot('body', 'front', x, y, mix(PALE, GREY, .85))
+    for x in range(8): k.dot('body', 'back', x, y, mix(PALE, GREY, .5))
+for y in range(9): k.dot('body', 'front', 3, y, mix(PALE, GREY, .4)); k.dot('body', 'back', 3, y, GREY); k.dot('body', 'back', 4, y, (232, 232, 240))
+for p in ('arm_r', 'arm_l'):
+    for f in SIDES: k.dot(p, f, 1, 2, GREY); k.dot(p, f, 1, 3, GREY); k.dot(p, f, 2, 5, GREY)
+k.save('demon_stalker')
+HAIRS = [(-.20, .47, -.24, -4, .34), (-.10, .48, -.25, -3, .20), (.21, .47, -.24, -4, .40), (.12, .48, -.25, -2, .16), (-.265, .46, -.10, 0, .56), (-.268, .46, .06, 4, .62), (.265, .46, -.10, 0, .52), (.268, .46, .06, 4, .66)]
+out('demon_stalker', [
+    {'joint': 'Head', 'boxes': [box([-.262, .40, -.262], [.262, .53, .262], [0, 0, 0], [0, 0, 0], '#17171f'), *[box([-.032, -l, -.016], [.032, 0, .016], [x, y, z], [r, 90 if abs(x) > .25 else 0, 0], '#1b1b25') for x, y, z, r, l in HAIRS],
+        *[box([-.045, -l, -.02], [.045, 0, .02], [x, .48, .265], [r, 0, 0], '#15151d') for x, l, r in ((-.20, .74, 5), (-.10, .92, 7), (0, .84, 9), (.10, .98, 6), (.20, .78, 4))]]},
+    *[{'joint': 'Hand_' + S, 'boxes': [q for x, z, rx in ((-.085, .06, 10), (0, .085, 14), (.085, .06, 10)) for q in (box([-.020, 0, -.024], [.020, .22, .024], [x, .30, z], [rx, 0, x * 40], '#23222f'), box([-.011, 0, -.016], [.011, .20, .016], [x * 1.12, .50, z + .045], [rx + 26, 0, x * 30], '#aef5dc', glow=.3))] + [box([-.03, -.02, -.02], [.03, .17, .02], [0, .02, -.13], [-158, 0, 0], '#cfd1dc')]} for S in 'RL'],
+    {'joint': 'Chest', 'boxes': [box([-.022, 0, -.03], [.022, h, .03], [0, y, .115], [116, 0, 0], '#e6e7ee') for y, h in ((.36, .20), (.25, .26), (.14, .24), (.03, .20))]},
+    {'joint': 'Torso', 'boxes': [box([-.022, 0, -.026], [.022, h, .026], [0, y, .115], [120, 0, 0], '#d6d8e2') for y, h in ((.20, .17), (.09, .13))]}])
+
+# ---- the Howler: bog-green, antlered, wearing what is left of a funeral kimono
+BOG, BOGD, KIM = (122, 140, 108), (70, 88, 72), (108, 44, 46); h_ = base(BOG, BOGD, (44, 40, 34), (62, 54, 48), (168, 150, 104), 7)
+crop(h_, (120, 118, 112), 8, 5)
+for x in (1, 2, 5, 6): h_.dot('head', 'front', x, 2, BOGD); h_.dot('head', 'front', x, 3, (24, 20, 18))
+for x in (2, 5): h_.glow('head', 'front', x, 2, (255, 246, 214))
+for y in (4, 5, 6, 7):
+    for x in range(1, 7): h_.dot('head', 'front', x, y, (52, 10, 14) if 1 < x < 6 else (34, 24, 20))
+for x in (3, 4):
+    for y in (5, 6): h_.glow('head', 'front', x, y, (222, 74, 40))
+for x in (2, 3, 4, 5): h_.dot('head', 'front', x, 4, (230, 222, 196) if x % 2 == 0 else (52, 10, 14)); h_.dot('head', 'front', x, 7, (230, 222, 196) if x % 2 else (52, 10, 14))
+def kimono(hem):
+    def fn(f, x, y, w, h):
+        if f == 'bottom' or y > hem + (x * 5 + len(f)) % 3: return None
+        if f == 'front' and w == 8 and x == 3 + (y > 4): return (214, 206, 186)
+        if f == 'front' and w == 8 and y < 3 and x in (3, 4): return None
+        return shade(KIM if (x * 7 + y * 3) % 13 else (186, 160, 108), 6, .3)(f, x, y, w, h)
+    return fn
+h_.fill('jacket', kimono(9)); [h_.fill(p, kimono(7)) for p in ('sleeve_r', 'sleeve_l')]; [h_.fill(p, kimono(5)) for p in ('pant_r', 'pant_l')]
+h_.save('demon_howler')
+def antler(s):
+    return [box([-.034, 0, -.034], [.034, .20, .034], [s * .13, .47, -.02], [10, 0, -s * 30], '#b9a98a'), box([-.028, 0, -.028], [.028, .20, .028], [s * .225, .635, .015], [18, 0, -s * 52], '#c7b898'),
+            box([-.022, 0, -.022], [.022, .22, .022], [s * .37, .75, .07], [4, 0, -s * 14], '#d6c9ab'), box([-.013, 0, -.013], [.013, .14, .013], [s * .42, .955, .085], [-8, 0, s * 6], '#efe6cf'),
+            box([-.018, 0, -.018], [.018, .15, .018], [s * .20, .60, .0], [-34, 0, -s * 4], '#cbbd9e'), box([-.018, 0, -.018], [.018, .16, .018], [s * .32, .71, .05], [-30, 0, s * 2], '#d6c9ab'), box([-.014, 0, -.014], [.014, .12, .014], [s * .395, .84, .08], [6, 0, -s * 62], '#e2d8bd')]
+out('demon_howler', [
+    {'joint': 'Head', 'boxes': [*antler(-1), *antler(1), box([-.16, -.13, -.045], [.16, .03, .045], [0, .0, -.225], [16, 0, 0], '#66745a'), *[box([-.012, 0, -.012], [.012, .07, .012], [x, .02, -.262], [-6, 0, 0], '#e8e0c6') for x in (-.12, -.04, .04, .12)],
+        *[box([-.04, -l, -.015], [.04, 0, .015], [x, .34, .262], [5, 0, 0], '#8f8d86') for x, l in ((-.17, .50), (-.06, .62), (.06, .56), (.17, .48))]]},
+    *[{'joint': 'Hand_' + S, 'boxes': [box([-.020, 0, -.024], [.020, .16, .024], [x, .31, z], [rx, 0, x * 60], '#39342b') for x, z, rx in ((-.085, .06, 14), (0, .085, 18), (.085, .06, 14))] + [box([-.17, -.02, -.17], [.17, .16, .17], [0, 0, 0], [0, 0, 0], '#6f2d30'), box([-.176, .13, -.176], [.176, .165, .176], [0, 0, 0], [0, 0, 0], '#a88d5a')]} for S in 'RL'],
+    {'joint': 'Torso', 'boxes': [box([-.275, .02, -.15], [.275, .15, .15], [0, 0, 0], [0, 0, 0], '#4a4238'), box([-.10, -.02, 0], [.10, .18, .06], [0, 0, .14], [0, 0, 0], '#5a5044'), *[box([-.05, -.34, -.012], [.05, 0, .012], [x, .02, .17], [8, 0, r], '#7c3336') for x, r in ((-.07, 4), (.07, -5))]]}])
+
 # ============================================================ the water teacher
 t = Skin(); FACE = (196, 148, 112); ROBE = (34, 62, 112); DEEP = (22, 40, 78); FOAM = (226, 240, 248); GI = (212, 208, 196); HAK = (48, 50, 62); WHITE = (232, 232, 228)
 t.fill('head', shade(FACE, 4, .12))

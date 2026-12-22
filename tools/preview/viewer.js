@@ -35,15 +35,16 @@ class Figure {
     for (const [e, k] of [[0, 'body'], [.017, 'jacket']]) { add('Chest', boxGeo([-.25 - e, -.02, -.125 - e], [.25 + e, .386 + e, .125 + e], UV[k], [0, 6.5])); add('Torso', boxGeo([-.25 - e, -.065, -.125 - e], [.25 + e, .30, .125 + e], UV[k], [6.5, 12])); }
     for (const [n, y0, y1, k, a, b] of LIMB) for (const [e, kk] of [[0, k], [.016, OUT[k]]]) { const g = boxGeo([-.125 - e, -y1, -.125 - e], [.125 + e, -y0, .125 + e], UV[kk], [a, b]); g.rotateX(Math.PI); add(n, g); }
     for (const part of (DATA.parts[kind] || [])) for (const b of part.boxes) { const c = new S3.Color(b.c), m = new S3.Mesh(boxGeo(b.f, b.t), new S3.MeshLambertMaterial({ color: c, map: T.grain, emissive: c, emissiveIntensity: b.glow || 0 })); m.position.set(...b.at); m.rotation.set(...b.rot.map(x => x * Math.PI / 180), 'ZYX'); this.j[part.joint].add(m); }
-    if (kind !== 'demon') { this.sword = swordItem('katana', DATA.meta.tint); this.sword.position.set(0, 0, -.13); this.sword.rotation.x = -Math.PI / 2; this.j.Tool_R.add(this.sword);
+    if (!kind.startsWith('demon')) { this.sword = swordItem('katana', DATA.meta.tint); this.sword.position.set(0, 0, -.13); this.sword.rotation.x = -Math.PI / 2; this.j.Tool_R.add(this.sword);
       this.saya = swordItem('saya', DATA.meta.tint); this.saya.matrixAutoUpdate = false; this.j.Torso.add(this.saya); this.carry('hip'); }
   }
   carry(where) { const c = DATA.meta.carry[where], o = new S3.Object3D(); o.position.set(...c.at); o.rotation.set(...c.rot.map(x => x * Math.PI / 180), 'ZYX'); o.updateMatrix(); this.saya.matrix.copy(o.matrix); this.j[c.joint].add(this.saya); }
+  shape() { const k = this.kind, m = (n, x, y, z) => this.j[n].matrix.scale(V(x, y, z)); if (k === 'demon_brute') { m('Chest', 1.22, 1.06, 1.3); m('Head', .82, .94, .77); } if (k === 'demon_stalker') { m('Arm_R', .84, 1.14, .84); m('Arm_L', .84, 1.14, .84); m('Chest', .92, 1.04, .9); } }
   pose(clip, sec) {
     const c = DATA.clips[clip]; if (!c) return; const q = new S3.Quaternion(), q2 = new S3.Quaternion(), m = new S3.Matrix4();
     for (const a of c.animation) { const t = a.time; let i = 0; while (i < t.length - 2 && t[i + 1] < sec) i++; const k = Math.min(i + 1, t.length - 1), f = k === i ? 0 : Math.max(0, Math.min(1, (sec - t[i]) / (t[k] - t[i]))), A = a.transform[i], B = a.transform[k];
       q.set(A.rot[1], A.rot[2], A.rot[3], A.rot[0]); q2.set(B.rot[1], B.rot[2], B.rot[3], B.rot[0]); q.slerp(q2, f);
-      m.compose(V(...A.loc).lerp(V(...B.loc), f), q, V(...A.sca).lerp(V(...B.sca), f)); this.j[a.name].matrix.multiplyMatrices(this.bind[a.name], m); }
+      m.compose(V(...A.loc).lerp(V(...B.loc), f), q, V(...A.sca).lerp(V(...B.sca), f)); this.j[a.name].matrix.multiplyMatrices(this.bind[a.name], m); } this.shape();
   }
   blade() { this.root.updateMatrixWorld(true); const M = this.j.Tool_R.matrixWorld; return [V(0, 0, -.28).applyMatrix4(M), V(0, .10, -1.30).applyMatrix4(M)]; }
 }

@@ -58,6 +58,7 @@ public final class ClientInit implements Net.Client {
         var game = NeoForge.EVENT_BUS;
         Input.init(game);
         WaterFx.init(game);
+        FirstPerson.init(game);
         game.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
             ClientState.reset();
             Trails.clear();

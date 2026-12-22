@@ -43,6 +43,19 @@ public final class FxHandler {
                 }
                 if (near) ClientState.shake(.12f + f.power() * .06f);
             }
+            case Net.FX_SLAM -> {
+                WaterFx.ring(at.x, at.y, at.z, .5f, 3.4f, .34f, 12, 0x8C7A68, false);
+                WaterFx.ring(at.x, at.y, at.z, .2f, 2.4f, .16f, 9, 0xC9B69A, false);
+                WaterFx.burst(at.add(0, .1, 0), 34, .20, new int[]{0x5B5148, 0x7D7062, 0x9A8A76, 0x3E3832}, .10f, .030f, 18, false);
+                if (Minecraft.getInstance().player != null && Minecraft.getInstance().player.distanceToSqr(at) < 200) ClientState.shake(.65f);
+            }
+            case Net.FX_HOWL -> {
+                for (int i = 0; i < 40; i++) {
+                    double a = i * Math.PI / 20;
+                    WaterFx.cube(at.x + Math.cos(a) * .4, at.y, at.z + Math.sin(a) * .4, Math.cos(a) * .24, .02, Math.sin(a) * .24, .05f, 1, 0f, 13, WaterFx.pick(WaterFx.SHARDS), true);
+                }
+                if (Minecraft.getInstance().player != null && Minecraft.getInstance().player.distanceToSqr(at) < 400) ClientState.shake(.35f);
+            }
             case Net.FX_BREAK -> {
                 WaterFx.burst(at, 30, .19, WaterFx.SHARDS, .07f, .025f, 20, true);
                 WaterFx.ring(at.x, at.y - 1.2, at.z, .3f, 2.6f, .12f, 12, 0xC23A52, false);
@@ -58,7 +71,7 @@ public final class FxHandler {
                     double b = Math.random() * 6.28, r = Math.random() * 1.6;
                     WaterFx.cube(at.x + Math.cos(b) * r, at.y + 1.6 + Math.random() * 1.2, at.z + Math.sin(b) * r, 0, -.2, 0, .022f, 6, .002f, 20, WaterFx.BLUES[3 + i % 2], false);
                 }
-                Heads.drop(at.add(0, .05, 0), away.x * .07 + side.x * .05, mercy ? .10 : .24, away.z * .07 + side.z * .05, e == null ? 0 : e.yBodyRot);
+                Heads.drop(at.add(0, .05, 0), away.x * .07 + side.x * .05, mercy ? .10 : .24, away.z * .07 + side.z * .05, e == null ? 0 : e.yBodyRot, e instanceof StrayDemon d ? d.kind().look : "demon");
                 if (near) ClientState.shake(mercy ? .2f : .55f);
             }
             case Net.FX_ASH -> ASH.add(new Ash(at, (int) f.power()));

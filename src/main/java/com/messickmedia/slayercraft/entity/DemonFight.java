@@ -14,7 +14,7 @@ import java.util.EnumSet;
 /** How the demon fights: closes in fast, circles, picks its moment. Attack ticks match the demon clips in tools/anim/clips.py. */
 final class DemonFight extends Goal {
     private enum Attack {
-        RAKE("demon_rake", 24), FRENZY("demon_frenzy", 40), POUNCE("demon_pounce", 34);
+        RAKE("demon_rake", 24), FRENZY("demon_frenzy", 40), POUNCE("demon_pounce", 34), SLAM("demon_slam", 40), LEAPBACK("demon_leapback", 15), HOWL("demon_rage", 28);
         final String clip;
         final int length;
         Attack(String clip, int length) { this.clip = clip; this.length = length; }
@@ -24,12 +24,15 @@ final class DemonFight extends Goal {
     private Attack attack;
     private int t, rest = 10, repath, side = 1;
     private Attack last;
-    private boolean landed;
+    private boolean landed, baiting;
+    private long nextHowl;
 
     DemonFight(StrayDemon d) {
         this.d = d;
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
     }
+
+    String move() { return attack == null ? "" : attack.name(); }
 
     boolean busy() { return attack != null; }
 
@@ -39,11 +42,14 @@ final class DemonFight extends Goal {
             case RAKE -> t >= 8 && t <= 13;
             case FRENZY -> t >= 7 && t <= 11 || t >= 13 && t <= 17 || t >= 25 && t <= 30;
             case POUNCE -> t >= 14 && t <= 21;
+            case SLAM -> t >= 17 && t <= 20;
+            default -> false;
         };
     }
 
     void cancel() {
         attack = null;
+        baiting = false;
         rest = 14 + d.getRandom().nextInt(8);
         d.glint(false);
     }
@@ -81,7 +87,15 @@ final class DemonFight extends Goal {
         double dist = d.distanceTo(target);
         d.getLookControl().setLookAt(target, 40, 40);
         boolean sees = d.getSensing().hasLineOfSight(target);
-        if (dist > 4.2 && dist < 8.5 && rest <= 0 && sees && d.onGround() && d.getRandom().nextInt(14) == 0 && turnFree(target)) {
+        DemonKind kind = d.kind();
+        if (!d.raged() && d.getHealth() < d.getMaxHealth() * 0.35f && d.onGround()) {
+            d.enrage();
+            begin(Attack.HOWL);
+        } else if (kind == DemonKind.HOWLER && sees && dist < 18 && d.level().getGameTime() > nextHowl) {
+            nextHowl = d.level().getGameTime() + 700;
+            begin(Attack.HOWL);
+        } else if (dist > 3.4 && dist < (kind == DemonKind.STALKER ? 10 : 8.5) && kind != DemonKind.BRUTE && rest <= 0 && sees && d.onGround() && (baiting || d.getRandom().nextInt(kind == DemonKind.STALKER ? 8 : 14) == 0 && dist > 4.2) && turnFree(target)) {
+            baiting = false;
             begin(Attack.POUNCE);
         } else if (dist > 3.0) {
             if (--repath <= 0) {
@@ -92,11 +106,14 @@ final class DemonFight extends Goal {
             d.getNavigation().stop();
             d.face(target.position(), 18);
             if (rest <= 0 && sees && turnFree(target)) {
-                Attack a = d.getRandom().nextFloat() < (last == Attack.FRENZY ? 0.15f : d.getHealth() < d.getMaxHealth() * 0.6f ? 0.6f : 0.4f) ? Attack.FRENZY : Attack.RAKE;
+                baiting = false;
+                Attack a = kind == DemonKind.BRUTE ? (last != Attack.SLAM && d.getRandom().nextFloat() < 0.6f ? Attack.SLAM : Attack.RAKE)
+                        : kind == DemonKind.STALKER && last != Attack.LEAPBACK && last != Attack.POUNCE && d.getRandom().nextFloat() < 0.5f ? Attack.LEAPBACK
+                        : d.getRandom().nextFloat() < (last == Attack.FRENZY ? 0.15f : d.getHealth() < d.getMaxHealth() * 0.6f ? 0.6f : 0.4f) ? Attack.FRENZY : Attack.RAKE;
                 begin(a);
             } else {
                 if (d.getRandom().nextInt(30) == 0) side = -side;
-                d.getMoveControl().strafe(dist < 2.0 ? -0.8f : dist > 2.7 ? 0.35f : 0f, 0.5f * side);
+                d.getMoveControl().strafe(dist < 2.0 ? -0.8f : dist > 2.7 ? 0.35f : 0f, (kind == DemonKind.STALKER ? 0.9f : kind == DemonKind.BRUTE ? 0.2f : 0.5f) * side);
             }
         }
     }
@@ -114,7 +131,7 @@ final class DemonFight extends Goal {
         landed = false;
         d.getNavigation().stop();
         SlayerClips.play(d, a.clip);
-        if (a == Attack.POUNCE) {
+        if (a == Attack.POUNCE || a == Attack.SLAM) {
             d.glint(true);
             Forms.sound(d, Reg.DEMON_WARN, 1f, 1f);
         }
@@ -150,14 +167,54 @@ final class DemonFight extends Goal {
                 }
                 if (t >= 14 && t <= 21) claw(2.1, 80, 7, true);
             }
+            case SLAM -> {
+                if (t < 15) d.face(target.position(), 9);
+                if (t == 17) lunge(Mth.clamp((gap - 0.4) * 0.3, 0, 0.7));
+                if (t == 19) {
+                    d.glint(false);
+                    roar();
+                    slam();
+                }
+            }
+            case LEAPBACK -> {
+                if (t < 4) d.face(target.position(), 25);
+                if (t == 4) {
+                    Vec3 f = Vec3.directionFromRotation(0, d.getYRot());
+                    d.setDeltaMovement(-f.x * 0.95, 0.34, -f.z * 0.95);
+                    d.hasImpulse = true;
+                }
+            }
+            case HOWL -> {
+                if (t < 10) d.face(target.position(), 12);
+                if (t == 10) howl(target);
+            }
         }
         if (t >= attack.length) {
+            baiting = attack == Attack.LEAPBACK;
             attack = null;
-            rest = 7 + d.getRandom().nextInt(13);
+            rest = baiting ? 1 : (int) ((7 + d.getRandom().nextInt(13) + (d.kind() == DemonKind.BRUTE ? 7 : 0)) * (d.raged() ? 0.45f : 1f));
         }
     }
 
     private void roar() { Forms.sound(d, Reg.DEMON_ATTACK, 0.9f, 1f); }
+
+    /** Both fists into the ground: a ring that hits everyone standing in it. Jumping or stepping out is the answer. */
+    private void slam() {
+        Vec3 at = d.position().add(Vec3.directionFromRotation(0, d.getYRot()).scale(1.5));
+        com.messickmedia.slayercraft.core.Net.slamFx((net.minecraft.server.level.ServerLevel) d.level(), at);
+        for (LivingEntity e : d.level().getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(at, at).inflate(3.4, 1.4, 3.4))) {
+            if (e instanceof StrayDemon || !e.onGround() || e.position().subtract(at).horizontalDistance() > 3.3 || !(e == d.getTarget() || e instanceof net.minecraft.world.entity.player.Player)) continue;
+            Ef.demonHit(d, e, 9 * d.kind().damage / 7f, true);
+        }
+    }
+
+    /** Every demon that can hear it comes, and knows where you are. */
+    private void howl(LivingEntity target) {
+        Forms.sound(d, Reg.DEMON_WARN, 1.6f, d.kind() == DemonKind.HOWLER ? 0.7f : 0.9f);
+        com.messickmedia.slayercraft.core.Net.howlFx(d);
+        if (d.kind() != DemonKind.HOWLER) return;
+        for (StrayDemon o : d.level().getEntitiesOfClass(StrayDemon.class, d.getBoundingBox().inflate(30, 12, 30))) if (o != d && o.getTarget() == null) o.setTarget(target);
+    }
 
     private void lunge(double v) {
         Vec3 f = Vec3.directionFromRotation(0, d.getYRot());

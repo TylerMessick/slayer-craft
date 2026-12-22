@@ -63,6 +63,7 @@ public final class WorldEvents {
             StrayDemon d = Reg.DEMON.get().create(l);
             if (d == null) return;
             d.moveTo(x, y, z, l.random.nextFloat() * 360, 0);
+            d.setKind(com.messickmedia.slayercraft.entity.DemonKind.roll(l.random));
             if (l.noCollision(d)) l.addFreshEntity(d);
         }));
     }

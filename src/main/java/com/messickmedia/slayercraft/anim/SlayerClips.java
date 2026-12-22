@@ -43,6 +43,12 @@ public final class SlayerClips {
         CLIPS.put("demon_pounce", new Clip(Kind.ACTION, 0.12f, 34));
         CLIPS.put("demon_recoil", new Clip(Kind.ACTION, 0.03f, 12));
         CLIPS.put("demon_broken", new Clip(Kind.ACTION, 0.05f, 64));
+        CLIPS.put("demon_slam", new Clip(Kind.ACTION, 0.12f, 40));
+        CLIPS.put("demon_leapback", new Clip(Kind.ACTION, 0.05f, 15));
+        CLIPS.put("demon_rage", new Clip(Kind.ACTION, 0.10f, 28));
+        for (String s : new String[]{"brute_idle", "brute_walk", "stalker_idle", "stalker_walk", "stalker_run"}) CLIPS.put(s, new Clip(Kind.LOOP, 0.15f, 0));
+        for (String s : new String[]{"fp_idle", "fp_walk", "fp_run", "fp_guard", "fp_free"}) CLIPS.put(s, new Clip(Kind.LOOP, 0f, 0));
+        for (String s : new String[]{"fp_draw", "fp_swing", "fp_water_1", "fp_water_2", "fp_water_3", "fp_water_4", "fp_water_5"}) CLIPS.put(s, new Clip(Kind.UPPER, 0f, 0));
         CLIPS.put("demon_death", new Clip(Kind.DEATH, 0.10f, 40));
     }
 

@@ -36,12 +36,14 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** The one demon of this version: a dead villager remade. Regenerates, burns in the sun, and dies only at the neck. */
+/** A demon: a dead villager remade, in one of four shapes (DemonKind). Regenerates, burns in the sun, and dies only at the neck. */
 public class StrayDemon extends Monster {
     public static final int BROKEN = 50;
     private static final EntityDataAccessor<Float> POSTURE = SynchedEntityData.defineId(StrayDemon.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Byte> FLAGS = SynchedEntityData.defineId(StrayDemon.class, EntityDataSerializers.BYTE);
-    private static final int F_BROKEN = 1, F_SEVERED = 2, F_GLINT = 4;
+    private static final EntityDataAccessor<Byte> KIND = SynchedEntityData.defineId(StrayDemon.class, EntityDataSerializers.BYTE);
+    private static final int F_BROKEN = 1, F_SEVERED = 2, F_GLINT = 4, F_RAGE = 8;
+    private static final net.minecraft.resources.ResourceLocation RAGE_SPEED = com.messickmedia.slayercraft.SlayerCraft.id("rage");
 
     final DemonFight fight;
     private long brokenUntil, lastWound = -200, staggerUntil;
@@ -82,6 +84,63 @@ public class StrayDemon extends Monster {
         super.defineSynchedData(b);
         b.define(POSTURE, 0f);
         b.define(FLAGS, (byte) 0);
+        b.define(KIND, (byte) 0);
+    }
+
+    // ---------------------------------------------------------------- shape
+    public DemonKind kind() { return DemonKind.of(entityData.get(KIND)); }
+
+    public void setKind(DemonKind k) {
+        entityData.set(KIND, (byte) k.ordinal());
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(k.health);
+        getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(k.damage);
+        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(k.speed);
+        getAttribute(Attributes.SCALE).setBaseValue(k.size);
+        getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(k == DemonKind.BRUTE ? 0.8 : 0.35);
+        setHealth(getMaxHealth());
+    }
+
+    @Override
+    public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(ServerLevelAccessor level, net.minecraft.world.DifficultyInstance d, MobSpawnType why, net.minecraft.world.entity.SpawnGroupData g) {
+        setKind(DemonKind.roll(level.getRandom()));
+        return super.finalizeSpawn(level, d, why, g);
+    }
+
+    @Override
+    public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag t) {
+        super.addAdditionalSaveData(t);
+        t.putString("Kind", kind().id());
+        t.putBoolean("Raged", raged());
+    }
+
+    @Override
+    public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag t) {
+        super.readAdditionalSaveData(t);
+        if (t.contains("Kind")) {
+            float health = getHealth();
+            setKind(DemonKind.of(t.getString("Kind")));
+            if (t.contains("Health", 99)) setHealth(health);
+        }
+        if (t.getBoolean("Raged")) enrage();
+    }
+
+    @Override
+    protected net.minecraft.network.chat.Component getTypeName() { return net.minecraft.network.chat.Component.translatable("entity.slayercraft.stray_demon." + kind().id()); }
+
+    /** Nearly beaten: from here on it is faster and gives no rest. Happens once. */
+    public boolean raged() { return flag(F_RAGE); }
+
+    void enrage() {
+        flag(F_RAGE, true);
+        var speed = getAttribute(Attributes.MOVEMENT_SPEED);
+        if (!speed.hasModifier(RAGE_SPEED)) speed.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(RAGE_SPEED, 0.22, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (level().isClientSide && raged() && isAlive() && tickCount % 3 == 0)
+            level().addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE, getRandomX(0.6), getY() + 0.5 + getRandom().nextDouble() * getBbHeight() * 0.6, getRandomZ(0.6), 0, 0.03, 0);
     }
 
     // ---------------------------------------------------------------- state
@@ -100,6 +159,8 @@ public class StrayDemon extends Monster {
     void glint(boolean on) { flag(F_GLINT, on); }
     /** Its claws are committed right now: the moment a blade can clash with them. */
     public boolean striking() { return fight.striking(); }
+    /** Name of the attack in progress, or empty. */
+    public String move() { return fight.move(); }
     public boolean attacking() { return fight.busy(); }
     boolean staggered() { return level().getGameTime() < staggerUntil; }
 
@@ -107,7 +168,7 @@ public class StrayDemon extends Monster {
         if (broken() || severed() || !isAlive()) return;
         lastWound = level().getGameTime();
         float tired = getHealth() < getMaxHealth() * 0.35f ? 1.4f : 1f;
-        float v = posture() + amount * tired;
+        float v = posture() + amount * tired * kind().shaken;
         entityData.set(POSTURE, Math.min(100, v));
         if (v >= 100) breakStance(by, BROKEN);
     }

@@ -19,20 +19,21 @@ import java.util.ArrayList;
 
 /** A demon's head after the cut: it falls, and is ash before it stops rolling. No blood. */
 final class Heads {
-    private static final RenderType SKIN = RenderType.entityTranslucent(SlayerCraft.id("textures/entity/demon.png"));
     private static final int LIFE = 34;
 
     private static final class Head {
         double x, y, z, vx, vy, vz;
         float yaw, roll, spin;
         int age;
+        String look;
     }
 
     private static final ArrayList<Head> HEADS = new ArrayList<>();
     private static ModelPart model;
 
-    static void drop(Vec3 at, double vx, double vy, double vz, float yaw) {
+    static void drop(Vec3 at, double vx, double vy, double vz, float yaw, String look) {
         Head h = new Head();
+        h.look = look;
         h.x = at.x; h.y = at.y; h.z = at.z; h.vx = vx; h.vy = vy; h.vz = vz; h.yaw = yaw; h.spin = 11;
         HEADS.add(h);
     }
@@ -59,6 +60,7 @@ final class Heads {
         if (model == null) model = Minecraft.getInstance().getEntityModels().bakeLayer(ModelLayers.PLAYER).getChild("head");
         PoseStack ps = new PoseStack();
         for (Head h : HEADS) {
+            RenderType skin = RenderType.entityTranslucent(SlayerCraft.id("textures/entity/" + h.look + ".png"));
             float a = h.age < 14 ? 1 : Math.max(0, 1 - (h.age + pt - 14) / (LIFE - 14));
             int light = LevelRenderer.getLightColor(l, BlockPos.containing(h.x, h.y + .2, h.z));
             ps.pushPose();
@@ -70,12 +72,12 @@ final class Heads {
             ps.scale(-1, -1, 1);
             model.setRotation(0, 0, 0);
             model.setPos(0, 0, 0);
-            model.render(ps, buf.getBuffer(SKIN), light, OverlayTexture.NO_OVERLAY, (int) (a * 255) << 24 | 0xFFFFFF);
+            model.render(ps, buf.getBuffer(skin), light, OverlayTexture.NO_OVERLAY, (int) (a * 255) << 24 | 0xFFFFFF);
             ps.popPose();
-            Parts.drawHead(ps.last(), buf.getBuffer(RenderType.entityTranslucent(Parts.GRAIN)), light, a);
+            Parts.drawHead(h.look, ps.last(), buf.getBuffer(RenderType.entityTranslucent(Parts.GRAIN)), light, a);
             ps.popPose();
+            buf.endBatch(skin);
         }
-        buf.endBatch(SKIN);
         buf.endBatch(RenderType.entityTranslucent(Parts.GRAIN));
     }
 
