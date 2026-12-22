@@ -1,0 +1,38 @@
+SMOKE begin
+SMOKE in world
+SMOKE ok two players on a dedicated server
+SMOKE ok synced from the server
+SMOKE ok sees what the other one wears
+SMOKE ok both crows are here
+SMOKE shot c1_guest_a
+SMOKE shot c1_guest_b
+SMOKE shot c1_guest_c
+SMOKE shot c1_guest_d
+SMOKE shot c1_guest_e
+SMOKE shot c1_guest_f
+SMOKE shot c1_guest_g
+SMOKE shot c1_guest_h
+SMOKE shot c1_guest_i
+SMOKE shot c1_guest_j
+SMOKE shot c2_guest_thunder_1_a
+SMOKE shot c2_guest_thunder_1_b
+SMOKE ok the guest's thunder_1 is seen and cuts
+SMOKE shot c2_guest_flame_5_a
+SMOKE shot c2_guest_flame_5_b
+SMOKE ok the guest's flame_5 is seen and cuts
+SMOKE shot c2_guest_thunder_6_a
+SMOKE shot c2_guest_thunder_6_b
+SMOKE ok the guest's thunder_6 is seen and cuts
+SMOKE ok neither has cut the other
+SMOKE ok his rank is known here
+SMOKE shot c3_both
+SMOKE both cut one demon: 92.0 to 58.15237
+SMOKE shot c4_guest_mist
+SMOKE ok still unhurt by a friend
+SMOKE ok his mist lies on our ground too
+SMOKE ok nothing of the overworld's effects follows into the nether
+SMOKE ok back in the overworld
+SMOKE ok he is there
+SMOKE shot c5_after_death
+SMOKE ok forms are kept, and he is seen with his katana again
+SMOKE OK
