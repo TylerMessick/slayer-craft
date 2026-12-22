@@ -151,16 +151,17 @@ public final class FirstPerson {
     private static String cut(LocalPlayerPatch patch) {
         var player = patch.getClientAnimator().baseLayer.animationPlayer;
         var real = player.getRealAnimation();
-        if (real == null || !(real.get() instanceof AttackAnimation a) || a.getRegistryName().getNamespace().equals("slayercraft")) return null;
+        var name = real == null ? null : real.registryName();
+        if (name == null || !(real.get() instanceof AttackAnimation a) || name.getNamespace().equals("slayercraft")) return null;
         // on the way into an attack it may be told to start later: a draw from the scabbard skips putting the blade away
-        float t = !player.getAnimation().get().isLinkAnimation() ? player.getElapsedTime() : a.getRegistryName().getPath().contains("battojutsu") && Sheath.ready(patch) ? 0.65f : 0;
+        float t = !player.getAnimation().get().isLinkAnimation() ? player.getElapsedTime() : name.getPath().contains("battojutsu") && Sheath.ready(patch) ? 0.65f : 0;
         AttackAnimation.Phase p = a.getPhaseByTime(t);
         float end = Math.min(p.end, a.getTotalTime()), rest = Math.min(p.recovery, end);
         if (t > rest && !patch.getEntityState().inaction()) return null;
         // the clips strike from tick 6 to 9
         cutNow = t < p.preDelay ? span(t, p.start, p.preDelay, p == a.phases[0] ? 0 : 3, 6) : t < p.contact ? span(t, p.preDelay, p.contact, 6, 9) : t < rest ? span(t, p.contact, rest, 9, 13) : span(t, rest, end, 13, 16);
-        String key = a.getRegistryName() + "#" + a.getPhaseOrderByTime(t);
-        return CUTS.computeIfAbsent(key, k -> Sheath.isSheath(a.getRegistryName().getPath()) ? "fp_iai" : way(patch, a, p)) + "#" + key;
+        String key = name + "#" + a.getPhaseOrderByTime(t);
+        return CUTS.computeIfAbsent(key, k -> Sheath.isSheath(name.getPath()) ? "fp_iai" : way(patch, a, p)) + "#" + key;
     }
 
     /** Epic Fight steps forward with every cut, far enough to end up inside a demon. A cut stops at sword's length instead. */

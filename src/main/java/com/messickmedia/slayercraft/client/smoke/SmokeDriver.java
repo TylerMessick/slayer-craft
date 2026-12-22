@@ -172,6 +172,7 @@ public final class SmokeDriver {
                     "tp @s 0.5 -60 0.5 0 10", "kill @e[type=!player]");
         });
         forging();
+        moving();
         hunt();
         teacherPart();
         formsByTeacher(Style.WATER, WATER_AT);
@@ -229,6 +230,29 @@ public final class SmokeDriver {
         add(4, () -> shot("08_held"));
         add(8, () -> { camera(CameraType.FIRST_PERSON); look(0, 5); });
         add(4, () -> shot("09_first_person"));
+    }
+
+    /** Every way of getting about with the blade in hand, seen from outside: Epic Fight lays a second animation over some of these. */
+    private static void moving() {
+        for (CameraType c : new CameraType[]{CameraType.THIRD_PERSON_BACK, CameraType.FIRST_PERSON}) {
+            String n = c.isFirstPerson() ? "09_fp_" : "09_";
+            add(6, () -> { camera(c); cmd("tp @s 0.5 -60 -20.5 180 10"); look(180, 10); MC.player.getInventory().selected = 0; });
+            add(14, () -> MC.options.keyUp.setDown(true));
+            add(2, () -> shot(n + "walk"));
+            add(16, () -> MC.player.setSprinting(true));
+            add(2, () -> shot(n + "run"));
+            add(12, () -> MC.options.keyJump.setDown(true));
+            add(8, () -> { MC.options.keyJump.setDown(false); MC.player.setSprinting(false); });
+            add(14, () -> MC.options.keyShift.setDown(true));
+            add(2, () -> shot(n + "sneak"));
+            add(8, () -> { MC.options.keyShift.setDown(false); MC.options.keyUse.setDown(true); });
+            add(8, () -> MC.options.keyUse.setDown(false));
+            add(8, () -> { MC.options.keyUp.setDown(false); MC.options.keyDown.setDown(true); });
+            add(8, () -> { MC.options.keyDown.setDown(false); MC.options.keyLeft.setDown(true); });
+            add(6, () -> MC.options.keyLeft.setDown(false));
+            later("walked, ran, jumped, sneaked and guarded with the blade out", () -> MC.player.isAlive());
+        }
+        add(8, () -> { camera(CameraType.FIRST_PERSON); cmd("tp @s 0.5 -60 0.5 0 5"); look(0, 5); });
     }
 
     private static void hunt() {
@@ -450,7 +474,7 @@ public final class SmokeDriver {
             add(12, () -> shot(n + "1_going_in_b"));
             add(3, () -> { shot(n + "2_home"); home("sheathed stance", 0.03f); });
             if (!eye) { add(20, () -> camera(CameraType.THIRD_PERSON_BACK)); add(2, () -> { shot(n + "2_home_back"); home("sheathed stance, a second later", 0.03f); });
-                add(10, () -> MC.options.keyUp.setDown(true)); add(2, () -> { shot(n + "2_walking"); home("walking in the stance", 0.06f); }); add(6, () -> MC.options.keyUp.setDown(false)); add(6, cam); }
+                add(10, () -> MC.options.keyUp.setDown(true)); add(2, () -> { shot(n + "2_walking"); home("walking in the stance", 0.06f); }); add(6, () -> MC.player.setSprinting(true)); add(4, () -> shot(n + "2_running")); add(6, () -> { MC.player.setSprinting(false); MC.options.keyUp.setDown(false); }); add(6, cam); }
             else later("first person shows the sheathed stance", () -> com.messickmedia.slayercraft.client.FirstPerson.now().equals("fp_sheath"));
             add(20, () -> { if (eye) cmd("summon slayercraft:stray_demon 58.6 -60 2.8 {Rotation:[-140f,0f],NoAI:1b,Invulnerable:1b}"); });
             add(1, SmokeDriver::click);

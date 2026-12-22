@@ -61,8 +61,8 @@ final class Sheath {
 
     private static boolean named(Layer l) {
         var a = l.animationPlayer.getRealAnimation();
-        if (a == null || a.get() == null) return false;
-        var id = a.get().getRegistryName();                      // blends between two clips have none
+        // the name is asked of the accessor: the animations themselves throw when they are the second layer of another one (walking), and blends have none
+        var id = a == null ? null : a.registryName();
         return id != null && isSheath(id.getPath());
     }
 
