@@ -36,6 +36,7 @@ public final class ClientInit implements Net.Client {
         Net.client = this;
         bus.addListener((net.neoforged.neoforge.client.event.RegisterShadersEvent e) -> {
             try {
+                com.messickmedia.slayercraft.client.fx.Rush.shaders(e);
                 com.messickmedia.slayercraft.client.fx.Sense.shaders(e);
             } catch (java.io.IOException x) {
                 SlayerCraft.LOG.error("The sense shader is missing", x);
@@ -69,6 +70,7 @@ public final class ClientInit implements Net.Client {
         WaterFx.init(game);
         FirstPerson.init(game);
         Crow.init(game);
+        com.messickmedia.slayercraft.client.fx.Rush.init(game);              // before the sense: first the picture bends, then it loses its color
         com.messickmedia.slayercraft.client.fx.Sense.init(game);
         // a slayer's rank goes in front of his name
         game.addListener((net.neoforged.neoforge.client.event.RenderNameTagEvent e) -> {
@@ -80,6 +82,7 @@ public final class ClientInit implements Net.Client {
             ClientState.reset();
             Trails.clear();
             WaterFx.clear();
+            com.messickmedia.slayercraft.client.fx.Rush.clear();
             com.messickmedia.slayercraft.client.fx.Sense.clear();
         });
     }

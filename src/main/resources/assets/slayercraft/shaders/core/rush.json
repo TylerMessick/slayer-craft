@@ -1,0 +1,10 @@
+{
+  "vertex": "slayercraft:rush",
+  "fragment": "slayercraft:rush",
+  "samplers": [{"name": "Sampler0"}],
+  "uniforms": [
+    {"name": "Amount", "type": "float", "count": 1, "values": [0.0]},
+    {"name": "Time", "type": "float", "count": 1, "values": [0.0]},
+    {"name": "Aspect", "type": "float", "count": 1, "values": [1.78]}
+  ]
+}

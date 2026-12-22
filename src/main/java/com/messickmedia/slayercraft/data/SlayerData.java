@@ -43,6 +43,8 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
     // not saved
     /** The First Form of Thunder in a row, and until when it can go on. */
     public transient int chain;
+    /** Ticks of running without a break. */
+    public transient int running;
     public transient long chainUntil, nextLeap;
     public transient float shownFlow;
     public transient boolean dirty = true;

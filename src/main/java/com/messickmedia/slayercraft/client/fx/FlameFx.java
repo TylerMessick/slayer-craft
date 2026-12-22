@@ -264,7 +264,7 @@ public final class FlameFx {
         BURNS.removeIf(b -> now > b.start + b.life);
         for (Burn b : BURNS) {
             double age = now - b.start;
-            if (age > b.fire || R.nextFloat() > (.10f + b.r * .17f) * (1 - .6f * age / b.fire)) continue;
+            if (b.fire < 3 || age > b.fire || R.nextFloat() > (.10f + b.r * .17f) * (1 - .6f * age / b.fire)) continue;
             double a = R.nextDouble() * 6.28, r = Math.sqrt(R.nextDouble()) * b.r * .72;
             lick(b.x + Math.cos(a) * r, b.y[4], b.z + Math.sin(a) * r, 0, .008, 0, (.42f + R.nextFloat() * .4f) * (1.1f - .5f * (float) (age / b.fire)), 14 + R.nextInt(8));
             if (R.nextInt(4) == 0) ember(b.x + Math.cos(a) * r, b.y[4] + .1, b.z + Math.sin(a) * r, 0, .05, 0);
@@ -315,7 +315,7 @@ public final class FlameFx {
         for (Burn b : BURNS) {
             float age = (float) (now - b.start), x = (float) (b.x - cam.x), z = (float) (b.z - cam.z);
             if (age < 0 || x * x + z * z > 48 * 48 || !WaterFx.seen(b.x, b.y[4], b.z, b.r, 1)) continue;
-            float open = Mth.clamp(age / 4f, .3f, 1), soot = Mth.clamp((b.life - age) / 40f, 0, 1), hot = Mth.clamp(1.15f - age / b.fire, 0, 1) * (.82f + .18f * Mth.sin((float) now * .5f + b.turn * 3));
+            float open = Mth.clamp(age / 4f, .3f, 1), soot = Mth.clamp((b.life - age) / 40f, 0, 1), hot = (b.fire < 3 ? 0 : Mth.clamp(1.15f - age / b.fire, 0, 1)) * (.82f + .18f * Mth.sin((float) now * .5f + b.turn * 3));
             for (int pass = 0; pass < 2; pass++) {
                 float u = pass == 0 ? .5f : 0, a = pass == 0 ? soot * .85f : hot, lift = .016f + pass * .008f;
                 if (a < .02f) continue;

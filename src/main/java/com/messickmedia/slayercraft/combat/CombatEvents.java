@@ -154,10 +154,18 @@ public final class CombatEvents {
         if (now % 4 == 0) {
             Net.wornIfChanged(p, d);
             stride(p, d);
+            // every slayer runs faster than other people, once he is into his stride
+            d.running = d.slayer() && p.isSprinting() && !p.isPassenger() && !p.isInWater() ? d.running + 4 : 0;
+            var speed = p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+            set(speed, RUN, d.running > 4, RUN_SPEED / 2, true);
+            set(speed, FULL_RUN, d.running > 20, RUN_SPEED / 2, true);
         }
         if (d.dirty) Net.sync(p, d);
     }
 
+    /** How much faster a slayer sprints, in two steps. */
+    public static final double RUN_SPEED = 0.25;
+    private static final net.minecraft.resources.ResourceLocation RUN = com.messickmedia.slayercraft.SlayerCraft.id("run"), FULL_RUN = com.messickmedia.slayercraft.SlayerCraft.id("full_run");
     private static final net.minecraft.resources.ResourceLocation STRIDE = com.messickmedia.slayercraft.SlayerCraft.id("mist_stride"), QUICK = com.messickmedia.slayercraft.SlayerCraft.id("thunder_stride"), OVER = com.messickmedia.slayercraft.SlayerCraft.id("thunder_step");
 
     /** A Mist slayer moves faster inside mist, a Thunder slayer whenever his blade is out. */

@@ -817,6 +817,25 @@ public final class SmokeDriver {
         add(20, () -> {});
         cost("ten of them and the Sixth");
         add(50, () -> {});
+        // ---- the run
+        double[] far = new double[3];
+        for (int view = 0; view < 2; view++) {
+            boolean eye = view == 0;
+            add(30, () -> { clearDemons(); camera(eye ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_BACK); cmd("time set 6000", "effect clear @s", "tp @s 60.5 -60 100.5 0 4", "fill 56 -60 120 57 -57 121 minecraft:spruce_log", "fill 64 -60 126 65 -56 127 minecraft:stone", "fill 55 -60 134 56 -58 135 minecraft:spruce_log", "fill 65 -60 142 66 -57 143 minecraft:stone_bricks"); look(0, 4); server(p -> com.messickmedia.slayercraft.combat.Path.use(p, Style.FLAME)); });
+            add(20, () -> look(0, 4));
+            if (eye) add(1, () -> shot("bb_run_0_still"));
+            add(1, () -> { MC.options.keyUp.setDown(true); MC.player.setSprinting(true); });
+            add(8, () -> MC.player.setSprinting(true));
+            add(1, () -> shot((eye ? "bb_run_fp_" : "bb_run_") + "a"));
+            add(26, () -> {});
+            add(20, () -> { far[0] = MC.player.getZ(); far[1] = ClientState.tick; });
+            add(0, () -> { double v = (MC.player.getZ() - far[0]) / (ClientState.tick - far[1]); check(v > .33 && v < .37 && com.messickmedia.slayercraft.client.fx.Rush.amount() > .7, "a slayer runs " + v + " blocks a tick (others .28), warp " + com.messickmedia.slayercraft.client.fx.Rush.amount()); });
+            add(1, () -> shot((eye ? "bb_run_fp_" : "bb_run_") + "b"));
+            add(3, () -> shot((eye ? "bb_run_fp_" : "bb_run_") + "c"));
+            add(30, () -> { MC.options.keyUp.setDown(false); MC.player.setSprinting(false); });
+            later("standing still it is gone", () -> com.messickmedia.slayercraft.client.fx.Rush.amount() == 0);
+        }
+        add(20, () -> server(p -> com.messickmedia.slayercraft.combat.Path.use(p, Style.THUNDER)));
         // ---- ranks
         add(10, () -> { clearDemons(); cmd("effect clear @s", "time set 6000", "tp @s 60.5 -60 40.5 0 5"); server(p -> { var d = Reg.data(p); d.merit = 0; d.rank = 0; d.lowerSix = 0; d.dirty = true; }); });
         add(4, () -> cmd("slayer merit 7"));

@@ -147,31 +147,9 @@ public final class Sense {
         if (a <= .001f || shader == null) return;
         Minecraft mc = Minecraft.getInstance();
         RenderTarget main = mc.getMainRenderTarget();
-        if (copy == null || copy.width != main.width || copy.height != main.height) {
-            if (copy != null) copy.destroyBuffers();
-            copy = new TextureTarget(main.width, main.height, false, Minecraft.ON_OSX);
-        }
-        GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
-        GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, copy.frameBufferId);
-        GlStateManager._glBlitFrameBuffer(0, 0, main.width, main.height, 0, 0, main.width, main.height, GL30.GL_COLOR_BUFFER_BIT, GL30.GL_NEAREST);
-        main.bindWrite(false);
-
-        RenderSystem.disableBlend();
-        RenderSystem.disableDepthTest();
-        RenderSystem.depthMask(false);
-        RenderSystem.disableCull();
         ShaderInstance before = RenderSystem.getShader();
-        RenderSystem.setShader(() -> shader);
-        RenderSystem.setShaderTexture(0, copy.getColorTextureId());
         shader.safeGetUniform("Amount").set(a);
-        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        b.addVertex(-1, -1, 0).setUv(0, 0);
-        b.addVertex(1, -1, 0).setUv(1, 0);
-        b.addVertex(1, 1, 0).setUv(1, 1);
-        b.addVertex(-1, 1, 0).setUv(0, 1);
-        BufferUploader.drawWithShader(b.buildOrThrow());
-        RenderSystem.depthMask(true);
-        RenderSystem.enableDepthTest();
+        redraw(main, shader);
 
         // back into the world for a moment: same eye, same lens, nothing in the way
         RenderSystem.backupProjectionMatrix();
@@ -202,6 +180,33 @@ public final class Sense {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         if (before != null) RenderSystem.setShader(() -> before);
+    }
+
+    /** The finished picture, drawn over itself through a shader. */
+    static void redraw(RenderTarget main, ShaderInstance through) {
+        if (copy == null || copy.width != main.width || copy.height != main.height) {
+            if (copy != null) copy.destroyBuffers();
+            copy = new TextureTarget(main.width, main.height, false, Minecraft.ON_OSX);
+            copy.setFilterMode(GL30.GL_LINEAR);
+        }
+        GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
+        GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, copy.frameBufferId);
+        GlStateManager._glBlitFrameBuffer(0, 0, main.width, main.height, 0, 0, main.width, main.height, GL30.GL_COLOR_BUFFER_BIT, GL30.GL_NEAREST);
+        main.bindWrite(false);
+        RenderSystem.disableBlend();
+        RenderSystem.disableDepthTest();
+        RenderSystem.depthMask(false);
+        RenderSystem.disableCull();
+        RenderSystem.setShader(() -> through);
+        RenderSystem.setShaderTexture(0, copy.getColorTextureId());
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        b.addVertex(-1, -1, 0).setUv(0, 0);
+        b.addVertex(1, -1, 0).setUv(1, 0);
+        b.addVertex(1, 1, 0).setUv(1, 1);
+        b.addVertex(-1, 1, 0).setUv(0, 1);
+        BufferUploader.drawWithShader(b.buildOrThrow());
+        RenderSystem.depthMask(true);
+        RenderSystem.enableDepthTest();
     }
 
     /** A line of red that runs along the ground, away from him and toward it, brightest in pulses. */

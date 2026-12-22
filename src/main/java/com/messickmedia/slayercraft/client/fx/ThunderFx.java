@@ -67,7 +67,7 @@ public final class ThunderFx {
             int at = 1 + R.nextInt(Math.max(1, n - 1));
             Vec3 o = new Vec3(q.paths[0][at * 3], q.paths[0][at * 3 + 1], q.paths[0][at * 3 + 2]);
             double l = len * (.18 + R.nextDouble() * .22);
-            Vec3 to = o.add(d.normalize().scale(l * .8)).add(g(l * .5), q.ground ? 0 : g(l * .4), g(l * .5));
+            Vec3 to = o.add(d.normalize().scale(l * .9)).add(g(l * .34), q.ground ? 0 : g(l * .28), g(l * .34));
             q.paths[k + 1] = path(q, o, to, Mth.clamp((int) (l / .4), 2, 6), q.jag * .7f);
         }
     }
@@ -139,8 +139,8 @@ public final class ThunderFx {
             double len = d.length();
             if (len > .5) for (int i = 0; i < 2; i++) add(o, new Vec3(at.x, o.y, at.z), .060f - i * .026f, .30f, 3 - i, 9, true);
         }
-        fall(at, .11f, 4, 8);
-        fall(at, .045f, 1, 6);
+        fall(at, .072f, 3, 8);
+        fall(at, .032f, 1, 6);
         land(at, 1.5f, 5);
     }
 
@@ -190,7 +190,7 @@ public final class ThunderFx {
                     if (me) ClientState.shake(step > 0 ? .34f : .6f);
                 }
                 if (t >= go && t <= go + 3) {
-                    streak(e, step > 0 ? .080f : .105f, 9);
+                    streak(e, step > 0 ? .056f : .070f, 9);
                     if (t > go) Ghosts.leave(e, 9, .62f, true);
                 }
                 if (t == go + 1) cut(chest.add(fwd.scale(.2)), yaw, 0, step % 2 == 0 ? 6 : -10, 3.0f, .72f, 7, .10);
@@ -221,8 +221,8 @@ public final class ThunderFx {
                 if (t == 30) {
                     cut(chest.add(fwd.scale(.3)), yaw, 0, 16, 3.2f, .95f, 10, .10);
                     Vec3 hit = e.position().add(fwd.scale(2.2));
-                    fall(hit, .13f, 5, 9);
-                    fall(hit, .05f, 2, 7);
+                    fall(hit, .085f, 4, 9);
+                    fall(hit, .034f, 2, 7);
                     land(hit, 2.4f, 8);
                     if (me) ClientState.shake(.6f);
                 }
@@ -251,8 +251,8 @@ public final class ThunderFx {
                     land(new Vec3(at.x, y, at.z), 1.8f, 7);
                     // the ground sends one up
                     Vec3 low = new Vec3(at.x, WaterFx.ground(at.x, y, at.z), at.z);
-                    bolt(low, low.add(g(.8), 9, g(.8)), .12f, .44f, 5, 9);
-                    bolt(low, low.add(g(1.4), 7, g(1.4)), .05f, .50f, 2, 8);
+                    bolt(low, low.add(g(.8), 9, g(.8)), .080f, .44f, 4, 9);
+                    bolt(low, low.add(g(1.4), 7, g(1.4)), .034f, .50f, 2, 8);
                     if (me) ClientState.shake(.5f);
                 }
                 if (t >= 9 && t <= 12) { double a = t * 1.9; bolt(new Vec3(at.x + Math.cos(a) * .7, y + (t - 9) * .7, at.z + Math.sin(a) * .7), new Vec3(at.x - Math.cos(a) * .6, y + 1.2 + (t - 9) * .9, at.z - Math.sin(a) * .6), .036f, .20f, 1, 5); }
@@ -278,7 +278,7 @@ public final class ThunderFx {
                     if (t % 5 == 3) { cut(chest, yaw + t * 63, 0, t % 2 == 0 ? 30 : -26, 2.8f, .66f, 7, .04); if (me) ClientState.shake(.18f); }
                 }
                 if (t == 34) {
-                    for (int i = 0; i < 3; i++) fall(e.position().add(g(.35), 0, g(.35)), .17f - i * .045f, 5 - i, 12);
+                    for (int i = 0; i < 3; i++) fall(e.position().add(g(.35), 0, g(.35)), .105f - i * .028f, 4 - i, 12);
                     land(e.position(), 4.2f, 12);
                     WaterFx.ring(x, y, z, .6f, 6.0f, .30f, 14, 0xFFC83A, false);
                     sparks(e.position().add(0, .4, 0), 34, .30);
@@ -290,7 +290,7 @@ public final class ThunderFx {
                     for (int k = 0; k < n; k++) {
                         double a = turn + k * Math.PI * 2 / n, r = ThunderForms.RINGS[i] + g(.3), gx = x + Math.cos(a) * r, gz = z + Math.sin(a) * r;
                         Vec3 at = new Vec3(gx, WaterFx.ground(gx, y, gz), gz);
-                        fall(at, .085f, 2, 8);
+                        fall(at, .052f, 2, 8);
                         if (k % 2 == 0) land(at, 1.2f, 3); else sparks(at, 4, .16);
                     }
                     WaterFx.ring(x, y, z, (float) ThunderForms.RINGS[i] - 1.6f, (float) ThunderForms.RINGS[i] + 1.2f, .22f, 9, 0xFFC02C, false);
@@ -327,7 +327,8 @@ public final class ThunderFx {
 
     static void bolts(VertexConsumer vc, Vec3 cam, float pt) {
         double now = WaterFx.time - 1 + pt;
-        for (int pass = 0; pass < 2; pass++) for (Bolt q : BOLTS) {
+        // the core first: drawn after the glow it would be hidden inside it
+        for (int pass = 1; pass >= 0; pass--) for (Bolt q : BOLTS) {
             float t = (float) (now - q.start) / q.life;
             if (t < 0 || t > 1) continue;
             float ox = (float) (q.a.x - cam.x), oy = (float) (q.a.y - cam.y), oz = (float) (q.a.z - cam.z);
@@ -337,7 +338,7 @@ public final class ThunderFx {
             for (int k = 0; k < q.paths.length; k++) {
                 float s = w * (k == 0 ? 1 : .5f);
                 if (q.ground) flat(vc, q.paths[k], ox, oy + pass * .012f, oz, pass == 0 ? s * 2.5f : s, pass, al);
-                else bar(vc, q.paths[k], ox, oy, oz, pass == 0 ? s * 2.1f : s * .8f, pass, al);
+                else bar(vc, q.paths[k], ox, oy, oz, pass == 0 ? s * 1.9f : s * .72f, pass, al);
             }
         }
     }
@@ -348,7 +349,7 @@ public final class ThunderFx {
     private static void bar(VertexConsumer vc, float[] p, float ox, float oy, float oz, float s, int pass, float al) {
         int n = p.length / 3 - 1;
         float[] c = pass == 0 ? GOLD : CORE;
-        float a0 = al * (pass == 0 ? .42f : 1f);
+        float a0 = al * (pass == 0 ? .30f : 1f);
         float sx = 0, sz = 0, tx = 0, ty = 0, tz = 0;
         for (int i = 0; i < n; i++) {
             float x0 = ox + p[i * 3], y0 = oy + p[i * 3 + 1], z0 = oz + p[i * 3 + 2], x1 = ox + p[i * 3 + 3], y1 = oy + p[i * 3 + 4], z1 = oz + p[i * 3 + 5];
@@ -360,7 +361,7 @@ public final class ThunderFx {
             float r0 = s * (1 - .45f * i / n), r1 = s * (1 - .45f * (i + 1) / n);
             for (int f = 0; f < 4; f++) {
                 float u0 = f == 0 || f == 3 ? 1 : -1, v0 = f < 2 ? 1 : -1, u1 = f == 0 || f == 1 ? -1 : 1, v1 = f == 0 || f == 3 ? 1 : -1;
-                float lit = pass == 1 ? 1 : .86f + .07f * f;
+                float lit = pass == 1 ? 1 : .82f + .06f * f;
                 WaterFx.quad(vc, x0 + (sx * u0 + tx * v0) * r0, y0 + ty * v0 * r0, z0 + (sz * u0 + tz * v0) * r0, x0 + (sx * u1 + tx * v1) * r0, y0 + ty * v1 * r0, z0 + (sz * u1 + tz * v1) * r0,
                         x1 + (sx * u1 + tx * v1) * r1, y1 + ty * v1 * r1, z1 + (sz * u1 + tz * v1) * r1, x1 + (sx * u0 + tx * v0) * r1, y1 + ty * v0 * r1, z1 + (sz * u0 + tz * v0) * r1, c[0] * lit, c[1] * lit, c[2] * lit, a);
             }

@@ -109,7 +109,7 @@ final class Hud {
         int spend = f.cost(ClientState.chains() ? 1 : 0), cost = x + 35 + Math.round(w * spend / d.maxBreath());
         g.fill(cost, by + 1, cost + 1, by + 8, d.breath >= spend ? 0xFFEAF6FF : 0xFFE05A68);
         Component hint = since < 30 && ClientState.refusedWhy == Forms.NO_BREATH ? Component.translatable("hud.slayercraft.no_breath")
-                : ClientState.chains() && f == Form.THUNDERCLAP ? Component.translatable("hud.slayercraft.chain", key(Input.CAST), ClientState.step + 1, d.chainMost())
+                : ClientState.chains() && f == Form.THUNDERCLAP ? Component.translatable("hud.slayercraft.chain", key(Input.CAST), ClientState.step + 2, d.chainMost())
                 : d.style == Style.MIST && mist(mc) ? Component.translatable("hud.slayercraft.hidden")
                 : Component.translatable("hud.slayercraft.keys", key(Input.CAST), key(Input.STANCE));
         small(g, mc.font, hint, x + 35, y + 25, since < 30 && ClientState.refusedWhy == Forms.NO_BREATH ? 0xFFF08A94 : DIM);
