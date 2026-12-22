@@ -308,21 +308,33 @@ def tramp(t, fr, fl, zr, zl, s, bob):
     return loom(t, 'inout', root=R(off=(s * .05, 0, -0.08 + bob), lean=9, yaw=s * 9, side=s * 5), chest=S(-s * 15, 9, -s * 3), head=S(s * 6, -20, 0), leg_r=L((0.20, fr, zr)), leg_l=L((-0.20, fl, zl)),
                 arm_r=A((0.46, 0.08 - s * 0.20, -0.24)), arm_l=A((-0.46, 0.08 + s * 0.20, -0.24)))
 clip('brute_walk', 28, [tramp(0, .28, -.28, 0, 0, 1, -.03), tramp(7, .02, -.06, 0, .13, 0, .02), tramp(14, -.28, .28, 0, 0, -1, -.03), tramp(21, -.06, .02, .13, 0, 0, .02), tramp(28, .28, -.28, 0, 0, 1, -.03)], loop=True)
-# the Stalker goes on all fours
-def crawl(t, e='inout', **o):
-    g = dict(root=R(off=(0, -0.06, -0.42), yaw=0, lean=62, side=0), torso=S(0, 8, 0), chest=S(0, 2, 0), head=S(0, -66, 0),
-             arm_r=A((0.30, 0.36, -0.34), pole=(1, -0.2, 0.9)), arm_l=A((-0.30, 0.36, -0.34), pole=(-1, -0.2, 0.9)),
-             leg_r=L((0.27, -0.10, 0), (0.9, 1, 0.2)), leg_l=L((-0.27, -0.24, 0), (-0.9, 1, 0.2)))
+# the Stalker stands bent at the neck, arms hanging past its knees, and never quite holds still
+def lurk(t, e='inout', **o):
+    g = dict(root=R(off=(0, 0, -0.07), yaw=0, lean=12, side=0), torso=S(0, 14, 0), chest=S(0, 17, 0), head=S(0, -36, 0),
+             arm_r=A((0.27, 0.13, -0.52), pole=(0.7, -1, 0)), arm_l=A((-0.27, 0.11, -0.52), pole=(-0.7, -1, 0)),
+             leg_r=L((0.13, 0.10, 0), (0.2, 1, 0)), leg_l=L((-0.13, -0.12, 0), (-0.2, 1, 0)))
     g.update(o); return K(t, e, **g)
-clip('stalker_idle', 56, [crawl(0), crawl(14, head=S(18, -62, 24), chest=S(3, 4, 0)), crawl(18, 'snap', head=S(-20, -60, -28)), crawl(34, head=S(-14, -64, -20), root=R(off=(0.02, -0.06, -0.44))), crawl(38, 'snap', head=S(0, -66, 0)), crawl(56)], loop=True)
-def creep(t, s, bob, e='inout', far=.17):
-    return crawl(t, e, root=R(off=(0, -0.06, -0.42 + bob), lean=62, yaw=s * 7, side=0), chest=S(-s * 9, 2, 0), head=S(s * 3, -66, s * 4), arm_r=A((0.30, 0.36 + s * far, -0.34 + (0.12 if bob > 0 and s >= 0 else 0))), arm_l=A((-0.30, 0.36 - s * far, -0.34 + (0.12 if bob > 0 and s < 0 else 0))),
-                 leg_r=L((0.27, -0.16 - s * far, 0)), leg_l=L((-0.27, -0.16 + s * far, 0)))
-clip('stalker_walk', 20, [creep(0, 1, 0), creep(5, 0, .03), creep(10, -1, 0), creep(15, -.01, .03), creep(20, 1, 0)], loop=True)
-def bound(t, reach, z, lean, legs):
-    return crawl(t, 'inout', root=R(off=(0, 0, -0.40 + z), lean=lean), torso=S(0, reach * 14, 0), chest=S(0, reach * 12, 0), head=S(0, -lean - reach * 20, 0), arm_r=A((0.20, 0.34 + (0.14 if reach < 0 else -.02), -0.26 + (0.34 if reach < 0 else -.06))), arm_l=A((-0.24, 0.30 + (0.14 if reach < 0 else -.02), -0.26 + (0.30 if reach < 0 else -.06))),
-                 leg_r=L((0.22, legs, 0.02 if reach > 0 else .14)), leg_l=L((-0.22, legs - .12, 0.0 if reach > 0 else .10)))
-clip('stalker_run', 11, [bound(0, 1, -.02, 64, .22), bound(4, -1, .08, 56, -.46), bound(8, .4, .0, 66, -.10), bound(11, 1, -.02, 64, .22)], loop=True)
+clip('stalker_idle', 72, [lurk(0), lurk(20, chest=S(3, 19, 2), arm_r=A((0.28, 0.15, -0.51))), lurk(34, root=R(off=(0.02, 0, -0.08), side=2), head=S(2, -34, 4)), lurk(37, 'snap', head=S(6, -32, 26)), lurk(52, head=S(8, -32, 24), arm_l=A((-0.28, 0.14, -0.50))), lurk(55, 'snap', head=S(0, -36, -3)), lurk(72)], loop=True)
+def glide(t, fr, fl, zr, zl, s, bob):
+    return lurk(t, 'inout', root=R(off=(s * .03, 0, -0.09 + bob), lean=15, yaw=s * 6, side=s * 2), chest=S(-s * 9, 18, 0), head=S(s * 3, -40, 0), leg_r=L((0.12, fr, zr)), leg_l=L((-0.12, fl, zl)),
+                arm_r=A((0.27, 0.14 - s * .13, -0.51)), arm_l=A((-0.27, 0.14 + s * .13, -0.51)))
+clip('stalker_walk', 26, [glide(0, .34, -.32, 0, 0, 1, -.02), glide(6.5, .03, -.06, 0, .12, 0, .02), glide(13, -.32, .34, 0, 0, -1, -.02), glide(19.5, -.06, .03, .12, 0, 0, .02), glide(26, .34, -.32, 0, 0, 1, -.02)], loop=True)
+# at speed it folds forward and lets the arms stream behind it
+def streak(t, fr, fl, zr, zl, s, bob):
+    return lurk(t, 'inout', root=R(off=(0, 0, -0.14 + bob), lean=38, yaw=s * 7), torso=S(0, 14, 0), chest=S(-s * 12, 10, 0), head=S(s * 5, -56, 0), leg_r=L((0.12, fr, zr), (0.1, 1, 0)), leg_l=L((-0.12, fl, zl), (-0.1, 1, 0)),
+                arm_r=A((0.30, -0.44 - s * .05, -0.04 + bob), pole=(0.8, 0.1, -0.5)), arm_l=A((-0.30, -0.44 + s * .05, -0.04 + bob), pole=(-0.8, 0.1, -0.5)))
+clip('stalker_run', 11, [streak(0, .46, -.50, 0, .12, 1, 0), streak(2.75, -.02, -.10, 0, .32, 0, .05), streak(5.5, -.50, .46, .12, 0, -1, 0), streak(8.25, -.10, -.02, .32, 0, 0, .05), streak(11, .46, -.50, 0, .12, 1, 0)], loop=True)
+# the Howler sways on its feet inside its sleeves, head lolling
+def sway(t, e='inout', **o):
+    g = dict(root=R(off=(0, 0, -0.05), yaw=0, lean=5, side=0), torso=S(0, 6, 0), chest=S(0, 7, 0), head=S(0, -14, 6),
+             arm_r=A((0.24, 0.34, -0.14), pole=(0.9, -0.4, -0.6)), arm_l=A((-0.24, 0.34, -0.14), pole=(-0.9, -0.4, -0.6)),
+             leg_r=L((0.14, 0.05, 0), (0.2, 1, 0)), leg_l=L((-0.14, -0.06, 0), (-0.2, 1, 0)))
+    g.update(o); return K(t, e, **g)
+clip('howler_idle', 64, [sway(0, root=R(off=(.03, 0, -.05), side=3)), sway(16, chest=S(0, 4, 0), head=S(-6, -12, 0), arm_r=A((0.25, 0.35, -0.11)), arm_l=A((-0.25, 0.35, -0.11))), sway(32, root=R(off=(-.03, 0, -.05), side=-3), head=S(-8, -14, -9)), sway(48, chest=S(0, 4, 0), head=S(5, -11, 0), arm_r=A((0.25, 0.35, -0.11)), arm_l=A((-0.25, 0.35, -0.11))), sway(64)], loop=True)
+def stagger(t, fr, fl, zr, zl, s, bob):
+    return sway(t, 'inout', root=R(off=(s * .05, 0, -0.07 + bob), lean=9, yaw=s * 6, side=s * 5), chest=S(-s * 7, 9, 0), head=S(s * 5, -18, s * 8), leg_r=L((0.13, fr, zr)), leg_l=L((-0.13, fl, zl)),
+                arm_r=A((0.24, 0.36 - s * .05, -0.12 + s * .02)), arm_l=A((-0.24, 0.36 + s * .05, -0.12 - s * .02)))
+clip('howler_walk', 24, [stagger(0, .27, -.27, 0, 0, 1, -.02), stagger(6, .02, -.06, 0, .11, 0, .02), stagger(12, -.27, .27, 0, 0, -1, -.02), stagger(18, -.06, .02, .11, 0, 0, .02), stagger(24, .27, -.27, 0, 0, 1, -.02)], loop=True)
 
 # =================================================================== FIRST PERSON
 # Seen from the player's own eye: 0.556 above the chest joint, looking along +Y. Only arms and blade are drawn, hips always face forward.
@@ -340,7 +352,7 @@ clip('fp_draw', 10, [fp(0, arm_r=AR((0.10, 0.20, -0.20), (-0.80, -0.50, -0.20), 
 # a plain cut, for when Epic Fight's battle mode is off
 clip('fp_swing', 8, [fp(0), fp(2, 'out', arm_r=AR((0.34, 0.40, 0.30), (0.36, 0.0, 0.93), (0.1, 0.95, 0.1)), arm_l=A((-0.42, 0.04, -0.28), pole=PL)), fp(4.5, 'in', arm_r=AR((-0.10, 0.52, 0.15), (-0.62, 0.74, 0.26), (-0.5, -0.3, -0.8))), fp(8, 'inout', arm_l=A('hilt', pole=(-0.9, -0.2, -0.8)))])
 # free left hand, for a torch or shield
-clip('fp_free', 2, [fp(0, arm_l=A((-0.36, 0.40, 0.14), pole=(-0.8, -0.4, -0.8))), fp(2)], loop=True)
+clip('fp_free', 2, [fp(0, arm_l=A((-0.31, 0.46, 0.20), pole=(-0.8, -0.4, -0.8), blade=(0.12, 0.25, 0.96))), fp(2)], loop=True)
 # In the cuts the hands stay low and the blade leans up into view; the free arm keeps out of the picture.
 HL = A((-0.42, 0.04, -0.28), pole=PL)
 PD = (0.6, 0.0, -1.0)
@@ -350,6 +362,12 @@ clip('fp_water_1', 20, [fp(0), cut(4, 'out', (-0.22, 0.42, 0.19), (-0.70, 0.45, 
     cut(6.4, 'lin', (0.02, 0.54, 0.19), (-0.22, 0.86, 0.46), cw((-0.22, 0.86))), cut(7.6, 'out', (0.32, 0.48, 0.19), (0.62, 0.66, 0.43), cw((0.62, 0.66))), cut(11.5, 'out3', (0.40, 0.42, 0.18), (0.74, 0.50, 0.45), cw((0.74, 0.5))), fp(20)], contact=6)
 # Second Form: the wheel, twice past the eye
 clip('fp_water_2', 26, [fp(0), cut(4.5, 'out', *UP), cut(7, 'in', *MID), cut(9, 'lin', *DOWN), cut(11.5, 'inout', *UP), cut(14, 'in', *MID), cut(16, 'out', *DOWN), cut(19, 'out3', (0.08, 0.51, 0.10), (-0.07, 0.98, 0.17), (0, 0.17, -0.98)), fp(26)], contact=7)
+# Epic Fight's own cuts, seen from the eye: wound up by tick 5, through the target on 6 to 9, then followed out. FirstPerson.java stretches them over the real attack.
+clip('fp_cut_left', 16, [fp(0), cut(4, 'out', (0.36, 0.42, 0.28), (0.52, 0.18, 0.84), ccw((0.6, 0.4))), cut(5.5, 'in', (0.36, 0.44, 0.27), (0.58, 0.28, 0.77), ccw((0.6, 0.4))), cut(7.2, 'lin', (0.04, 0.56, 0.20), (-0.12, 0.88, 0.46), ccw((-0.12, 0.88))), cut(9, 'out', (-0.20, 0.48, 0.15), (-0.72, 0.60, 0.36), ccw((-0.72, 0.6))), cut(11, 'out3', (-0.26, 0.44, 0.14), (-0.80, 0.46, 0.38), ccw((-0.8, 0.46))), fp(16)])
+clip('fp_cut_right', 16, [fp(0), cut(4, 'out', (-0.22, 0.42, 0.24), (-0.60, 0.22, 0.77), (0.4, 0.8, 0)), cut(5.5, 'in', (-0.24, 0.42, 0.23), (-0.68, 0.30, 0.67), (0.4, 0.8, 0)), cut(7.2, 'lin', (0.04, 0.56, 0.20), (0.02, 0.88, 0.47), cw((0.02, 0.88))), cut(9, 'out', (0.34, 0.48, 0.18), (0.68, 0.62, 0.40), cw((0.68, 0.62))), cut(11, 'out3', (0.40, 0.42, 0.18), (0.76, 0.48, 0.44), cw((0.76, 0.48))), fp(16)])
+clip('fp_cut_down', 16, [fp(0), cut(4.5, 'out', *UP), cut(5.5, 'in', *UP), cut(7.2, 'in', *MID), cut(8.8, 'lin', *DOWN), cut(11, 'out3', (0.08, 0.51, 0.10), (-0.07, 0.98, 0.17), (0, 0.17, -0.98)), fp(16)])
+clip('fp_cut_up', 16, [fp(0), cut(4.5, 'out', (-0.12, 0.42, 0.06), (-0.62, 0.74, 0.12), (0, 0.2, 0.97)), cut(5.5, 'in', (-0.12, 0.42, 0.06), (-0.62, 0.74, 0.12), (0, 0.2, 0.97)), cut(7.2, 'lin', (0.06, 0.55, 0.20), (-0.02, 0.84, 0.54), (0, -0.54, 0.84)), cut(9, 'out', (0.26, 0.46, 0.34), (0.34, 0.16, 0.92), (0, -0.9, 0.2)), cut(11, 'out3', (0.28, 0.42, 0.36), (0.38, 0.0, 0.92), (0, -0.9, 0.1)), fp(16)])
+clip('fp_cut_thrust', 16, [fp(0), cut(4.5, 'out', (0.24, 0.26, 0.20), (-0.16, 0.96, 0.24), (0, 0.24, -0.96)), cut(5.5, 'in', (0.24, 0.25, 0.20), (-0.16, 0.96, 0.24), (0, 0.24, -0.96)), cut(7.2, 'snap', (0.08, 0.64, 0.22), (-0.06, 0.98, 0.20), (0, 0.2, -0.98)), cut(10, 'out3', (0.08, 0.64, 0.22), (-0.06, 0.98, 0.20), (0, 0.2, -0.98)), fp(16)])
 # Third Form: five cuts, each beginning where the last one ended
 RH = ((0.36, 0.40, 0.30), (0.42, 0.10, 0.90), (0.2, 0.9, 0.1)); LL = ((-0.18, 0.50, 0.14), (-0.72, 0.64, 0.24), (-0.4, -0.1, -0.85)); RR = ((0.38, 0.44, 0.18), (0.72, 0.52, 0.45), cw((0.72, 0.52))); LR = ((-0.24, 0.42, 0.19), (-0.74, 0.44, 0.50), (0.4, 0.8, 0))
 clip('fp_water_3', 40, [fp(0), cut(3, 'out', *RH), cut(6.5, 'inout', *LL), cut(8.5, 'out', (-0.24, 0.46, 0.13), (-0.80, 0.52, 0.28), (0.3, 0.3, 0.85)), cut(12, 'inout', (0.28, 0.48, 0.28), (0.40, 0.42, 0.81), (0.5, 0.1, 0.6)), cut(14, 'out', *RR),
@@ -362,5 +380,5 @@ clip('fp_water_4', 32, [fp(0), cut(4, 'out', *RH), cut(6.5, 'in', (-0.02, 0.54, 
 clip('fp_water_5', 36, [fp(0), fp(8, 'inout', arm_r=AR((0.10, 0.44, 0.20), (0.0, 0.12, 0.99), (0, 0.99, -0.12))), cut(12, 'inout', (0.36, 0.42, 0.20), (0.70, 0.46, 0.55), ccw((0.7, 0.46))), cut(16.5, 'inout', (0.04, 0.54, 0.20), (-0.10, 0.88, 0.47), ccw((-0.1, 0.88))),
     cut(19, 'inout', (-0.24, 0.46, 0.18), (-0.72, 0.52, 0.46), ccw((-0.72, 0.52))), cut(26, 'inout', (0.20, 0.44, 0.10), (0.06, 0.96, 0.26), (0.2, 0.2, -0.95)), cut(30, 'lin', (0.20, 0.44, 0.10), (0.06, 0.96, 0.26), (0.2, 0.2, -0.95)), fp(36)], contact=15)
 
-for _n in ('brute_idle', 'brute_walk', 'stalker_idle', 'stalker_walk', 'stalker_run'): CLIPS[_n]['layer'] = 'living'
+for _n in ('brute_idle', 'brute_walk', 'stalker_idle', 'stalker_walk', 'stalker_run', 'howler_idle', 'howler_walk'): CLIPS[_n]['layer'] = 'living'
 for _n in ('teacher_idle', 'demon_idle', 'demon_walk', 'demon_run'): CLIPS[_n]['layer'] = 'living'

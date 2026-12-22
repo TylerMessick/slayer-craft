@@ -171,7 +171,7 @@ public final class Net {
 
     public static void neckFx(StrayDemon d, Entity by, boolean mercy) {
         double a = Math.atan2(d.getZ() - by.getZ(), d.getX() - by.getX());
-        fx((ServerLevel) d.level(), FX_NECK, d.getId(), d.position().add(0, (d.kind() == com.messickmedia.slayercraft.entity.DemonKind.STALKER ? 1.2 : 1.55) * d.getScale(), 0), (float) a + (mercy ? 100 : 0));
+        fx((ServerLevel) d.level(), FX_NECK, d.getId(), d.position().add(0, 1.55 * d.getScale(), 0), (float) a + (mercy ? 100 : 0));
     }
 
     public static void ashFx(StrayDemon d, int ticks) { fx((ServerLevel) d.level(), FX_ASH, d.getId(), d.position(), ticks); }

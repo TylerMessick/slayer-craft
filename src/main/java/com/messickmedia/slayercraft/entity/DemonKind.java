@@ -7,8 +7,8 @@ public enum DemonKind {
     /** health, damage, speed, size, how much of each blow its stance takes, chance weight, clips */
     STRAY("demon", 64, 5f, 0.27, 1.0, 1.0f, 40, "demon_idle", "demon_walk", "demon_run"),
     BRUTE("demon_brute", 92, 7f, 0.235, 1.18, 0.62f, 16, "brute_idle", "brute_walk", "demon_run"),
-    STALKER("demon_stalker", 50, 4.5f, 0.315, 0.97, 1.25f, 24, "stalker_idle", "stalker_walk", "stalker_run"),
-    HOWLER("demon_howler", 58, 5f, 0.27, 1.04, 1.0f, 20, "demon_idle", "demon_walk", "demon_run");
+    STALKER("demon_stalker", 50, 4.5f, 0.315, 1.08, 1.25f, 24, "stalker_idle", "stalker_walk", "stalker_run"),
+    HOWLER("demon_howler", 58, 5f, 0.27, 1.04, 1.0f, 20, "howler_idle", "howler_walk", "demon_run");
 
     /** Texture and body-part name. */
     public final String look;

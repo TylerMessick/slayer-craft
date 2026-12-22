@@ -380,21 +380,22 @@ public final class SmokeDriver {
         add(4, () -> shot("80_fp_run_a"));
         add(1, () -> shot("80_fp_run_b"));
         add(16, () -> MC.options.keyUp.setDown(false));
-        add(12, () -> MC.options.keyUse.setDown(true));
+        add(14, () -> yesman.epicfight.client.input.EpicFightKeyMappings.GUARD.setDown(true));
         add(1, () -> shot("80_fp_guard"));
-        add(14, () -> MC.options.keyUse.setDown(false));
+        later("guard raises the blade in view", () -> com.messickmedia.slayercraft.client.FirstPerson.now().equals("fp_guard"));
+        add(14, () -> yesman.epicfight.client.input.EpicFightKeyMappings.GUARD.setDown(false));
         add(4, () -> { MC.player.getInventory().selected = 3; });
-        add(3, () -> MC.player.getInventory().selected = 0);
+        add(6, () -> MC.player.getInventory().selected = 0);
         add(1, () -> shot("80_fp_draw"));
         add(20, () -> cmd("item replace entity @s weapon.offhand with minecraft:torch 4"));
         add(1, () -> shot("80_fp_torch"));
         add(10, () -> cmd("item replace entity @s weapon.offhand with minecraft:air"));
-        add(14, () -> { cmd("tp @s 60.5 -60 0.5 40 5", "summon slayercraft:stray_demon 58.9 -60 2.5 {Rotation:[-140f,0f],NoAI:1b}"); look(40, 5); });
-        for (int i = 0; i < 4; i++) {
+        add(14, () -> { cmd("tp @s 60.5 -60 0.5 40 5", "summon slayercraft:stray_demon 58.3 -60 3.1 {Rotation:[-140f,0f],NoAI:1b,attributes:[{id:\"minecraft:generic.max_health\",base:400}],Health:400f}"); look(40, 5); });
+        for (int i = 0; i < 5; i++) {
             int n = i;
-            add(5, SmokeDriver::click);
-            add(2, () -> shot("81_fp_combo_" + (n + 1) + "a"));
-            add(6, () -> { MC.options.keyAttack.setDown(false); shot("81_fp_combo_" + (n + 1) + "b"); });
+            add(6, SmokeDriver::click);
+            add(2, () -> { shot("81_fp_combo_" + (n + 1) + "a"); log("SMOKE view " + com.messickmedia.slayercraft.client.FirstPerson.now()); });
+            add(1, () -> { MC.options.keyAttack.setDown(false); shot("81_fp_combo_" + (n + 1) + "b"); });
         }
         int[][] at = {{6, 9, 12}, {8, 12, 17}, {8, 16, 25}, {9, 15, 21}, {8, 15, 22}};
         for (WaterForm f : WaterForm.values()) {
@@ -426,7 +427,7 @@ public final class SmokeDriver {
         live("stalker", "LEAPBACK", 6, 3, 7, 11);
         live("howler", "HOWL", 8, 9, 13, 18);
         // nearly beaten: it rages, once
-        add(24, () -> { clearDemons(); camera(CameraType.THIRD_PERSON_BACK); cmd("tp @s 60.5 -60 0.5 0 10"); look(0, 10); });
+        add(24, () -> { clearDemons();  cmd("tp @s 60.5 -60 0.5 0 10"); look(0, 10); });
         add(10, () -> cmd("summon slayercraft:stray_demon 60.5 -60 5.0 {Kind:\"brute\",Rotation:[180f,0f]}"));
         add(0, () -> server(p -> live().setHealth(18)));
         until(() -> demon() != null && demon().raged(), 200, "a nearly beaten demon rages");
@@ -458,9 +459,9 @@ public final class SmokeDriver {
     }
 
     private static void live(String kind, String move, double z, int... at) {
-        add(24, () -> { clearDemons(); camera(CameraType.THIRD_PERSON_BACK); cmd("tp @s 60.5 -60 0.5 0 12"); look(0, 12); });
+        add(24, () -> { clearDemons(); camera(CameraType.FIRST_PERSON); cmd("tp @s 60.5 -60 0.5 0 4"); look(0, 4); });
         add(2, () -> cmd("summon slayercraft:stray_demon 60.5 -60 " + (0.5 + z) + " {Kind:\"" + kind + "\",Rotation:[180f,0f]}"));
-        until(() -> { StrayDemon d = live(); if (d != null) { Vec3 v = d.position().subtract(MC.player.position()); look((float) Math.toDegrees(Math.atan2(-v.x, v.z)), 12); } return d != null && d.move().equals(move); }, 500, kind + " uses " + move);
+        until(() -> { StrayDemon d = live(); if (d != null) { Vec3 v = d.position().subtract(MC.player.position()); look((float) Math.toDegrees(Math.atan2(-v.x, v.z)), 4); } return d != null && d.move().equals(move); }, 500, kind + " uses " + move);
         add(at[0], () -> {});
         for (int i = 0; i < at.length; i++) {
             int k = i;

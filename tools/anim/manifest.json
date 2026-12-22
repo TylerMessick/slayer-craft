@@ -187,19 +187,31 @@
     "loop": true
   },
   "stalker_idle": {
-    "length_ticks": 56,
+    "length_ticks": 72,
     "layer": "living",
     "phases": {},
     "loop": true
   },
   "stalker_walk": {
-    "length_ticks": 20,
+    "length_ticks": 26,
     "layer": "living",
     "phases": {},
     "loop": true
   },
   "stalker_run": {
     "length_ticks": 11,
+    "layer": "living",
+    "phases": {},
+    "loop": true
+  },
+  "howler_idle": {
+    "length_ticks": 64,
+    "layer": "living",
+    "phases": {},
+    "loop": true
+  },
+  "howler_walk": {
+    "length_ticks": 24,
     "layer": "living",
     "phases": {},
     "loop": true
@@ -260,6 +272,36 @@
     "phases": {
       "contact": 7
     },
+    "loop": false
+  },
+  "fp_cut_left": {
+    "length_ticks": 16,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
+  "fp_cut_right": {
+    "length_ticks": 16,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
+  "fp_cut_down": {
+    "length_ticks": 16,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
+  "fp_cut_up": {
+    "length_ticks": 16,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
+  "fp_cut_thrust": {
+    "length_ticks": 16,
+    "layer": "full",
+    "phases": {},
     "loop": false
   },
   "fp_water_3": {

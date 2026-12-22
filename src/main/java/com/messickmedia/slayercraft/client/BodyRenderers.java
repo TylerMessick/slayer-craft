@@ -180,9 +180,12 @@ final class BodyRenderers {
                 shape(pose, "Chest", 1.22f, 1.06f, 1.30f);
                 shape(pose, "Head", 0.82f, 0.94f, 0.77f);
             } else if (p.getOriginal().kind() == DemonKind.STALKER) {
-                shape(pose, "Arm_R", 0.84f, 1.14f, 0.84f);
-                shape(pose, "Arm_L", 0.84f, 1.14f, 0.84f);
-                shape(pose, "Chest", 0.92f, 1.04f, 0.90f);
+                shape(pose, "Chest", 0.86f, 1.08f, 0.84f);
+                shape(pose, "Head", 1.06f, 0.87f, 1.08f);
+                shape(pose, "Arm_R", 0.88f, 1.22f, 0.88f);
+                shape(pose, "Arm_L", 0.88f, 1.22f, 0.88f);
+                shape(pose, "Thigh_R", 0.84f, 1f, 0.84f);
+                shape(pose, "Thigh_L", 0.84f, 1f, 0.84f);
             }
             if (p.getOriginal().severed()) pose.orElseEmpty("Head").frontResult(JointTransform.scale(new Vec3f(0.001f, 0.001f, 0.001f)), OpenMatrix4f::mul);
         }
