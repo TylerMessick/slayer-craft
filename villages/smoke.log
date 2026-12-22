@@ -1,0 +1,50 @@
+SMOKE begin
+SMOKE in world
+SMOKE ok 108 village pieces use only real blocks and states
+SMOKE ok every joined block is already in its final shape (0 are not)
+SMOKE plains at 704, 0, 288 size 206x177 {people/child=3, people/golem=1, people/villager=13, plains/bamboo_grove=1, plains/bell_square=1, plains/cherry_garden=2, plains/cross=5, plains/dojo=1, plains/end=4, plains/farmhouse=1, plains/long=7, plains/merchant_house=3, plains/past_smith=1, plains/scroll_house=2, plains/shrine=1, plains/small_house=1, plains/straight=5, plains/swordsmith=1, plains/tea_house=1, plains/to_dojo=1, plains/to_shrine=1, plains/townhouse=2}
+SMOKE ok plains village has a square, a dojo and a swordsmith
+SMOKE ok found a plains village
+SMOKE shot plains_1_over
+SMOKE shot plains_2_square
+SMOKE shot plains_3_dojo
+SMOKE shot plains_4_swordsmith
+SMOKE ok plains village is lived in: 16 villagers, 1 golems
+SMOKE ok plains teacher is in his dojo (1, mist)
+SMOKE taiga at -3632, 0, -3216 size 144x206 {people/golem=1, people/villager=14, taiga/bell_square=1, taiga/cross=1, taiga/dojo=1, taiga/end=1, taiga/farmhouse=1, taiga/long=1, taiga/past_smith=1, taiga/rice_terraces=2, taiga/scroll_house=1, taiga/shrine=1, taiga/small_house=3, taiga/straight=7, taiga/swordsmith=2, taiga/tea_house=1, taiga/to_dojo=1, taiga/to_shrine=1, taiga/townhouse=1}
+SMOKE ok taiga village has a square, a dojo and a swordsmith
+SMOKE ok found a taiga village
+SMOKE shot taiga_1_over
+SMOKE shot taiga_2_square
+SMOKE shot taiga_3_dojo
+SMOKE shot taiga_4_swordsmith
+SMOKE ok taiga village is lived in: 14 villagers, 1 golems
+SMOKE ok taiga teacher is in his dojo (1, water)
+SMOKE snowy at 1264, 0, 816 size 208x189 {people/child=3, people/golem=1, people/villager=11, snowy/bell_square=1, snowy/cherry_garden=6, snowy/cross=6, snowy/dojo=1, snowy/end=8, snowy/farmhouse=3, snowy/long=6, snowy/merchant_house=1, snowy/pagoda=1, snowy/past_smith=1, snowy/scroll_house=3, snowy/small_house=1, snowy/straight=11, snowy/swordsmith=1, snowy/to_dojo=1, snowy/to_shrine=1, snowy/townhouse=2}
+SMOKE ok snowy village has a square, a dojo and a swordsmith
+SMOKE ok found a snowy village
+SMOKE shot snowy_1_over
+SMOKE shot snowy_2_square
+SMOKE shot snowy_3_dojo
+SMOKE shot snowy_4_swordsmith
+SMOKE ok snowy village is lived in: 14 villagers, 1 golems
+SMOKE ok snowy teacher is in his dojo (1, water)
+SMOKE savanna at -912, 0, 1648 size 206x166 {people/child=3, people/golem=1, people/villager=13, savanna/bamboo_grove=2, savanna/bell_square=1, savanna/cherry_garden=2, savanna/cross=3, savanna/dojo=1, savanna/end=3, savanna/farmhouse=1, savanna/long=5, savanna/merchant_house=1, savanna/past_smith=1, savanna/rice_terraces=1, savanna/scroll_house=2, savanna/shrine=1, savanna/small_house=2, savanna/straight=10, savanna/swordsmith=1, savanna/tea_house=3, savanna/to_dojo=1, savanna/to_shrine=1, savanna/townhouse=2}
+SMOKE ok savanna village has a square, a dojo and a swordsmith
+SMOKE ok found a savanna village
+SMOKE shot savanna_1_over
+SMOKE shot savanna_2_square
+SMOKE shot savanna_3_dojo
+SMOKE shot savanna_4_swordsmith
+SMOKE ok savanna village is lived in: 16 villagers, 1 golems
+SMOKE ok savanna teacher is in his dojo (1, mist)
+SMOKE desert at -2368, 0, 3456 size 206x167 {desert/bell_square=1, desert/cherry_garden=4, desert/cross=3, desert/dojo=1, desert/end=5, desert/long=6, desert/merchant_house=2, desert/pagoda=1, desert/past_smith=1, desert/scroll_house=1, desert/small_house=4, desert/straight=7, desert/swordsmith=1, desert/to_dojo=1, desert/to_shrine=1, desert/townhouse=1, people/child=1, people/golem=1, people/villager=13}
+SMOKE ok desert village has a square, a dojo and a swordsmith
+SMOKE ok found a desert village
+SMOKE shot desert_1_over
+SMOKE shot desert_2_square
+SMOKE shot desert_3_dojo
+SMOKE shot desert_4_swordsmith
+SMOKE ok desert village is lived in: 14 villagers, 1 golems
+SMOKE ok desert teacher is in his dojo (1, mist)
+SMOKE OK
