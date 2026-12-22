@@ -43,10 +43,11 @@ public class StrayDemon extends Monster {
     private static final EntityDataAccessor<Float> POSTURE = SynchedEntityData.defineId(StrayDemon.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Byte> FLAGS = SynchedEntityData.defineId(StrayDemon.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> KIND = SynchedEntityData.defineId(StrayDemon.class, EntityDataSerializers.BYTE);
-    private static final int F_BROKEN = 1, F_SEVERED = 2, F_GLINT = 4, F_RAGE = 8;
+    private static final int F_BROKEN = 1, F_SEVERED = 2, F_GLINT = 4, F_RAGE = 8, F_ALIGHT = 16;
     private static final net.minecraft.resources.ResourceLocation RAGE_SPEED = com.messickmedia.slayercraft.SlayerCraft.id("rage");
 
     final DemonFight fight;
+    private long alightUntil;
     private long brokenUntil, lastWound = -200, staggerUntil;
     private Vec3 cutFrom = Vec3.ZERO;
 
@@ -206,6 +207,23 @@ public class StrayDemon extends Monster {
         if (v >= 100) breakStance(by, BROKEN);
     }
 
+    /** Burning from a Flame cut: its stance does not recover and its flesh does not close. Water puts it out. */
+    public boolean alight() { return flag(F_ALIGHT); }
+
+    public void ignite(ServerPlayer by, int ticks) {
+        if (severed() || isInWaterOrRain()) return;
+        if (!alight()) {
+            flag(F_ALIGHT, true);
+            Reg.data(by).practice(Form.Task.BURN, 1);
+        }
+        alightUntil = Math.max(alightUntil, level().getGameTime() + ticks);
+    }
+
+    private void smoulder(long now) {
+        if (now >= alightUntil || isInWaterOrRain()) flag(F_ALIGHT, false);
+        else if (now % 10 == 0) setHealth(Math.max(1, getHealth() - 1));
+    }
+
     /** Damage and posture from a breathing form. */
     public void wound(ServerPlayer by, float dmg, float posture) {
         invulnerableTime = 0;
@@ -257,6 +275,7 @@ public class StrayDemon extends Monster {
         ServerLevel level = (ServerLevel) level();
         long now = level.getGameTime();
         lookForPrey();
+        if (alight()) smoulder(now);
         if (broken()) {
             getNavigation().stop();
             if (now >= brokenUntil) {
@@ -265,10 +284,10 @@ public class StrayDemon extends Monster {
                 heal(getMaxHealth() * 0.4f);
                 Forms.sound(this, Reg.DEMON_WARN, 1f, 0.9f);
             }
-        } else if (now - lastWound > 40 && posture() > 0) {
+        } else if (now - lastWound > 40 && posture() > 0 && !alight()) {
             entityData.set(POSTURE, Math.max(0, posture() - 0.8f));
         }
-        if (!broken() && now % 20 == 0 && now - lastWound > 60) heal(2);
+        if (!broken() && !alight() && now % 20 == 0 && now - lastWound > 60) heal(2);
         if (now % 10 == 0 && level.isDay() && !level.isRainingAt(blockPosition()) && level.canSeeSky(BlockPos.containing(getX(), getEyeY(), getZ()))) {
             Net.burnFx(this);
             hurt(Reg.damage(level, Reg.SUNLIGHT, null), 6);

@@ -100,15 +100,17 @@ public final class MistFx {
 
     // ---------------------------------------------------------------- crescents
     /** The shape of a cut that stays in the air: center, two axes of its plane, radius, how far it flies per tick. */
-    private record Crescent(Vec3 at, Vec3 fwd, Vec3 side, float rad, float half, float width, double start, int life, Vec3 fly) {}
+    record Crescent(Vec3 at, Vec3 fwd, Vec3 side, float rad, float half, float width, double start, int life, Vec3 fly) {}
 
     private static final ArrayList<Crescent> CRESCENTS = new ArrayList<>();
 
     /** roll: tilt of the cut in degrees, 0 is level. */
-    static void crescent(Vec3 at, float yaw, float pitch, float roll, float rad, float width, int life, double fly) {
+    static void crescent(Vec3 at, float yaw, float pitch, float roll, float rad, float width, int life, double fly) { CRESCENTS.add(shape(at, yaw, pitch, roll, rad, width, life, fly)); }
+
+    static Crescent shape(Vec3 at, float yaw, float pitch, float roll, float rad, float width, int life, double fly) {
         Vec3 f = Vec3.directionFromRotation(pitch, yaw), r = Vec3.directionFromRotation(0, yaw + 90), u = r.cross(f).normalize();
         double a = roll * Mth.DEG_TO_RAD;
-        CRESCENTS.add(new Crescent(at, f, r.scale(Math.cos(a)).add(u.scale(Math.sin(a))), rad, 1.25f, width, WaterFx.time, life, f.scale(fly)));
+        return new Crescent(at, f, r.scale(Math.cos(a)).add(u.scale(Math.sin(a))), rad, 1.25f, width, WaterFx.time, life, f.scale(fly));
     }
 
     // ---------------------------------------------------------------- what each form adds around the blade
@@ -217,12 +219,6 @@ public final class MistFx {
             C[i + 3] *= .88; C[i + 4] *= .94; C[i + 5] *= .88;
         }
         Ghosts.tick();
-        // whoever is laying mist breathes it out low, to both sides
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null && ClientState.spreading && ClientState.tick % 2 == 0) {
-            Vec3 f = Vec3.directionFromRotation(0, mc.player.getYRot());
-            for (int s = -1; s <= 1; s += 2) puff(mc.player.getX() + f.z * s * .5, mc.player.getY() + .35, mc.player.getZ() - f.x * s * .5, f.z * s * .10, .004, -f.x * s * .10, .7f, 26);
-        }
     }
 
     private static final Vector3f LEFT = new Vector3f(), UP = new Vector3f();
@@ -269,9 +265,12 @@ public final class MistFx {
         WaterFx.vertex(vc, x + lx + ux, y + ly + uy, z + lz + uz, sh, sh, sh, a, u, 0);
     }
 
-    static void crescents(VertexConsumer vc, Vec3 cam, float pt, float bright) {
+    static void crescents(VertexConsumer vc, Vec3 cam, float pt, float bright) { crescents(vc, CRESCENTS, cam, pt, bright, 0); }
+
+    /** run: how fast the texture travels along the cut. */
+    static void crescents(VertexConsumer vc, java.util.List<Crescent> all, Vec3 cam, float pt, float bright, float run) {
         int n = 14;
-        for (Crescent c : CRESCENTS) {
+        for (Crescent c : all) {
             float t = (float) (WaterFx.time - 1 + pt - c.start) / c.life;
             if (t < 0 || t > 1) continue;
             float open = Mth.clamp(t * 5f, 0, 1), rad = c.rad * (1 + t * .16f), al = (1 - t * t) * .9f;
@@ -281,7 +280,7 @@ public final class MistFx {
                 if (a0 > open * 2 - 1) break;                                    // drawn from one end to the other, like the cut itself
                 float w0 = c.width * (1 - a0 * a0) * (1 + t * .5f), w1 = c.width * (1 - a1 * a1) * (1 + t * .5f);
                 float x0 = Mth.sin(a0 * c.half), z0 = Mth.cos(a0 * c.half), x1 = Mth.sin(a1 * c.half), z1 = Mth.cos(a1 * c.half);
-                float u0 = i * .11f + (float) c.start * .13f, u1 = u0 + .11f;
+                float u0 = i * .11f + (float) c.start * .13f + t * c.life * run, u1 = u0 + .11f;
                 arcPoint(vc, o, c, x0, z0, rad - w0, bright, al, u0, .06f);
                 arcPoint(vc, o, c, x1, z1, rad - w1, bright, al, u1, .06f);
                 arcPoint(vc, o, c, x1, z1, rad, bright, al, u1, .97f);

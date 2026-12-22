@@ -20,10 +20,18 @@ public enum Form {
     SHIFTING_FLOW(Style.MIST, "mist_4", 26, 17, 20, Task.DEFLECT, 4),
     SEA_OF_CLOUDS(Style.MIST, "mist_5", 44, 36, 36, Task.AMBUSH, 4),
     LUNAR_MIST(Style.MIST, "mist_6", 36, 27, 34, Task.SLAY, 6),
-    OBSCURING_CLOUDS(Style.MIST, "mist_7", 52, 43, 46, Task.BREAK, 6);
+    OBSCURING_CLOUDS(Style.MIST, "mist_7", 52, 43, 46, Task.BREAK, 6),
 
-    /** VANISH: make a demon lose you in the mist. AMBUSH: cut one that cannot see you. */
-    public enum Task { NONE, FORM_HITS, DEFLECT, SLAY, BREAK, VANISH, AMBUSH }
+    UNKNOWING_FIRE(Style.FLAME, "flame_1", 24, 14, 18, Task.NONE, 0),
+    RISING_SUN(Style.FLAME, "flame_2", 26, 16, 20, Task.FORM_HITS, 8),
+    BLAZING_UNIVERSE(Style.FLAME, "flame_3", 32, 21, 27, Task.BURN, 6),
+    BLOOMING_FLAME(Style.FLAME, "flame_4", 40, 32, 30, Task.BREAK, 4),
+    FLAME_TIGER(Style.FLAME, "flame_5", 46, 36, 40, Task.DEFLECT, 6),
+    /** The Ninth. Nobody alive has written down the Sixth, Seventh and Eighth. */
+    RENGOKU(Style.FLAME, "flame_6", 64, 50, 62, Task.SLAY, 8);
+
+    /** VANISH: make a demon lose you in the mist. AMBUSH: cut one that cannot see you. BURN: set one alight. */
+    public enum Task { NONE, FORM_HITS, DEFLECT, SLAY, BREAK, VANISH, AMBUSH, BURN }
 
     public final Style style;
     /** Place within its style, from 0. */
@@ -43,11 +51,14 @@ public enum Form {
         this.need = need;
     }
 
+    /** What the form is called by: its place, except for the Ninth of Flame. */
+    public int number() { return this == RENGOKU ? 9 : index + 1; }
+
     public static Form byId(int i) { return values()[Math.max(0, Math.min(values().length - 1, i))]; }
 
     public MutableComponent title() { return Component.translatable("form.slayercraft." + clip); }
 
-    public MutableComponent ordinalName() { return Component.translatable("form.slayercraft.ordinal" + (index + 1)); }
+    public MutableComponent ordinalName() { return Component.translatable("form.slayercraft.ordinal" + number()); }
 
     public MutableComponent taskText() { return Component.translatable("task.slayercraft." + task.name().toLowerCase(java.util.Locale.ROOT)); }
 }

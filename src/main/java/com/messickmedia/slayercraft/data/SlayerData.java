@@ -22,10 +22,14 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
     public boolean carryBack;
     /** Where the objective points, or null. */
     public BlockPos goal;
+    /** The breathing taught there. */
+    public Style goalStyle = Style.WATER;
 
     // not saved
     public transient boolean dirty = true;
-    public transient long busyUntil, clashUntil, lastHurt = -200, lastCombat = -200, veilUntil, spreadUntil, spreadClip;
+    public transient long busyUntil, clashUntil, lastHurt = -200, lastCombat = -200, veilUntil, guardUntil;
+    /** The form in progress, or the last one. */
+    public transient Form doing;
     public transient int clashChain, clashFoe = -1;
     public transient float lastExhaustion;
     public transient boolean skillsGiven;
@@ -58,6 +62,12 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
         style = s;
         restage();
         dirty = true;
+    }
+
+    /** The next breathing he knows besides this one, or null. */
+    public Style next() {
+        for (int i = 1; i < STYLES; i++) if (forms(Style.byId(style.ordinal() + i)) > 0) return Style.byId(style.ordinal() + i);
+        return null;
     }
 
     private void restage() {
@@ -98,6 +108,7 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
         t.putFloat("breath", breath);
         t.putBoolean("back", carryBack);
         if (goal != null) t.putLong("goal", goal.asLong());
+        t.putString("goal_style", goalStyle.id());
         return t;
     }
 
@@ -122,6 +133,7 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
         breath = t.contains("breath") ? t.getFloat("breath") : MAX_BREATH;
         carryBack = t.getBoolean("back");
         goal = t.contains("goal") ? BlockPos.of(t.getLong("goal")) : null;
+        goalStyle = Style.of(t.getString("goal_style"));
         dirty = true;
     }
 }

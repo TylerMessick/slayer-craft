@@ -1,10 +1,7 @@
 package com.messickmedia.slayercraft.breath;
 
-import com.messickmedia.slayercraft.anim.SlayerClips;
 import com.messickmedia.slayercraft.core.Reg;
-import com.messickmedia.slayercraft.data.SlayerData;
 import com.messickmedia.slayercraft.entity.StrayDemon;
-import com.messickmedia.slayercraft.item.NichirinKatana;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -16,18 +13,15 @@ import static com.messickmedia.slayercraft.breath.Forms.ball;
 import static com.messickmedia.slayercraft.breath.Forms.lane;
 import static com.messickmedia.slayercraft.breath.Forms.sound;
 
-/** The seven Mist forms, and the breath that lays mist on the ground. */
+/** The seven Mist forms. Each leaves mist lying where it was used. */
 public final class MistForms {
-    private static final int EVERY = 4;
-    private static final float SPREAD_COST = 1.7f;
-
     static void perform(LivingEntity e, Form f, float base) {
         switch (f) {
             // a straight thrust out of a step nobody sees
             case LOW_CLOUDS -> {
                 at(e, 3, () -> sound(e, Reg.MIST_THRUST, 1f, 1f));
                 for (int t = 6; t <= 8; t++) at(e, t, () -> lane(e, f, 4.8, 0.8, 1.7f * base, 22, 6, 0));
-                at(e, 9, () -> MistField.spread(e, behind(e, 1.6), 2.2f, 120));
+                at(e, 9, () -> MistField.spread(e, behind(e, 1.4), 3.0f, 200));
             }
             // eight cuts laid over one another
             case EIGHT_LAYERS -> {
@@ -36,7 +30,7 @@ public final class MistForms {
                     at(e, 4 + i * 2, () -> { if (k % 2 == 0) sound(e, Reg.MIST_CUT, 0.8f, 0.95f + k * 0.04f); arc(e, f, 3.9, 62, 0.34f * base, 5, 1); });
                 }
                 at(e, 20, () -> { sound(e, Reg.MIST_CUT, 1.1f, 0.8f); arc(e, f, 4.2, 80, 1.1f * base, 16, 1); });
-                at(e, 21, () -> MistField.spread(e, ahead(e, 1.6), 2.8f, 150));
+                at(e, 21, () -> MistField.spread(e, ahead(e, 1.0), 3.7f, 240));
             }
             // a turning cut that blows everything away, arrows too
             case SCATTERING_SPLASH -> {
@@ -57,7 +51,7 @@ public final class MistForms {
                         p.hurtMarked = true;
                     }
                 });
-                at(e, 13, () -> MistField.spread(e, e.position(), 4.6f, 200));
+                at(e, 13, () -> MistField.spread(e, e.position(), 4.8f, 260));
             }
             // low and through: he is behind it before it has turned
             case SHIFTING_FLOW -> {
@@ -105,28 +99,6 @@ public final class MistForms {
     private static Vec3 ahead(LivingEntity e, double d) { return e.position().add(Vec3.directionFromRotation(0, e.getYRot()).scale(d)); }
 
     private static Vec3 behind(LivingEntity e, double d) { return ahead(e, -d); }
-
-    /** Held: breathe mist out along the ground, wherever you walk. */
-    public static void spread(ServerPlayer p) {
-        SlayerData d = Reg.data(p);
-        long now = p.level().getGameTime();
-        if (d.style != Style.MIST || d.forms() == 0 || !NichirinKatana.holding(p) || now < d.busyUntil || now < d.spreadUntil - 2 || p.isSpectator()) return;
-        boolean free = p.getAbilities().instabuild;
-        if (d.breath < SPREAD_COST && !free) return;
-        if (!free) d.breath -= SPREAD_COST;
-        d.dirty = true;
-        if (now > d.spreadUntil + 4) {
-            sound(p, Reg.MIST_SPREAD, 0.7f, 1f);
-            d.spreadClip = 0;
-        }
-        if (now >= d.spreadClip) {
-            if (d.spreadClip > 0) sound(p, Reg.MIST_SPREAD, 0.5f, 0.95f);
-            SlayerClips.play(p, "mist_spread");
-            d.spreadClip = now + 24;
-        }
-        d.spreadUntil = now + EVERY + 1;
-        MistField.spread(p, p.position(), 3.1f, 240);
-    }
 
     private MistForms() {}
 }

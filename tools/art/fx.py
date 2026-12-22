@@ -183,6 +183,97 @@ def m7(d, S):
     for x, c in ((5, SLATE), (19, SLATE), (12, STEEL)): d.ellipse([(x - 2) * S, 4.4 * S, (x + 2) * S, 8.6 * S], fill=c); d.polygon([((x - 3.2) * S, 20 * S), ((x - 1.8) * S, 8.6 * S), ((x + 1.8) * S, 8.6 * S), ((x + 3.2) * S, 20 * S)], fill=c)
     cloud(d, S, 6, 19, .9, HAZE); cloud(d, S, 17.5, 19.4, .95, CLOUD); d.line([(2 * S, 15.4 * S), (22 * S, 7 * S)], fill=MILK, width=int(1.7 * S))
 for n, f in enumerate((m1, m2, m3, m4, m5, m6, m7), 1): icon('mist_%d' % n, f, MP)
+# ==================================================================== flame
+SOOT, WINE, BLOOD, BLAZE, AMBER, GOLD, HEART = (44, 14, 16), (104, 16, 20), (176, 30, 22), (228, 76, 22), (250, 142, 34), (255, 202, 84), (255, 240, 184)
+fr_ = random.Random(33)
+def lick(u, k, sharp):
+    """0..1: one leaning tongue per unit of u*k, steep on the leading side."""
+    f = (u * k) % 1.0; return (f / sharp if f < sharp else (1 - f) / (1 - sharp))
+# ---- the fire a cut leaves: same layout as the water body. Hottest a little behind the edge, torn into tongues outside. Tiles along u.
+m = Image.new('RGBA', (64, 32)); p = m.load()
+for x in range(64):
+    u = x / 64; tall = .55 * lick(u, 4, .72) + .30 * lick(u + .13, 7, .66) + .15 * lick(u + .4, 13, .6)
+    crest = 17.5 + 13.5 * tall ** 1.25; a = 2 * math.pi * u
+    for y in range(32):
+        t = y / max(1, crest); wob = .05 * math.sin(a * 3 + y * .5) + .03 * math.sin(a * 7 - y * .9)
+        if y > crest: p[x, y] = (0, 0, 0, 0); continue
+        q = t + wob; heat = 1 - abs(q - .52) / .52                      # 1 at the core line
+        streak = ((y * 1.0 + 3.2 * math.sin(a * 2 + y * .18)) % 6.0)
+        if streak < 1.0: heat += .14
+        elif 3.2 < streak < 4.2: heat -= .15
+        c = HEART if heat > .90 else GOLD if heat > .72 else AMBER if heat > .52 else BLAZE if heat > .32 else BLOOD if heat > .14 else WINE
+        al = 255 if t > .30 else 255 * (t / .30) ** 1.1
+        if t < .22 and (x * 5 + y * 3) % 7 < 3: al *= .3
+        p[x, y] = c + (int(al),)
+save(m, 'fx/flame')
+# ---- loose fire: four ages across (full tongue, forked, breaking up, last scraps), two shapes down. 32x32 each
+f_ = Image.new('RGBA', (128, 64), (0, 0, 0, 0)); p = f_.load()
+for v in range(2):
+    for n in range(4):
+        tips = [((16, 2), 9.5, 0), ((9, 9), 5.5, 1.2), ((23, 11), 5.0, 2.1)] if v == 0 else [((13, 4), 9.0, .6), ((22, 7), 6.0, 1.9), ((7, 14), 4.5, 2.6)]
+        cut = (0, .08, .26, .46)[n]
+        for y in range(32):
+            for x in range(32):
+                best = 0
+                for (tx, ty), wide_, ph in tips:
+                    ty2 = ty + n * 2.5; h = (31 - y) / max(1, 31 - ty2)                                # 0 at the foot, 1 at the tip
+                    if h > 1: continue
+                    cx_ = 16 + (tx - 16) * h ** .8 + 1.7 * math.sin(h * 5 + ph) * h; half = wide_ * (1 - h) ** .62 * (1 - .25 * (h < .14)) * (1 - .12 * n)
+                    if half > .5: best = max(best, (1 - abs(x + .5 - cx_) / half) * (1.05 - h * .55))
+                hole = .5 + .5 * math.sin(x * .9 + n * 2 + v) * math.sin(y * .7 + n * 1.3)
+                best -= cut * hole * 1.5
+                if best <= .03: continue
+                best *= (1, .92, .74, .52)[n]
+                c = HEART if best > .74 else GOLD if best > .56 else AMBER if best > .38 else BLAZE if best > .20 else BLOOD if best > .09 else WINE
+                p[n * 32 + x, v * 32 + y] = c + (255 if best > .09 else 200,)
+save(f_, 'fx/flame_puff')
+# ---- burnt ground: soot with cracks that still glow (left half) and soot alone (right half). 64x32
+g_ = Image.new('RGBA', (64, 32), (0, 0, 0, 0)); p = g_.load(); cr = [[0] * 32 for _ in range(32)]
+for k in range(9):
+    a = k * .7 + fr_.random() * .5; x, y = 16.0, 16.0
+    for _ in range(fr_.randint(9, 14)):
+        a += fr_.uniform(-.55, .55); x += math.cos(a); y += math.sin(a)
+        if 0 <= int(x) < 32 and 0 <= int(y) < 32: cr[int(y)][int(x)] = 1
+for y in range(32):
+    for x in range(32):
+        d = math.hypot(x - 15.5, y - 15.5) / 16 + fr_.uniform(-.07, .07)
+        if d > 1: continue
+        al = min(1, (1 - d) * 2.2); v = fr_.randint(-5, 5); base = clamp((26 + v, 19 + v, 20 + v))
+        p[32 + x, y] = base + (int(205 * al),)
+        near_ = any(cr[yy][xx] for yy in range(max(0, y - 1), min(32, y + 2)) for xx in range(max(0, x - 1), min(32, x + 2)))
+        p[x, y] = ((GOLD if d < .35 else AMBER if d < .6 else BLAZE) + (255,)) if cr[y][x] else ((WINE + (int(190 * al),)) if near_ else (0, 0, 0, 0))
+save(g_, 'fx/scorch')
+# ---- icons
+FP = (SOOT, WINE, BLOOD, BLAZE, AMBER, GOLD, HEART)
+def tongue(d, S, x, y, w_, h, lean, cols):
+    for k, c in enumerate(cols):
+        q = 1 - k * .27; d.polygon([((x - w_ * q) * S, y * S), ((x - w_ * q * .75) * S, (y - h * q * .45) * S), ((x + lean * q) * S, (y - h * q) * S), ((x + w_ * q * .7) * S, (y - h * q * .4) * S), ((x + w_ * q) * S, y * S)], fill=c)
+def f1(d, S):
+    for x, h in ((5, 7), (10, 10), (15, 8), (19.5, 6)): tongue(d, S, x, 15, 3.4, h, 2.2, (BLOOD, BLAZE, AMBER))
+    d.polygon([(1 * S, 17.6 * S), (23 * S, 12.6 * S), (23 * S, 14.4 * S), (2 * S, 20 * S)], fill=HEART); d.line([(3 * S, 21.4 * S), (18 * S, 18.6 * S)], fill=BLAZE, width=int(1.3 * S))
+def f2(d, S):
+    for k, (w_, c) in enumerate(((7, WINE), (5.2, BLAZE), (3, AMBER), (1.4, HEART))): arc(d, S, 3.5, 11.5, 12.5 - k * .5, 285, 75, w_, c)
+    for a in (300, 335, 10, 45): x, y = 3.5 + 13.4 * math.cos(math.radians(a)), 11.5 + 13.4 * math.sin(math.radians(a)); tongue(d, S, x + 2, y + 1.5, 2.2, 6, 1.6, (BLOOD, AMBER))
+def f3(d, S):
+    d.polygon([(9.5 * S, 1 * S), (14.5 * S, 1 * S), (13 * S, 19 * S), (11 * S, 19 * S)], fill=AMBER); d.polygon([(11.2 * S, 1 * S), (12.8 * S, 1 * S), (12.2 * S, 20 * S), (11.8 * S, 20 * S)], fill=HEART)
+    for x, h, l in ((4, 9, -2), (8, 7, -1), (16, 7, 1), (20, 9, 2)): tongue(d, S, x, 22, 3, h, l, (WINE, BLAZE, GOLD))
+    d.line([(1 * S, 22 * S), (23 * S, 22 * S)], fill=SOOT, width=int(1.6 * S))
+def f4(d, S):
+    for k in range(3):                                                  # three curls chasing each other round the blade
+        a0 = k * 120 + 20
+        for w_, c, dr in ((4.6, BLOOD, 0), (3.0, BLAZE, -.3), (1.6, GOLD, -.7)):
+            for j in range(20): a, rad = math.radians(a0 + j * 6), 5.2 + j * .26 + dr; x, y, q = 12 + rad * math.cos(a), 12 + rad * math.sin(a), w_ * (1 - j / 20) ** .7 / 2 + .25; d.ellipse([(x - q) * S, (y - q) * S, (x + q) * S, (y + q) * S], fill=c)
+    d.line([(7.4 * S, 15.4 * S), (16.6 * S, 8.6 * S)], fill=HEART, width=int(1.7 * S))
+def f5(d, S):
+    d.polygon([(3 * S, 9 * S), (4 * S, 2.4 * S), (9 * S, 5 * S), (15 * S, 5 * S), (20 * S, 2.4 * S), (21 * S, 9 * S), (20 * S, 16 * S), (15 * S, 21.6 * S), (9 * S, 21.6 * S), (4 * S, 16 * S)], fill=BLAZE)
+    d.polygon([(8 * S, 13.4 * S), (16 * S, 13.4 * S), (15 * S, 20.6 * S), (9 * S, 20.6 * S)], fill=GOLD); d.rectangle([9.6 * S, 16.6 * S, 14.4 * S, 19.4 * S], fill=WINE)
+    for x in (9.6, 13.2): d.polygon([(x * S, 16.4 * S), ((x + 1.2) * S, 16.4 * S), ((x + .6) * S, 19 * S)], fill=HEART)
+    for x, k in ((6.4, 1), (17.6, -1)): d.polygon([((x - 1.8) * S, (10 - k * .7) * S), ((x + 1.8) * S, (10 + k * .7) * S), (x * S, 12.4 * S)], fill=HEART)
+    for a, b in (((12, 5), (12, 9)), ((9.4, 5.4), (10, 8.4)), ((14.6, 5.4), (14, 8.4)), ((3.6, 12), (6.4, 13.4)), ((20.4, 12), (17.6, 13.4)), ((4.6, 16), (7, 16.2)), ((19.4, 16), (17, 16.2))): d.line([(a[0] * S, a[1] * S), (b[0] * S, b[1] * S)], fill=SOOT, width=int(1.2 * S))
+def f6(d, S):
+    for k in range(5): arc(d, S, 4 + k * 4.2, 15 - k * 1.5, 3.4 + k * .75, 0, 360, 1.5, (WINE, BLOOD, BLAZE, AMBER, GOLD)[k])
+    d.polygon([(1 * S, 17 * S), (23 * S, 6.4 * S), (23 * S, 9.4 * S), (2 * S, 19 * S)], fill=HEART); d.line([(1 * S, 22 * S), (22 * S, 19 * S)], fill=SOOT, width=int(2 * S)); d.line([(3 * S, 21.4 * S), (18 * S, 19.4 * S)], fill=AMBER, width=int(.9 * S))
+for n, f in enumerate((f1, f2, f3, f4, f5, f6), 1): icon('flame_%d' % n, f, FP)
 print('fx ok')
 
 # ---- paper screen: warm paper behind a dark lattice, repeats in both directions

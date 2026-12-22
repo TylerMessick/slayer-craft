@@ -1,7 +1,6 @@
 package com.messickmedia.slayercraft.client;
 
 import com.messickmedia.slayercraft.breath.Form;
-import com.messickmedia.slayercraft.breath.Style;
 import com.messickmedia.slayercraft.client.fx.Trails;
 import com.messickmedia.slayercraft.core.Net;
 import com.messickmedia.slayercraft.item.NichirinKatana;
@@ -18,15 +17,15 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
-/** V breathes the chosen form. Hold X to see them all: a number casts one at once, the wheel changes the choice. H moves the scabbard, hold C to spread mist, B changes breathing. */
+/** V breathes the chosen form. Hold X to see them all: a number casts one at once, the wheel changes the choice. H moves the scabbard, B changes breathing. */
 public final class Input {
     private static final String CAT = "key.categories.slayercraft";
-    public static final KeyMapping CAST = key("cast", GLFW.GLFW_KEY_V), STANCE = key("stance", GLFW.GLFW_KEY_X), CARRY = key("carry", GLFW.GLFW_KEY_H), SPREAD = key("spread", GLFW.GLFW_KEY_C), STYLE = key("style", GLFW.GLFW_KEY_B);
+    public static final KeyMapping CAST = key("cast", GLFW.GLFW_KEY_V), STANCE = key("stance", GLFW.GLFW_KEY_X), CARRY = key("carry", GLFW.GLFW_KEY_H), STYLE = key("style", GLFW.GLFW_KEY_B);
     /** A form pressed a moment too early waits here, so fast inputs are never swallowed. */
     private static Form queued;
     private static int queuedAt;
     private static boolean attackWas;
-    public static boolean forceStance, forceSpread;
+    public static boolean forceStance;
 
     private static KeyMapping key(String n, int code) { return new KeyMapping("key.slayercraft." + n, InputConstants.Type.KEYSYM, code, CAT); }
 
@@ -34,7 +33,6 @@ public final class Input {
         e.register(CAST);
         e.register(STANCE);
         e.register(CARRY);
-        e.register(SPREAD);
         e.register(STYLE);
     }
 
@@ -70,9 +68,6 @@ public final class Input {
         }
         while (CAST.consumeClick()) if (mc.screen == null) cast(ClientState.data.chosen());
         while (STYLE.consumeClick()) if (mc.screen == null && ClientState.busy() == 0) send(Net.STYLE, 0);
-        ClientState.spreading = (forceSpread || mc.screen == null && SPREAD.isDown()) && ClientState.data.style == Style.MIST && ClientState.data.forms() > 0 && ClientState.busy() == 0
-                && NichirinKatana.holding(p) && (ClientState.data.breath >= 2 || p.getAbilities().instabuild);
-        if (ClientState.spreading && ClientState.tick % 4 == 0) send(Net.SPREAD, 0);
         while (CARRY.consumeClick()) if (mc.screen == null) send(Net.CARRY, 0);
         if (queued != null) {
             if (ClientState.tick - queuedAt > 8) queued = null;

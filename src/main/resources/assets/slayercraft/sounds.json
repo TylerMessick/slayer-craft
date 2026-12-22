@@ -76,10 +76,54 @@
    "slayercraft:mist_veil"
   ]
  },
- "mist_spread": {
-  "subtitle": "subtitles.slayercraft.mist_spread",
+ "flame_cut": {
+  "subtitle": "subtitles.slayercraft.flame_cut",
   "sounds": [
-   "slayercraft:mist_spread"
+   "slayercraft:flame_cut1",
+   "slayercraft:flame_cut2",
+   "slayercraft:flame_cut3"
+  ]
+ },
+ "flame_dash": {
+  "subtitle": "subtitles.slayercraft.flame_dash",
+  "sounds": [
+   "slayercraft:flame_dash"
+  ]
+ },
+ "flame_rise": {
+  "subtitle": "subtitles.slayercraft.flame_rise",
+  "sounds": [
+   "slayercraft:flame_rise"
+  ]
+ },
+ "flame_crash": {
+  "subtitle": "subtitles.slayercraft.flame_crash",
+  "sounds": [
+   "slayercraft:flame_crash"
+  ]
+ },
+ "flame_bloom": {
+  "subtitle": "subtitles.slayercraft.flame_bloom",
+  "sounds": [
+   "slayercraft:flame_bloom"
+  ]
+ },
+ "flame_tiger": {
+  "subtitle": "subtitles.slayercraft.flame_tiger",
+  "sounds": [
+   "slayercraft:flame_tiger"
+  ]
+ },
+ "flame_gather": {
+  "subtitle": "subtitles.slayercraft.flame_gather",
+  "sounds": [
+   "slayercraft:flame_gather"
+  ]
+ },
+ "flame_ninth": {
+  "subtitle": "subtitles.slayercraft.flame_ninth",
+  "sounds": [
+   "slayercraft:flame_ninth"
   ]
  },
  "breath": {

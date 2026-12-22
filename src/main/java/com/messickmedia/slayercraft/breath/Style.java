@@ -8,7 +8,8 @@ import java.util.Arrays;
 /** A way of breathing. Each has its own teacher, forms and color; a slayer keeps what he learned of every style and uses one at a time. */
 public enum Style {
     WATER(0x2F6FD0, 0x8CC8F5, "teacher"),
-    MIST(0x9CC4C4, 0xCFE6E6, "teacher_mist");
+    MIST(0x9CC4C4, 0xCFE6E6, "teacher_mist"),
+    FLAME(0xD8481E, 0xFFB866, "teacher_flame");
 
     /** Color of the handle wrap, color of titles, and the teacher's skin and parts. */
     public final int wrap, light;
@@ -30,8 +31,6 @@ public enum Style {
 
     /** The form at this place, kept within the style. */
     public Form form(int i) { return forms()[Math.max(0, Math.min(count() - 1, i))]; }
-
-    public Style other() { return byId(ordinal() + 1); }
 
     public String id() { return name().toLowerCase(java.util.Locale.ROOT); }
 

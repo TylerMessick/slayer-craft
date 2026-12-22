@@ -30,7 +30,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 /** Events only: the server says what started and where; each client draws and moves the rest itself. */
 public final class Net {
     // client -> server actions
-    public static final int CAST = 0, CARRY = 1, CLASH = 2, LEARN = 3, SHOW = 4, SELECT = 5, SPREAD = 6, STYLE = 7, ASK = 8;
+    public static final int CAST = 0, CARRY = 1, CLASH = 2, LEARN = 3, SHOW = 4, SELECT = 5, STYLE = 7, ASK = 8;
     // one-shot effects
     public static final int FX_HIT = 0, FX_CLASH = 1, FX_BREAK = 2, FX_NECK = 3, FX_ASH = 4, FX_BURN = 5, FX_LEARN = 6, FX_FORGE = 7, FX_SLAM = 8, FX_HOWL = 9, FX_LOST = 10, FX_AMBUSH = 11;
 
@@ -109,7 +109,7 @@ public final class Net {
 
     public static void init(IEventBus bus) {
         bus.addListener((RegisterPayloadHandlersEvent e) -> {
-            var r = e.registrar("3");
+            var r = e.registrar("4");
             r.playToServer(Act.TYPE, Act.CODEC, (m, c) -> { if (c.player() instanceof ServerPlayer p) act(p, m); });
             r.playToClient(Sync.TYPE, Sync.CODEC, (m, c) -> client.sync(m.tag));
             r.playToClient(Began.TYPE, Began.CODEC, (m, c) -> client.form(m.entity, Form.byId(m.form), m.yaw));
@@ -134,14 +134,13 @@ public final class Net {
                 d.choose(Form.byId(m.arg));
                 d.dirty = true;
             }
-            case SPREAD -> com.messickmedia.slayercraft.breath.MistForms.spread(p);
             case STYLE -> {
-                Style s = d.style.other();
-                if (d.forms(s) > 0 && p.level().getGameTime() >= d.busyUntil) Path.use(p, s);
+                Style s = d.next();
+                if (s != null && p.level().getGameTime() >= d.busyUntil) Path.use(p, s);
             }
             case ASK -> {
                 for (BreathTeacher t : p.level().getEntitiesOfClass(BreathTeacher.class, p.getBoundingBox().inflate(8))) {
-                    com.messickmedia.slayercraft.world.Teachers.pointTo(p, t.style().other());
+                    com.messickmedia.slayercraft.world.Teachers.pointTo(p, Style.byId(m.arg));
                     return;
                 }
             }
@@ -209,7 +208,7 @@ public final class Net {
 
     public static void burnFx(StrayDemon d) { fx((ServerLevel) d.level(), FX_BURN, d.getId(), d.position().add(0, 1, 0), 1); }
 
-    public static void learnFx(ServerPlayer p) { fx(p.serverLevel(), FX_LEARN, p.getId(), p.position(), 1); }
+    public static void learnFx(ServerPlayer p) { fx(p.serverLevel(), FX_LEARN, p.getId(), p.position(), Reg.data(p).style.ordinal()); }
 
     public static void clashWindow(ServerPlayer p, int ticks, int chain) { PacketDistributor.sendToPlayer(p, new Window(ticks, chain)); }
 

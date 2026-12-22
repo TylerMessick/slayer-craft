@@ -19,8 +19,6 @@ public final class ClientState {
     public static StrayDemon foe;
     public static int foeAt = -1000;
     public static float trauma;
-    /** The player is laying mist right now. */
-    public static boolean spreading;
 
     static void formStart(Form f) {
         form = f;
@@ -67,7 +65,6 @@ public final class ClientState {
         foe = null;
         trauma = 0;
         Sheath.clear();
-        spreading = false;
     }
 
     private ClientState() {}

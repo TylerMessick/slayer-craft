@@ -131,10 +131,70 @@
     },
     "loop": false
   },
-  "mist_spread": {
-    "length_ticks": 34,
-    "layer": "upper",
-    "phases": {},
+  "flame_1": {
+    "length_ticks": 24,
+    "layer": "full",
+    "phases": {
+      "windup": 6,
+      "contact": 7,
+      "contact_end": 10,
+      "lock": 14
+    },
+    "loop": false
+  },
+  "flame_2": {
+    "length_ticks": 26,
+    "layer": "full",
+    "phases": {
+      "windup": 6,
+      "contact": 7,
+      "contact_end": 12,
+      "lock": 16
+    },
+    "loop": false
+  },
+  "flame_3": {
+    "length_ticks": 32,
+    "layer": "full",
+    "phases": {
+      "windup": 8,
+      "contact": 11,
+      "contact_end": 15,
+      "lock": 21
+    },
+    "loop": false
+  },
+  "flame_4": {
+    "length_ticks": 40,
+    "layer": "full",
+    "phases": {
+      "windup": 4,
+      "contact": 6,
+      "contact_end": 29,
+      "lock": 32
+    },
+    "loop": false
+  },
+  "flame_5": {
+    "length_ticks": 46,
+    "layer": "full",
+    "phases": {
+      "windup": 9,
+      "contact": 10,
+      "contact_end": 29,
+      "lock": 36
+    },
+    "loop": false
+  },
+  "flame_6": {
+    "length_ticks": 64,
+    "layer": "full",
+    "phases": {
+      "windup": 18,
+      "contact": 19,
+      "contact_end": 32,
+      "lock": 50
+    },
     "loop": false
   },
   "clash": {
@@ -485,10 +545,52 @@
     },
     "loop": false
   },
-  "fp_spread": {
-    "length_ticks": 30,
+  "fp_flame_1": {
+    "length_ticks": 24,
     "layer": "full",
-    "phases": {},
-    "loop": true
+    "phases": {
+      "contact": 7
+    },
+    "loop": false
+  },
+  "fp_flame_2": {
+    "length_ticks": 26,
+    "layer": "full",
+    "phases": {
+      "contact": 7
+    },
+    "loop": false
+  },
+  "fp_flame_3": {
+    "length_ticks": 32,
+    "layer": "full",
+    "phases": {
+      "contact": 11
+    },
+    "loop": false
+  },
+  "fp_flame_4": {
+    "length_ticks": 40,
+    "layer": "full",
+    "phases": {
+      "contact": 6
+    },
+    "loop": false
+  },
+  "fp_flame_5": {
+    "length_ticks": 46,
+    "layer": "full",
+    "phases": {
+      "contact": 10
+    },
+    "loop": false
+  },
+  "fp_flame_6": {
+    "length_ticks": 64,
+    "layer": "full",
+    "phases": {
+      "contact": 19
+    },
+    "loop": false
   }
 }

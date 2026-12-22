@@ -6,6 +6,7 @@ import com.messickmedia.slayercraft.core.Reg;
 import com.messickmedia.slayercraft.data.SlayerData;
 import com.messickmedia.slayercraft.data.Stage;
 import com.messickmedia.slayercraft.entity.BreathTeacher;
+import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -28,29 +29,39 @@ import java.util.List;
 
 /** One teacher per village, and each teaches a single breathing: in the dojo's yard, or by the bell in villages older than this mod. Placed the first time a player comes near. */
 public final class Teachers extends SavedData {
-    /** Villages that have their teacher, and which of them teach something other than what their ground decided (all from before Mist: water). */
-    private final LongOpenHashSet villages = new LongOpenHashSet(), old = new LongOpenHashSet();
+    /** Villages that have their teacher, and what he teaches: written down, so later breathings never change a village someone knows. */
+    private final Long2ByteOpenHashMap villages = new Long2ByteOpenHashMap();
 
     private static Teachers of(ServerLevel l) {
+        long seed = l.getSeed();
         return l.getDataStorage().computeIfAbsent(new Factory<>(Teachers::new, (t, r) -> {
             Teachers s = new Teachers();
-            for (long v : t.getLongArray("villages")) s.villages.add(v);
-            for (long v : t.getLongArray(t.contains("old") ? "old" : "villages")) s.old.add(v);
+            long[] at = t.getLongArray("villages");
+            byte[] what = t.getByteArray("teaches");
+            LongOpenHashSet old = new LongOpenHashSet(t.getLongArray(t.contains("old") ? "old" : "villages"));
+            // before 2.4 only the place was saved: water before Mist came, then one of the first two
+            for (int i = 0; i < at.length; i++) s.villages.put(at[i], what.length == at.length ? what[i] : old.contains(at[i]) ? 0 : (byte) roll(seed, at[i], 2));
             return s;
         }), SlayerCraft.ID + "_teachers");
     }
 
     @Override
     public CompoundTag save(CompoundTag t, HolderLookup.Provider r) {
-        t.putLongArray("villages", villages.toLongArray());
-        t.putLongArray("old", old.toLongArray());
+        long[] at = villages.keySet().toLongArray();
+        byte[] what = new byte[at.length];
+        for (int i = 0; i < at.length; i++) what[i] = villages.get(at[i]);
+        t.putLongArray("villages", at);
+        t.putByteArray("teaches", what);
         return t;
     }
 
+    private static int roll(long seed, long village, int of) { return new java.util.SplittableRandom(seed * 31 + village * 0x9E3779B97F4A7C15L).nextInt(of); }
+
     /** What is taught in the village that starts at this chunk. Fixed by the world's seed, so a village can be pointed out before anyone has seen it. */
     public static Style taught(ServerLevel l, ChunkPos village) {
-        if (of(l).old.contains(village.toLong())) return Style.WATER;
-        return Style.byId(new java.util.SplittableRandom(l.getSeed() * 31 + village.toLong() * 0x9E3779B97F4A7C15L).nextInt(Style.values().length));
+        Teachers known = of(l);
+        long v = village.toLong();
+        return Style.byId(known.villages.containsKey(v) ? known.villages.get(v) : roll(l.getSeed(), v, Style.values().length));
     }
 
     /** Called once a second for players in the overworld. */
@@ -68,9 +79,9 @@ public final class Teachers extends SavedData {
             BreathTeacher stays = here.stream().filter(t -> t.style() == style).findFirst().orElse(here.getFirst());
             for (BreathTeacher t : here) if (t != stays) t.discard();
         }
-        if (saved.villages.contains(key)) return;
+        if (saved.villages.containsKey(key)) return;
         if (!here.isEmpty()) {
-            saved.villages.add(key);
+            saved.villages.put(key, (byte) here.getFirst().style().ordinal());
             saved.setDirty();
             return;
         }
@@ -80,7 +91,7 @@ public final class Teachers extends SavedData {
             BlockPos mid = yard.getCenter();
             if (!l.isLoaded(mid)) return;                                       // not reached yet: look again when the dojo is near
             if (inYard(l, yard, style) != null) {
-                saved.villages.add(key);
+                saved.villages.put(key, (byte) style.ordinal());
                 saved.setDirty();
             }
             return;
@@ -89,7 +100,7 @@ public final class Teachers extends SavedData {
         BlockPos center = l.getPoiManager().findClosest(h -> h.is(PoiTypes.MEETING), p.blockPosition(), 64, PoiManager.Occupancy.ANY).orElse(p.blockPosition());
         if (!b.isInside(new BlockPos(center.getX(), b.getCenter().getY(), center.getZ()))) center = p.blockPosition();
         if (place(l, center, style) != null) {
-            saved.villages.add(key);
+            saved.villages.put(key, (byte) style.ordinal());
             saved.setDirty();
         }
     }
@@ -160,6 +171,7 @@ public final class Teachers extends SavedData {
         }
         SlayerData d = Reg.data(p);
         d.goal = best;
+        d.goalStyle = want;
         d.dirty = true;
         p.sendSystemMessage(Component.translatable(best == null ? "message.slayercraft.no_teacher" : "message.slayercraft.village", best == null ? want.title() : away(p, best), want.title()).withStyle(ChatFormatting.AQUA));
     }

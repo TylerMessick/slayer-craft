@@ -69,6 +69,31 @@ final class FormMotion {
                 p.fallDistance = 0;
                 if (t >= 19) FirstPerson.keepReach(p);
             }
+            case UNKNOWING_FIRE -> fwd = gap(p, ramp(6, 9, 1.35));
+            case RISING_SUN -> fwd = gap(p, ramp(6, 9, 0.42));
+            case BLAZING_UNIVERSE -> {
+                if (t == 7) up = 0.30;
+                fwd = gap(p, t >= 7 && t <= 11 ? 0.34 : 0);
+                p.fallDistance = 0;
+            }
+            case BLOOMING_FLAME -> {
+                yaw = p.getYRot();
+                fwd = gap(p, t >= 5 && t <= 28 ? 0.09 : 0);
+            }
+            case FLAME_TIGER -> {
+                yaw = p.getYRot();
+                if (t == 22) up = 0.36;
+                fwd = gap(p, t >= 10 && t <= 21 ? 0.27 : ramp(22, 27, 0.55));
+                p.fallDistance = 0;
+            }
+            case RENGOKU -> {
+                // he chooses the line while he gathers it; after that nothing turns him
+                if (t < 19) yaw = p.getYRot();
+                else if (t < 29) p.setYRot(yaw);
+                fwd = t >= 19 && t <= 27 ? 1.05 : t == 28 ? 0.4 : 0;
+                through = true;
+                p.fallDistance = 0;
+            }
             case OBSCURING_CLOUDS -> {
                 // drifting while they watch, sudden when they do not
                 yaw = p.getYRot();
@@ -93,8 +118,8 @@ final class FormMotion {
             }
         }
         Vec3 dir = Vec3.directionFromRotation(0, yaw);
-        if (fwd > 0 && form != Form.WATER_WHEEL && form != Form.LUNAR_MIST && !through && blocked(p, dir)) fwd = 0.02;
-        double side = form == Form.FLOWING_DANCE || form == Form.SEA_OF_CLOUDS ? p.input.leftImpulse * 0.10 : form == Form.OBSCURING_CLOUDS ? p.input.leftImpulse * 0.16 : 0;
+        if (fwd > 0 && form != Form.WATER_WHEEL && form != Form.LUNAR_MIST && form.style != com.messickmedia.slayercraft.breath.Style.FLAME && !through && blocked(p, dir)) fwd = 0.02;
+        double side = form == Form.FLOWING_DANCE || form == Form.SEA_OF_CLOUDS || form == Form.FLAME_TIGER || form == Form.BLOOMING_FLAME ? p.input.leftImpulse * 0.10 : form == Form.OBSCURING_CLOUDS ? p.input.leftImpulse * 0.16 : 0;
         // past the enemy's shoulder, not through its chest
         if (form == Form.SHIFTING_FLOW && (t == 5 || t == 6) && (beside = beside || prey(p, 5) != null)) side = 0.48;
         if (form == Form.SHIFTING_FLOW && (t == 9 || t == 10) && beside) side = -0.48;

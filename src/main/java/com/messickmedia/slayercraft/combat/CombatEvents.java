@@ -34,6 +34,10 @@ public final class CombatEvents {
         bus.addListener(EventPriority.HIGH, CombatEvents::incoming);
         bus.addListener(EventPriority.LOWEST, CombatEvents::damage);
         bus.addListener(CombatEvents::playerTick);
+        // Flame gives no ground
+        bus.addListener((net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer p && p.level().getGameTime() < Reg.data(p).busyUntil && firm(Reg.data(p))) e.setCanceled(true);
+        });
         bus.addListener((ServerTickEvent.Post e) -> {
             Timeline.tick();
             MistField.tick(e.getServer().getTickCount());
@@ -62,6 +66,8 @@ public final class CombatEvents {
         d.wornHash = Integer.MIN_VALUE;
     }
 
+    private static boolean firm(SlayerData d) { return d.doing != null && d.doing.style == Style.FLAME; }
+
     private static boolean blade(DamageSource s) {
         return s.is(Reg.NICHIRIN) || s.getEntity() instanceof ServerPlayer p && s.getDirectEntity() == p && NichirinKatana.holding(p);
     }
@@ -72,8 +78,12 @@ public final class CombatEvents {
         if (e.getEntity() instanceof ServerPlayer p) {
             SlayerData d = Reg.data(p);
             long now = p.level().getGameTime();
-            // committed to a form: blows are half as heavy
-            if (now < d.busyUntil && src.getEntity() instanceof StrayDemon) e.setAmount(e.getAmount() * 0.5f);
+            if (com.messickmedia.slayercraft.breath.FlameForms.swallow(p, src.getEntity())) {
+                e.setCanceled(true);
+                return;
+            }
+            // committed to a form: blows are half as heavy, and lighter still on someone who does not step back
+            if (now < d.busyUntil && src.getEntity() instanceof StrayDemon) e.setAmount(e.getAmount() * (firm(d) ? 0.35f : 0.5f));
             return;
         }
         if (!(e.getEntity() instanceof StrayDemon demon) || src.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || src.is(Reg.SUNLIGHT)) return;
@@ -127,7 +137,7 @@ public final class CombatEvents {
         SlayerData d = Reg.data(p);
         long now = p.level().getGameTime();
         boolean calm = now - d.lastCombat > 100;
-        if (d.breath < SlayerData.MAX_BREATH && now >= d.busyUntil && now >= d.spreadUntil) {
+        if (d.breath < SlayerData.MAX_BREATH && now >= d.busyUntil) {
             d.breath = Math.min(SlayerData.MAX_BREATH, d.breath + (calm ? BREATH_REGEN_CALM : BREATH_REGEN));
             if (now % 5 == 0) d.dirty = true;
         }

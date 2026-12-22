@@ -39,6 +39,7 @@ public final class Forms {
         if (!p.getAbilities().instabuild) d.breath -= f.cost;
         d.choose(f);
         d.busyUntil = now + f.lock - 4;          // the tail of a form flows into the next one
+        d.doing = f;
         d.lastCombat = now;
         d.dirty = true;
         perform(p, f);
@@ -53,6 +54,10 @@ public final class Forms {
         float base = (float) e.getAttributeValue(Attributes.ATTACK_DAMAGE) * NichirinKatana.spec(e.getMainHandItem()).bonus();
         if (f.style == Style.MIST) {
             MistForms.perform(e, f, base);
+            return;
+        }
+        if (f.style == Style.FLAME) {
+            FlameForms.perform(e, f, base);
             return;
         }
         switch (f) {

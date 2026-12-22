@@ -131,6 +131,10 @@ public final class WaterFx {
             MistFx.begin(e, f);
             return;
         }
+        if (f.style == Style.FLAME) {
+            FlameFx.begin(e, f);
+            return;
+        }
         // a breath drawn in: mist at the mouth
         Vec3 m = e.getEyePosition().add(e.getLookAngle().scale(.45)).subtract(0, .12, 0);
         for (int i = 0; i < 7; i++) cube(m.x + g(.05), m.y + g(.03), m.z + g(.05), e.getLookAngle().x * .05 + g(.012), .008 + g(.006), e.getLookAngle().z * .05 + g(.012), .035f + R.nextFloat() * .03f, 1, -.0006f, 18 + R.nextInt(10), BLUES[4], false);
@@ -139,7 +143,7 @@ public final class WaterFx {
     static void beat(LivingEntity e, Form f, int t) {
         boolean me = e == Minecraft.getInstance().player;
         switch (f) {
-            default -> MistFx.beat(e, f, t);
+            default -> { if (f.style == Style.MIST) MistFx.beat(e, f, t); else FlameFx.beat(e, f, t); }
             case SURFACE_SLASH -> {
                 if (t == 6) {
                     ring(e.getX(), e.getY(), e.getZ(), .5f, 4.4f, .10f, 13, BLUES[2], true);
@@ -194,6 +198,7 @@ public final class WaterFx {
         LINES.clear();
         Heads.clear();
         MistFx.clear();
+        FlameFx.clear();
     }
 
     public static int cubesAlive() { return alive; }
@@ -228,6 +233,7 @@ public final class WaterFx {
         }
         Heads.tick();
         MistFx.tick();
+        FlameFx.tick();
     }
 
     // ---------------------------------------------------------------- drawing
@@ -252,11 +258,22 @@ public final class WaterFx {
         Trails.render(water, cam, pt, bright, Style.WATER);
         for (Wave w : WAVES) wave(water, w, cam, pt, bright);
         buf.endBatch(WATER);
+        VertexConsumer burnt = buf.getBuffer(FlameFx.SCORCH);
+        FlameFx.ground(burnt, cam, pt);
+        buf.endBatch(FlameFx.SCORCH);
         VertexConsumer grain = buf.getBuffer(GRAIN);
         for (Ring r : RINGS) ring(grain, r, cam, pt, bright);
         if (alive > 0) cubes(grain, cam, pt, bright);
+        FlameFx.tigers(grain, cam, pt);
         for (Line k : LINES) line(grain, k, cam, pt);
         buf.endBatch(GRAIN);
+        VertexConsumer fire = buf.getBuffer(FlameFx.BODY);
+        FlameFx.bodies(fire, cam, pt);
+        Trails.render(fire, cam, pt, 1, Style.FLAME);
+        buf.endBatch(FlameFx.BODY);
+        VertexConsumer tongues = buf.getBuffer(FlameFx.PUFF);
+        FlameFx.loose(tongues, cam, e.getCamera().rotation(), pt);
+        buf.endBatch(FlameFx.PUFF);
         Heads.render(buf, cam, pt, l);
         // mist over everything on the ground, then its cuts, then what a slayer senses through it
         Ghosts.render(buf, cam, pt, bright);

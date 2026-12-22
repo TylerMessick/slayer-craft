@@ -122,7 +122,8 @@ public final class Reg {
     // ---------------------------------------------------------------- sounds
     public static final DeferredHolder<SoundEvent, SoundEvent> WATER_SLASH = sound("water_slash"), WATER_WHEEL = sound("water_wheel"), WATER_FLOW = sound("water_flow"),
             WATER_TIDE = sound("water_tide"), WATER_RAIN = sound("water_rain"), MIST_THRUST = sound("mist_thrust"), MIST_CUT = sound("mist_cut"), MIST_SWIRL = sound("mist_swirl"), MIST_SHIFT = sound("mist_shift"),
-            MIST_SEA = sound("mist_sea"), MIST_LUNAR = sound("mist_lunar"), MIST_VEIL = sound("mist_veil"), MIST_SPREAD = sound("mist_spread"), BREATH = sound("breath"), CLASH = sound("clash"), PARRY = sound("parry"),
+            MIST_SEA = sound("mist_sea"), MIST_LUNAR = sound("mist_lunar"), MIST_VEIL = sound("mist_veil"), FLAME_CUT = sound("flame_cut"), FLAME_DASH = sound("flame_dash"), FLAME_RISE = sound("flame_rise"), FLAME_CRASH = sound("flame_crash"), FLAME_BLOOM = sound("flame_bloom"),
+            FLAME_TIGER = sound("flame_tiger"), FLAME_GATHER = sound("flame_gather"), FLAME_NINTH = sound("flame_ninth"), BREATH = sound("breath"), CLASH = sound("clash"), PARRY = sound("parry"),
             STANCE_BREAK = sound("stance_break"), NECK_CUT = sound("neck_cut"), DEMON_IDLE = sound("demon_idle"), DEMON_ATTACK = sound("demon_attack"),
             DEMON_HURT = sound("demon_hurt"), DEMON_WARN = sound("demon_warn"), DEMON_DEATH = sound("demon_death"), KATANA_DRAW = sound("katana_draw"),
             KATANA_SHEATHE = sound("katana_sheathe"), FORGE_STRIKE = sound("forge_strike"), FORGE_PERFECT = sound("forge_perfect"),

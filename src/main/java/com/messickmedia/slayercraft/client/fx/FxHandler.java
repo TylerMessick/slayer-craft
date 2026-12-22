@@ -21,12 +21,15 @@ public final class FxHandler {
                 if (Form.byId((int) f.power()).style == com.messickmedia.slayercraft.breath.Style.MIST) {
                     for (int i = 0; i < 5; i++) MistFx.puff(at.x + WaterFx.g(.15), at.y + WaterFx.g(.2), at.z + WaterFx.g(.15), WaterFx.g(.05), .02, WaterFx.g(.05), .34f, 15);
                     WaterFx.burst(at, 5, .12, new int[]{0xE8F6F5, 0xB6D2D2}, .045f, .012f, 12, false);
+                } else if (Form.byId((int) f.power()).style == com.messickmedia.slayercraft.breath.Style.FLAME) {
+                    for (int i = 0; i < 5; i++) FlameFx.lick(at.x + WaterFx.g(.16), at.y - .2 + WaterFx.g(.2), at.z + WaterFx.g(.16), WaterFx.g(.05), .05, WaterFx.g(.05), .55f, 13);
+                    WaterFx.burst(at, 12, .16, FlameFx.EMBER, .05f, .010f, 16, true);
                 } else
                     WaterFx.burst(at, soft ? 7 : 13, soft ? .07 : .15, WaterFx.BLUES, .075f, .022f, 15, false);
                 Vec3 look = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(at).normalize();
                 Vec3 across = look.cross(new Vec3(0, 1, 0)).normalize(), up = across.cross(look).normalize();
                 double a = Math.random() * Math.PI;
-                WaterFx.line(at.add(look.scale(.4)), across.scale(Math.cos(a)).add(up.scale(Math.sin(a))), 1.0f, .07f, 5, 0xF2FAFF);
+                WaterFx.line(at.add(look.scale(.4)), across.scale(Math.cos(a)).add(up.scale(Math.sin(a))), 1.0f, .07f, 5, Form.byId((int) f.power()).style == com.messickmedia.slayercraft.breath.Style.FLAME ? 0xFFF2C8 : 0xF2FAFF);
             }
             case Net.FX_CLASH -> {
                 int c = (int) f.power();
@@ -97,11 +100,12 @@ public final class FxHandler {
                         WaterFx.pick(i % 2 == 0 ? WaterFx.EMBERS : WaterFx.ASH), i % 2 == 0);
             }
             case Net.FX_LEARN -> {
+                int[] hue = switch (com.messickmedia.slayercraft.breath.Style.byId((int) f.power())) { case MIST -> new int[]{0x7FA6A8, 0x9CC4C4, 0xCFE6E6, 0xF4FBFA, 0xF4FBFA}; case FLAME -> new int[]{0xB01E16, 0xE44C16, 0xFA8E22, 0xFFCA54, 0xFFF0B8}; default -> WaterFx.BLUES; };
                 for (int i = 0; i < 110; i++) {
                     double a = i * .34, r = 1.5 - i * .009, v = .10;
-                    WaterFx.cube(at.x + Math.cos(a) * r, at.y + i * .021, at.z + Math.sin(a) * r, -Math.sin(a) * v, .035, Math.cos(a) * v, .055f + i % 3 * .02f, 1, -.0012f, 20 + i / 4, WaterFx.BLUES[1 + i % 4], false);
+                    WaterFx.cube(at.x + Math.cos(a) * r, at.y + i * .021, at.z + Math.sin(a) * r, -Math.sin(a) * v, .035, Math.cos(a) * v, .055f + i % 3 * .02f, 1, -.0012f, 20 + i / 4, hue[1 + i % 4], false);
                 }
-                WaterFx.ring(at.x, at.y, at.z, .3f, 4f, .10f, 22, WaterFx.BLUES[2], true);
+                WaterFx.ring(at.x, at.y, at.z, .3f, 4f, .10f, 22, hue[2], true);
             }
             default -> { }
         }

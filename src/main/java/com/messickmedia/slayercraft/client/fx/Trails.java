@@ -54,12 +54,18 @@ public final class Trails {
                 case SEA_OF_CLOUDS -> new int[]{4, 33};
                 case LUNAR_MIST -> new int[]{7, 23};
                 case OBSCURING_CLOUDS -> new int[]{12, 41};
+                case UNKNOWING_FIRE -> new int[]{6, 12};
+                case RISING_SUN -> new int[]{6, 12};
+                case BLAZING_UNIVERSE -> new int[]{9, 15};
+                case BLOOMING_FLAME -> new int[]{5, 29};
+                case FLAME_TIGER -> new int[]{9, 29};
+                case RENGOKU -> new int[]{19, 32};
             };
             from = w[0];
             to = w[1];
-            life = switch (form) { case FLOWING_DANCE -> 15; case BLESSED_RAIN -> 16; case STRIKING_TIDE -> 9; case EIGHT_LAYERS -> 8; case SEA_OF_CLOUDS -> 15; case OBSCURING_CLOUDS, SCATTERING_SPLASH -> 14; default -> 11; };
-            rise = form.style == Style.MIST ? -0.10 : 0.28;
-            wide = form == Form.STRIKING_TIDE || form == Form.OBSCURING_CLOUDS ? 1.65f : form == Form.EIGHT_LAYERS ? 1.25f : form == Form.BLESSED_RAIN ? 1.2f : 1.42f;
+            life = switch (form) { case FLOWING_DANCE -> 15; case BLESSED_RAIN -> 16; case STRIKING_TIDE -> 9; case EIGHT_LAYERS -> 8; case SEA_OF_CLOUDS -> 15; case OBSCURING_CLOUDS, SCATTERING_SPLASH, RENGOKU -> 14; case FLAME_TIGER -> 9; case BLOOMING_FLAME -> 13; default -> 11; };
+            rise = form.style == Style.MIST ? -0.10 : form.style == Style.FLAME ? -0.40 : 0.28;
+            wide = form.style == Style.FLAME ? form == Form.FLAME_TIGER ? 1.5f : form == Form.RENGOKU ? 1.95f : 1.7f : form == Form.STRIKING_TIDE || form == Form.OBSCURING_CLOUDS ? 1.65f : form == Form.EIGHT_LAYERS ? 1.25f : form == Form.BLESSED_RAIN ? 1.2f : 1.42f;
             thick = form == Form.BLESSED_RAIN ? 0.05f : form == Form.STRIKING_TIDE ? 0.17f : 0.11f;
         }
 
@@ -128,6 +134,8 @@ public final class Trails {
             double f = Math.random();
             if (t.form.style == Style.MIST) {
                 if (d % 2 == 0) MistFx.drop(t.s[j + 3] + vx * f, t.s[j + 4] + vy * f, t.s[j + 5] + vz * f, vx * 0.16, vy * 0.16, vz * 0.16);
+            } else if (t.form.style == Style.FLAME) {
+                FlameFx.drop(t.s[j + 3] + vx * f, t.s[j + 4] + vy * f, t.s[j + 5] + vz * f, vx * 0.16, vy * 0.16, vz * 0.16, d % 2 != 0);
             } else WaterFx.drop(t.s[j + 3] + vx * f, t.s[j + 4] + vy * f, t.s[j + 5] + vz * f, vx * 0.16, vy * 0.16 + 0.05, vz * 0.16, d % 3 != 0);
         }
     }
@@ -150,7 +158,7 @@ public final class Trails {
                 if (age >= 1) continue;
                 if (when > now) break;
                 section(t, n, age, cam);
-                float fade = 1 - age * age, u = (float) (when * 0.085);
+                float fade = 1 - age * age, u = (float) (when * 0.085 + (style == Style.FLAME ? now * 0.045 : 0));
                 if (have) {
                     for (int k = 0; k < 4; k++) {
                         int l = (k + 1) & 3;

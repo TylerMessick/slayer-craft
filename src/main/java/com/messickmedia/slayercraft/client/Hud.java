@@ -23,7 +23,7 @@ import net.minecraft.world.phys.BlockHitResult;
 final class Hud {
     private static final int INK = 0xE60A1220, EDGE = 0xFF2A4468, DIM = 0xFF8FA0B6;
     /** Breath bar and its light, for each style. */
-    private static final int[] BREATHS = {0xFF4FA6EC, 0xFF86B4B6}, PALES = {0xFFBFE4FA, 0xFFE8F6F5};
+    private static final int[] BREATHS = {0xFF4FA6EC, 0xFF86B4B6, 0xFFE8641C}, PALES = {0xFFBFE4FA, 0xFFE8F6F5, 0xFFFFD27A};
     private static int BREATH = BREATHS[0], PALE = PALES[0];
     private static final ResourceLocation[] ICONS = new ResourceLocation[Form.values().length];
     private static final ResourceLocation LOCK = SlayerCraft.id("textures/gui/form_locked.png");
@@ -94,7 +94,7 @@ final class Hud {
         int cost = x + 35 + Math.round(w * f.cost / SlayerData.MAX_BREATH);
         g.fill(cost, by + 1, cost + 1, by + 8, d.breath >= f.cost ? 0xFFEAF6FF : 0xFFE05A68);
         Component hint = since < 30 && ClientState.refusedWhy == Forms.NO_BREATH ? Component.translatable("hud.slayercraft.no_breath")
-                : d.style == Style.MIST ? (mist(mc) ? Component.translatable("hud.slayercraft.hidden") : Component.translatable("hud.slayercraft.keys_mist", key(Input.CAST), key(Input.SPREAD)))
+                : d.style == Style.MIST && mist(mc) ? Component.translatable("hud.slayercraft.hidden")
                 : Component.translatable("hud.slayercraft.keys", key(Input.CAST), key(Input.STANCE));
         small(g, mc.font, hint, x + 35, y + 25, since < 30 && ClientState.refusedWhy == Forms.NO_BREATH ? 0xFFF08A94 : DIM);
     }
@@ -117,7 +117,8 @@ final class Hud {
         Form s = d.chosen();
         Component name = s.ordinalName().append(": ").append(s.title());
         g.drawCenteredString(mc.font, name, g.guiWidth() / 2, y - 16, 0xFFEAF4FC);
-        if (d.forms(d.style.other()) > 0) g.drawCenteredString(mc.font, Component.translatable("hud.slayercraft.other", key(Input.STYLE), d.style.other().title()), g.guiWidth() / 2, y + 42, 0xFF000000 | d.style.other().light);
+        Style next = d.next();
+        if (next != null) g.drawCenteredString(mc.font, Component.translatable("hud.slayercraft.other", key(Input.STYLE), next.title()), g.guiWidth() / 2, y + 42, 0xFF000000 | next.light);
     }
 
     // ---------------------------------------------------------------- top left: the next step
@@ -131,7 +132,7 @@ final class Hud {
             head = f.ordinalName();
             line = d.lessonDone(d.style) ? Component.translatable("objective.slayercraft.return") : Component.translatable("objective.slayercraft.count", f.taskText(), d.progress(), f.need);
         } else if (d.goal != null) {
-            if (d.stage != Stage.SEEK) head = Component.translatable("objective.slayercraft.other", d.style.other().title());
+            if (d.stage != Stage.SEEK) head = Component.translatable("objective.slayercraft.other", d.goalStyle.title());
             double dx = d.goal.getX() + .5 - mc.player.getX(), dz = d.goal.getZ() + .5 - mc.player.getZ();
             line = Component.translatable("objective.slayercraft.distance", (int) Math.sqrt(dx * dx + dz * dz));
             arrow(g, 17, 24, (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90 - mc.player.getYRot());

@@ -46,11 +46,13 @@ public final class Duel {
                 dmg *= AMBUSH;
                 posture *= AMBUSH;
             }
+            if (f.style == com.messickmedia.slayercraft.breath.Style.FLAME) demon.ignite(p, com.messickmedia.slayercraft.breath.FlameForms.burns(f));
             demon.wound(p, dmg, posture);
             return;
         }
         t.invulnerableTime = 0;
         t.hurt(Reg.damage(p.level(), Reg.NICHIRIN, p), dmg);
+        if (f.style == com.messickmedia.slayercraft.breath.Style.FLAME) t.igniteForTicks(80);
     }
 
     /** How much harder a cut lands on a demon that cannot see where it came from. */

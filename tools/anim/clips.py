@@ -286,9 +286,125 @@ clip('mist_7', 52, [
     stance(52),
 ], windup=12, contact=13, contact_end=40, lock=43)
 
-# laying mist: the blade trails low behind, the free hand opens to the side
-_SP = dict(chest=S(12, 4, 0), head=S(-10, 0, 0), arm_r=A((0.46, -0.20, -0.32), pole=(0.8, -0.7, -0.2), blade=(0.46, -0.72, -0.52), edge=(0.2, -0.4, -0.8)), arm_l=A((-0.52, 0.18, -0.20), pole=(-0.5, -0.8, -0.3)))
-clip('mist_spread', 34, [K(0, **_SP), K(12, 'inout', arm_r=A((0.48, -0.16, -0.31)), arm_l=A((-0.54, 0.22, -0.16))), K(24, 'inout', arm_r=A((0.46, -0.20, -0.32)), arm_l=A((-0.52, 0.18, -0.20))), K(34, 'inout', arm_r=A((0.44, -0.12, -0.30)), arm_l=A((-0.46, 0.18, -0.22)))], layer='upper')
+# =================================================================== FLAME BREATHING
+# Flame does not give ground. Feet wide, hips low, the weight behind every cut; it is wound up in plain sight and then it is already over.
+def wide(k=1.0, r=0.0): return dict(leg_r=L((0.20, 0.34 * k + r, 0), (0.25, 1, 0), 0), leg_l=L((-0.21, -0.36 * k + r, 0), (-0.35, 1, 0), 0))
+
+# First Form: Unknowing Fire. Blade hidden behind the right hip, one step nobody can follow, one level cut at the neck.
+clip('flame_1', 24, [
+    stance(0),
+    K(4, 'out', root=R(off=(0, -0.10, -0.30), yaw=34, lean=16), torso=S(20, 8, 4), chest=S(30, 6, 4), head=S(-82, -20, 0),
+      arm_r=A((0.40, -0.16, -0.20), pole=(0.9, -0.6, 0.1), blade=(0.52, -0.84, -0.14), edge=ccw((0.52, -0.84))), arm_l=A((0.16, -0.02, -0.22), pole=(-0.4, 0.6, -0.8)),
+      leg_r=L((0.20, 0.20, 0), (0.25, 1, 0)), leg_l=L((-0.22, -0.42, 0), (-0.35, 1, 0))),
+    K(6, 'in', root=R(off=(0, -0.14, -0.36), yaw=38, lean=22), head=S(-88, -26, 0)),
+    K(7.6, 'snap', root=R(off=(0, 0.12, -0.34), yaw=8, lean=26), torso=S(6, 10, 0), chest=S(8, 8, 0), head=S(-20, -34, 0),
+      arm_r=A((0.30, 0.50, 0.12), pole=(0.7, -0.4, -0.6), blade=(0.55, 0.83, 0.05), edge=ccw((0.55, 0.83))), arm_l=A('hilt', pole=PL),
+      leg_r=L((0.17, 0.66, 0)), leg_l=L((-0.20, -0.58, 0))),
+    K(9, 'lin', root=R(off=(0, 0.14, -0.33), yaw=-20, lean=22), torso=S(-16, 8, -3), chest=S(-28, 7, -5), head=S(60, -28, 0),
+      arm_r=A((-0.32, 0.40, 0.16), pole=(0.8, 0.2, -0.5), blade=(-0.90, 0.42, 0.10), edge=ccw((-0.90, 0.42))), arm_l=A((-0.44, -0.04, 0.0), pole=(-0.6, -0.8, 0))),
+    K(11, 'out', root=R(yaw=-32, lean=17), torso=S(-22, 6, -3), chest=S(-36, 5, -5), head=S(86, -20, 0),
+      arm_r=A((-0.44, 0.12, 0.20), pole=(0.8, 0.6, -0.3), blade=(-0.72, -0.67, 0.18), edge=ccw((-0.72, -0.67)))),
+    K(15, 'out3', root=R(off=(0, 0.12, -0.35), yaw=-34)),
+    stance(24),
+], windup=6, contact=7, contact_end=10, lock=14)
+
+# Second Form: Rising Scorching Sun. From the tail guard, almost touching the ground, straight up through everything.
+clip('flame_2', 26, [
+    stance(0),
+    K(5, 'out', root=R(off=(0, -0.04, -0.38), yaw=22, lean=24), torso=S(12, 14, 0), chest=S(20, 14, 0), head=S(-50, -44, 0),
+      arm_r=A((0.30, -0.10, -0.36), pole=(0.9, -0.5, 0.0), blade=(0.16, -0.94, -0.30), edge=(0.0, 0.30, -0.95)), arm_l=A('hilt', pole=(-0.4, 0.7, -0.6)), **wide(0.8)),
+    K(6.6, 'in', root=R(off=(0, -0.02, -0.41))),
+    K(8, 'in', root=R(off=(0, 0.06, -0.28), yaw=6, lean=14), torso=S(4, 6, 0), chest=S(6, 6, 0), head=S(-12, -18, 0),
+      arm_r=A((0.10, 0.44, -0.34), pole=(0.8, -0.3, -0.5), blade=(0.05, 0.86, -0.50), edge=(0, 0.50, 0.86)), leg_r=L((0.18, 0.44, 0)), leg_l=L((-0.20, -0.40, 0))),
+    K(9.4, 'lin', root=R(off=(0, 0.08, -0.08), yaw=-2, lean=0), torso=S(0, -4, 0), chest=S(-2, -8, 0), head=S(2, 6, 0),
+      arm_r=A((0.04, 0.54, 0.22), pole=(0.9, 0, -0.5), blade=(0.0, 0.62, 0.78), edge=(0, -0.78, 0.62))),
+    K(11, 'out', root=R(off=(0, 0.06, 0.03), yaw=-6, lean=-9), torso=S(-3, -9, 0), chest=S(-6, -14, 0), head=S(8, 14, 0),
+      arm_r=A((0.02, 0.18, 0.64), pole=(1, 0.2, 0), blade=(-0.04, -0.52, 0.85), edge=(0, -0.85, -0.52)), arm_l=A('hilt', pole=(-1, 0.2, 0)), leg_l=L((-0.18, -0.36, 0.05))),
+    K(15, 'out3', root=R(off=(0, 0.05, 0.02)), arm_r=A((0.02, 0.10, 0.63), blade=(-0.05, -0.70, 0.71), edge=(0, -0.71, -0.70))),
+    stance(26),
+], windup=6, contact=7, contact_end=12, lock=16)
+
+# Third Form: Blazing Universe. The blade stands straight up over his head, and the sky comes down with it.
+clip('flame_3', 32, [
+    stance(0),
+    K(6, 'out', root=R(off=(0, -0.05, 0.01), yaw=0, lean=-7), torso=S(0, -7, 0), chest=S(0, -10, 0), head=S(0, 8, 0),
+      arm_r=A((0.07, 0.08, 0.62), pole=(1, 0.1, 0.1), blade=(0.0, -0.34, 0.94), edge=(0, 0.94, 0.34)), arm_l=A('hilt', pole=(-1, 0.1, 0.1)), leg_r=L((0.17, 0.20, 0.04)), leg_l=L((-0.18, -0.22, 0))),
+    K(9.5, 'in', root=R(off=(0, -0.02, 0.10), lean=-11), arm_r=A((0.07, 0.02, 0.63), blade=(0.0, -0.66, 0.75), edge=(0, 0.75, 0.66)), leg_r=L((0.17, 0.10, 0.26), (0.1, 1, 0.3)), leg_l=L((-0.17, -0.16, 0.08))),
+    K(12, 'in3', root=R(off=(0, 0.10, -0.24), lean=18), torso=S(0, 12, 0), chest=S(0, 12, 0), head=S(0, -28, 0),
+      arm_r=A((0.04, 0.54, 0.02), pole=PR, blade=(0.0, 0.98, 0.20), edge=(0, 0.20, -0.98)), leg_r=L((0.18, 0.58, 0), (0.2, 1, 0)), leg_l=L((-0.20, -0.44, 0))),
+    K(13.2, 'out', root=R(off=(0, 0.12, -0.42), lean=26), torso=S(0, 17, 0), chest=S(0, 16, 0), head=S(0, -48, 0),
+      arm_r=A((0.03, 0.46, -0.34), blade=(0.0, 0.80, -0.60), edge=(0, -0.60, -0.80)), leg_l=L((-0.22, -0.48, 0))),
+    K(20, 'out3', root=R(off=(0, 0.12, -0.45), lean=27), arm_r=A((0.03, 0.44, -0.37))),
+    stance(32),
+], windup=8, contact=11, contact_end=15, lock=21)
+
+# Fourth Form: Blooming Flame Undulation. A wheel of fire in front, once round behind, and the wheel again. Nothing gets through it.
+clip('flame_4', 40, [
+    stance(0),
+    K(4, 'out', root=R(off=(0, -0.03, -0.18), yaw=24, lean=4), torso=S(16, 2, 4), chest=S(26, 0, 6), head=S(-60, -4, 0),
+      arm_r=A((0.42, 0.04, 0.34), pole=(1, -0.4, -0.1), blade=(0.56, -0.36, 0.75), edge=(0.2, 0.9, 0.3)), arm_l=A((-0.30, 0.22, 0.04), pole=PL), **wide()),
+    K(7.5, 'inout', root=R(off=(0, 0.02, -0.26), yaw=-10, lean=10), torso=S(-10, 7, -4), chest=S(-18, 8, -5), head=S(34, -16, 0),
+      arm_r=A((-0.20, 0.46, -0.24), pole=(0.8, 0, -0.6), blade=(-0.60, 0.62, -0.50), edge=(-0.62, -0.2, -0.75)), arm_l=A((-0.44, 0.0, 0.02), pole=(-0.6, -0.8, 0))),
+    K(10, 'inout', root=R(yaw=-16, lean=4), chest=S(-24, -2, -2), arm_r=A((-0.30, 0.34, 0.28), pole=(0.8, 0.5, -0.2), blade=(-0.60, 0.28, 0.75), edge=(0.1, 0.9, 0.3))),
+    K(13, 'inout', root=R(off=(0, 0.02, -0.24), yaw=16, lean=8), torso=S(10, 6, 3), chest=S(18, 6, 5), head=S(-40, -12, 0),
+      arm_r=A((0.36, 0.42, -0.18), pole=(0.6, -0.5, -0.6), blade=(0.76, 0.52, -0.40), edge=(0.5, -0.3, -0.8)), arm_l=A((-0.42, 0.06, -0.10), pole=PL)),
+    # the whole body goes round once, low, the blade level
+    K(16, 'inout', root=R(off=(0, 0, -0.30), yaw=92, lean=8), torso=S(14, 6, 0), chest=S(22, 4, 0), head=S(-34, -10, 0),
+      arm_r=A((0.52, 0.20, -0.04), pole=(0.4, -0.8, -0.5), blade=(0.95, 0.30, -0.06), edge=cw((0.95, 0.3))), arm_l=A((-0.46, -0.06, 0.06), pole=(-0.4, -0.9, 0)), leg_r=L((0.20, 0.12, 0)), leg_l=L((-0.20, -0.12, 0))),
+    K(21, 'lin', root=R(off=(0, 0, -0.26), yaw=318, lean=6), torso=S(14, 4, 0), chest=S(22, 2, 0), arm_r=A((0.52, 0.18, 0.10), blade=(0.95, 0.28, 0.12), edge=cw((0.95, 0.28)))),
+    # and the last petal opens upward
+    K(24, 'inout', root=R(off=(0, 0.03, -0.26), yaw=350, lean=12), torso=S(-6, 8, 0), chest=S(-12, 10, 0), head=S(20, -18, 0),
+      arm_r=A((-0.16, 0.42, -0.30), pole=(0.8, 0.1, -0.5), blade=(-0.50, 0.60, -0.62), edge=(-0.4, -0.7, -0.5)), arm_l=A('hilt', pole=PL), leg_r=L((0.19, 0.40, 0)), leg_l=L((-0.20, -0.36, 0))),
+    K(27.5, 'out', root=R(off=(0, 0.04, -0.10), yaw=374, lean=-3), torso=S(12, -4, 4), chest=S(22, -8, 6), head=S(-40, 6, 0),
+      arm_r=A((0.44, 0.26, 0.42), pole=(0.8, -0.6, -0.3), blade=(0.62, 0.30, 0.73), edge=(0.55, 0.3, 0.4)), arm_l=A((-0.42, -0.02, 0.06), pole=(-0.6, -0.8, 0))),
+    K(31, 'out3', root=R(yaw=378)),
+    stance(40, root=R(off=(0, 0, -0.05), yaw=360, lean=0, side=0)),
+], windup=4, contact=6, contact_end=29, lock=32)
+
+# Fifth Form: Flame Tiger. He sinks like an animal about to spring; what springs is not him alone.
+def claw(t, s, hand, d, e, ease='inout', **o):
+    g = dict(root=R(off=(s * 0.05, 0.04, -0.30), yaw=s * 20, lean=24, side=s * 6), torso=S(s * 13, 9, 0), chest=S(s * 26, 9, s * 6), head=S(-s * 56, -40, 0),
+             arm_r=A(hand, pole=(0.7, -0.3, -0.5), blade=d, edge=e), arm_l=A((-0.44, -0.04 - s * 0.10, -0.02), pole=(-0.6, -0.8, 0)),
+             leg_r=L((0.18, 0.50 if s < 0 else -0.34, 0.0 if s < 0 else 0.05)), leg_l=L((-0.18, -0.42 if s < 0 else 0.46, 0.05 if s < 0 else 0.0)))
+    g.update(o); return K(t, ease, **g)
+clip('flame_5', 46, [
+    stance(0),
+    K(6, 'out', root=R(off=(0, -0.12, -0.40), yaw=30, lean=22), torso=S(18, 10, 4), chest=S(28, 8, 6), head=S(-76, -34, 0),
+      arm_r=A((0.38, -0.14, 0.22), pole=(1, -0.4, 0.2), blade=(0.22, -0.90, 0.36), edge=(0.6, 0.4, 0.6)), arm_l=A((-0.10, 0.44, -0.18), pole=(-0.9, 0, -0.4)), leg_r=L((0.21, 0.26, 0), (0.4, 1, 0)), leg_l=L((-0.23, -0.44, 0), (-0.5, 1, 0))),
+    K(9, 'in', root=R(off=(0, -0.15, -0.44), lean=26), head=S(-80, -40, 0)),
+    claw(11.2, -1, (-0.26, 0.42, -0.22), (-0.76, 0.54, -0.36), (-0.45, -0.1, -0.85), 'snap'),
+    claw(13.6, 1, (0.42, 0.34, 0.26), (0.74, 0.40, 0.54), (0.5, 0.2, 0.7)),
+    claw(16, -1, (-0.32, 0.36, 0.06), (-0.88, 0.46, 0.08), ccw((-0.88, 0.46))),
+    claw(18.4, 1, (0.46, 0.32, -0.14), (0.82, 0.52, -0.24), cw((0.82, 0.52))),
+    claw(20.8, -1, (-0.24, 0.40, 0.30), (-0.60, 0.44, 0.66), (-0.4, 0.4, 0.8)),
+    # gathered in the air, both hands
+    K(24.4, 'inout', root=R(off=(0, 0.02, 0.12), yaw=4, lean=-6, side=0), torso=S(2, -8, 0), chest=S(4, -12, 0), head=S(-6, 6, 0),
+      arm_r=A((0.10, 0.0, 0.62), pole=(1, 0.2, 0), blade=(0.06, -0.80, 0.60), edge=(0, 0.60, 0.80)), arm_l=A('hilt', pole=(-1, 0.2, 0)), leg_r=L((0.18, 0.20, 0.34), (0.2, 1, 0.4)), leg_l=L((-0.18, -0.30, 0.18), (-0.2, 1, 0))),
+    K(27.6, 'in3', root=R(off=(0, 0.12, -0.42), yaw=0, lean=30), torso=S(0, 16, 0), chest=S(0, 15, 0), head=S(0, -50, 0),
+      arm_r=A((0.03, 0.48, -0.30), pole=PR, blade=(0.0, 0.84, -0.54), edge=(0, -0.54, -0.84)), leg_r=L((0.19, 0.64, 0), (0.2, 1, 0)), leg_l=L((-0.22, -0.50, 0))),
+    K(34, 'out3', root=R(off=(0, 0.12, -0.45)), arm_r=A((0.03, 0.46, -0.34))),
+    stance(46),
+], windup=9, contact=10, contact_end=29, lock=36)
+
+# Ninth Form: Rengoku. The stance alone takes longer than most fights. Then there is a burning line where he used to be, and he is at the end of it.
+clip('flame_6', 64, [
+    stance(0),
+    K(7, 'inout', root=R(off=(0, -0.05, -0.12), yaw=30, lean=0), torso=S(18, -2, 0), chest=S(30, -4, 0), head=S(-76, 0, 0),
+      arm_r=A((0.34, 0.02, 0.42), pole=(1, -0.3, 0.1), blade=(0.10, -0.14, 0.98), edge=(0, 0.98, 0.14)), arm_l=A((0.18, 0.14, 0.26), pole=(-0.8, 0.5, -0.4)), **wide(0.9)),
+    K(13, 'inout', root=R(off=(0, -0.10, -0.30), yaw=38, lean=8), torso=S(22, 4, 2), chest=S(34, 2, 3), head=S(-92, -10, 0),
+      arm_r=A((0.38, -0.12, 0.40), pole=(1, -0.4, 0.2), blade=(0.18, -0.52, 0.84), edge=(0.2, 0.84, 0.5)), arm_l=A((0.14, 0.10, 0.24)), **wide(1.15)),
+    K(18, 'in', root=R(off=(0, -0.14, -0.36), yaw=42, lean=12), arm_r=A((0.38, -0.18, 0.36), blade=(0.24, -0.72, 0.65), edge=(0.2, 0.65, 0.72))),
+    K(20.4, 'snap', root=R(off=(0, 0.14, -0.36), yaw=20, lean=34), torso=S(12, 10, 0), chest=S(16, 10, 0), head=S(-44, -44, 0),
+      arm_r=A((0.40, 0.10, 0.34), pole=(1, -0.3, -0.1), blade=(0.40, -0.52, 0.76), edge=(0.3, 0.8, 0.4)), leg_r=L((0.18, 0.70, 0)), leg_l=L((-0.20, -0.64, 0.02))),
+    K(25, 'lin', root=R(off=(0, 0.14, -0.38), lean=36), leg_r=L((0.18, -0.46, 0.06)), leg_l=L((-0.18, 0.62, 0))),
+    K(28, 'in', root=R(off=(0, 0.14, -0.36), yaw=2, lean=26), torso=S(0, 12, 0), chest=S(0, 12, 0), head=S(0, -36, 0),
+      arm_r=A((0.12, 0.52, 0.16), pole=(0.8, -0.2, -0.6), blade=(0.22, 0.90, 0.37), edge=(-0.3, 0.3, -0.9)), arm_l=A('hilt', pole=PL), leg_r=L((0.18, 0.64, 0), (0.2, 1, 0)), leg_l=L((-0.21, -0.48, 0))),
+    K(29.6, 'lin', root=R(off=(0, 0.16, -0.44), yaw=-26, lean=24), torso=S(-20, 14, -5), chest=S(-32, 12, -8), head=S(74, -40, 0),
+      arm_r=A((-0.32, 0.34, -0.26), pole=(0.8, 0.3, -0.5), blade=(-0.84, 0.30, -0.45), edge=(-0.4, -0.5, -0.75)), arm_l=A((-0.44, -0.06, 0.02), pole=(-0.6, -0.8, 0))),
+    K(33, 'out3', root=R(off=(0, 0.16, -0.46), yaw=-36), arm_r=A((-0.46, 0.04, -0.20), pole=(0.8, 0.7, -0.2), blade=(-0.72, -0.62, -0.30), edge=(-0.5, 0.7, -0.4))),
+    K(46, 'lin', root=R(off=(0, 0.14, -0.43), yaw=-34)),
+    stance(64),
+], windup=18, contact=19, contact_end=32, lock=50)
 
 # =================================================================== SWORDSMAN EXTRAS
 # blades meet and throw both fighters apart
@@ -559,8 +675,18 @@ clip('fp_mist_6', 36, [fp(0), cut(4, 'out', (0.26, 0.38, 0.06), (0.30, 0.90, 0.3
 clip('fp_mist_7', 52, [fp(0), cut(7, 'inout', (0.36, 0.40, 0.10), (0.30, 0.76, 0.58), (0.6, 0.2, -0.6)), cut(10, 'inout', (0.35, 0.40, 0.09), (0.26, 0.78, 0.57), (0.6, 0.2, -0.6)), cut(13, 'out', (-0.24, 0.40, 0.19), (-0.76, 0.34, 0.55), (0.4, 0.8, 0)), cut(15, 'in', (0.06, 0.56, 0.20), (0.02, 0.88, 0.47), cw((0.02, 0.88))), pc(16.4, 'out', RR),
     cut(21, 'inout', (0.40, 0.40, 0.24), (0.70, 0.34, 0.62), ccw((0.7, 0.34))), cut(24, 'in', (0.0, 0.56, 0.20), (-0.18, 0.86, 0.47), ccw((-0.18, 0.86))), cut(25.6, 'out', (-0.24, 0.46, 0.18), (-0.78, 0.46, 0.42), ccw((-0.78, 0.46))),
     pc(30, 'inout', ((0.32, 0.40, 0.34), (0.30, -0.06, 0.95), (0, 0.95, 0.1))), pc(33.6, 'lin', ((0.32, 0.40, 0.35), (0.31, -0.08, 0.95), (0, 0.95, 0.1))), cut(35.4, 'in3', (0.06, 0.55, 0.20), (-0.16, 0.86, 0.48), (-0.4, -0.4, -0.8)), cut(37.5, 'out', *LL), cut(44, 'out3', (-0.20, 0.50, 0.12), (-0.74, 0.63, 0.22), (-0.4, -0.1, -0.85)), fp(52)], contact=13)
-_SF = dict(arm_r=AR((0.42, 0.36, 0.08), (0.72, 0.62, 0.30), (0.3, 0.2, -0.9)), arm_l=A((-0.34, 0.50, 0.10), pole=(-0.8, -0.3, -0.7)))
-clip('fp_spread', 30, [fp(0, **_SF), fp(15, arm_r=AR((0.425, 0.36, 0.068), (0.73, 0.61, 0.30), (0.3, 0.2, -0.9)), arm_l=A((-0.36, 0.52, 0.125), pole=(-0.8, -0.3, -0.7))), fp(30, **_SF)], loop=True)
+# ---- Flame, from the eye: the same poses, larger and held longer
+TAIL = ((0.36, 0.34, 0.06), (0.60, 0.72, 0.34), ccw((0.6, 0.72))); LEFT = ((-0.24, 0.46, 0.19), (-0.76, 0.46, 0.46), ccw((-0.76, 0.46)))
+clip('fp_flame_1', 24, [fp(0), pc(4, 'out', TAIL), pc(6, 'in', ((0.38, 0.32, 0.05), (0.66, 0.66, 0.35), ccw((0.66, 0.66)))), cut(7.6, 'snap', (0.10, 0.56, 0.20), (0.06, 0.88, 0.47), ccw((0.06, 0.88))), pc(9, 'lin', LEFT), cut(12, 'out3', (-0.28, 0.42, 0.19), (-0.82, 0.32, 0.48), ccw((-0.82, 0.32))), fp(24)], contact=7)
+LOW = ((0.20, 0.36, 0.02), (0.10, 0.98, 0.10), (0, 0.10, 0.99)); RISE = ((0.10, 0.55, 0.20), (-0.02, 0.84, 0.54), (0, -0.54, 0.84)); TOP = ((0.24, 0.42, 0.37), (0.02, -0.10, 0.99), (0, -0.99, -0.10))
+clip('fp_flame_2', 26, [fp(0), pc(5, 'out', LOW), pc(6.6, 'in', ((0.20, 0.34, 0.0), (0.11, 0.99, 0.06), (0, 0.06, 0.99))), pc(8.8, 'lin', RISE), pc(11, 'out', TOP), cut(15, 'out3', (0.25, 0.40, 0.38), (0.03, -0.20, 0.98), (0, -0.98, -0.20)), fp(26)], contact=7)
+clip('fp_flame_3', 32, [fp(0), pc(6, 'out', UP), cut(9.5, 'in', (0.25, 0.36, 0.37), (-0.10, -0.40, 0.91), (0, 0.91, 0.40)), pc(11.6, 'in', MID), pc(12.8, 'lin', DOWN), cut(20, 'out3', (0.08, 0.50, 0.06), (-0.07, 0.99, 0.10), (0, 0.10, -0.99)), fp(32)], contact=11)
+clip('fp_flame_4', 40, [fp(0), pc(4, 'out', RH), pc(7.5, 'inout', LL), pc(10, 'inout', LU), pc(13, 'inout', RL), pc(15, 'inout', LR), cut(17, 'inout', (0.04, 0.55, 0.20), (-0.04, 0.87, 0.48), cw((-0.04, 0.87))), pc(19, 'out', RR), pc(21.5, 'inout', LL), pc(24, 'inout', ((-0.10, 0.46, 0.08), (-0.56, 0.80, 0.18), (-0.1, -0.2, 0.97))),
+    cut(27.5, 'out', (0.30, 0.46, 0.32), (0.44, 0.28, 0.85), (0.4, -0.6, 0.5)), cut(31, 'out3', (0.32, 0.43, 0.34), (0.50, 0.16, 0.85), (0.4, -0.7, 0.4)), fp(40)], contact=6)
+clip('fp_flame_5', 46, [fp(0), pc(6, 'out', ((0.34, 0.28, 0.26), (0.24, 0.36, 0.90), (0.5, 0.6, -0.4))), pc(9, 'in', ((0.35, 0.25, 0.25), (0.28, 0.30, 0.91), (0.5, 0.6, -0.4))), pc(11.2, 'snap', LL), cut(13.6, 'inout', (0.34, 0.46, 0.28), (0.56, 0.40, 0.72), (0.5, 0.1, 0.6)), pc(16, 'inout', LEFT), pc(18.4, 'inout', RL), pc(20.8, 'inout', LU),
+    pc(24.4, 'inout', UP), pc(26.6, 'in', MID), pc(27.8, 'lin', DOWN), cut(34, 'out3', (0.08, 0.50, 0.06), (-0.07, 0.99, 0.10), (0, 0.10, -0.99)), fp(46)], contact=10)
+clip('fp_flame_6', 64, [fp(0), cut(7, 'inout', (0.32, 0.40, 0.28), (0.04, 0.10, 0.99), (0, 0.99, -0.1)), cut(13, 'inout', (0.36, 0.34, 0.31), (0.12, -0.12, 0.99), (0.1, 0.98, 0.12)), cut(18, 'in', (0.37, 0.30, 0.31), (0.16, -0.24, 0.96), (0.1, 0.96, 0.24)), cut(25, 'lin', (0.36, 0.34, 0.31), (0.20, -0.10, 0.97), (0.1, 0.97, 0.1)),
+    cut(28, 'in', (0.12, 0.55, 0.22), (0.10, 0.84, 0.53), (-0.5, 0.3, -0.7)), pc(29.6, 'lin', LL), cut(33, 'out3', (-0.24, 0.46, 0.12), (-0.84, 0.48, 0.24), (-0.4, -0.2, -0.8)), cut(46, 'lin', (-0.23, 0.46, 0.12), (-0.83, 0.50, 0.24), (-0.4, -0.2, -0.8)), fp(64)], contact=19)
 
 for _n in ('brute_idle', 'brute_walk', 'stalker_idle', 'stalker_walk', 'stalker_run', 'howler_idle', 'howler_walk'): CLIPS[_n]['layer'] = 'living'
 for _n in ('teacher_idle', 'demon_idle', 'demon_walk', 'demon_run'): CLIPS[_n]['layer'] = 'living'

@@ -344,3 +344,71 @@ out('teacher_mist', [
     *[{'joint': 'Hand_' + S, 'boxes': [box([-.165, -.03, -.175], [.165, .13, .175], [0, 0, 0], [0, 0, 0], '#5c6c75'), box([-.170, .10, -.18], [.170, .135, .18], [0, 0, 0], [0, 0, 0], '#cfe0de')]} for S in 'RL'],
     {'joint': 'Torso', 'boxes': [box([-.280, .03, -.155], [.280, .11, .155], [0, 0, 0], [0, 0, 0], '#4a5a64'), *[box([-.03, -.22, -.012], [.03, 0, .012], [x, .05, -.165], [-5, 0, r], c) for x, r, c in ((-.16, 5, '#9cc4c4'), (-.10, -4, '#7fa6a8'))],
         box([-.045, -.10, -.045], [.045, .02, .045], [.27, .02, -.06], [0, 0, 8], '#8d6f49')]}])
+
+# ============================================================ the flame teacher: an old fire brigade captain. Quilted coat, scorched at the hem; a short iron-grey beard; one brow burnt away
+k_ = Skin(); SK = (188, 132, 98); IRON = (98, 92, 92); QUILT = (46, 40, 52); SEAM = (68, 60, 74); BAND = (186, 52, 32); STRAWC = (196, 160, 98); LINEN = (222, 208, 184); BOOT = (40, 34, 38)
+k_.fill('head', shade(SK, 4, .12))
+for f in ('back', 'right', 'left', 'top'):
+    _, _, w, h = face('head', f)
+    for x in range(w):
+        for y in range(h if f == 'top' else 5 if f == 'back' else 4 if (x < 5 if f == 'right' else x > 2) else 1):
+            n = .82 + .34 * random.random(); k_.dot('head', f, x, y, tuple(v * n for v in IRON))
+for x in range(8): k_.dot('head', 'front', x, 0, tuple(v * (.9 + .2 * random.random()) for v in IRON))
+for x in (1, 2): k_.dot('head', 'front', x, 2, (70, 62, 60))
+for x, y in ((5, 1), (5, 2), (6, 2), (6, 3), (7, 3), (6, 4), (7, 4), (7, 5)): k_.dot('head', 'front', x, y, mix(SK, (214, 120, 100), .62))   # the burn
+for x in (1, 6): k_.dot('head', 'front', x, 3, (238, 232, 220))
+for x in (2, 5): k_.dot('head', 'front', x, 3, (104, 52, 26))
+for x in (0, 7): k_.dot('head', 'front', x, 4, mix(SK, (120, 78, 58), .45))
+k_.dot('head', 'front', 3, 4, mix(SK, (120, 70, 50), .3)); k_.dot('head', 'front', 4, 4, mix(SK, (120, 70, 50), .3))
+for y in (5, 6, 7):
+    for f in ('front', 'right', 'left'):
+        for x in range(8):
+            if f == 'right' and x < 4 or f == 'left' and x > 3: continue
+            if f == 'front' and y == 5 and x in (3, 4): continue
+            k_.dot('head', f, x, y, tuple(v * (.84 + .3 * random.random()) for v in IRON))
+for x in (3, 4): k_.dot('head', 'front', x, 6, (116, 58, 48))
+for p in ('body', 'arm_r', 'arm_l'): k_.fill(p, shade(LINEN, 4))
+for y in range(9): k_.dot('body', 'front', 3 if y < 3 else 4, y, (164, 146, 122))
+for p in ('leg_r', 'leg_l'):
+    k_.fill(p, shade((66, 56, 62), 4, .2))
+    for f in SIDES:
+        for x in range(4):
+            for y in (7, 8, 9, 10, 11): k_.dot(p, f, x, y, tuple(v * (.9 if y % 2 else 1.06) for v in BOOT))
+            k_.dot(p, f, x, 7, STRAWC)
+for f in SIDES:
+    for x in range(face('body', f)[2]):
+        for y in (9, 10): k_.dot('body', f, x, y, tuple(v * (.86 if (x + y) % 2 else 1.05) for v in STRAWC))
+def brigade(hem, front=False):
+    """Quilting: rows of white stitches over dark cotton, one red band, the hem eaten by old fires."""
+    def fn(f, x, y, w, h):
+        if f == 'bottom' or y > hem: return None
+        if front and f == 'front' and 2 < x < 5: return None
+        if y == hem and (x * 5 + len(f)) % 3 == 0: return None
+        if y >= hem - 1: return shade(mix(QUILT, (92, 44, 30), .55 if (x + y) % 2 else .3), 5)(f, x, y, w, h)
+        if y in (hem - 4, hem - 3): return shade(BAND if y == hem - 4 else (150, 40, 28), 5)(f, x, y, w, h)
+        if (x + (y % 4) // 2 * 2) % 4 == 1 and y % 2 == 0: return shade((132, 124, 136), 4)(f, x, y, w, h)
+        return shade(SEAM if y % 4 == 3 else QUILT, 4, .16)(f, x, y, w, h)
+    return fn
+k_.fill('jacket', brigade(11, True)); [k_.fill(p, brigade(9)) for p in ('sleeve_r', 'sleeve_l')]; [k_.fill(p, brigade(4)) for p in ('pant_r', 'pant_l')]
+k_.save('teacher_flame')
+COTTON, COTTON2, REDC, ROPE, GREY = '#3a3242', '#4b4254', '#b8381f', '#c4a062', '#6b6464'
+out('teacher_flame', [
+    {'joint': 'Head', 'boxes': [
+        # topknot, and a headband knotted at the side
+        box([-.075, 0, -.075], [.075, .07, .075], [0, .50, .06], [-14, 0, 0], GREY), box([-.045, 0, -.045], [.045, .13, .045], [0, .55, .07], [-34, 0, 0], '#7d7575'), box([-.055, .02, -.055], [.055, .05, .055], [0, .55, .07], [-34, 0, 0], REDC),
+        box([-.262, 0, -.262], [.262, .06, .262], [0, .355, 0], [-3, 0, 0], REDC), box([-.262, .018, -.264], [.262, .034, .264], [0, .355, 0], [-3, 0, 0], '#e0b489'),
+        box([-.03, -.16, -.012], [.03, .02, .012], [.272, .37, .05], [14, 0, 12], REDC), box([-.026, -.12, -.012], [.026, .02, .012], [.276, .375, .09], [-10, 0, 20], '#9c2f1b'), box([-.03, -.03, -.03], [.03, .03, .03], [.27, .385, .06], [0, 0, 0], '#d2482a'),
+        # beard, brow, nose
+        box([-.19, -.10, -.05], [.19, .10, .04], [0, .03, -.235], [-7, 0, 0], GREY), box([-.12, -.11, -.04], [.12, .02, .035], [0, -.06, -.225], [-12, 0, 0], '#7a7272'), box([-.115, -.012, -.02], [.115, .018, .02], [0, .135, -.262], [0, 0, 0], '#5a5454'),
+        box([-.045, 0, -.05], [.045, .10, 0], [0, .15, -.25], [0, 0, 0], '#b07a58'), box([-.075, -.014, -.02], [.075, .016, .012], [-.125, .305, -.255], [0, 0, 5], '#4c4646')]},
+    {'joint': 'Chest', 'boxes': [
+        # the hood of the coat, thrown back, and heavy shoulders
+        box([-.24, .24, .10], [.24, .44, .25], [0, 0, 0], [6, 0, 0], COTTON), box([-.19, .30, .13], [.19, .455, .285], [0, 0, 0], [10, 0, 0], COTTON2), box([-.285, .33, -.155], [.285, .41, .16], [0, 0, 0], [0, 0, 0], COTTON),
+        box([-.035, -.02, -.012], [.035, .34, .012], [-.10, .02, -.148], [0, 0, -4], REDC), box([-.035, -.02, -.012], [.035, .34, .012], [.10, .02, -.148], [0, 0, 4], REDC)]},
+    *[{'joint': 'Arm_' + S, 'boxes': [box([-.162, -.10, -.162], [.162, .10, .162], [0, 0, 0], [0, 0, 0], COTTON), box([-.168, .075, -.168], [.168, .10, .168], [0, 0, 0], [0, 0, 0], '#857b8e')]} for S in 'RL'],
+    *[{'joint': 'Hand_' + S, 'boxes': [box([-.150, .08, -.150], [.150, .25, .150], [0, 0, 0], [0, 0, 0], '#5b4336'), box([-.155, .12, -.155], [.155, .14, .155], [0, 0, 0], [0, 0, 0], ROPE), box([-.155, .19, -.155], [.155, .21, .155], [0, 0, 0], [0, 0, 0], ROPE)]} for S in 'RL'],
+    {'joint': 'Torso', 'boxes': [
+        # a straw rope for a belt, its ends hanging, and a fireman's iron hook at the back
+        box([-.285, .02, -.160], [.285, .065, .160], [0, 0, 0], [0, 0, 1.5], ROPE), box([-.285, .07, -.160], [.285, .115, .160], [0, 0, 0], [0, 0, -1.5], '#b08d52'), box([-.05, .02, -.03], [.05, .12, .02], [.11, 0, -.165], [0, 0, 8], '#d3b176'),
+        *[box([-.018, -.26, -.014], [.018, .02, .014], [x, .03, -.175], [-4, 0, r], c) for x, r, c in ((.09, 6, ROPE), (.14, -5, '#b08d52'))],
+        box([-.020, -.30, -.020], [.020, .26, .020], [-.13, .06, .185], [4, 0, 24], '#5a3d2a'), box([-.026, .20, -.026], [.026, .30, .026], [-.13, .06, .185], [4, 0, 24], '#4c4e56'), box([-.10, .28, -.018], [.026, .32, .018], [-.13, .06, .185], [4, 0, 24], '#5c5f68'), box([-.10, .20, -.018], [-.066, .30, .018], [-.13, .06, .185], [4, 0, 24], '#6e717b')]}])
