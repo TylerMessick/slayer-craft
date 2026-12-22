@@ -281,7 +281,7 @@ public final class SmokeDriver {
     /** Side view: the teacher performs each form at an angle, over uneven ground, among demons. */
     private static final int[][] WATER_AT = {{7, 9, 13}, {7, 11, 15, 19}, {8, 16, 24, 33}, {8, 15, 22, 29}, {8, 15, 22, 30}},
             MIST_AT = {{6, 8, 12}, {8, 14, 21, 25}, {8, 13, 18}, {6, 9, 14}, {8, 17, 24, 31, 37}, {9, 14, 19, 23}, {10, 16, 25, 34, 38}},
-            FLAME_AT = {{6, 8, 10, 14}, {7, 9, 11, 15}, {8, 12, 14, 20}, {7, 13, 18, 26}, {9, 13, 20, 28, 31, 35}, {10, 18, 22, 26, 30, 38}};
+            FLAME_AT = {{6, 8, 10, 14}, {7, 9, 11, 15}, {8, 12, 14, 20}, {7, 13, 18, 26}, {9, 13, 20, 27, 29, 32}, {10, 18, 22, 26, 30, 38}};
 
     private static void formsByTeacher(Style style, int[][] at) {
         String group = style == Style.WATER ? "3" : style == Style.MIST ? "92_side_" : "a2_side_";

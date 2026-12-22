@@ -82,8 +82,8 @@ public final class FlameForms {
                 Vec3[] o = new Vec3[2];
                 at(e, TIGER, () -> { o[0] = e.position(); o[1] = Vec3.directionFromRotation(0, e.getYRot()); });
                 for (int i = 1; i <= 13; i++) {
-                    double d = tiger(i);
-                    at(e, TIGER + i, () -> strike(e, f, o[0].add(o[1].scale(d)), 1.9, 1.3f * base, 20, 10));
+                    double d = tiger(i), w = across(i);
+                    at(e, TIGER + i, () -> strike(e, f, o[0].add(o[1].x * d - o[1].z * w, 0, o[1].z * d + o[1].x * w), 1.9, 1.3f * base, 20, 10));
                 }
             }
             // a burning line across the ground, and he is at the end of it
@@ -107,7 +107,9 @@ public final class FlameForms {
 
     /** Tick of the Fifth Form on which the tiger springs, and how far ahead it is i ticks later. FlameFx moves it by the same rule. */
     public static final int TIGER = 25;
-    public static double tiger(double i) { return 2.5 + i * 0.82; }
+    public static double tiger(double i) { return 1.9 + i * 0.84; }
+    /** It springs from his right and crosses in front of him, where he can see it. */
+    public static double across(double i) { return Math.max(-0.7, 2.7 - i * 0.36); }
 
     private static void strike(LivingEntity e, Form f, Vec3 c, double r, float dmg, float posture, int once) {
         for (LivingEntity t : e.level().getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(r, 2.4, r), t -> Forms.enemy(e, t)))

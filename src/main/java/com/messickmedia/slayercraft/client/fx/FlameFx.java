@@ -268,7 +268,7 @@ public final class FlameFx {
         for (int n = TIGERS.size() - 1; n >= 0; n--) {
             Tiger q = TIGERS.get(n);
             double age = now - q.start;
-            Vec3 f = Vec3.directionFromRotation(0, q.yaw), at = place(q, age);
+            Vec3 f = Vec3.directionFromRotation(0, q.yaw - 23), at = place(q, age);
             q.y = Mth.lerp(.6, q.y, WaterFx.ground(at.x, q.y, at.z));
             if (age > TIGER_LIFE) {                                                  // it does not stop: it comes apart
                 burst(at.x, q.y, at.z, .4, .26, 30, 1.1f, 24);
@@ -277,7 +277,7 @@ public final class FlameFx {
                 TIGERS.remove(n);
                 continue;
             }
-            for (int k = 0; k < 6; k++) { double d = R.nextDouble() * 2.0 - 1.3; lick(at.x + f.x * d + g(.2), at.y + .55 + R.nextDouble() * .8, at.z + f.z * d + g(.2), f.x * .34, .03, f.z * .34, .45f + R.nextFloat() * .45f, 9 + k); }
+            for (int k = 0; k < 4; k++) { double d = -.4 - R.nextDouble() * 1.5; lick(at.x + f.x * d + g(.2), at.y + .55 + R.nextDouble() * .8, at.z + f.z * d + g(.2), f.x * .34, .03, f.z * .34, .45f + R.nextFloat() * .45f, 9 + k); }
             if ((int) age % 3 == 0) scorch(at.x, q.y, at.z, .8f, 30);
         }
         // demons that are alight
@@ -293,8 +293,8 @@ public final class FlameFx {
 
     private static Vec3 place(Tiger q, double age) {
         Vec3 f = Vec3.directionFromRotation(0, q.yaw);
-        double d = FlameForms.tiger(age), leap = Math.sin(Mth.clamp((age - 2) / 11, 0, 1) * Math.PI) * 1.35;
-        return new Vec3(q.from.x + f.x * d, q.y + leap, q.from.z + f.z * d);
+        double d = FlameForms.tiger(age), w = FlameForms.across(age), leap = Math.sin(Mth.clamp((age - 2) / 11, 0, 1) * Math.PI) * 1.35;
+        return new Vec3(q.from.x + f.x * d - f.z * w, q.y + leap, q.from.z + f.z * d + f.x * w);
     }
 
     // ---------------------------------------------------------------- drawing
@@ -410,7 +410,7 @@ public final class FlameFx {
         Vec3 at = place(q, age).subtract(cam);
         float size = 1.12f * (.45f + .55f * Mth.clamp(age / 4f, 0, 1)), pitch = .10f * Mth.sin(age * .95f + .8f) + (age > 2 ? .42f * Mth.cos(Math.min(1, (age - 2) / 11) * Mth.PI) : 0);
         // +x is ahead: a quarter turn from Minecraft's yaw
-        return new Matrix4f().translate((float) at.x, (float) at.y, (float) at.z).rotateY(-(q.yaw + 90) * Mth.DEG_TO_RAD).scale(size).translate(0, .8f, 0).rotateZ(pitch).translate(0, -.8f, 0);
+        return new Matrix4f().translate((float) at.x, (float) at.y, (float) at.z).rotateY(-(q.yaw - (age < 9.4f ? 23 : 23 * Math.max(0, 1 - (age - 9.4f) / 2)) + 90) * Mth.DEG_TO_RAD).scale(size).translate(0, .8f, 0).rotateZ(pitch).translate(0, -.8f, 0);
     }
 
     private static final Vector3f[] P = new Vector3f[8];
