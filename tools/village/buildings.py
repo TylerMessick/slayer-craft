@@ -6,7 +6,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../src/main/r
 
 def small_house():
     s = S(seed=1); s.deck(-1, -2, 10, 8); s.room(0, 0, 9, 7, 2, 4, n='nds', so='wnw', e='nw', w='wn'); s.roof(-2, -3, 11, 9, 5, g=3)
-    s.close(0, 0, 9, 7, 6); s.steps(4, -3); s.posts([(-1, -2), (10, -2), (3, -2), (6, -2)], 2, 3); s.hang(2, 4, -1); s.hang(7, 4, -1)
+    s.close(0, 0, 9, 7, 6); s.steps(4, -3); s.posts([(-1, -2), (10, -2), (3, -2), (6, -2)], 2, 3); s.hang(2, 4, -1); s.hang(7, 4, -1); s.hang(6, 5, 3)
     s.bed(1, 5, 2, 'white', 'south'); s.bed(3, 5, 2, 'light_gray', 'south'); s.put(8, 2, 6, 'barrel', facing='up'); s.put(8, 2, 5, 'composter'); s.put(5, 1, 3, 'campfire', lit=True, facing='north'); s.hang(4, 5, 4) if False else None
     s.toro(-3, -5); s.path(4, -7, 5, -4); s.lawn(-4, -7, 12, 11); s.put(11, 1, -4, 'azalea'); s.put(12, 1, -3, 'flowering_azalea'); return s
 
@@ -14,7 +14,7 @@ def farmhouse():                                                           # ste
     s = S(seed=2); s.deck(-1, -2, 13, 10); s.room(0, 0, 12, 8, 2, 4, n='wnds', so='nwwn', e='wnw', w='nww')
     s.roof(-2, -2, 14, 10, 6, g=2, tile='hay'); s.close(0, 0, 12, 8, 6); s.steps(7, -3, 2); s.posts([(-1, -2), (3, -2), (6, -2), (9, -2), (13, -2)], 2, 4)
     s.bed(1, 5, 2, 'white', 'south'); s.bed(3, 5, 2, 'white', 'south'); s.bed(5, 5, 2, 'brown', 'south'); s.put(9, 1, 4, 'campfire', lit=True, facing='north'); s.put(11, 2, 7, 'composter'); s.put(11, 2, 6, 'smoker', facing='west')
-    s.hang(5, 5, -1); s.hang(10, 5, -1); s.path(7, -7, 8, -4); s.lawn(-4, -7, 17, 13)
+    s.hang(5, 4, -1); s.hang(10, 4, -1); s.path(7, -7, 8, -4); s.lawn(-4, -7, 17, 13)
     for z in range(0, 5): s.put(16, 1, z, 'hay_block', axis='x'); s.put(16, 2, z, 'hay_block', axis='x') if z in (1, 2, 3) else None
     s.put(-3, 1, 1, 'barrel', facing='up'); s.put(-3, 1, 2, 'barrel', facing='up'); s.put(-3, 2, 1, 'flower_pot'); return s
 
@@ -42,7 +42,7 @@ def merchant():                                                            # mai
             elif ((x - 1.5) / 4.6) ** 2 + ((z + .8) / 3.9) ** 2 < 1: s.put(x, 0, z, s.r.choice(['mossy_cobblestone', 'moss_block', 'stone', 'andesite']))
     for x in range(-2, 6): s.slab(x, 1, -1, 'mangrove')
     s.put(0, 1, 1, 'lily_pad'); s.put(3, 1, -3, 'lily_pad'); s.lawn(-5, -8, 26, 20); s.cherry(-2, -5, h=5, rad=3); s.toro(6, 1); s.toro(13, -4); s.toro(13, 3)
-    s.posts([(-1, 6), (4, 6), (9, 6), (16, 6)], 2, 4); [s.hang(x, 5, 6) for x in (2, 7, 13)]
+    s.posts([(-1, 6), (4, 6), (9, 6), (16, 6)], 2, 4); [s.hang(x, 4, 6) for x in (2, 7, 13)]
     s.bed(1, 13, 2, 'red', 'south'); s.bed(3, 13, 2, 'red', 'south'); s.put(14, 2, 15, 'cartography_table'); s.put(13, 2, 15, 'chest', facing='north'); s.put(12, 2, 15, 'bookshelf'); s.fill(6, 2, 11, 8, 2, 12, 'spruce_slab', type='top'); return s
 
 def swordsmith():
@@ -52,7 +52,7 @@ def swordsmith():
     s.put(3, 2, 4, 'slayercraft:swordsmith_forge', facing='north'); s.put(6, 2, 5, 'anvil', facing='east'); s.put(1, 2, 8, 'smithing_table'); s.put(2, 2, 8, 'grindstone', face='floor', facing='north'); s.put(4, 2, 8, 'blast_furnace', facing='north', lit=True); s.put(5, 2, 8, 'blast_furnace', facing='north', lit=True); s.put(7, 2, 8, 'water_cauldron', level=3)
     for y in range(3, 15): s.put(4, y, 9 - 0, 'bricks') if y > 5 or True else None; s.put(5, y, 9, 'bricks')
     s.put(4, 15, 9, 'campfire', lit=True, facing='north'); s.put(5, 15, 9, 'brick_slab', type='bottom'); s.put(3, 14, 9, 'brick_stairs', facing='east', half='top'); s.put(6, 14, 9, 'brick_stairs', facing='west', half='top')
-    s.steps(1, -3, 5); s.bed(11, 7, 2, 'gray', 'south'); s.put(12, 2, 2, 'chest', facing='west'); s.hang(3, 5, -1); s.hang(6, 5, -1)
+    s.steps(1, -3, 5); s.bed(11, 7, 2, 'gray', 'south'); s.put(12, 2, 2, 'chest', facing='west'); s.hang(3, 4, -1); s.hang(6, 4, -1); s.hang(9, 6, 4)
     s.path(2, -7, 4, -4); s.lawn(-4, -7, 18, 12); s.fill(16, 1, 2, 17, 1, 6, 'spruce_log', axis='x'); s.fill(16, 2, 3, 17, 2, 5, 'spruce_log', axis='x'); s.put(16, 1, -1, 'coal_block'); s.put(17, 1, -1, 'coal_block'); s.put(16, 1, 0, 'raw_iron_block'); return s
 
 def torii(s, x0, x1, z, h=7):
@@ -72,7 +72,7 @@ def shrine():
     s.room(0, 13, 10, 21, 3, 5, n='sos'[0:3] + 's', so='www', e='wn', w='nw', bay=3); [s.cut(x, y, 13) for x in (4, 5) for y in (3, 4, 5)]
     s.roof(-4, 8, 14, 25 + 1, 7, g=4); s.close(0, 13, 10, 21, 8); s.posts([(-1, 10), (3, 10), (7, 10), (11, 10)], 3, 4, 'stripped_mangrove_log')
     for x in (4, 5, 6): s.put(x, 3, 20, 'polished_blackstone'); s.put(x, 4, 20, 'candle', candles=3, lit=True)
-    s.put(5, 4, 20, 'brewing_stand'); s.put(2, 3, 20, 'bookshelf'); s.bed(8, 18, 3, 'white', 'south'); s.put(5, 3, 11, 'barrel', facing='up'); s.put(5, 7, 10, 'bell', attachment='ceiling', facing='north'); s.hang(1, 6, 11); s.hang(9, 6, 11)
+    s.put(5, 4, 20, 'brewing_stand'); s.put(2, 3, 20, 'bookshelf'); s.bed(8, 18, 3, 'white', 'south'); s.put(5, 3, 11, 'barrel', facing='up'); s.put(5, 7, 10, 'bell', attachment='ceiling', facing='north'); s.hang(1, 5, 11); s.hang(9, 5, 11)
     torii(s, 1, 9, -4); torii(s, 2, 8, 3, 6); s.path(4, -8, 6, 7)
     for x in (2, 8):
         s.put(x, 1, 6, 'stone_bricks'); s.put(x, 2, 6, 'chiseled_stone_bricks'); s.stair(x, 3, 6, 'stone_brick', 'south')
@@ -128,7 +128,7 @@ def paddies():
     for lv, (x0, z0, x1, z1) in enumerate(((0, 0, 16, 4), (0, 5, 16, 9), (0, 10, 16, 14))):
         for x in range(x0 - 1, x1 + 2):
             for z in range(z0, z1 + 1):
-                s.fill(x, 0, z, x, lv, z, 'dirt'); edge = x in (x0 - 1, x1 + 1) or z == z0 or x == 8
+                s.fill(x, 0, z, x, lv, z, 'dirt'); edge = x in (x0 - 1, x1 + 1) or z == z0 or x == 8 or (lv == 2 and z == z1) or (lv == 0 and z == z1 and x % 4 == 3)
                 if edge: s.put(x, lv, z, s.r.choice(['packed_mud', 'grass_block', 'packed_mud', 'coarse_dirt'])); 
                 elif (x + 1) % 4 == 0 or lv == 0 and z == 2: s.put(x, lv, z, 'water', level=0)
                 else: s.put(x, lv, z, 'farmland', moisture=7); s.put(x, lv + 1, z, 'wheat', age=s.r.choice([5, 6, 7, 7]))
@@ -143,7 +143,7 @@ def dojo():
     for x in (7, 11): s.fill(x, 1, -18, x, 5, -18, 'dark_oak_log', axis='y')
     s.fill(8, 5, -18, 10, 5, -18, 'stripped_dark_oak_log', axis='x'); s.roof(5, -20, 13, -16, 6, g=1)
     s.deck(-2, -2, 20, 14); s.room(0, 0, 18, 12, 2, 6, n='sssdss'.replace('d', 'o'), so='wnwnwn', e='wnnw', w='wnnw'); s.roof(-4, -4, 22, 16, 7, g=5); s.close(0, 0, 18, 12, 8)
-    s.posts([(x, -2) for x in (-2, 3, 7, 11, 15, 20)], 2, 6, 'stripped_dark_oak_log'); [s.hang(x, 6, -2) for x in (5, 13)]; s.steps(8, -3, 3)
+    s.posts([(x, -2) for x in (-2, 3, 7, 11, 15, 20)], 2, 6, 'stripped_dark_oak_log'); [s.hang(x, 5, -2) for x in (5, 13)]; [s.hang(x, 8, 6) for x in (4, 9, 14)]; s.steps(8, -3, 3)
     s.path(8, -20, 10, -4); s.fill(-3, 0, -14, 6, 0, -6, ['sand', 'sand', 'gravel', 'sand']); s.fill(12, 0, -14, 21, 0, -6, 'smooth_sandstone')
     for x in (13, 16, 19):                                                  # straw practice posts
         s.put(x, 1, -10, 'spruce_fence'); s.put(x, 2, -10, 'hay_block', axis='y'); s.put(x, 3, -10, 'hay_block', axis='y')

@@ -118,13 +118,22 @@ class S:
         for x in range(x0, x1 + 1):
             for z in range(z0, z1 + 1):
                 if x in (x0, x1) or z in (z0, z1):
-                    yy = y
-                    while not s.has(x, yy, z) and yy < y + 8: s.put(x, yy, z, s.m.wall); yy += 1
+                    up = [yy for yy in range(y, y + 9) if s.has(x, yy, z)]
+                    if up:
+                        for yy in range(y, up[0]): s.put(x, yy, z, s.m.wall)
     # ---- details
     def posts(s, pts, y, h, n='dark_oak_fence'):
         for x, z in pts:
             for yy in range(y, y + h): s.put(x, yy, z, n)
-    def hang(s, x, y, z): s.put(x, y, z, 'lantern', hanging=True)
+    def hang(s, x, y, z):
+        """Hangs a lantern from the first block above that can hold one, looking inward a little if the eave cannot."""
+        for dx, dz in ((0, 0), (0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (-1, 1), (1, -1), (-1, -1)):
+            for yy in range(y, y + 5):
+                if s.has(x + dx, yy, z + dz):
+                    n, p = s.b[(x + dx, yy, z + dz)]
+                    if yy > y and p.get('type') != 'top' and not n.endswith('fence'): s.put(x + dx, yy - 1, z + dz, 'lantern', hanging=True); return
+                    break
+        raise ValueError('nothing to hang from at %s' % ((x, y, z),))
     def toro(s, x, z, y=1):                                                 # stone garden lantern
         s.put(x, y, z, 'stone_brick_wall'); s.put(x, y + 1, z, 'ochre_froglight', axis='y'); s.slab(x, y + 2, z, 'stone_brick')
     def path(s, x0, z0, x1, z1):

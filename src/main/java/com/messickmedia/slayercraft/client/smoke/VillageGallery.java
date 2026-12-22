@@ -30,6 +30,11 @@ final class VillageGallery {
         return t.getSize();
     }
 
+    private static void inside(String n, int i, double ex, double ez, double tx, double tz) {
+        SmokeDriver.add(60, () -> eye(i * 80 + ex, GROUND + 3.9, ez, i * 80 + tx, GROUND + 2.9, tz));
+        SmokeDriver.add(2, () -> SmokeDriver.shot("y_" + n + "_inside"));
+    }
+
     private static void eye(double x, double y, double z, double tx, double ty, double tz) {
         SmokeDriver.cmd("tp @s %.2f %.2f %.2f facing %.2f %.2f %.2f".formatted(x, y - 1.62, z, tx, ty, tz));
     }
@@ -41,6 +46,7 @@ final class VillageGallery {
             SmokeDriver.cmd("gamerule doDaylightCycle false", "gamerule doMobSpawning false", "gamerule doWeatherCycle false", "gamerule randomTickSpeed 0", "gamerule sendCommandFeedback false", "time set 2500", "weather clear",
                     "gamemode spectator @s", "kill @e[type=!player]");
         });
+        SmokeDriver.add(1500, () -> {});                                                   // Epic Fight's version notice goes away
         for (int i = 0; i < ALL.length; i++) {
             String n = ALL[i];
             int x = i * 80, z = 0, no = i + 1;
@@ -58,6 +64,8 @@ final class VillageGallery {
             });
             SmokeDriver.add(2, () -> SmokeDriver.shot("w%02d_%s_street".formatted(no, n)));
         }
+        // inside three of them
+        inside("small_house", 0, 12.4, 8.5, 6, 13); inside("swordsmith", 4, 15.4, 14.6, 7.5, 11); inside("dojo", 9, 8.2, 31, 17, 23);
         // a whole street, 300 blocks south
         int Z = 300;
         SmokeDriver.add(40, () -> SmokeDriver.cmd("tp @s 0 -20 " + Z));
@@ -67,21 +75,27 @@ final class VillageGallery {
                 int k = l.random.nextInt(9);
                 l.setBlock(new BlockPos(x, GROUND, Z + z), (k == 0 ? Blocks.GRAVEL : k == 1 ? Blocks.COBBLESTONE : k == 2 && Math.abs(z) == 2 ? Blocks.GRASS_BLOCK : Blocks.DIRT_PATH).defaultBlockState(), 2);
             }
+            for (int x = -96; x <= 96; x += 12) for (int s = -3; s <= 3; s += 6) if (Math.abs(x) > 12) {
+                BlockPos b = new BlockPos(x, GROUND + 1, Z + s);
+                l.setBlock(b, Blocks.STONE_BRICK_WALL.defaultBlockState(), 2);
+                l.setBlock(b.above(), Blocks.OCHRE_FROGLIGHT.defaultBlockState(), 2);
+                l.setBlock(b.above(2), Blocks.STONE_BRICK_SLAB.defaultBlockState(), 2);
+            }
             place(l, "bell_square", -11, Z - 11, Rotation.NONE);
             row(l, new String[]{"swordsmith", "small_house", "merchant_house"}, -13, -1, Z, true);
             row(l, new String[]{"tea_house", "shrine", "pagoda"}, 13, 1, Z, true);
             row(l, new String[]{"townhouse", "scroll_house", "farmhouse", "small_house"}, -13, -1, Z, false);
             row(l, new String[]{"townhouse", "farmhouse", "dojo"}, 13, 1, Z, false);
         }));
-        SmokeDriver.add(140, () -> eye(-62, -30, Z - 58, 2, -56, Z + 4));
+        SmokeDriver.add(140, () -> eye(-40, -14, Z - 62, 6, -58, Z + 2));
         SmokeDriver.add(2, () -> SmokeDriver.shot("x1_village_day"));
-        SmokeDriver.add(80, () -> eye(66, -36, Z - 44, 8, -55, Z + 14));
+        SmokeDriver.add(80, () -> eye(-8, -22, Z + 58, 26, -54, Z - 4));
         SmokeDriver.add(2, () -> SmokeDriver.shot("x2_village_east"));
         SmokeDriver.add(60, () -> eye(-34, -57.6, Z + .5, 20, -55.5, Z));
         SmokeDriver.add(2, () -> SmokeDriver.shot("x3_street_day"));
         SmokeDriver.add(60, () -> { SmokeDriver.cmd("time set 12700"); eye(-34, -57.6, Z + .5, 20, -55.5, Z); });
         SmokeDriver.add(2, () -> SmokeDriver.shot("x4_street_dusk"));
-        SmokeDriver.add(60, () -> { SmokeDriver.cmd("time set 13300"); eye(-50, -34, Z - 46, 4, -56, Z + 4); });
+        SmokeDriver.add(60, () -> { SmokeDriver.cmd("time set 13300"); eye(-40, -14, Z - 62, 6, -58, Z + 2); });
         SmokeDriver.add(2, () -> SmokeDriver.shot("x5_village_night"));
         SmokeDriver.add(10, () -> { SmokeDriver.log("SMOKE OK"); Minecraft.getInstance().stop(); });
     }
@@ -91,7 +105,7 @@ final class VillageGallery {
         int x = from;
         for (String n : names) {
             Vec3i s = l.getStructureManager().get(SlayerCraft.id("village/plains/" + n)).map(StructureTemplate::getSize).orElse(new Vec3i(1, 1, 1));
-            place(l, n, dir > 0 ? x : x - s.getX(), south ? z + 3 : z - 2 - s.getZ(), south ? Rotation.NONE : Rotation.CLOCKWISE_180);
+            place(l, n, dir > 0 ? x : x - s.getX(), south ? z + 4 : z - 3 - s.getZ(), south ? Rotation.NONE : Rotation.CLOCKWISE_180);
             x += dir * (s.getX() + 1);
         }
     }
