@@ -104,7 +104,7 @@ public final class Crow {
         boolean landing = false;
         if (mode == Mode.FLY) {
             if (!come && !fight && still > 45) landing = land(p, first, l);
-        } else if (come || fight || moving > 6 || mode == Mode.SHOULDER && first || mode == Mode.GROUND && (pos.distanceToSqr(p.position()) > 49 || !solid(l, spot))) takeOff(l);
+        } else if (come || fight || moving > 6 || mode == Mode.SHOULDER && first || mode == Mode.GROUND && !first && still > 60 && !p.isCrouching() || mode == Mode.GROUND && (pos.distanceToSqr(p.position()) > 49 || !solid(l, spot))) takeOff(l);
         switch (mode) {
             case FLY -> { if (landing) bearing(vel, l); else fly(p, mine, fight, come, step, l); }
             case SHOULDER -> {
@@ -133,7 +133,7 @@ public final class Crow {
         double time = (ClientState.tick + p.getId() * 37) * .05;
         Vec3 want;
         SlayerData d = ClientState.data;
-        if (come) want = eye.add(f.scale(1.75)).add(s.scale(-.62)).add(0, -.02 + Math.sin(time * 1.6) * .05, 0);
+        if (come) want = eye.add(f.scale(1.75)).add(s.scale(-.62)).add(0, .46 + Math.sin(time * 1.6) * .05, 0);
         else if (fight) want = p.position().add(Math.cos(time * 1.3) * 4.2, 5.4, Math.sin(time * 1.3) * 4.2);                  // well above it
         else if (mine && d.mission != null && d.missionStep == 0) {                                                             // it shows the way
             Vec3 to = new Vec3(d.missionAt.getX() + .5 - p.getX(), 0, d.missionAt.getZ() + .5 - p.getZ()).normalize();

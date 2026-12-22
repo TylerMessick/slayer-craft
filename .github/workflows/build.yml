@@ -6,9 +6,13 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  build:
+  play:
     runs-on: ubuntu-latest
-    timeout-minutes: 110
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        scene: [path, villages, coop]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -17,17 +21,17 @@ jobs:
       - name: Install software OpenGL
         run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri imagemagick >/dev/null
       - name: Build
-        id: build
         run: |
           chmod +x gradlew
           set -o pipefail
           ./gradlew build --no-daemon 2>&1 | tee build.log
-      - name: Play both scenes in a real client
+      - name: Play the scene in a real client
+        if: matrix.scene != 'coop'
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
           MESA_GL_VERSION_OVERRIDE: "4.5"
         run: |
-          for SCENE in villages path; do
+          for SCENE in ${{ matrix.scene }}; do
             rm -rf run-smoke; mkdir -p run-smoke
             D=6; X=-Pxaero; [ $SCENE = villages ] && { D=10; X=; }
             printf "onboardAccessibility:false\npauseOnLostFocus:false\nnarrator:0\nsoundCategory_master:0.0\nguiScale:3\nrenderDistance:$D\nsimulationDistance:6\ntutorialStep:none\njoinedFirstServer:true\nskipMultiplayerWarning:true\n" > run-smoke/options.txt
@@ -35,6 +39,7 @@ jobs:
             mv run-smoke run-smoke-$SCENE
           done
       - name: Two players on a dedicated server
+        if: matrix.scene == 'coop'
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
           MESA_GL_VERSION_OVERRIDE: "4.5"
@@ -56,21 +61,33 @@ jobs:
           sleep 15; mkdir -p run-smoke-host/logs; if [ -d run-server/crash-reports ]; then echo "SMOKE FAIL the server crashed" >> run-smoke-host/smoke.log; fi
           grep -h "at com.messickmedia\|/ERROR.*slayercraft" run-server/logs/latest.log | sed 's/^/SMOKE FAIL server: /' | head -20 >> run-smoke-host/smoke.log || true
           pkill -f run-server || true
-      - name: Check the scenes
-        id: check
+      - name: Check
         run: |
-          R=0; for S in villages path host guest; do echo "== $S"; python3 tools/check_smoke.py run-smoke-$S || R=1; done; exit $R
-      - name: Publish jar, logs and pictures to the ci branch
+          R=0; S="${{ matrix.scene }}"; [ $S = coop ] && S="host guest"
+          for X in $S; do echo "== $X"; python3 tools/check_smoke.py run-smoke-$X || R=1; done; exit $R
+      - name: Gather
         if: always()
         run: |
-          O=/tmp/out; mkdir -p $O
-          cp build/libs/*.jar build.log client-gradle-*.log $O/ 2>/dev/null || true
-          cp server.log $O/ 2>/dev/null || true
+          O=out; mkdir -p $O; [ "${{ matrix.scene }}" = path ] && cp build/libs/*.jar build.log $O/ 2>/dev/null || true
+          cp client-gradle-*.log server.log $O/ 2>/dev/null || true
           for S in villages path host guest; do
+            [ -d run-smoke-$S ] || continue
             mkdir -p $O/$S/shots; cp run-smoke-$S/smoke.log run-smoke-$S/smoke-check.txt $O/$S/ 2>/dev/null || true
             cp run-smoke-$S/logs/latest.log $O/$S/client.log 2>/dev/null || true; cp -r run-smoke-$S/crash-reports $O/$S/ 2>/dev/null || true
             for f in run-smoke-$S/screenshots/*.png; do [ -f "$f" ] && convert "$f" -quality 88 "$O/$S/shots/$(basename "${f%.png}").jpg"; done
           done
-          cd $O && git init -q -b ci && git config user.name ci && git config user.email ci@users.noreply.github.com
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "out-${{ matrix.scene }}", path: out, retention-days: 3 }
+  publish:
+    needs: play
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: got, merge-multiple: true }
+      - name: Publish jar, logs and pictures to the ci branch
+        run: |
+          cd got && git init -q -b ci && git config user.name ci && git config user.email ci@users.noreply.github.com
           git add -A && git commit -qm "ci ${GITHUB_SHA}"
           git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" "ci:ci-${GITHUB_REF_NAME}"

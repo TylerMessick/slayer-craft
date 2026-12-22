@@ -39,6 +39,7 @@ final class CoopScene {
         until(() -> other() != null, 12000, "two players on a dedicated server");
         add(20, () -> cmd("gamerule doDaylightCycle false", "gamerule doMobSpawning false", "gamerule sendCommandFeedback false", "time set 6000", "weather clear", "difficulty normal", "kill @e[type=!player]",
                 "clear @a", "item replace entity @a hotbar.0 with slayercraft:nichirin_katana", "effect give @a minecraft:regeneration infinite 3 true"));
+        add(10, () -> cmd("tp @a 0.5 -60 0.5", "fill -14 -60 -6 14 -42 20 minecraft:air"));
         add(10, () -> { for (String who : new String[]{"@s", "Guest"}) for (Style s : Style.values()) cmd("execute as " + who + " run slayer style " + s.id(), "execute as " + who + " run slayer forms " + s.count()); });
         add(40, () -> { MC.player.getInventory().selected = 0; cmd("tp Guest 0.5 -60 6.5 90 0", "tp @s 0.5 -60 0.5 0 6"); look(0, 6); });
         later("synced from the server", () -> ClientState.data.style == Style.FLAME && ClientState.data.forms() == 6 && NichirinKatana.holding(MC.player));
@@ -55,6 +56,7 @@ final class CoopScene {
             add(30, () -> shot("c2_guest_" + f.clip + "_b"));
             later("the guest's " + f.clip + " is seen and cuts", () -> health() < hp[0]);
         }
+        later("neither has cut the other", () -> MC.player.getHealth() > 19 && other() != null && other().getHealth() > 19);
         // both on one demon at the same moment
         add(40, () -> { cmd("kill @e[type=slayercraft:stray_demon]", "tp Guest 2.8 -60 6.5 90 0", "tp @s 0.5 -60 4.0 0 6", "execute as @a run slayer breath", "summon slayercraft:stray_demon 0.5 -60 6.5 {Rotation:[180f,0f],NoAI:1b,Kind:\"brute\"}"); look(0, 6); });
         float[] hp = {0};
@@ -64,6 +66,7 @@ final class CoopScene {
         add(2, () -> { cmd("execute as Guest run slayer style mist"); });
         add(20, () -> cmd("tell Guest cast " + Form.SEA_OF_CLOUDS.ordinal()));
         add(26, () -> shot("c4_guest_mist"));
+        later("still unhurt by a friend", () -> MC.player.isAlive() && MC.player.getHealth() > 19);
         later("his mist lies on our ground too", () -> MistFx.banks() > 0);
         // death, and another dimension and back
         add(30, () -> cmd("effect clear @a", "kill Guest"));

@@ -64,7 +64,11 @@ dependencies {
     implementation "maven.modrinth:epic-fight:${epicfight_version}"
     // Optional: the crow marks its missions on Xaero's Minimap when that mod is there. Never bundled
     compileOnly "maven.modrinth:xaeros-minimap:${xaero_version}"
-    if (project.hasProperty('xaero')) runtimeOnly "maven.modrinth:xaeros-minimap:${xaero_version}"
+    compileOnly "maven.modrinth:xaeros-world-map:${xaero_map_version}"
+    if (project.hasProperty('xaero')) {
+        runtimeOnly "maven.modrinth:xaeros-minimap:${xaero_version}"
+        runtimeOnly "maven.modrinth:xaeros-world-map:${xaero_map_version}"
+    }
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {

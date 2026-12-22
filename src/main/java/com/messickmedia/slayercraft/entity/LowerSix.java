@@ -100,6 +100,8 @@ public final class LowerSix extends StrayDemon {
     public void show(SixFight.Move m) {
         act(m.ordinal() + 1);
         com.messickmedia.slayercraft.anim.SlayerClips.play(this, m.clip);
+        Vec3 f = Vec3.directionFromRotation(0, getYRot());
+        if (m == SixFight.Move.PALMS) for (int i = 0; i < 6; i++) hand(getX() + f.x * (2.4 + i * 1.35), getY(), getZ() + f.z * (2.4 + i * 1.35), 20 + i * 2, 1, 0);
     }
 
     @Override

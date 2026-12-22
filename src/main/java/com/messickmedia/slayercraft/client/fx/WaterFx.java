@@ -216,6 +216,8 @@ public final class WaterFx {
             world = mc.level;
             clear();
             Trails.clear();
+            // read every effect's picture now, not in the middle of the first fight
+            if (world != null) for (String t : new String[]{"water", "grain", "flame", "flame_puff", "tiger", "scorch", "mist", "mist_puff", "mist_body", "aura"}) mc.getTextureManager().getTexture(SlayerCraft.id("textures/fx/" + t + ".png"));
         }
         DEMONS.clear();
         if (mc.level == null) return;

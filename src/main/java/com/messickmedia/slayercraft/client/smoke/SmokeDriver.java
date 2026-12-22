@@ -71,6 +71,7 @@ public final class SmokeDriver {
 
     static final ArrayDeque<Step> STEPS = new ArrayDeque<>();
     private static boolean started, built;
+    private static float breathAt;
     private static int title, wait, maxCubes, hammerWait;
     private static final BlockPos FORGE = new BlockPos(2, -60, 3);
 
@@ -93,7 +94,7 @@ public final class SmokeDriver {
         if (CoopScene.GUEST && !built && MC.screen instanceof net.minecraft.client.gui.screens.DisconnectedScreen && ++title % 100 == 0) CoopScene.connect();
         if (MC.level == null || MC.player == null) return;
         if (CoopScene.GUEST && built) CoopScene.guestTick();
-        if (MC.screen != null && !MC.screen.getClass().getName().contains("slayercraft")) {
+        if (MC.screen != null && !MC.screen.getClass().getName().contains("slayercraft") && !MC.screen.getClass().getName().startsWith("xaero.map")) {
             if (built) MC.setScreen(null);
             return;
         }
@@ -596,10 +597,11 @@ public final class SmokeDriver {
             add(t[0], () -> { hp[0] = total(); Input.cast(f); });
             for (int i = 0; i < t.length; i++) {
                 int k = i;
+                if (i == 0) add(0, () -> breathAt = ClientState.data.breath);
                 add(i + 1 < t.length ? t[i + 1] - t[i] - 1 : 26, () -> shot((eye ? "94_fp_mist" : "93_mist") + (f.index + 1) + (char) ('a' + k)));
             }
             if (eye && f != Form.SHIFTING_FLOW) add(0, () -> { double r = MC.level.getEntitiesOfClass(StrayDemon.class, MC.player.getBoundingBox().inflate(12)).stream().mapToDouble(d -> d.position().subtract(MC.player.position()).horizontalDistance()).min().orElse(9); check(r > 1.2, "mist form " + (f.index + 1) + " ends clear of the demon: " + r); });
-            if (!eye) later("mist form " + (f.index + 1) + " hurt demons, spent breath", () -> total() < hp[0] && ClientState.data.breath < SlayerData.MAX_BREATH);
+            if (!eye) later("mist form " + (f.index + 1) + " hurt demons, spent breath", () -> total() < hp[0] && breathAt < SlayerData.MAX_BREATH);
         }
         // the mist a form leaves behind, and a live demon losing him in it
         add(280, () -> { clearDemons(); camera(CameraType.THIRD_PERSON_BACK); cmd("time set 13200", "tp @s 60.5 -60 -30.5 0 16", "slayer breath", "effect give @s minecraft:regeneration infinite 3 true"); });

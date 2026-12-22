@@ -118,7 +118,7 @@ final class CrowScene {
         add(25, () -> {
             clearDemons();
             MC.options.hideGui = true;
-            cmd("time set 13200", "effect clear @s minecraft:night_vision", "tp @s " + X + " -60 " + Z + " 180 2", "summon slayercraft:lower_six " + X + " -60 " + (Z - 6) + " {Rotation:[20f,0f],NoAI:1b}");
+            cmd("time set 13200", "effect give @s minecraft:night_vision infinite 0 true", "tp @s " + X + " -60 " + Z + " 180 2", "summon slayercraft:lower_six " + X + " -60 " + (Z - 6) + " {Rotation:[20f,0f],NoAI:1b}");
             look(180, 2);
         });
         later("the crow is out of the way or in the picture, and he is here", () -> boss() != null && boss().pairs() == 2);
@@ -141,6 +141,7 @@ final class CrowScene {
                 add(0, () -> shot("d2_" + m.name().toLowerCase() + "_" + (n < 10 ? "0" : "") + n));
                 before = n;
             }
+            if (m == SixFight.Move.PALMS) for (int i = 0; i < 4; i++) { int k = i; add(3, () -> shot("d2_palms_hands" + k)); }
             add(30, () -> {});
         }
         // the real thing
@@ -150,6 +151,9 @@ final class CrowScene {
         add(30, () -> {});
         add(1, () -> check(Marks.shown().contains("mission"), "he is marked on the minimap"));
         add(2, () -> shot("d3_six_marked"));
+        add(50, () -> { for (KeyMapping k : MC.options.keyMappings) if (k.getName().contains("xaero_open_map")) key(k); });
+        add(3, () -> shot("d3_large_map"));
+        add(1, () -> { log("SMOKE large map: " + MC.screen + ": " + Marks.onBigMap()); check(Marks.onBigMap().contains("Lower Six"), "he is marked on Xaero's large map"); MC.setScreen(null); });
         add(10, () -> cmd("time set 14000", "effect clear @s", "effect give @s minecraft:night_vision infinite 0 true", "effect give @s minecraft:resistance infinite 2 true", "effect give @s minecraft:regeneration infinite 4 true", "tp @s " + (ClientState.data.missionAt.getX() + 14) + " -60 " + ClientState.data.missionAt.getZ() + " 90 2"));
         until(() -> boss() != null, 100, "he is there");
         add(12, () -> { MC.player.getInventory().selected = 0; lookAt(boss().getEyePosition()); });

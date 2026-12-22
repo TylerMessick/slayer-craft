@@ -45,8 +45,10 @@ final class Hud {
         shownBreath = Mth.lerp(Math.min(1, frame * .35f), shownBreath, d.breath);
         if (blade && d.forms() > 0 && !(mc.screen instanceof TeacherScreen) && (stance < .35f || g.guiWidth() / 2 - 91 >= 150)) breath(g, mc, d, pt);
         if (stance > .02f) strip(g, mc, d);
-        int below = objective(g, mc, d);
-        mission(g, mc, d, below);
+        g.pose().pushPose();
+        g.pose().translate(0, Marks.top - 10, 0);
+        mission(g, mc, d, objective(g, mc, d));
+        g.pose().popPose();
         foe(g, mc);
         clash(g, mc, pt);
         forge(g, mc, pt);

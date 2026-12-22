@@ -146,7 +146,9 @@ public final class Forms {
         if (t == by || !t.isAlive() || t.isSpectator() || t.isInvulnerable() || t.isAlliedTo(by)) return false;
         if (t instanceof AbstractVillager || t instanceof BreathTeacher || t instanceof TamableAnimal a && a.isTame()) return false;
         if (t instanceof Animal) return false;
-        if (t instanceof Player q) return by instanceof Player p && p.canHarmPlayer(q) && !q.getAbilities().invulnerable;
+        // slayers may duel, but with a demon about nobody's form cuts a friend
+        if (t instanceof Player q) return by instanceof Player p && p.canHarmPlayer(q) && !q.getAbilities().invulnerable
+                && q.level().getEntitiesOfClass(StrayDemon.class, q.getBoundingBox().inflate(24, 12, 24), StrayDemon::isAlive).isEmpty();
         return true;
     }
 
