@@ -123,6 +123,9 @@ final class FormMotion {
         // past the enemy's shoulder, not through its chest
         if (form == Form.SHIFTING_FLOW && (t == 5 || t == 6) && (beside = beside || prey(p, 5) != null)) side = 0.48;
         if (form == Form.SHIFTING_FLOW && (t == 9 || t == 10) && beside) side = -0.48;
+        // the Ninth goes by the first one it meets, not through its face
+        if (form == Form.RENGOKU && (t == 19 || t == 20) && (beside = beside || prey(p, 7) != null)) side = 0.50;
+        if (form == Form.RENGOKU && (t == 26 || t == 27) && beside) side = -0.50;
         double y = Double.isNaN(up) ? p.getDeltaMovement().y : up;
         p.setDeltaMovement(dir.x * fwd + dir.z * side, y, dir.z * fwd - dir.x * side);
     }

@@ -25,6 +25,7 @@ import java.util.ArrayList;
 public final class FlameFx {
     static final RenderType BODY = RenderType.entityTranslucentEmissive(SlayerCraft.id("textures/fx/flame.png"), false),
             PUFF = RenderType.entityTranslucentEmissive(SlayerCraft.id("textures/fx/flame_puff.png"), false),
+            HIDES = RenderType.entityTranslucentEmissive(SlayerCraft.id("textures/fx/tiger.png"), false),
             SCORCH = RenderType.entityTranslucentEmissive(SlayerCraft.id("textures/fx/scorch.png"), false);
     static final int[] EMBER = {0xFFE9A8, 0xFFC04A, 0xF8842A, 0xD8401C}, SOOT = {0x2C1012, 0x401818, 0x1C0E10};
     private static final RandomSource R = RandomSource.create();
@@ -38,7 +39,7 @@ public final class FlameFx {
 
     static void lick(double x, double y, double z, double vx, double vy, double vz, float size, int life) {
         int i = next * F;
-        C[i] = x; C[i + 1] = y; C[i + 2] = z; C[i + 3] = vx; C[i + 4] = vy; C[i + 5] = vz; C[i + 6] = size; C[i + 7] = C[i + 8] = life; C[i + 9] = R.nextInt(4);
+        C[i] = x; C[i + 1] = y; C[i + 2] = z; C[i + 3] = vx; C[i + 4] = vy; C[i + 5] = vz; C[i + 6] = size * (.72 + R.nextDouble() * .62); C[i + 7] = C[i + 8] = life; C[i + 9] = R.nextInt(4);
         next = (next + 1) % MAX;
     }
 
@@ -208,6 +209,11 @@ public final class FlameFx {
                 }
                 if (t >= 19 && t <= 28) {
                     scorch(x, y, z, 1.15f, 92);
+                    if (me) for (int s = -1; s <= 1; s += 2) for (int k = 0; k < 2; k++) {
+                        // rushing past on both sides
+                        double w = .95 + R.nextDouble() * .7, d = 2.6 + R.nextDouble() * 1.6;
+                        lick(x + fwd.x * d + side.x * s * w, y + .2 + R.nextDouble() * 1.7, z + fwd.z * d + side.z * s * w, -fwd.x * .30, .01, -fwd.z * .30, .8f, 8);
+                    }
                     if (t % 3 == 0) cut(chest.subtract(fwd.scale(.2)), yaw, 0, 90, 1.9f, .8f, 9, .10);
                     for (int s = -1; s <= 1; s += 2) lick(x + side.x * s * .7, y, z + side.z * s * .7, side.x * s * .07, .03, side.z * s * .07, 1.05f + R.nextFloat() * .3f, 20);
                 }
@@ -262,16 +268,17 @@ public final class FlameFx {
         for (int n = TIGERS.size() - 1; n >= 0; n--) {
             Tiger q = TIGERS.get(n);
             double age = now - q.start;
-            Vec3 at = place(q, age), f = Vec3.directionFromRotation(0, q.yaw);
+            Vec3 f = Vec3.directionFromRotation(0, q.yaw), at = place(q, age);
             q.y = Mth.lerp(.6, q.y, WaterFx.ground(at.x, q.y, at.z));
             if (age > TIGER_LIFE) {                                                  // it does not stop: it comes apart
-                burst(at.x, at.y, at.z, .4, .24, 26, .95f, 22);
-                scorch(at.x, at.y, at.z, 1.6f, 50);
+                burst(at.x, q.y, at.z, .4, .26, 30, 1.1f, 24);
+                scorch(at.x, q.y, at.z, 1.8f, 60);
+                WaterFx.ring(at.x, q.y, at.z, .4f, 3.6f, .22f, 12, 0xF07A24, false);
                 TIGERS.remove(n);
                 continue;
             }
-            for (int k = 0; k < 4; k++) lick(at.x + f.x * (R.nextDouble() * 1.9 - 1.1) + g(.12), at.y + .7 + R.nextDouble() * .55, at.z + f.z * (R.nextDouble() * 1.9 - 1.1) + g(.12), f.x * .2, .035, f.z * .2, .5f + R.nextFloat() * .35f, 11);
-            if ((int) age % 3 == 0) scorch(at.x, at.y, at.z, .8f, 30);
+            for (int k = 0; k < 6; k++) { double d = R.nextDouble() * 2.0 - 1.3; lick(at.x + f.x * d + g(.2), at.y + .55 + R.nextDouble() * .8, at.z + f.z * d + g(.2), f.x * .34, .03, f.z * .34, .45f + R.nextFloat() * .45f, 9 + k); }
+            if ((int) age % 3 == 0) scorch(at.x, q.y, at.z, .8f, 30);
         }
         // demons that are alight
         if (mc.level != null && mc.player != null) for (StrayDemon d : mc.level.getEntitiesOfClass(StrayDemon.class, mc.player.getBoundingBox().inflate(40, 20, 40), StrayDemon::alight)) {
@@ -286,7 +293,7 @@ public final class FlameFx {
 
     private static Vec3 place(Tiger q, double age) {
         Vec3 f = Vec3.directionFromRotation(0, q.yaw);
-        double d = FlameForms.tiger(age), leap = age > 7 ? Math.sin(Math.min(1, (age - 7) / 7) * Math.PI) * .75 : 0;
+        double d = FlameForms.tiger(age), leap = Math.sin(Mth.clamp((age - 2) / 11, 0, 1) * Math.PI) * 1.35;
         return new Vec3(q.from.x + f.x * d, q.y + leap, q.from.z + f.z * d);
     }
 
@@ -325,10 +332,11 @@ public final class FlameFx {
             float grow = k > .8f ? .55f + (1 - k) * 2.25f : 1, s = (float) C[i + 6] * .5f * grow, h = (float) C[i + 6] * grow;
             float u0 = col * .25f, u1 = u0 + .25f, v0 = (shape & 1) * .5f, v1 = v0 + .5f;
             if ((shape & 2) != 0) { float q = u0; u0 = u1; u1 = q; }
+            float lx = Mth.clamp((float) -C[i + 3] * 5.5f, -.8f, .8f) * h + Mth.sin((float) life * .5f + shape * 2) * .10f * h, lz = Mth.clamp((float) -C[i + 5] * 5.5f, -.8f, .8f) * h;
             WaterFx.vertex(vc, x + SIDE.x * s, y + SIDE.y * s, z + SIDE.z * s, 1, 1, 1, a, u0, v1);
             WaterFx.vertex(vc, x - SIDE.x * s, y - SIDE.y * s, z - SIDE.z * s, 1, 1, 1, a, u1, v1);
-            WaterFx.vertex(vc, x - SIDE.x * s + UP.x * h, y - SIDE.y * s + UP.y * h, z - SIDE.z * s + UP.z * h, 1, 1, 1, a, u1, v0);
-            WaterFx.vertex(vc, x + SIDE.x * s + UP.x * h, y + SIDE.y * s + UP.y * h, z + SIDE.z * s + UP.z * h, 1, 1, 1, a, u0, v0);
+            WaterFx.vertex(vc, x - SIDE.x * s + UP.x * h + lx, y - SIDE.y * s + UP.y * h, z - SIDE.z * s + UP.z * h + lz, 1, 1, 1, a, u1, v0);
+            WaterFx.vertex(vc, x + SIDE.x * s + UP.x * h + lx, y + SIDE.y * s + UP.y * h, z + SIDE.z * s + UP.z * h + lz, 1, 1, 1, a, u0, v0);
         }
     }
 
@@ -341,7 +349,7 @@ public final class FlameFx {
     /** Two bands of fire wound round the line he took. */
     private static void coil(VertexConsumer vc, Coil c, Vec3 cam, float pt) {
         double now = WaterFx.time - 1 + pt;
-        float gone = c.stop < 0 ? 0 : Mth.clamp((float) (now - c.stop) / 15f, 0, 1), al = (1 - gone * gone), len = c.len + .6f;
+        float gone = c.stop < 0 ? 0 : Mth.clamp((float) (now - c.stop) / 15f, 0, 1), al = (1 - gone * gone), len = c.len + 2.6f;
         int n = Math.min(64, (int) (len * 6) + 2);
         Vec3 o = c.from.add(0, 1.15, 0).subtract(cam);
         float sx = (float) -c.dir.z, sz = (float) c.dir.x;
@@ -366,7 +374,8 @@ public final class FlameFx {
     private static final int HIDE = 0xF0701E, BACK = 0xD8461A, PALE = 0xFFCB5C, DARK = 0x3A1012, HOT = 0xFFF0B8, MAW = 0x7A1016;
     private static final float[][] TRUNK = {{-1.05f, .72f, -.34f, .55f, 1.32f, .34f, HIDE}, {.35f, .68f, -.40f, .95f, 1.42f, .40f, HIDE}, {-1.0f, .66f, -.26f, .85f, .76f, .26f, PALE}, {-1.02f, 1.30f, -.22f, .92f, 1.40f, .22f, BACK},
             // stripes
-            {-.86f, .84f, -.355f, -.74f, 1.41f, .355f, DARK}, {-.52f, .92f, -.355f, -.40f, 1.41f, .355f, DARK}, {-.18f, .84f, -.355f, -.06f, 1.41f, .355f, DARK}, {.16f, .92f, -.355f, .26f, 1.41f, .355f, DARK}, {.52f, .90f, -.412f, .64f, 1.45f, .412f, DARK}};
+            {-.88f, 1.10f, -.352f, -.74f, 1.412f, .352f, DARK}, {-.85f, .82f, -.352f, -.79f, 1.10f, .352f, DARK}, {-.54f, 1.16f, -.352f, -.42f, 1.412f, .352f, DARK}, {-.50f, .92f, -.352f, -.45f, 1.16f, .352f, DARK}, {-.20f, 1.08f, -.352f, -.06f, 1.412f, .352f, DARK}, {-.16f, .80f, -.352f, -.10f, 1.08f, .352f, DARK},
+            {.14f, 1.14f, -.352f, .25f, 1.412f, .352f, DARK}, {.17f, .92f, -.352f, .22f, 1.14f, .352f, DARK}, {.52f, 1.12f, -.412f, .66f, 1.432f, .412f, DARK}, {.56f, .84f, -.412f, .62f, 1.12f, .412f, DARK}, {.80f, 1.16f, -.412f, .89f, 1.432f, .412f, DARK}};
     private static final float[][] HEAD = {{0, -.26f, -.33f, .56f, .34f, .33f, HIDE}, {.50f, -.22f, -.20f, .84f, .04f, .20f, PALE}, {.80f, -.06f, -.09f, .87f, .05f, .09f, DARK}, {-.06f, -.30f, -.40f, .14f, .30f, .40f, PALE}, {.02f, .30f, -.34f, .14f, .52f, -.14f, HIDE}, {.02f, .30f, .14f, .14f, .52f, .34f, HIDE},
             {.545f, .06f, -.25f, .575f, .16f, -.10f, HOT}, {.545f, .06f, .10f, .575f, .16f, .25f, HOT}, {.545f, .20f, -.04f, .57f, .345f, .04f, DARK}, {.545f, .22f, -.20f, .57f, .345f, -.13f, DARK}, {.545f, .22f, .13f, .57f, .345f, .20f, DARK}, {.20f, -.10f, -.336f, .30f, .20f, .336f, DARK},
             {.70f, -.34f, -.17f, .77f, -.20f, -.10f, HOT}, {.70f, -.34f, .10f, .77f, -.20f, .17f, HOT}};
@@ -399,7 +408,7 @@ public final class FlameFx {
 
     private static Matrix4f stand(Tiger q, float age, Vec3 cam) {
         Vec3 at = place(q, age).subtract(cam);
-        float size = 1.12f * (.45f + .55f * Mth.clamp(age / 4f, 0, 1)), pitch = .10f * Mth.sin(age * .95f + .8f) + (age > 7 ? .30f * Mth.cos(Math.min(1, (age - 7) / 7) * Mth.PI) : 0);
+        float size = 1.12f * (.45f + .55f * Mth.clamp(age / 4f, 0, 1)), pitch = .10f * Mth.sin(age * .95f + .8f) + (age > 2 ? .42f * Mth.cos(Math.min(1, (age - 2) / 11) * Mth.PI) : 0);
         // +x is ahead: a quarter turn from Minecraft's yaw
         return new Matrix4f().translate((float) at.x, (float) at.y, (float) at.z).rotateY(-(q.yaw + 90) * Mth.DEG_TO_RAD).scale(size).translate(0, .8f, 0).rotateZ(pitch).translate(0, -.8f, 0);
     }
@@ -413,14 +422,20 @@ public final class FlameFx {
     private static void part(VertexConsumer vc, float[][] boxes, Matrix4f m, float al) {
         for (float[] b : boxes) {
             for (int i = 0; i < 8; i++) m.transformPosition(P[i].set((i & 1) == 0 ? b[0] : b[3], (i & 2) == 0 ? b[1] : b[4], (i & 4) == 0 ? b[2] : b[5]));
-            int c = (int) b[6];
+            int c = (int) b[6], tile = c == HIDE || c == BACK ? 0 : c == PALE ? 1 : c == DARK ? 2 : 3;
+            if (tile < 3) c = 0xFFFFFF;
             float r = (c >> 16 & 255) / 255f, g = (c >> 8 & 255) / 255f, bl = (c & 255) / 255f;
             float a = al * WaterFx.clear(P[0].x, P[0].y, P[0].z);
             if (a < .02f) continue;
             for (int f = 0; f < 6; f++) {
-                float l = c == HOT ? 1 : LIT[f];
+                float l = tile == 3 ? 1 : .25f + .75f * LIT[f];
                 Vector3f p = P[FACE[f][0]], q = P[FACE[f][1]], s = P[FACE[f][2]], t = P[FACE[f][3]];
-                WaterFx.quad(vc, p.x, p.y, p.z, q.x, q.y, q.z, s.x, s.y, s.z, t.x, t.y, t.z, r * l, g * l, bl * l, a);
+                // the hide is laid on at 20 pixels to the block, a different patch for each box
+                float w = Math.min(.24f, p.distance(q) * .156f), h = Math.min(.98f, q.distance(s) * .62f), u = tile * .25f + .004f + Math.min(.24f - w, (b[0] + 2) * .037f % .1f), v = Math.min(.98f - h, (b[1] + 1) * .13f % .3f);
+                WaterFx.vertex(vc, p.x, p.y, p.z, r * l, g * l, bl * l, a, u, v);
+                WaterFx.vertex(vc, q.x, q.y, q.z, r * l, g * l, bl * l, a, u + w, v);
+                WaterFx.vertex(vc, s.x, s.y, s.z, r * l, g * l, bl * l, a, u + w, v + h);
+                WaterFx.vertex(vc, t.x, t.y, t.z, r * l, g * l, bl * l, a, u, v + h);
             }
         }
     }

@@ -264,9 +264,11 @@ public final class WaterFx {
         VertexConsumer grain = buf.getBuffer(GRAIN);
         for (Ring r : RINGS) ring(grain, r, cam, pt, bright);
         if (alive > 0) cubes(grain, cam, pt, bright);
-        FlameFx.tigers(grain, cam, pt);
         for (Line k : LINES) line(grain, k, cam, pt);
         buf.endBatch(GRAIN);
+        VertexConsumer hides = buf.getBuffer(FlameFx.HIDES);
+        FlameFx.tigers(hides, cam, pt);
+        buf.endBatch(FlameFx.HIDES);
         VertexConsumer fire = buf.getBuffer(FlameFx.BODY);
         FlameFx.bodies(fire, cam, pt);
         Trails.render(fire, cam, pt, 1, Style.FLAME);
@@ -319,6 +321,7 @@ public final class WaterFx {
         if (t < 0 || t > 1) return;
         float e = 1 - (1 - t) * (1 - t), rad = Mth.lerp(e, r.from, r.to), w = (r.to - r.from) * .085f * (1 - t * .6f), h = r.height * (1 - t), a = 1 - t * t;
         int n = r.y.length;
+        boolean hot = (r.rgb >> 16 & 255) > 0xE0 && (r.rgb & 255) < 0x60;           // fire has a yellow lip, water a white one
         float cr = (r.rgb >> 16 & 255) / 255f * bright, cg = (r.rgb >> 8 & 255) / 255f * bright, cb = (r.rgb & 255) / 255f * bright;
         for (int i = 0; i < n; i++) {
             int j = (i + 1) % n;
@@ -330,7 +333,7 @@ public final class WaterFx {
             // outer slope, then a foam lip
             quad(vc, ox + x0 * in, y0, oz + z0 * in, ox + x1 * in, y1, oz + z1 * in, ox + x1 * rad, y1 + next, oz + z1 * rad, ox + x0 * rad, y0 + bump, oz + z0 * rad, cr, cg, cb, a * .8f);
             float o = rad + w * .5f, f = r.foam ? 1 : .9f;
-            quad(vc, ox + x0 * rad, y0 + bump, oz + z0 * rad, ox + x1 * rad, y1 + next, oz + z1 * rad, ox + x1 * o, y1, oz + z1 * o, ox + x0 * o, y0, oz + z0 * o, .93f * f * bright, .98f * f * bright, bright, a);
+            quad(vc, ox + x0 * rad, y0 + bump, oz + z0 * rad, ox + x1 * rad, y1 + next, oz + z1 * rad, ox + x1 * o, y1, oz + z1 * o, ox + x0 * o, y0, oz + z0 * o, hot ? 1 : .93f * f * bright, hot ? .80f : .98f * f * bright, hot ? .38f : bright, a);
         }
     }
 

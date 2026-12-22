@@ -218,8 +218,8 @@ for v in range(2):
                 for (tx, ty), wide_, ph in tips:
                     ty2 = ty + n * 2.5; h = (31 - y) / max(1, 31 - ty2)                                # 0 at the foot, 1 at the tip
                     if h > 1: continue
-                    cx_ = 16 + (tx - 16) * h ** .8 + 1.7 * math.sin(h * 5 + ph) * h; half = wide_ * (1 - h) ** .62 * (1 - .25 * (h < .14)) * (1 - .12 * n)
-                    if half > .5: best = max(best, (1 - abs(x + .5 - cx_) / half) * (1.05 - h * .55))
+                    cx_ = 16 + (tx - 16) * h ** .8 + 1.7 * math.sin(h * 5 + ph) * h; half = wide_ * (1 - h) ** .62 * min(1, .34 + (h / .17) ** .6 * .66) * (1 - .12 * n)
+                    if half > .5: best = max(best, (1 - abs(x + .5 - cx_) / half) * (1.05 - h * .55) * min(1, .42 + h * 3.2))
                 hole = .5 + .5 * math.sin(x * .9 + n * 2 + v) * math.sin(y * .7 + n * 1.3)
                 best -= cut * hole * 1.5
                 if best <= .03: continue
@@ -243,6 +243,17 @@ for y in range(32):
         near_ = any(cr[yy][xx] for yy in range(max(0, y - 1), min(32, y + 2)) for xx in range(max(0, x - 1), min(32, x + 2)))
         p[x, y] = ((GOLD if d < .35 else AMBER if d < .6 else BLAZE) + (255,)) if cr[y][x] else ((WINE + (int(190 * al),)) if near_ else (0, 0, 0, 0))
 save(g_, 'fx/scorch')
+# ---- the tiger's hide: fire that lies like fur. 128x32: flank, belly, stripe, plain white for eyes and teeth
+t_ = Image.new('RGBA', (128, 32)); p = t_.load()
+for y in range(32):
+    for x in range(32):
+        w_ = math.sin(y * .55 + 1.8 * math.sin(x * .39)) + .7 * math.sin(x * .95 - y * .33) + .5 * math.sin(x * 2.1 + y * 1.3) + fr_.uniform(-.35, .35) + (6 - y) * .05
+        p[x, y] = (GOLD if w_ > 1.35 else AMBER if w_ > .55 else (240, 104, 26) if w_ > -.35 else BLAZE if w_ > -1.1 else BLOOD) + (255,)
+        w2 = math.sin(y * .7 + 1.2 * math.sin(x * .5)) + .6 * math.sin(x * 1.3 + y * .4) + fr_.uniform(-.3, .3)
+        p[32 + x, y] = (HEART if w2 > .3 else GOLD if w2 > -.8 else AMBER) + (255,)
+        w3 = math.sin(y * .8 + x * .3) + fr_.uniform(-.4, .4); p[64 + x, y] = (SOOT if w3 > -.6 else (70, 18, 16) if w3 > -1.05 else WINE) + (255,)
+        p[96 + x, y] = (255, 255, 255, 255)
+save(t_, 'fx/tiger')
 # ---- icons
 FP = (SOOT, WINE, BLOOD, BLAZE, AMBER, GOLD, HEART)
 def tongue(d, S, x, y, w_, h, lean, cols):

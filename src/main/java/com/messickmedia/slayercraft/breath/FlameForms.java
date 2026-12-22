@@ -107,10 +107,10 @@ public final class FlameForms {
 
     /** Tick of the Fifth Form on which the tiger springs, and how far ahead it is i ticks later. FlameFx moves it by the same rule. */
     public static final int TIGER = 25;
-    public static double tiger(double i) { return 1.4 + i * 0.78; }
+    public static double tiger(double i) { return 2.5 + i * 0.82; }
 
     private static void strike(LivingEntity e, Form f, Vec3 c, double r, float dmg, float posture, int once) {
-        for (LivingEntity t : e.level().getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(r, 1.8, r), t -> Forms.enemy(e, t)))
+        for (LivingEntity t : e.level().getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(r, 2.4, r), t -> Forms.enemy(e, t)))
             if (t.position().subtract(c).horizontalDistance() - t.getBbWidth() / 2 <= r) Forms.cut(e, t, f, dmg, posture, once);
     }
 

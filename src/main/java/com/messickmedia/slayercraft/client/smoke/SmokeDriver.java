@@ -281,7 +281,7 @@ public final class SmokeDriver {
     /** Side view: the teacher performs each form at an angle, over uneven ground, among demons. */
     private static final int[][] WATER_AT = {{7, 9, 13}, {7, 11, 15, 19}, {8, 16, 24, 33}, {8, 15, 22, 29}, {8, 15, 22, 30}},
             MIST_AT = {{6, 8, 12}, {8, 14, 21, 25}, {8, 13, 18}, {6, 9, 14}, {8, 17, 24, 31, 37}, {9, 14, 19, 23}, {10, 16, 25, 34, 38}},
-            FLAME_AT = {{6, 8, 10, 14}, {7, 9, 11, 15}, {8, 12, 14, 20}, {7, 13, 18, 26}, {9, 13, 20, 26, 29, 33}, {10, 18, 22, 26, 30, 38}};
+            FLAME_AT = {{6, 8, 10, 14}, {7, 9, 11, 15}, {8, 12, 14, 20}, {7, 13, 18, 26}, {9, 13, 20, 28, 31, 35}, {10, 18, 22, 26, 30, 38}};
 
     private static void formsByTeacher(Style style, int[][] at) {
         String group = style == Style.WATER ? "3" : style == Style.MIST ? "92_side_" : "a2_side_";
@@ -292,7 +292,7 @@ public final class SmokeDriver {
                 camera(CameraType.FIRST_PERSON);
                 cmd("effect clear @s minecraft:night_vision", "time set 13100", "tp @s 65.2 -60 1.9 90 8");
             });
-            add(14, () -> { cmd("summon slayercraft:water_teacher 60.5 -60 0.5 {Style:\"" + style.id() + "\",Rotation:[-25f,0f],NoAI:1b}", "summon slayercraft:stray_demon 61.6 -60 3.0 {Rotation:[155f,0f],NoAI:1b}", "summon slayercraft:stray_demon 59.6 -60 4.4 {Rotation:[180f,0f],NoAI:1b}"); look(82, 9); });
+            add(14, () -> { if (f == Form.FLAME_TIGER || f == Form.RENGOKU) cmd("tp @s 66.6 -60 3.4 90 8", "effect give @s minecraft:night_vision infinite 0 true"); cmd("summon slayercraft:water_teacher 60.5 -60 0.5 {Style:\"" + style.id() + "\",Rotation:[-25f,0f],NoAI:1b}", "summon slayercraft:stray_demon 61.6 -60 3.0 {Rotation:[155f,0f],NoAI:1b}", "summon slayercraft:stray_demon 59.6 -60 4.4 {Rotation:[180f,0f],NoAI:1b}"); look(82, 9); });
             add(0, () -> server(p -> {
                 BreathTeacher t = p.level().getEntitiesOfClass(BreathTeacher.class, p.getBoundingBox().inflate(16)).getFirst();
                 t.setItemInHand(InteractionHand.MAIN_HAND, NichirinKatana.make(style.wrap, 100));
@@ -648,7 +648,7 @@ public final class SmokeDriver {
         }
         // the guard, the burn, and standing firm
         float[] v = new float[3];
-        add(100, () -> { clearDemons(); camera(CameraType.THIRD_PERSON_BACK); cmd("time set 6000", "effect clear @s", "tp @s 60.5 -60 40.5 0 12", "slayer breath"); });
+        add(100, () -> { clearDemons(); camera(CameraType.THIRD_PERSON_BACK); cmd("time set 13200", "effect clear @s", "effect give @s minecraft:night_vision infinite 0 true", "tp @s 60.5 -60 40.5 0 12", "slayer breath"); });
         add(20, () -> cmd("summon slayercraft:stray_demon 60.5 -60 46.5 {Rotation:[180f,0f],NoAI:1b}", "summon minecraft:arrow 60.5 -58.8 48.0 {NoGravity:1b,Motion:[0.0,0.0,-0.35]}"));
         add(6, () -> { look(0, 12); Input.cast(Form.BLOOMING_FLAME); });
         add(1, () -> server(p -> {
