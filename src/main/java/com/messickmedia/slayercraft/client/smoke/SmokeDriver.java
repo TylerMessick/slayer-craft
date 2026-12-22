@@ -525,8 +525,9 @@ public final class SmokeDriver {
         later("mist lies on the ground, breath spent", () -> MistFx.banks() > 2 && MistFx.covers(MC.player) && ClientState.data.breath < 95);
         add(4, () -> { Input.forceSpread = false; server(p -> { check(MistField.covers(p), "the server hides him too"); check(p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).hasModifier(com.messickmedia.slayercraft.SlayerCraft.id("mist_stride")), "faster inside mist"); }); });
         add(2, () -> cmd("summon slayercraft:stray_demon 60.5 -60 -17.0 {Rotation:[180f,0f]}"));
-        add(1, () -> server(p -> live().setTarget(p)));
+        add(1, () -> server(p -> { live().setTarget(p); Reg.data(p).forms(Style.MIST, 2); }));
         until(() -> live() != null && live().getTarget() == null, 80, "a demon loses him in the mist");
+        add(2, () -> server(p -> { check(Reg.data(p).progress(Style.MIST) == 1, "and the lesson counts it: " + Reg.data(p).progress(Style.MIST)); Reg.data(p).forms(Style.MIST, 7); Reg.data(p).choose(Form.OBSCURING_CLOUDS); }));
         add(10, () -> { camera(CameraType.THIRD_PERSON_BACK); look(0, 14); });
         add(4, () -> shot("96_lost"));
         float[] cut = {0, 0};

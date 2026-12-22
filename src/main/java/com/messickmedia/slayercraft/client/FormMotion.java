@@ -12,10 +12,12 @@ final class FormMotion {
     private static Form form;
     private static int t;
     private static float yaw;
+    private static boolean beside;
 
     static void start(Form f) {
         form = f;
         t = 0;
+        beside = false;
         yaw = net.minecraft.client.Minecraft.getInstance().player.getYRot();
     }
 
@@ -93,6 +95,9 @@ final class FormMotion {
         Vec3 dir = Vec3.directionFromRotation(0, yaw);
         if (fwd > 0 && form != Form.WATER_WHEEL && form != Form.LUNAR_MIST && !through && blocked(p, dir)) fwd = 0.02;
         double side = form == Form.FLOWING_DANCE || form == Form.SEA_OF_CLOUDS ? p.input.leftImpulse * 0.10 : form == Form.OBSCURING_CLOUDS ? p.input.leftImpulse * 0.16 : 0;
+        // past the enemy's shoulder, not through its chest
+        if (form == Form.SHIFTING_FLOW && (t == 5 || t == 6) && (beside = beside || prey(p, 5) != null)) side = 0.48;
+        if (form == Form.SHIFTING_FLOW && (t == 9 || t == 10) && beside) side = -0.48;
         double y = Double.isNaN(up) ? p.getDeltaMovement().y : up;
         p.setDeltaMovement(dir.x * fwd + dir.z * side, y, dir.z * fwd - dir.x * side);
     }

@@ -160,10 +160,10 @@ public class StrayDemon extends Monster {
     private long lostUntil;
     private boolean inMist;
 
-    /** Prey hidden in mist cannot be picked as a target until it is within reach. */
+    /** Prey hidden in mist cannot be picked as a target until it is within reach. Whoever it already hunts is dropped by lookForPrey, a moment later. */
     @Override
     public boolean canAttack(LivingEntity t) {
-        return super.canAttack(t) && (level().isClientSide || !(t instanceof Player) || level().getGameTime() >= lostUntil && !MistField.hides(t, this));
+        return super.canAttack(t) && (level().isClientSide || !(t instanceof Player) || t == getTarget() || level().getGameTime() >= lostUntil && !MistField.hides(t, this));
     }
 
     /** Loses track of someone, and looks for them where they were last. */
@@ -184,7 +184,7 @@ public class StrayDemon extends Monster {
     private void lookForPrey() {
         if (tickCount % 5 == 0) inMist = MistField.covers(this);
         if (!(getTarget() instanceof ServerPlayer p) || !MistField.hides(p, this)) unseen = 0;
-        else if (++unseen > 14 && !attacking()) lose(p, 30);
+        else if (++unseen > 9 && !attacking()) lose(p, 40);
     }
 
     /** The red glint before an attack that cannot be guarded. */

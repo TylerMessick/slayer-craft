@@ -3,6 +3,7 @@ package com.messickmedia.slayercraft.entity;
 import com.messickmedia.slayercraft.anim.Ef;
 import com.messickmedia.slayercraft.anim.SlayerClips;
 import com.messickmedia.slayercraft.breath.Forms;
+import com.messickmedia.slayercraft.breath.MistField;
 import com.messickmedia.slayercraft.core.Reg;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -86,7 +87,7 @@ final class DemonFight extends Goal {
         if (rest > 0) rest--;
         double dist = d.distanceTo(target);
         d.getLookControl().setLookAt(target, 40, 40);
-        boolean sees = d.getSensing().hasLineOfSight(target);
+        boolean sees = d.getSensing().hasLineOfSight(target) && !MistField.hides(target, d);
         DemonKind kind = d.kind();
         if (!d.raged() && d.getHealth() < d.getMaxHealth() * 0.35f && d.onGround()) {
             d.enrage();
@@ -98,7 +99,7 @@ final class DemonFight extends Goal {
             baiting = false;
             begin(Attack.POUNCE);
         } else if (dist > 3.0) {
-            if (--repath <= 0) {
+            if (--repath <= 0 && !MistField.hides(target, d)) {
                 repath = dist > 14 ? 14 : 5;
                 d.getNavigation().moveTo(target, 1.3);
             }

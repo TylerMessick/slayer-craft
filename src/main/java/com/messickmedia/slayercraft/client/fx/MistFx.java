@@ -32,7 +32,7 @@ public final class MistFx {
         float r;
         double start;
         int life;
-        /** offset x, height above floor, offset z, size, phase, tile */
+        /** offset x, height above floor, offset z, size, phase, tile (+4: one of the high, thin ones) */
         float[] p;
     }
 
@@ -48,13 +48,15 @@ public final class MistFx {
             // golden-angle spiral: even cover, no clumps
             double a = i * 2.39996 + R.nextDouble() * .5, d = Math.sqrt((i + .5) / n) * m.r();
             float ox = (float) (Math.cos(a) * d), oz = (float) (Math.sin(a) * d);
-            float up = i % 3 == 0 ? .95f + R.nextFloat() * .55f : .22f + R.nextFloat() * .45f;
+            // the clouds rest on the ground instead of being cut off by it
+            float size = 1.05f + R.nextFloat() * .75f, up = size * .36f + (i % 3 == 0 ? .55f + R.nextFloat() * .45f : .04f + R.nextFloat() * .22f);
+            b.p[i * S + 5] = i % 3 == 0 ? 4 : 0;
             b.p[i * S] = ox;
             b.p[i * S + 1] = WaterFx.ground(b.x + ox, b.y, b.z + oz) - (float) b.y + up;
             b.p[i * S + 2] = oz;
-            b.p[i * S + 3] = 1.05f + R.nextFloat() * .75f;
+            b.p[i * S + 3] = size;
             b.p[i * S + 4] = R.nextFloat() * 6.28f;
-            b.p[i * S + 5] = R.nextInt(4);
+            b.p[i * S + 5] += R.nextInt(4);
         }
         BANKS.add(b);
         if (BANKS.size() > 60) BANKS.removeFirst();
@@ -238,8 +240,9 @@ public final class MistFx {
             for (int i = 0; i < b.p.length; i += S) {
                 float ph = b.p[i + 4], sway = (float) (now * .021);
                 float x = (float) dx + b.p[i] * open + Mth.sin(sway + ph) * .22f, y = (float) dy + b.p[i + 1] + Mth.sin(sway * 1.4f + ph * 2) * .07f, z = (float) dz + b.p[i + 2] * open + Mth.cos(sway * .8f + ph) * .22f;
-                float low = b.p[i + 1] > .85f ? .22f : .46f;
-                quad(vc, x, y, z, b.p[i + 3] * (.7f + .3f * open), .62f, (int) b.p[i + 5], low * k * near(x, y, z), bright * (b.p[i + 1] > .85f ? 1f : .93f));
+                boolean high = b.p[i + 5] >= 4;
+                float thick = high ? .24f : .48f;
+                quad(vc, x, y, z, b.p[i + 3] * (.7f + .3f * open), .62f, (int) b.p[i + 5] & 3, thick * k * near(x, y, z), Math.min(1, bright * (high ? 1.08f : 1f)));
             }
         }
         float back = 1 - pt;
