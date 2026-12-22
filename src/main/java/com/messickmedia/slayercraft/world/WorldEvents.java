@@ -31,6 +31,12 @@ public final class WorldEvents {
             if (e.getEntity() instanceof ServerPlayer p && p.tickCount % 20 == 7 && p.level().dimension() == Level.OVERWORLD) {
                 Teachers.visit(p);
                 SlayerData d = Reg.data(p);
+                if (d.stage == Stage.SEEK) p.level().getEntitiesOfClass(com.messickmedia.slayercraft.entity.WaterTeacher.class, p.getBoundingBox().inflate(72, 24, 72)).stream()
+                        .min(java.util.Comparator.comparingDouble(p::distanceToSqr)).ifPresent(t -> {
+                            if (t.blockPosition().equals(d.goal)) return;
+                            d.goal = t.blockPosition();          // close now: the marker follows the man himself
+                            d.dirty = true;
+                        });
                 if (d.stage == Stage.SEEK && d.goal == null && p.tickCount % 1200 == 7) Teachers.pointToVillage(p);
             }
         });

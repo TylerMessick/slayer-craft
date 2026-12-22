@@ -224,7 +224,7 @@ public final class WaterFx {
 
     // ---------------------------------------------------------------- drawing
     /** Water thins out right in front of the eye, so no form ever covers the view. */
-    static float clear(float x, float y, float z) { return Mth.clamp((Mth.sqrt(x * x + y * y + z * z) - 1.5f) / 2.2f, 0, 1); }
+    static float clear(float x, float y, float z) { return Mth.clamp((Mth.sqrt(x * x + y * y + z * z) - 1.2f) / 1.5f, 0, 1); }
 
     static void vertex(VertexConsumer vc, float x, float y, float z, float r, float g, float b, float a, float u, float v) {
         vc.addVertex(x, y, z).setColor(r, g, b, a).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(0, 1, 0);

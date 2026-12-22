@@ -149,7 +149,7 @@ public final class SmokeDriver {
 
     static void useForge() { MC.gameMode.useItemOn(MC.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(FORGE).add(0, .4, 0), Direction.UP, FORGE, false)); }
 
-    static void clearDemons() { server(p -> { for (Entity e : p.serverLevel().getAllEntities()) if (e instanceof StrayDemon || e instanceof WaterTeacher || e instanceof net.minecraft.world.entity.item.ItemEntity || e instanceof net.minecraft.world.entity.ExperienceOrb) e.discard(); }); }
+    static void clearDemons() { server(p -> { java.util.List<Entity> all = new java.util.ArrayList<>(); p.serverLevel().getAllEntities().forEach(all::add); for (Entity e : all) if (e instanceof StrayDemon || e instanceof WaterTeacher || e instanceof net.minecraft.world.entity.item.ItemEntity || e instanceof net.minecraft.world.entity.ExperienceOrb) e.discard(); }); }
 
     static StrayDemon demon() { return MC.level.getEntitiesOfClass(StrayDemon.class, MC.player.getBoundingBox().inflate(16)).stream().findFirst().orElse(null); }
 
@@ -400,7 +400,14 @@ public final class SmokeDriver {
         until(() -> ClientState.data.goal != null, 100, "village located");
         add(200, () -> cmd("tp @s " + ClientState.data.goal.getX() + " -60 " + ClientState.data.goal.getZ()));
         until(() -> !MC.level.getEntitiesOfClass(WaterTeacher.class, MC.player.getBoundingBox().inflate(80)).isEmpty(), 200, "a water teacher lives in the village");
-        add(30, () -> { var t = MC.level.getEntitiesOfClass(WaterTeacher.class, MC.player.getBoundingBox().inflate(80)).getFirst(); cmd("tp @s " + (t.getX() + 3) + " " + t.getY() + " " + (t.getZ() + 3) + " 135 5"); });
+        add(30, () -> { var t = MC.level.getEntitiesOfClass(WaterTeacher.class, MC.player.getBoundingBox().inflate(80)).getFirst();
+            for (int a = 0; a < 360; a += 15) {
+                Vec3 v = Vec3.directionFromRotation(0, a), at = t.position().subtract(v.scale(4.5));
+                if (!MC.level.noCollision(MC.player, MC.player.getDimensions(MC.player.getPose()).makeBoundingBox(at))) continue;
+                if (MC.level.clip(new net.minecraft.world.level.ClipContext(at.add(0, 1.6, 0), t.getEyePosition(), net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, MC.player)).getType() != net.minecraft.world.phys.HitResult.Type.MISS) continue;
+                cmd("tp @s " + at.x + " " + at.y + " " + at.z + " " + a + " 6");
+                break;
+            } });
         add(2, () -> shot("71_village_teacher"));
     }
 
