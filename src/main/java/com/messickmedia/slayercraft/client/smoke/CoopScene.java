@@ -73,8 +73,10 @@ final class CoopScene {
         add(60, () -> cmd("item replace entity Guest hotbar.0 with slayercraft:nichirin_katana", "execute in minecraft:the_nether run tp @s 0.5 100 0.5"));
         add(80, () -> check(MistFx.banks() == 0, "nothing of the overworld's effects follows into the nether"));
         add(60, () -> cmd("execute in minecraft:overworld run tp @s 0.5 -60 0.5 0 6"));
-        add(60, () -> cmd("tp Guest 0.5 -60 6.5 180 0"));
-        add(4, () -> shot("c5_after_death"));
+        until(() -> MC.level.dimension() == net.minecraft.world.level.Level.OVERWORLD && MC.player.getY() < -50, 1200, "back in the overworld");
+        add(20, () -> cmd("tp Guest 0.5 -60 6.5 180 0"));
+        until(() -> other() != null && ClientState.WORN.get(other().getId()) != null, 600, "he is there");
+        add(40, () -> shot("c5_after_death"));
         later("forms are kept, and he is seen with his katana again", () -> ClientState.data.forms(Style.FLAME) == 6 && other() != null && ClientState.WORN.get(other().getId()) != null);
         add(20, () -> log("SMOKE OK"));
         add(20, () -> cmd("stop"));

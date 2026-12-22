@@ -93,6 +93,9 @@ final class CrowScene {
         add(5, () -> { MC.options.keyUp.setDown(false); cmd("effect give @s minecraft:resistance infinite 4 true", "tp @s " + (ClientState.data.missionAt.getX() + 11) + " -60 " + ClientState.data.missionAt.getZ() + " 90 6"); look(90, 6); });
         until(() -> ClientState.data.missionStep == 1, 60, "it waits for night");
         add(4, () -> shot("b8_wait_for_night"));
+        add(50, () -> { for (KeyMapping k : MC.options.keyMappings) if (k.getName().contains("xaero_open_map")) key(k); });
+        add(3, () -> shot("b8_large_map"));
+        add(6, () -> { check(Marks.onBigMap().contains("Night Hunt"), "the hunt is on Xaero's large map"); MC.setScreen(null); });
         add(2, () -> cmd("time set 14000", "effect give @s minecraft:night_vision infinite 0 true"));
         until(() -> hunted().size() == ClientState.data.missionLeft && ClientState.data.missionStep == 2, 100, "the demons come");
         add(6, () -> shot("b9_hunt"));
