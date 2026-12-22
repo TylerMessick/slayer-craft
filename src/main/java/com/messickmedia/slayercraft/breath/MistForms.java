@@ -125,7 +125,7 @@ public final class MistForms {
             d.spreadClip = now + 24;
         }
         d.spreadUntil = now + EVERY + 1;
-        MistField.spread(p, p.position(), 2.7f, 240);
+        MistField.spread(p, p.position(), 3.1f, 240);
     }
 
     private MistForms() {}

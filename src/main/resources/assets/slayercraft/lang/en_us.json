@@ -66,7 +66,6 @@
   "message.slayercraft.slayer": "You tire slowly and heal fast now. Right-click guards, Left Alt steps aside.",
   "message.slayercraft.village": "A village %s blocks from here has a teacher of %s.",
   "message.slayercraft.no_teacher": "No village nearby teaches %s. Travel, and ask again.",
-  "message.slayercraft.style": "%s",
   "message.slayercraft.no_village": "No village lies nearby. Travel, and look again.",
   "message.slayercraft.regenerates": "It will rise again. Only a Nichirin blade can end it.",
   "message.slayercraft.forge.ingots": "Needs %s more scarlet iron ingots",

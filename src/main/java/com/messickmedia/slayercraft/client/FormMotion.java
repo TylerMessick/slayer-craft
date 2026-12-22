@@ -44,10 +44,10 @@ final class FormMotion {
                 fwd = ramp(5, 8, 0.40) + ramp(12, 15, 0.40) + ramp(19, 23, 0.58);
             }
             case BLESSED_RAIN -> fwd = t >= 12 && t <= 19 ? 0.13 : 0;
-            case LOW_CLOUDS -> fwd = ramp(5, 8, 0.95);
+            case LOW_CLOUDS -> fwd = gap(p, ramp(5, 8, 0.95));
             case EIGHT_LAYERS -> {
                 yaw = p.getYRot();
-                fwd = t >= 3 && t <= 18 ? 0.10 : ramp(19, 22, 0.30);
+                fwd = gap(p, t >= 3 && t <= 18 ? 0.10 : ramp(19, 22, 0.30));
             }
             case SCATTERING_SPLASH -> fwd = t >= 4 && t <= 16 ? 0.06 : 0;
             case SHIFTING_FLOW -> {
@@ -56,8 +56,7 @@ final class FormMotion {
             }
             case SEA_OF_CLOUDS -> {
                 yaw = p.getYRot();
-                fwd = t >= 3 && t <= 25 ? 0.33 : ramp(27, 31, 0.46);
-                through = t <= 25;
+                fwd = gap(p, t >= 3 && t <= 25 ? 0.33 : ramp(27, 31, 0.46));
             }
             case LUNAR_MIST -> {
                 yaw = p.getYRot();
@@ -66,12 +65,29 @@ final class FormMotion {
                 else if (t >= 18 && !p.onGround()) up = -0.75;
                 fwd = t >= 5 && t <= 17 ? 0.20 : 0;
                 p.fallDistance = 0;
+                if (t >= 19) FirstPerson.keepReach(p);
             }
             case OBSCURING_CLOUDS -> {
                 // drifting while they watch, sudden when they do not
                 yaw = p.getYRot();
-                fwd = t < 12 ? 0.05 : ramp(12, 15, 0.70) + ramp(21, 24, 0.70) + ramp(33, 36, 0.80) + 0.05;
-                through = true;
+                LivingEntity prey = prey(p, 7);
+                if (prey == null) {
+                    fwd = t < 12 ? 0.05 : ramp(12, 15, 0.70) + ramp(21, 24, 0.70) + ramp(33, 36, 0.80) + 0.05;
+                    through = true;
+                } else {
+                    // round the enemy: out to one side, across to the other, then straight in
+                    Vec3 to = prey.position().subtract(p.position()).multiply(1, 0, 1);
+                    double dist = to.length();
+                    float want = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
+                    boolean moving = t >= 10 && t <= 17 || t >= 20 && t <= 26 || t >= 32 && t <= 37;
+                    if (moving) p.setYRot(net.minecraft.util.Mth.approachDegrees(p.getYRot(), p.getYRot() + net.minecraft.util.Mth.wrapDegrees(want - p.getYRot()), 16));
+                    yaw = want;
+                    double round = ramp(11, 15, 1.05) - ramp(20, 24, 1.35);
+                    fwd = Math.clamp((dist - (t < 32 ? 2.7 : 2.0)) * 0.35, -0.12, t >= 33 && t <= 36 ? 0.8 : 0.35);
+                    Vec3 f = to.normalize();
+                    p.setDeltaMovement(f.x * fwd + f.z * round, p.getDeltaMovement().y, f.z * fwd - f.x * round);
+                    return;
+                }
             }
         }
         Vec3 dir = Vec3.directionFromRotation(0, yaw);
@@ -79,6 +95,27 @@ final class FormMotion {
         double side = form == Form.FLOWING_DANCE || form == Form.SEA_OF_CLOUDS ? p.input.leftImpulse * 0.10 : form == Form.OBSCURING_CLOUDS ? p.input.leftImpulse * 0.16 : 0;
         double y = Double.isNaN(up) ? p.getDeltaMovement().y : up;
         p.setDeltaMovement(dir.x * fwd + dir.z * side, y, dir.z * fwd - dir.x * side);
+    }
+
+    /** Never closer than sword's length to whoever stands ahead. */
+    private static double gap(LocalPlayer p, double fwd) {
+        FirstPerson.keepReach(p);
+        LivingEntity e = prey(p, 4);
+        return e == null ? fwd : Math.min(fwd, Math.max(0, e.position().subtract(p.position()).horizontalDistance() - 1.9));
+    }
+
+    /** The nearest enemy more or less in front. */
+    private static LivingEntity prey(LocalPlayer p, double reach) {
+        Vec3 look = Vec3.directionFromRotation(0, p.getYRot());
+        LivingEntity best = null;
+        double near = reach * reach;
+        for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(reach, 2, reach), e -> e != p && Forms.enemy(p, e))) {
+            Vec3 to = e.position().subtract(p.position()).multiply(1, 0, 1);
+            if (to.lengthSqr() >= near || to.normalize().dot(look) < 0.2 || e instanceof com.messickmedia.slayercraft.entity.StrayDemon d && d.severed()) continue;
+            near = to.lengthSqr();
+            best = e;
+        }
+        return best;
     }
 
     private static double ramp(int from, int to, double v) { return t < from || t > to ? 0 : v * (1 - (t - from) / (double) (to - from + 1) * 0.7); }

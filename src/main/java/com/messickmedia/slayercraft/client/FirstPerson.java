@@ -157,7 +157,7 @@ public final class FirstPerson {
     }
 
     /** Epic Fight steps forward with every cut, far enough to end up inside a demon. A cut stops at sword's length instead. */
-    private static void keepReach(LocalPlayer p) {
+    static void keepReach(LocalPlayer p) {
         for (StrayDemon d : p.level().getEntitiesOfClass(StrayDemon.class, p.getBoundingBox().inflate(1.2, 0.5, 1.2))) {
             Vec3 away = p.position().subtract(d.position()).multiply(1, 0, 1);
             double dist = away.length(), want = 1.55 * d.getScale();

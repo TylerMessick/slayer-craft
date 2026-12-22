@@ -179,7 +179,7 @@ public final class MistFx {
                     crescent(chest.add(fwd.scale(.4)), yaw, 0, 34, 3.5f, 1.3f, 20, .07);
                     crescent(chest.add(fwd.scale(.4)), yaw, 0, 24, 2.7f, .9f, 24, .03);
                     gust(x + fwd.x, y, z + fwd.z, .6, .30, 30, 1.0f, 30);
-                    WaterFx.line(chest.add(fwd.scale(1.8)), new Vec3(fwd.z, .62, -fwd.x).normalize(), 3.4f, .10f, 8, 0xFFFFFF);
+                    WaterFx.line(chest.add(fwd.scale(2.6)), new Vec3(fwd.z, .62, -fwd.x).normalize(), 2.6f, .055f, 7, 0xFFFFFF);
                     if (me) ClientState.shake(.6f);
                 }
             }
@@ -238,7 +238,7 @@ public final class MistFx {
             for (int i = 0; i < b.p.length; i += S) {
                 float ph = b.p[i + 4], sway = (float) (now * .021);
                 float x = (float) dx + b.p[i] * open + Mth.sin(sway + ph) * .22f, y = (float) dy + b.p[i + 1] + Mth.sin(sway * 1.4f + ph * 2) * .07f, z = (float) dz + b.p[i + 2] * open + Mth.cos(sway * .8f + ph) * .22f;
-                float low = b.p[i + 1] > .85f ? .20f : .36f;
+                float low = b.p[i + 1] > .85f ? .22f : .46f;
                 quad(vc, x, y, z, b.p[i + 3] * (.7f + .3f * open), .62f, (int) b.p[i + 5], low * k * near(x, y, z), bright * (b.p[i + 1] > .85f ? 1f : .93f));
             }
         }
@@ -254,7 +254,7 @@ public final class MistFx {
     }
 
     /** Clear right in front of the eye. */
-    private static float near(float x, float y, float z) { return Mth.clamp((Mth.sqrt(x * x + y * y + z * z) - 1.0f) / 2.6f, 0, 1); }
+    private static float near(float x, float y, float z) { return Mth.clamp((Mth.sqrt(x * x + y * y + z * z) - .9f) / 1.9f, 0, 1); }
 
     private static void quad(VertexConsumer vc, float x, float y, float z, float s, float squash, int tile, float a, float sh) {
         if (a < .012f) return;

@@ -18,7 +18,11 @@ public final class FxHandler {
         switch (f.kind()) {
             case Net.FX_HIT -> {
                 boolean soft = (int) f.power() == Form.BLESSED_RAIN.ordinal();
-                WaterFx.burst(at, soft ? 7 : 13, soft ? .07 : .15, WaterFx.BLUES, .075f, .022f, 15, false);
+                if (Form.byId((int) f.power()).style == com.messickmedia.slayercraft.breath.Style.MIST) {
+                    for (int i = 0; i < 5; i++) MistFx.puff(at.x + WaterFx.g(.15), at.y + WaterFx.g(.2), at.z + WaterFx.g(.15), WaterFx.g(.05), .02, WaterFx.g(.05), .34f, 15);
+                    WaterFx.burst(at, 5, .12, new int[]{0xE8F6F5, 0xB6D2D2}, .045f, .012f, 12, false);
+                } else
+                    WaterFx.burst(at, soft ? 7 : 13, soft ? .07 : .15, WaterFx.BLUES, .075f, .022f, 15, false);
                 Vec3 look = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(at).normalize();
                 Vec3 across = look.cross(new Vec3(0, 1, 0)).normalize(), up = across.cross(look).normalize();
                 double a = Math.random() * Math.PI;

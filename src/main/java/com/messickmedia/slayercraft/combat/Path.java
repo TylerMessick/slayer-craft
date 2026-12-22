@@ -78,7 +78,6 @@ public final class Path {
         d.use(s);
         dyeKatanas(p, s);
         Forms.sound(p, Reg.BREATH, 0.7f, s == Style.MIST ? 0.85f : 1.05f);
-        p.displayClientMessage(Component.translatable("message.slayercraft.style", s.title()).withColor(s.light), true);
     }
 
     /** The wrap takes the color of the breath in use. */

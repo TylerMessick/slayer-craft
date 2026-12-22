@@ -510,6 +510,7 @@ public final class SmokeDriver {
                 int k = i;
                 add(i + 1 < t.length ? t[i + 1] - t[i] - 1 : 26, () -> shot((eye ? "94_fp_mist" : "93_mist") + (f.index + 1) + (char) ('a' + k)));
             }
+            if (eye && f != Form.SHIFTING_FLOW) add(0, () -> { double r = MC.level.getEntitiesOfClass(StrayDemon.class, MC.player.getBoundingBox().inflate(12)).stream().mapToDouble(d -> d.position().subtract(MC.player.position()).horizontalDistance()).min().orElse(9); check(r > 1.2, "mist form " + (f.index + 1) + " ends clear of the demon: " + r); });
             if (!eye) later("mist form " + (f.index + 1) + " hurt demons, spent breath", () -> total() < hp[0] && ClientState.data.breath < SlayerData.MAX_BREATH);
         }
         // spread it by hand, and watch a live demon lose him

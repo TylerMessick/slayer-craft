@@ -52,14 +52,14 @@ final class Aura {
         float sx = (float) (at.z / flat), sz = (float) (-at.x / flat), bx = (float) (at.x / flat), bz = (float) (at.z / flat);   // across the view, and away from it
         // a soft edge of light behind the whole body
         float w = .78f * size * (.94f + .06f * force), h = 2.35f * size;
-        quad(vc, (float) at.x + bx * .42f, (float) at.y - .12f, (float) at.z + bz * .42f, sx * w, sz * w, 0, h, r, g, b, .30f * Math.min(1.4f, force), .5f, 1f);
+        quad(vc, (float) at.x + bx * .42f, (float) at.y - .12f, (float) at.z + bz * .42f, sx * w, sz * w, 0, h, r, g, b, .37f * Math.min(1.4f, force), .5f, 1f);
         // wisps climbing off it
         float speed = d.raged() || d.glint() ? .036f : .021f;
         for (int i = 0; i < WISPS; i++) {
             float p = Mth.frac(time * speed + i * .618f + seed), a = i * 2.4f + seed + time * .006f, rad = (.36f + .10f * Mth.sin(i * 5.1f)) * size * (1 - p * .25f);
             float x = (float) at.x + Mth.cos(a) * rad + Mth.sin(time * .11f + i) * .05f, z = (float) at.z + Mth.sin(a) * rad, y = (float) at.y + p * 1.65f * size;
             float ww = (.13f + .05f * Mth.sin(i * 3.3f)) * size * (1.1f - p * .4f), hh = (.50f + .22f * Mth.sin(i * 1.9f)) * size * Math.min(1.35f, force);
-            float al = Mth.sin(p * Mth.PI) * .42f * Math.min(1.5f, force), u = (i & 3) * .125f;
+            float al = Mth.sin(p * Mth.PI) * .50f * Math.min(1.5f, force), u = (i & 3) * .125f;
             quad(vc, x, y, z, sx * ww, sz * ww, Mth.sin(time * .09f + i * 2) * .10f, hh, r, g, b, al, u, u + .125f);
         }
     }
