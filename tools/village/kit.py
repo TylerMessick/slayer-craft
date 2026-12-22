@@ -12,7 +12,7 @@ class Mat:                                                       # one biome's l
     floor = 'bamboo_mosaic'
 
 class S:
-    def __init__(s, mat=Mat, seed=1): s.b, s.m, s.r = {}, mat, random.Random(seed)
+    def __init__(s, mat=Mat, seed=1): s.b, s.n, s.m, s.r = {}, {}, mat, random.Random(seed)
     def put(s, x, y, z, n, **p): s.b[(x, y, z)] = (n if ':' in n else 'minecraft:' + n, {k: str(v).lower() for k, v in p.items()})
     def has(s, x, y, z): return (x, y, z) in s.b
     def cut(s, *c): s.b.pop(c, None)
@@ -70,12 +70,12 @@ class S:
         U, V = (x1 - x0, z1 - z0) if axis == 'x' else (z1 - z0, x1 - x0)
         P = (lambda u, v: (x0 + u, z0 + v)) if axis == 'x' else (lambda u, v: (x0 + v, z0 + u))
         FB = ('south', 'north') if axis == 'x' else ('east', 'west'); FA = ('east', 'west') if axis == 'x' else ('south', 'north')
-        full = 'hay_block' if t == 'hay' else t + 's' if not t.endswith('mosaic') else t
+        full = t if t.endswith('copper') else t + 's'
         lift = lambda k: y + k - 1 if not steep else y + 2 * k - 3
         def cell(u, v, k, f, mid):
             x, z = P(u, v)
             if t == 'hay':                                                  # thatch: thick, blunt courses
-                for q in range(2 if k else 1): s.put(x, y + k * (2 if steep else 1) - (k > 0) + q - (0 if k else 0), z, 'hay_block', axis='x' if axis == 'x' else 'z')
+                for q in range(2 if k else 1): s.put(x, y + k * (2 if steep else 1) - (k > 0) + q, z, 'slayercraft:thatch')
                 return
             if k == 0: s.slab(x, y, z, t)
             elif k == 1: s.slab(x, y, z, t, True)
@@ -94,7 +94,7 @@ class S:
         if maxk < 99 or g > V // 2: 
             if maxk == 99:                                                  # a finial on a pyramid
                 cx, cz = (x0 + x1) // 2, (z0 + z1) // 2
-                yy = max(q[1] for q in s.b if q[0] == cx and q[2] == cz); s.put(cx, yy + 1, cz, rd + '_wall' if False else 'polished_blackstone_wall'); s.put(cx, yy + 2, cz, 'lightning_rod', facing='up')
+                yy = max(q[1] for q in s.b if q[0] == cx and q[2] == cz); s.put(cx, yy + 1, cz, 'polished_blackstone_wall'); s.put(cx, yy + 2, cz, 'lightning_rod', facing='up')
             return
         top = {}
         for u in (g, U - g):                                                # gable walls, set one block back under the roof edge
@@ -164,7 +164,65 @@ class S:
     def bed(s, x, z, y, c='white', f='south'):
         dx, dz = {'south': (0, 1), 'north': (0, -1), 'east': (1, 0), 'west': (-1, 0)}[f]
         s.put(x, y, z, c + '_bed', facing=f, part='foot'); s.put(x + dx, y, z + dz, c + '_bed', facing=f, part='head')
-    def save(s, path):
+    def tag(s, x, y, z, **nbt): s.n[(x, y, z)] = nbt
+    def jigsaw(s, x, y, z, front, name='minecraft:empty', target='minecraft:empty', pool='minecraft:empty', final='minecraft:air', first=0):
+        s.put(x, y, z, 'jigsaw', orientation=front); s.tag(x, y, z, id='minecraft:jigsaw', name=name, target=target, pool=pool, final_state=final, joint='rollable', selection_priority=first, placement_priority=first)
+    def entrance(s, x, z=None):
+        z = min(q[2] for q in s.b) if z is None else z
+        assert z == min(q[2] for q in s.b), 'the entrance must sit on the front edge'; s.jigsaw(x, 1, z, 'north_up', name='slayercraft:entrance')
+    def people(s, *at):
+        for x, y, z in at:
+            assert not s.has(x, y, z), ('someone would stand in a block', x, y, z, s.b.get((x, y, z)))
+            s.jigsaw(x, y, z, 'up_north', target='slayercraft:person', pool='slayercraft:village/people')
+    def clear(s, h=9):
+        """Open air above the plot, so a slope never fills a room."""
+        for x, y, z in [q for q in s.b if q[1] == 0]:
+            for yy in range(1, h + 1):
+                if not s.has(x, yy, z): s.put(x, yy, z, 'air')
+    # ---- the game does not join blocks up when it places village pieces, so the joined states are worked out here
+    def bake(s, strict=True):
+        CW = dict(north='east', east='south', south='west', west='north'); CC = {v: k for k, v in CW.items()}
+        V = dict(north=(0, -1), south=(0, 1), east=(1, 0), west=(-1, 0))
+        g = lambda q: s.b.get(q, ('minecraft:air', {})); at = lambda q, d: g((q[0] + V[d][0], q[1], q[2] + V[d][1]))
+        NOT = ('slab', 'stairs', '_wall', 'fence', 'pane', 'bars', 'shoji', 'door', 'lantern', 'chain', 'candle', 'carpet', 'petals', 'bed', 'campfire', 'air', 'water', 'wheat', 'bell', 'anvil', 'lectern', 'grindstone', 'stand', 'rod', 'bamboo', 'sapling', 'azalea', 'lily', 'banner', 'cauldron', 'jigsaw', 'pot', 'composter', 'chest', 'forge', 'farmland', 'path', 'leaves', 'pumpkin', 'snow')
+        def solid(n): n = n.split(':')[1]; return n in ('bamboo_mosaic', 'forge_brick', 'campfire_block') or (not any(k in n for k in NOT)) or n.endswith('froglight') or n.endswith('planks')
+        def sturdy(b, face):                                                # is this side of the block a full flat face?
+            n, p = b
+            if solid(n): return True
+            if n.endswith('_stairs'): return p['facing'] == face or p.get('shape', 'straight') == 'inner_left' and CC[p['facing']] == face or p.get('shape') == 'inner_right' and CW[p['facing']] == face
+            if n.endswith('trapdoor'): return p.get('open') == 'true' and p['facing'] == OPP[face]
+            if n.endswith('_door'): return p['facing'] == OPP[face] if p.get('open') != 'true' else False
+            return n.endswith(('_slab',)) and p.get('type') == 'double' or n.endswith('composter')
+        st = lambda b: b[0].endswith('_stairs')
+        shape = {}
+        for q, (n, p) in s.b.items():
+            if not n.endswith('_stairs'): continue
+            f = p['facing']; r = 'straight'
+            def free(d): b = at(q, d); return not st(b) or b[1]['facing'] != f or b[1]['half'] != p['half']
+            a = at(q, f)
+            if st(a) and a[1]['half'] == p['half'] and a[1]['facing'] not in (f, OPP[f]) and free(OPP[a[1]['facing']]): r = 'outer_left' if a[1]['facing'] == CC[f] else 'outer_right'
+            else:
+                a = at(q, OPP[f])
+                if st(a) and a[1]['half'] == p['half'] and a[1]['facing'] not in (f, OPP[f]) and free(a[1]['facing']): r = 'inner_left' if a[1]['facing'] == CC[f] else 'inner_right'
+            shape[q] = r
+        for q, r in shape.items(): s.b[q][1]['shape'] = r
+        for q, (n, p) in s.b.items():
+            wall, fence, pane = n.endswith('_wall'), n.endswith('_fence'), n in ('slayercraft:shoji', 'minecraft:iron_bars')
+            if not (wall or fence or pane): continue
+            up = g((q[0], q[1] + 1, q[2])); cover = solid(up[0]) or up[0].endswith('_slab') and up[1]['type'] != 'top' or up[0].endswith('_stairs') and up[1]['half'] == 'bottom'
+            side = {}
+            for d in V:
+                b = at(q, d); m = b[0]; ok = sturdy(b, OPP[d]) and not m.endswith('leaves')
+                if wall: ok = ok or m.endswith('_wall') or m in ('slayercraft:shoji', 'minecraft:iron_bars')
+                elif pane: ok = ok or m.endswith('_wall') or m in ('slayercraft:shoji', 'minecraft:iron_bars')
+                else: ok = ok or m.endswith('_fence')
+                side[d] = ok; p[d] = ('tall' if cover else 'low') if wall and ok else 'none' if wall else str(ok).lower()
+            if wall:
+                a = side; post = up[0].endswith('_wall') or not any(a.values()) or a['north'] != a['south'] or a['east'] != a['west']
+                if not post: post = False if cover else up[0].endswith('_fence') or up[0].endswith('chain')
+                p['up'] = str(post).lower()
+    def save(s, path, entities=()):
+        s.bake()
         mn = [min(q[i] for q in s.b) for i in range(3)]; mn[1] = 0; mx = [max(q[i] for q in s.b) for i in range(3)]
         pal, idx, blocks = [], {}, []
         for q, (n, p) in sorted(s.b.items(), key=lambda e: (e[0][1], e[0][2], e[0][0])):
@@ -173,7 +231,9 @@ class S:
                 idx[key] = len(pal); c = Compound({'Name': String(n)})
                 if p: c['Properties'] = Compound({k: String(v) for k, v in p.items()})
                 pal.append(c)
-            blocks.append(Compound({'pos': List[Int]([Int(q[i] - mn[i]) for i in range(3)]), 'state': Int(idx[key])}))
+            b = Compound({'pos': List[Int]([Int(q[i] - mn[i]) for i in range(3)]), 'state': Int(idx[key])})
+            if q in s.n: b['nbt'] = Compound({k: Int(v) if isinstance(v, int) else String(v) for k, v in s.n[q].items()})
+            blocks.append(b)
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        File({'DataVersion': Int(3955), 'size': List[Int]([Int(mx[i] - mn[i] + 1) for i in range(3)]), 'palette': List[Compound](pal), 'blocks': List[Compound](blocks), 'entities': List[Compound]([])}, gzipped=True).save(path)
+        File({'DataVersion': Int(3955), 'size': List[Int]([Int(mx[i] - mn[i] + 1) for i in range(3)]), 'palette': List[Compound](pal), 'blocks': List[Compound](blocks), 'entities': List[Compound](list(entities))}, gzipped=True).save(path)
         return [mx[i] - mn[i] + 1 for i in range(3)], len(blocks)

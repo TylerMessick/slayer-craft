@@ -22,25 +22,32 @@ jobs:
           chmod +x gradlew
           set -o pipefail
           ./gradlew build --no-daemon 2>&1 | tee build.log
-      - name: Play the scene in a real client
+      - name: Play both scenes in a real client
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
           MESA_GL_VERSION_OVERRIDE: "4.5"
         run: |
-          mkdir -p run-smoke
-          printf 'onboardAccessibility:false\npauseOnLostFocus:false\nnarrator:0\nsoundCategory_master:0.0\nguiScale:3\nrenderDistance:${{ github.ref_name == 'village' && '12' || '6' }}\nsimulationDistance:6\ntutorialStep:none\njoinedFirstServer:true\nskipMultiplayerWarning:true\n' > run-smoke/options.txt
-          timeout 2400 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runSmokeClient -Pscene=${{ github.ref_name == 'village' && 'village' || 'path' }} --no-daemon > client-gradle.log 2>&1 || true
-      - name: Check the scene
+          for SCENE in villages path; do
+            rm -rf run-smoke; mkdir -p run-smoke
+            D=6; [ $SCENE = villages ] && D=10
+            printf "onboardAccessibility:false\npauseOnLostFocus:false\nnarrator:0\nsoundCategory_master:0.0\nguiScale:3\nrenderDistance:$D\nsimulationDistance:6\ntutorialStep:none\njoinedFirstServer:true\nskipMultiplayerWarning:true\n" > run-smoke/options.txt
+            timeout 1500 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runSmokeClient -Pscene=$SCENE --no-daemon > client-gradle-$SCENE.log 2>&1 || true
+            mv run-smoke run-smoke-$SCENE
+          done
+      - name: Check the scenes
         id: check
-        run: python3 tools/check_smoke.py run-smoke
+        run: |
+          R=0; for S in villages path; do echo "== $S"; python3 tools/check_smoke.py run-smoke-$S || R=1; done; exit $R
       - name: Publish jar, logs and pictures to the ci branch
         if: always()
         run: |
           O=/tmp/out; mkdir -p $O
-          cp build/libs/*.jar build.log client-gradle.log run-smoke/smoke.log run-smoke/smoke-check.txt $O/ 2>/dev/null || true
-          cp run-smoke/logs/latest.log $O/client.log 2>/dev/null || true
-          cp -r run-smoke/crash-reports $O/ 2>/dev/null || true
-          mkdir -p $O/shots; for f in run-smoke/screenshots/*.png; do [ -f "$f" ] && convert "$f" -quality 88 "$O/shots/$(basename "${f%.png}").jpg"; done
+          cp build/libs/*.jar build.log client-gradle-*.log $O/ 2>/dev/null || true
+          for S in villages path; do
+            mkdir -p $O/$S/shots; cp run-smoke-$S/smoke.log run-smoke-$S/smoke-check.txt $O/$S/ 2>/dev/null || true
+            cp run-smoke-$S/logs/latest.log $O/$S/client.log 2>/dev/null || true; cp -r run-smoke-$S/crash-reports $O/$S/ 2>/dev/null || true
+            for f in run-smoke-$S/screenshots/*.png; do [ -f "$f" ] && convert "$f" -quality 88 "$O/$S/shots/$(basename "${f%.png}").jpg"; done
+          done
           cd $O && git init -q -b ci && git config user.name ci && git config user.email ci@users.noreply.github.com
           git add -A && git commit -qm "ci ${GITHUB_SHA}"
           git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" "ci:ci-${GITHUB_REF_NAME}"

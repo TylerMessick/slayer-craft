@@ -1,0 +1,32 @@
+{
+ "fallback": "slayercraft:village/taiga/ends",
+ "elements": [
+  {
+   "weight": 4,
+   "element": {
+    "element_type": "minecraft:single_pool_element",
+    "location": "slayercraft:village/taiga/straight",
+    "processors": "minecraft:street_plains",
+    "projection": "terrain_matching"
+   }
+  },
+  {
+   "weight": 3,
+   "element": {
+    "element_type": "minecraft:single_pool_element",
+    "location": "slayercraft:village/taiga/long",
+    "processors": "minecraft:street_plains",
+    "projection": "terrain_matching"
+   }
+  },
+  {
+   "weight": 2,
+   "element": {
+    "element_type": "minecraft:single_pool_element",
+    "location": "slayercraft:village/taiga/cross",
+    "processors": "minecraft:street_plains",
+    "projection": "terrain_matching"
+   }
+  }
+ ]
+}

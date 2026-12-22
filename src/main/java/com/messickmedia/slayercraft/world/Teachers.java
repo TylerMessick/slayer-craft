@@ -22,7 +22,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.saveddata.SavedData;
 
-/** One water teacher per village, placed by the village bell the first time a player comes near. */
+/** One water teacher per village: in the dojo's yard, or by the bell in villages older than this mod. Placed the first time a player comes near. */
 public final class Teachers extends SavedData {
     private final LongOpenHashSet villages = new LongOpenHashSet();
 
@@ -49,6 +49,17 @@ public final class Teachers extends SavedData {
         Teachers saved = of(l);
         long key = start.getChunkPos().toLong();
         if (saved.villages.contains(key)) return;
+        for (var piece : start.getPieces()) {
+            if (!(piece instanceof net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece e) || !e.getElement().toString().contains("/dojo")) continue;
+            BoundingBox yard = e.getBoundingBox();
+            BlockPos mid = yard.getCenter();
+            if (!l.isLoaded(mid)) return;                                       // not reached yet: look again when the dojo is near
+            if (inYard(l, yard) != null) {
+                saved.villages.add(key);
+                saved.setDirty();
+            }
+            return;
+        }
         BoundingBox b = start.getBoundingBox();
         BlockPos center = l.getPoiManager().findClosest(h -> h.is(PoiTypes.MEETING), p.blockPosition(), 64, PoiManager.Occupancy.ANY).orElse(p.blockPosition());
         if (!b.isInside(new BlockPos(center.getX(), b.getCenter().getY(), center.getZ()))) center = p.blockPosition();
@@ -56,6 +67,22 @@ public final class Teachers extends SavedData {
             saved.villages.add(key);
             saved.setDirty();
         }
+    }
+
+    /** The open ground inside the dojo's walls: the surface there is the plot's own ground layer, everywhere else is roof, tree or lantern. */
+    private static WaterTeacher inYard(ServerLevel l, BoundingBox b) {
+        for (int i = 0; i < 200; i++) {
+            int x = b.minX() + 2 + l.random.nextInt(b.getXSpan() - 4), z = b.minZ() + 2 + l.random.nextInt(b.getZSpan() - 4), y = b.minY() + 1;
+            if (l.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) != y) continue;
+            WaterTeacher t = Reg.TEACHER.get().create(l);
+            if (t == null) return null;
+            t.moveTo(x + 0.5, y, z + 0.5, l.random.nextFloat() * 360, 0);
+            if (!l.noCollision(t)) continue;
+            t.restrictTo(new BlockPos(x, y, z), 8);
+            l.addFreshEntity(t);
+            return t;
+        }
+        return null;
     }
 
     public static WaterTeacher place(ServerLevel l, BlockPos center) {

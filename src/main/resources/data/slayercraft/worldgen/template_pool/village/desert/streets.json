@@ -1,0 +1,32 @@
+{
+ "fallback": "slayercraft:village/desert/ends",
+ "elements": [
+  {
+   "weight": 4,
+   "element": {
+    "element_type": "minecraft:single_pool_element",
+    "location": "slayercraft:village/desert/straight",
+    "processors": "minecraft:empty",
+    "projection": "terrain_matching"
+   }
+  },
+  {
+   "weight": 3,
+   "element": {
+    "element_type": "minecraft:single_pool_element",
+    "location": "slayercraft:village/desert/long",
+    "processors": "minecraft:empty",
+    "projection": "terrain_matching"
+   }
+  },
+  {
+   "weight": 2,
+   "element": {
+    "element_type": "minecraft:single_pool_element",
+    "location": "slayercraft:village/desert/cross",
+    "processors": "minecraft:empty",
+    "projection": "terrain_matching"
+   }
+  }
+ ]
+}

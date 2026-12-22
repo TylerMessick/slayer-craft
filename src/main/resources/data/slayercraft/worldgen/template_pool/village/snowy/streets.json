@@ -1,0 +1,32 @@
+{
+ "fallback": "slayercraft:village/snowy/ends",
+ "elements": [
+  {
+   "weight": 4,
+   "element": {
+    "element_type": "minecraft:single_pool_element",
+    "location": "slayercraft:village/snowy/straight",
+    "processors": "minecraft:street_plains",
+    "projection": "terrain_matching"
+   }
+  },
+  {
+   "weight": 3,
+   "element": {
+    "element_type": "minecraft:single_pool_element",
+    "location": "slayercraft:village/snowy/long",
+    "processors": "minecraft:street_plains",
+    "projection": "terrain_matching"
+   }
+  },
+  {
+   "weight": 2,
+   "element": {
+    "element_type": "minecraft:single_pool_element",
+    "location": "slayercraft:village/snowy/cross",
+    "processors": "minecraft:street_plains",
+    "projection": "terrain_matching"
+   }
+  }
+ ]
+}

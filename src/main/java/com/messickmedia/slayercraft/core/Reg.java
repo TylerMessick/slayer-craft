@@ -78,6 +78,9 @@ public final class Reg {
     /** Paper screen for walls and windows: a thin panel that joins its neighbours like glass panes do. */
     public static final DeferredBlock<net.minecraft.world.level.block.IronBarsBlock> SHOJI = BLOCKS.register("shoji", () -> new net.minecraft.world.level.block.IronBarsBlock(
             net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.SAND).strength(0.4f).sound(net.minecraft.world.level.block.SoundType.BAMBOO_WOOD).noOcclusion().ignitedByLava()));
+    public static final DeferredBlock<Block> THATCH = BLOCKS.registerSimpleBlock("thatch", net.minecraft.world.level.block.state.BlockBehaviour.Properties.of()
+            .mapColor(net.minecraft.world.level.material.MapColor.COLOR_BROWN).strength(0.5f).sound(net.minecraft.world.level.block.SoundType.GRASS).ignitedByLava());
+    public static final DeferredItem<BlockItem> THATCH_ITEM = ITEMS.registerSimpleBlockItem(THATCH);
     public static final DeferredItem<BlockItem> SHOJI_ITEM = ITEMS.registerSimpleBlockItem(SHOJI);
     public static final DeferredItem<Item> RAW_SCARLET_IRON = ITEMS.registerSimpleItem("raw_scarlet_iron");
     public static final DeferredItem<Item> SCARLET_INGOT = ITEMS.registerSimpleItem("scarlet_ingot");
@@ -99,6 +102,7 @@ public final class Reg {
                 out.accept(NichirinKatana.make(BladeSpec.UNDYED, 100));
                 out.accept(FORGE_ITEM.get());
                 out.accept(SHOJI_ITEM.get());
+                out.accept(THATCH_ITEM.get());
                 out.accept(SCARLET_ORE_ITEM.get());
                 out.accept(DEEPSLATE_SCARLET_ORE_ITEM.get());
                 out.accept(RAW_SCARLET_IRON.get());

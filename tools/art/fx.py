@@ -111,3 +111,12 @@ def shoji(x, y):
     if x == 5 or x == 10 or y == 5 or y == 10: return tuple(v + r(4) for v in (104, 76, 52))
     return tuple(v + r(3) for v in (240, 229, 200))
 save(tile(shoji), 'block/shoji'); save(tile(lambda x, y: tuple(v + r(5) for v in (84, 60, 42))), 'block/shoji_edge')
+
+# ---- thatch: weathered straw, laid downwards, with a dark lower edge so the courses read
+straw = [[r(16) + (14 if random.random() > .72 else 0) - (20 if random.random() > .86 else 0) for _ in range(16)] for _ in range(4)]
+def thatch(x, y):
+    k = straw[(y // 5) % 4][x] + r(5) + (18 if y < 2 else 0) - (34 if y > 13 else 14 if y > 11 else 0)
+    return tuple(v + k for v in (142, 118, 78))
+def top(x, y): k = straw[1][x] + r(6); return tuple(v + k for v in (150, 126, 84))
+def end(x, y): k = r(16) - (22 if (x * 5 + y * 3) % 7 < 2 else 0); return tuple(v + k for v in (112, 90, 58))
+save(tile(thatch), 'block/thatch'); save(tile(top), 'block/thatch_top'); save(tile(end), 'block/thatch_end')

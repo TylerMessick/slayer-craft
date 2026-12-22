@@ -80,7 +80,7 @@ public final class SmokeDriver {
                 started = true;
                 log("SMOKE begin");
                 MC.createWorldOpenFlows().createFreshLevel("smoke", new LevelSettings("smoke", GameType.SURVIVAL, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT),
-                        new WorldOptions(77L, true, false), r -> r.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), new TitleScreen());
+                        new WorldOptions(77L, true, false), r -> r.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow("villages".equals(System.getProperty("slayercraft.scene")) ? WorldPresets.NORMAL : WorldPresets.FLAT).value().createWorldDimensions(), new TitleScreen());
             }
             return;
         }
@@ -92,7 +92,7 @@ public final class SmokeDriver {
         if (!built) {
             built = true;
             log("SMOKE in world");
-            if ("village".equals(System.getProperty("slayercraft.scene"))) VillageGallery.scene();
+            if ("villages".equals(System.getProperty("slayercraft.scene"))) VillageTour.scene();
             else scene();
         }
         maxCubes = Math.max(maxCubes, WaterFx.cubesAlive());
