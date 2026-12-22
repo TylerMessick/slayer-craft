@@ -128,10 +128,10 @@ class S:
     def hang(s, x, y, z):
         """Hangs a lantern from the first block above that can hold one, looking inward a little if the eave cannot."""
         for dx, dz in ((0, 0), (0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (-1, 1), (1, -1), (-1, -1)):
-            for yy in range(y, y + 5):
+            for yy in range(y, y + 14):
                 if s.has(x + dx, yy, z + dz):
                     n, p = s.b[(x + dx, yy, z + dz)]
-                    if yy > y and p.get('type') != 'top' and not n.endswith('fence'): s.put(x + dx, yy - 1, z + dz, 'lantern', hanging=True); return
+                    if yy > y and p.get('type') != 'top' and not n.endswith('fence'): [s.put(x + dx, c, z + dz, 'chain', axis='y') for c in range(y + 1, yy)]; s.put(x + dx, y, z + dz, 'lantern', hanging=True); return
                     break
         raise ValueError('nothing to hang from at %s' % ((x, y, z),))
     def toro(s, x, z, y=1):                                                 # stone garden lantern
