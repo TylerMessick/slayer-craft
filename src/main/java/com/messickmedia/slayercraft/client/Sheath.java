@@ -45,7 +45,7 @@ final class Sheath {
     /** True while the animation on screen has the scabbard in the left hand. */
     static boolean inHand(LivingEntityPatch<?> patch) {
         ClientAnimator a = patch.getClientAnimator();
-if (a == null) return false;
+        if (a == null) return false;
         // the stance is laid over the legs on a layer of its own; the attacks take the whole body
         if (named(a.baseLayer)) return true;
         for (Layer l : a.getAllLayers()) if (!(l instanceof Layer.BaseLayer) && !l.isOff() && named(l)) return true;
@@ -60,8 +60,10 @@ if (a == null) return false;
     }
 
     private static boolean named(Layer l) {
-        AnimationPlayer p = l.animationPlayer;
-        return p.getRealAnimation() != null && p.getRealAnimation().get() != null && isSheath(p.getRealAnimation().get().getRegistryName().getPath());
+        var a = l.animationPlayer.getRealAnimation();
+        if (a == null || a.get() == null) return false;
+        var id = a.get().getRegistryName();                      // blends between two clips have none
+        return id != null && isSheath(id.getPath());
     }
 
     static boolean isSheath(String path) { return path.contains("uchigatana_sheath") || path.contains("battojutsu"); }
