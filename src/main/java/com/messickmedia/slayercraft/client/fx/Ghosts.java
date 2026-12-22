@@ -1,0 +1,64 @@
+package com.messickmedia.slayercraft.client.fx;
+
+import com.messickmedia.slayercraft.SlayerCraft;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+import yesman.epicfight.api.client.model.Meshes;
+import yesman.epicfight.api.model.Armature;
+import yesman.epicfight.api.utils.math.MathUtils;
+import yesman.epicfight.api.utils.math.OpenMatrix4f;
+import yesman.epicfight.world.capabilities.EpicFightCapabilities;
+import yesman.epicfight.world.capabilities.entitypatch.LivingEntityPatch;
+
+import java.util.ArrayList;
+
+/** Figures of mist: the body as it stood a moment ago, left behind by the fast Mist forms. */
+final class Ghosts {
+    private static final RenderType BODY = RenderType.entityTranslucentEmissive(SlayerCraft.id("textures/fx/mist_body.png"), false);
+
+    private record Ghost(Vec3 at, OpenMatrix4f model, OpenMatrix4f[] poses, Armature armature, double start, int life, float alpha, boolean own) {}
+
+    private static final ArrayList<Ghost> GHOSTS = new ArrayList<>();
+
+    static void leave(LivingEntity e, int life, float alpha) {
+        LivingEntityPatch<?> patch = EpicFightCapabilities.getEntityPatch(e, LivingEntityPatch.class);
+        if (patch == null || GHOSTS.size() > 24) return;
+        OpenMatrix4f[] now = patch.getArmature().getPoseAsTransformMatrix(patch.getAnimator().getPose(1f), false), keep = new OpenMatrix4f[now.length];
+        for (int i = 0; i < now.length; i++) keep[i] = new OpenMatrix4f(now[i]);
+        GHOSTS.add(new Ghost(e.position(), new OpenMatrix4f(patch.getModelMatrix(1f)), keep, patch.getArmature(), WaterFx.time, life, alpha, e == Minecraft.getInstance().player));
+    }
+
+    static void tick() { GHOSTS.removeIf(g -> WaterFx.time > g.start + g.life); }
+
+    static void clear() { GHOSTS.clear(); }
+
+    static void render(MultiBufferSource.BufferSource buf, Vec3 cam, float pt, float bright) {
+        if (GHOSTS.isEmpty()) return;
+        boolean first = Minecraft.getInstance().options.getCameraType().isFirstPerson();
+        PoseStack ps = new PoseStack();
+        for (Ghost g : GHOSTS) {
+            float t = (float) (WaterFx.time - 1 + pt - g.start) / g.life;
+            if (t < 0 || t > 1) continue;
+            double d = g.at.distanceTo(cam);
+            // your own figures only once you have left them behind
+            float a = g.alpha * (1 - t) * (g.own && first ? Mth.clamp((float) (d - 2.2) / 1.5f, 0, 1) : Mth.clamp((float) (d - .8), 0, 1));
+            if (a < .02f) continue;
+            ps.pushPose();
+            ps.translate(g.at.x - cam.x, g.at.y - cam.y + t * .06, g.at.z - cam.z);
+            ps.mulPose(Axis.YP.rotationDegrees(180));
+            MathUtils.mulStack(ps, g.model);
+            Meshes.BIPED.get().draw(ps, buf, BODY, 0xF000F0, bright, bright, bright, a, OverlayTexture.NO_OVERLAY, g.armature, g.poses);
+            ps.popPose();
+        }
+        buf.endBatch(BODY);
+    }
+
+    private Ghosts() {}
+}

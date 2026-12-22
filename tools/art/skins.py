@@ -292,3 +292,55 @@ json.dump({'parts': [{'joint': 'Head', 'boxes': [
     *[{'f': [-.012, -.42, -.012], 't': [.012, 0, .012], 'at': [s * .262, .43, -.10], 'rot': [-6, 0, 0], 'c': '#7c2f34'} for s in (-1, 1)]]}]},
     open(os.path.join(A, 'parts/teacher.json'), 'w'), indent=1)
 print('skins ok')
+
+# ============================================================ the mist teacher: a wanderer under a wide sedge hat, most of the face behind cloth
+g_ = Skin(); SKN = (214, 176, 146); ASHR = (150, 164, 170); INKR = (70, 84, 94); LIN = (224, 228, 224); WRAP = (120, 142, 148); LOCK = (58, 54, 60); DARK = (44, 52, 62)
+g_.fill('head', shade(SKN, 4, .12))
+for f in ('back', 'right', 'left', 'top'):
+    _, _, w, h = face('head', f)
+    for x in range(w):
+        for y in range(h if f in ('back', 'top') else 6 if (x < 5 if f == 'right' else x > 2) else 2): n = .85 + .3 * random.random(); g_.dot('head', f, x, y, tuple(v * n for v in LOCK))
+for x in range(8): g_.dot('head', 'front', x, 0, LOCK)
+for x in (0, 1, 6, 7): g_.dot('head', 'front', x, 1, LOCK)
+for x in (1, 2, 5, 6): g_.dot('head', 'front', x, 2, mix(SKN, LOCK, .7)); g_.dot('head', 'front', x, 3, (236, 236, 230))
+for x in (2, 5): g_.dot('head', 'front', x, 3, (62, 96, 98))
+for y in (4, 5, 6, 7):                                   # the cloth, tucked behind the ears
+    for f in ('front', 'right', 'left'):
+        for x in range(8):
+            if f == 'right' and x < 5 or f == 'left' and x > 2: continue
+            g_.dot('head', f, x, y, tuple(v * (1.0 if (y + x // 3) % 3 else .88) - (8 if y == 7 else 0) for v in WRAP))
+for p in ('body', 'arm_r', 'arm_l'): g_.fill(p, shade(LIN, 4))
+for y in range(9): g_.dot('body', 'front', 3 if y < 3 else 4, y, (158, 164, 164))
+for p in ('leg_r', 'leg_l'):
+    g_.fill(p, shade(DARK, 4, .2))
+    for f in SIDES:
+        for x in range(4):
+            for y in (8, 9, 10): g_.dot(p, f, x, y, tuple(v * (.94 if (x + y) % 2 else 1) for v in LIN))
+            g_.dot(p, f, x, 11, (150, 118, 74))
+for f in SIDES:
+    for x in range(face('body', f)[2]): g_.dot('body', f, x, 9, INKR); g_.dot('body', f, x, 10, tuple(v * .8 for v in INKR)); g_.dot('body', f, x, 11, DARK)
+CLOUDS = {(1, 7), (2, 7), (3, 7), (2, 6), (5, 9), (6, 9), (6, 8), (7, 9)}
+def travel(hem, front=False):
+    """A long travelling coat, darker toward the hem, with bands of drifting cloud."""
+    def fn(f, x, y, w, h):
+        if f == 'bottom' or y > hem: return None
+        if front and f == 'front' and 2 < x < 5: return None
+        base_ = mix(ASHR, INKR, max(0, (y - 2) / 11))
+        if (x + (3 if f == 'back' else 0), y) in CLOUDS or (y in (3,) and (x * 3 + len(f)) % 7 < 3): return shade((214, 226, 226), 4)(f, x, y, w, h)
+        if y == hem: return shade(DARK, 3)(f, x, y, w, h)
+        return shade(base_, 4, .12)(f, x, y, w, h)
+    return fn
+g_.fill('jacket', travel(11, True)); [g_.fill(p, travel(8)) for p in ('sleeve_r', 'sleeve_l')]; [g_.fill(p, travel(5)) for p in ('pant_r', 'pant_l')]
+g_.save('teacher_mist')
+STRAW = ('#a89468', '#b7a376', '#94815a')
+out('teacher_mist', [
+    {'joint': 'Head', 'boxes': [
+        # the hat: five tapering courses of sedge, each turned a little against the last
+        *[box([-w, 0, -w], [w, .055, w], [0, y, .0], [-4, r, 0], STRAW[i % 3]) for i, (w, y, r) in enumerate(((.50, .40, 0), (.50, .405, 45), (.41, .45, 22), (.31, .50, 0), (.31, .505, 45), (.20, .555, 22), (.10, .61, 0)))],
+        *[box([-.008, -.30, -.008], [.008, 0, .008], [s * .26, .40, -.06], [6, 0, s * 4], '#cfd8d6') for s in (-1, 1)],
+        box([-.06, -.62, -.02], [.06, 0, .03], [0, .28, .27], [7, 0, 0], '#3a363c'), box([-.045, -.05, -.03], [.045, .02, .04], [0, -.08, .30], [7, 0, 0], '#cfe2e0'),
+        box([-.262, -.03, -.03], [.262, .045, .03], [0, .02, -.245], [10, 0, 0], '#7c959b')]},
+    {'joint': 'Chest', 'boxes': [box([-.29, .30, -.17], [.29, .40, .17], [0, 0, 0], [0, 0, 0], '#8b9a9f'), box([-.12, 0, -.03], [.12, .26, .05], [0, .10, .16], [6, 0, 0], '#6f8188')]},
+    *[{'joint': 'Hand_' + S, 'boxes': [box([-.165, -.03, -.175], [.165, .13, .175], [0, 0, 0], [0, 0, 0], '#5c6c75'), box([-.170, .10, -.18], [.170, .135, .18], [0, 0, 0], [0, 0, 0], '#cfe0de')]} for S in 'RL'],
+    {'joint': 'Torso', 'boxes': [box([-.280, .03, -.155], [.280, .11, .155], [0, 0, 0], [0, 0, 0], '#4a5a64'), *[box([-.03, -.22, -.012], [.03, 0, .012], [x, .05, -.165], [-5, 0, r], c) for x, r, c in ((-.16, 5, '#9cc4c4'), (-.10, -4, '#7fa6a8'))],
+        box([-.045, -.10, -.045], [.045, .02, .045], [.27, .02, -.06], [0, 0, 8], '#8d6f49')]}])

@@ -29,12 +29,23 @@ def steel(s, f, bright=1.0, seed=0):
     for k, m in enumerate((1, 1.51, 2.32, 2.76, 3.93, 5.19, 6.71, 8.4, 10.1)): y += np.sin(2 * np.pi * f * m * (1 + r.normal() * .004) * t + r.random() * 6) * np.exp(-t * (5 + k * 3.2)) * bright ** k / (1 + k * .35)
     return y
 S = {}
+def bellnote_(f, s): return sum(np.sin(2 * np.pi * f * m * tt(s)) * np.exp(-tt(s) * k) * g for m, k, g in ((1, 2.2, 1), (2.01, 3.5, .4), (3.02, 6, .18)))
 def rush(s, f0, f1, c, w, wet=1.0): return moving(noise(s), f0, f1) * bell(s, c, w) + lp(noise(s), 420) * bell(s, c + .05, w * 1.3) * .8 * wet + bubbles(s, 60, 400, 2200) * bell(s, c + .14, w * 1.8) * .35 * wet
 for i in range(3): S['water_slash%d' % (i + 1)] = room(add(rush(.75, 500 + i * 60, 3400 - i * 300, .13, .07), hp(noise(.75), 5000) * bell(.75, .15, .04) * .35))
 S['water_wheel'] = room(add(rush(1.2, 280, 1900, .33, .17), delay(rush(.8, 1900, 500, .15, .12), .35)))
 S['water_flow1'] = room(add(*[delay(rush(.7, 420 + 60 * k, 2300, .13, .08) * .8, .34 * k) for k in range(5)], bubbles(2.0, 40) * .25))
 S['water_tide1'] = room(rush(.9, 200, 1700, .16, .09)); S['water_tide2'] = room(add(rush(1.5, 120, 1300, .20, .13), sweep(95, 34, 1.5) * env(1.5, .01, .3) * 1.5, delay(hp(noise(1.1), 2600) * env(1.1, .02, .3) * .3, .18)), .6, .4)
 S['water_rain'] = room(add(moving(noise(1.3), 700, 2600, .35) * bell(1.3, .5, .2) * .5, *[delay(bubbles(.12, 40, 900, 3200) * .4, .5 + rng.random() * 1.6) for _ in range(26)], hp(noise(2.6), 3800) * bell(2.6, 1.3, .6) * .10), .8, .5)
+# mist: air instead of water. No splash and no bubbles; the edge is felt rather than heard
+def hush(s, f0, f1, c, w, q=.4): return moving(noise(s), f0, f1, q) * bell(s, c, w) + bp(noise(s), 180, 520) * bell(s, c + .04, w * 1.6) * .35
+for i in range(3): S['mist_cut%d' % (i + 1)] = room(add(hush(.55, 900 + 160 * i, 4800 - 500 * i, .10, .045), hp(noise(.55), 6500) * bell(.55, .11, .025) * .35, delay(hush(.7, 1600, 500, .16, .12) * .35, .08)), .7, .45)
+S['mist_thrust'] = room(add(hush(.9, 500, 5600, .15, .05), delay(steel(.7, 2600, .8, 41) * .16, .13), delay(hush(.9, 2400, 380, .22, .17) * .5, .12)), .9, .5)
+S['mist_swirl'] = room(add(*[delay(hush(.7, 420 + 160 * k, 2600 + 500 * k, .15, .10) * (.7 + .15 * k), .20 * k) for k in range(3)], delay(hush(1.2, 2400, 300, .35, .25) * .5, .5)), .9, .5)
+S['mist_shift'] = room(add(hush(.8, 260, 1500, .10, .06) * .7, delay(hush(.6, 1200, 6200, .10, .04), .12), delay(hush(1.1, 1800, 260, .30, .24) * .5, .2)), .9, .55)
+S['mist_sea'] = room(add(bp(noise(2.4), 160, 700) * bell(2.4, 1.1, .7) * .9, *[delay(hush(.6, 600, 3000, .13, .07) * .55, .16 + .21 * k) for k in range(6)], delay(hush(1.0, 300, 4200, .2, .09), 1.3)), 1.1, .5)
+S['mist_lunar'] = room(add(hush(1.0, 300, 2600, .25, .14) * .7, *[delay(hush(.35, 1800 + 300 * k, 5200, .07, .03) * .5, .30 + .10 * k) for k in range(5)], *[delay(bellnote_(f, 1.4) * .10, .25 + .12 * k) for k, f in enumerate((880, 1174.7, 1318.5))], delay(hush(.9, 1500, 220, .14, .10), .92)), 1.1, .5)
+S['mist_veil'] = room(add(bp(noise(3.0), 220, 900) * bell(3.0, .9, .55), moving(noise(3.0), 3000, 900, .3) * bell(3.0, 1.0, .5) * .35, bellnote_(196, 2.8) * .22, delay(bellnote_(293.66, 2.4) * .14, .3)), 1.2, .6)
+S['mist_spread'] = add(moving(noise(1.5), 500, 1300, .5) * bell(1.5, .6, .33) * .8, bp(noise(1.5), 200, 600) * bell(1.5, .7, .35) * .5)
 S['breath'] = add(moving(noise(.95), 900, 2500, .30) * bell(.95, .45, .22), bp(noise(.95), 300, 700) * bell(.95, .5, .2) * .25)
 for i in range(3): S['clash%d' % (i + 1)] = room(add(steel(.9, 1180 + 170 * i, .92, i) * .9, hp(noise(.12), 3000) * env(.12, .001, .015) * 1.6, sweep(300, 90, .15) * env(.15, .001, .04)), .5, .3)
 S['parry'] = room(add(steel(1.3, 1720, .95, 9), steel(1.3, 2580, .9, 10) * .5, hp(noise(.1), 4500) * env(.1, .001, .012) * 1.4), .6, .35)
@@ -54,8 +65,8 @@ for i in range(2): S['forge_strike%d' % (i + 1)] = room(add(steel(1.1, 860 + 90 
 S['forge_perfect'] = room(add(steel(1.6, 1290, .95, 31), steel(1.6, 1935, .95, 32) * .7, sweep(210, 70, .16) * env(.16, .001, .04)), .7, .4); S['forge_quench'] = add(hp(noise(1.9), 2200) * env(1.9, .02, .5), bubbles(1.9, 70, 180, 900) * env(1.9, .05, .6) * .7)
 def bellnote(f, s): return sum(np.sin(2 * np.pi * f * m * tt(s)) * np.exp(-tt(s) * k) * g for m, k, g in ((1, 2.2, 1), (2.01, 3.5, .4), (3.02, 6, .18)))
 S['learn'] = room(add(*[delay(bellnote(f, 2.4) * .5, d) for f, d in ((293.66, 0), (440, .16), (587.33, .32), (698.46, .5))], rush(1.6, 300, 1800, .5, .25) * .3), 1.0, .5)
-SUB = {'water_slash': 3, 'water_flow': 1, 'water_tide': 2, 'clash': 3, 'demon_idle': 2, 'demon_attack': 2, 'demon_hurt': 2, 'forge_strike': 2}
-LINES = {'water_slash': 'Water breaks', 'water_wheel': 'Water wheels', 'water_flow': 'Water flows', 'water_tide': 'A tide strikes', 'water_rain': 'Rain falls', 'breath': 'Someone breathes deep', 'clash': 'Blades clash', 'parry': 'Blow deflected', 'stance_break': 'Stance breaks', 'neck_cut': 'A neck is cut', 'demon_idle': 'Demon growls', 'demon_attack': 'Demon strikes', 'demon_hurt': 'Demon recoils', 'demon_warn': 'Demon crouches', 'demon_death': 'Demon crumbles', 'katana_draw': 'Katana drawn', 'katana_sheathe': 'Katana sheathed', 'forge_strike': 'Hammer rings', 'forge_perfect': 'Hammer rings true', 'forge_quench': 'Steel hisses', 'learn': 'A form is learned'}
+SUB = {'water_slash': 3, 'mist_cut': 3, 'water_flow': 1, 'water_tide': 2, 'clash': 3, 'demon_idle': 2, 'demon_attack': 2, 'demon_hurt': 2, 'forge_strike': 2}
+LINES = {'water_slash': 'Water breaks', 'water_wheel': 'Water wheels', 'water_flow': 'Water flows', 'water_tide': 'A tide strikes', 'water_rain': 'Rain falls', 'mist_cut': 'Mist parts', 'mist_thrust': 'Something passes in the mist', 'mist_swirl': 'Mist whirls', 'mist_shift': 'Mist rushes by', 'mist_sea': 'Mist rolls in', 'mist_lunar': 'Mist scatters', 'mist_veil': 'Mist closes in', 'mist_spread': 'Mist settles', 'breath': 'Someone breathes deep', 'clash': 'Blades clash', 'parry': 'Blow deflected', 'stance_break': 'Stance breaks', 'neck_cut': 'A neck is cut', 'demon_idle': 'Demon growls', 'demon_attack': 'Demon strikes', 'demon_hurt': 'Demon recoils', 'demon_warn': 'Demon crouches', 'demon_death': 'Demon crumbles', 'katana_draw': 'Katana drawn', 'katana_sheathe': 'Katana sheathed', 'forge_strike': 'Hammer rings', 'forge_perfect': 'Hammer rings true', 'forge_quench': 'Steel hisses', 'learn': 'A form is learned'}
 os.makedirs(A + '/sounds', exist_ok=True)
 for f in os.listdir(A + '/sounds'): os.remove(A + '/sounds/' + f)
 for k, x in S.items():

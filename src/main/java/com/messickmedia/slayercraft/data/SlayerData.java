@@ -1,6 +1,7 @@
 package com.messickmedia.slayercraft.data;
 
-import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.breath.Form;
+import com.messickmedia.slayercraft.breath.Style;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -9,14 +10,14 @@ import net.neoforged.neoforge.common.util.INBTSerializable;
 /** One player's path. Saved with the player, kept through death, mirrored to their own client when it changes. */
 public final class SlayerData implements INBTSerializable<CompoundTag> {
     public static final float MAX_BREATH = 100;
+    private static final int STYLES = Style.values().length;
 
     public Stage stage = Stage.FORGE;
-    /** How many Water forms are known, in order (0 to 5). */
-    public int forms;
-    /** Progress on the current lesson. */
-    public int progress;
+    /** The breathing in use. */
+    public Style style = Style.WATER;
+    /** For each style: how many forms are known, in order; progress on its current lesson; and the chosen form. */
+    private final int[] known = new int[STYLES], progress = new int[STYLES], selected = new int[STYLES];
     public int kills;
-    public int selected;
     public float breath = MAX_BREATH;
     public boolean carryBack;
     /** Where the objective points, or null. */
@@ -24,35 +25,66 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
 
     // not saved
     public transient boolean dirty = true;
-    public transient long busyUntil, clashUntil, lastHurt = -200, lastCombat = -200;
+    public transient long busyUntil, clashUntil, lastHurt = -200, lastCombat = -200, veilUntil, spreadUntil, spreadClip;
     public transient int clashChain, clashFoe = -1;
     public transient float lastExhaustion;
     public transient boolean skillsGiven;
     public transient int wornHash = Integer.MIN_VALUE;
 
-    public boolean slayer() {
-        return stage.ordinal() >= Stage.SEEK.ordinal();
+    public boolean slayer() { return stage.ordinal() >= Stage.SEEK.ordinal(); }
+
+    public int forms() { return known[style.ordinal()]; }
+    public int forms(Style s) { return known[s.ordinal()]; }
+    public int progress() { return progress[style.ordinal()]; }
+    public Form chosen() { return style.form(selected[style.ordinal()]); }
+
+    public void forms(Style s, int n) {
+        known[s.ordinal()] = Math.max(0, Math.min(s.count(), n));
+        progress[s.ordinal()] = 0;
+        restage();
+        dirty = true;
     }
 
-    public boolean knows(WaterForm f) {
-        return f.ordinal() < forms;
+    public void choose(Form f) {
+        if (!knows(f)) return;
+        style = f.style;
+        selected[style.ordinal()] = f.index;
+        restage();
+        dirty = true;
     }
 
-    /** The form being worked toward, or null once all five are known. */
-    public WaterForm lesson() {
-        return stage == Stage.LEARN && forms < WaterForm.values().length ? WaterForm.values()[forms] : null;
+    /** Take up another breathing. */
+    public void use(Style s) {
+        style = s;
+        restage();
+        dirty = true;
     }
 
-    public boolean lessonDone() {
-        WaterForm f = lesson();
-        return f != null && progress >= f.need;
+    private void restage() {
+        if (stage == Stage.LEARN || stage == Stage.MASTER) stage = forms() >= style.count() ? Stage.MASTER : Stage.LEARN;
+    }
+
+    public boolean knows(Form f) { return f.index < known[f.style.ordinal()]; }
+
+    /** The form of this style being worked toward, or null once all of them are known. */
+    public Form lesson(Style s) { return slayer() && forms(s) < s.count() ? s.forms()[forms(s)] : null; }
+
+    /** The lesson of the breathing in use, once a teacher has taken you on. */
+    public Form lesson() { return stage == Stage.LEARN ? lesson(style) : null; }
+
+    public int progress(Style s) { return progress[s.ordinal()]; }
+
+    public boolean lessonDone(Style s) {
+        Form f = lesson(s);
+        return f != null && progress[s.ordinal()] >= f.need;
     }
 
     /** Counts toward the current lesson if it asks for this kind of practice. */
-    public void practice(WaterForm.Task task, int amount) {
-        WaterForm f = lesson();
-        if (f == null || f.task != task || progress >= f.need) return;
-        progress = Math.min(f.need, progress + amount);
+    public void practice(Form.Task task, int amount) {
+        Form f = lesson();
+        int i = style.ordinal();
+        if (f == null || f.task != task || progress[i] >= f.need) return;
+        progress[i] = Math.min(f.need, progress[i] + amount);
         dirty = true;
     }
 
@@ -60,10 +92,9 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
     public CompoundTag serializeNBT(HolderLookup.Provider p) {
         CompoundTag t = new CompoundTag();
         t.putString("stage", stage.name());
-        t.putInt("forms", forms);
-        t.putInt("progress", progress);
+        t.putString("style", style.id());
+        for (Style s : Style.values()) t.putIntArray(s.id(), new int[]{known[s.ordinal()], progress[s.ordinal()], selected[s.ordinal()]});
         t.putInt("kills", kills);
-        t.putInt("selected", selected);
         t.putFloat("breath", breath);
         t.putBoolean("back", carryBack);
         if (goal != null) t.putLong("goal", goal.asLong());
@@ -77,10 +108,17 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
         } catch (IllegalArgumentException e) {
             stage = Stage.FORGE;
         }
-        forms = Math.max(0, Math.min(WaterForm.values().length, t.getInt("forms")));
-        progress = t.getInt("progress");
+        style = Style.of(t.getString("style"));
+        for (Style s : Style.values()) {
+            // before 2.3 there was only water, saved without a name
+            int[] v = t.contains(s.id()) ? t.getIntArray(s.id()) : s == Style.WATER ? new int[]{t.getInt("forms"), t.getInt("progress"), t.getInt("selected")} : new int[3];
+            if (v.length < 3) v = new int[3];
+            known[s.ordinal()] = Math.max(0, Math.min(s.count(), v[0]));
+            progress[s.ordinal()] = Math.max(0, v[1]);
+            selected[s.ordinal()] = Math.max(0, Math.min(s.count() - 1, v[2]));
+        }
+        restage();
         kills = t.getInt("kills");
-        selected = Math.max(0, Math.min(WaterForm.values().length - 1, t.getInt("selected")));
         breath = t.contains("breath") ? t.getFloat("breath") : MAX_BREATH;
         carryBack = t.getBoolean("back");
         goal = t.contains("goal") ? BlockPos.of(t.getLong("goal")) : null;

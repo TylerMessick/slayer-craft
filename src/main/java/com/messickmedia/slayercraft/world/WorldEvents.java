@@ -1,6 +1,7 @@
 package com.messickmedia.slayercraft.world;
 
-import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.breath.Form;
+import com.messickmedia.slayercraft.breath.Style;
 import com.messickmedia.slayercraft.core.Reg;
 import com.messickmedia.slayercraft.data.SlayerData;
 import com.messickmedia.slayercraft.data.Stage;
@@ -31,7 +32,7 @@ public final class WorldEvents {
             if (e.getEntity() instanceof ServerPlayer p && p.tickCount % 20 == 7 && p.level().dimension() == Level.OVERWORLD) {
                 Teachers.visit(p);
                 SlayerData d = Reg.data(p);
-                if (d.stage == Stage.SEEK) p.level().getEntitiesOfClass(com.messickmedia.slayercraft.entity.WaterTeacher.class, p.getBoundingBox().inflate(72, 24, 72)).stream()
+                if (d.stage == Stage.SEEK) p.level().getEntitiesOfClass(com.messickmedia.slayercraft.entity.BreathTeacher.class, p.getBoundingBox().inflate(72, 24, 72)).stream()
                         .min(java.util.Comparator.comparingDouble(p::distanceToSqr)).ifPresent(t -> {
                             if (t.blockPosition().equals(d.goal)) return;
                             d.goal = t.blockPosition();          // close now: the marker follows the man himself
@@ -70,12 +71,11 @@ public final class WorldEvents {
 
     private static void commands(RegisterCommandsEvent e) {
         e.getDispatcher().register(Commands.literal("slayer").requires(s -> s.hasPermission(2))
-                .then(Commands.literal("forms").then(Commands.argument("count", IntegerArgumentType.integer(0, 5)).executes(c -> {
+                .then(Commands.literal("forms").then(Commands.argument("count", IntegerArgumentType.integer(0, 7)).executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     SlayerData d = Reg.data(p);
-                    d.forms = IntegerArgumentType.getInteger(c, "count");
-                    d.stage = d.forms >= 5 ? Stage.MASTER : Stage.LEARN;
-                    d.progress = 0;
+                    d.stage = Stage.LEARN;
+                    d.forms(d.style, IntegerArgumentType.getInteger(c, "count"));
                     d.goal = null;
                     d.breath = SlayerData.MAX_BREATH;
                     d.dirty = true;
@@ -84,9 +84,9 @@ public final class WorldEvents {
                 })))
                 .then(Commands.literal("lesson").executes(c -> {
                     SlayerData d = Reg.data(c.getSource().getPlayerOrException());
-                    WaterForm f = d.lesson();
+                    Form f = d.lesson();
                     if (f == null) return 0;
-                    d.progress = f.need;
+                    d.practice(f.task, f.need);
                     d.dirty = true;
                     return 1;
                 }))
@@ -101,12 +101,26 @@ public final class WorldEvents {
                     d.breakStance(c.getSource().getEntity() instanceof LivingEntity by ? by : null, StrayDemon.BROKEN);
                     return 1;
                 })))
-                .then(Commands.literal("teacher").executes(c -> Teachers.place(c.getSource().getLevel(), c.getSource().getPlayerOrException().blockPosition()) == null ? 0 : 1))
+                .then(styles("teacher", (p, s) -> Teachers.place(p.serverLevel(), p.blockPosition(), s)))
+                .then(styles("style", (p, s) -> {
+                    SlayerData d = Reg.data(p);
+                    if (!d.slayer()) d.stage = Stage.LEARN;
+                    com.messickmedia.slayercraft.combat.Path.use(p, s);
+                }))
                 .then(Commands.literal("reset").executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     p.setData(Reg.SLAYER, new SlayerData());
                     return 1;
                 })));
+    }
+
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> styles(String name, java.util.function.BiConsumer<ServerPlayer, Style> run) {
+        var root = Commands.literal(name);
+        for (Style s : Style.values()) root.then(Commands.literal(s.id()).executes(c -> {
+            run.accept(c.getSource().getPlayerOrException(), s);
+            return 1;
+        }));
+        return root;
     }
 
     private WorldEvents() {}

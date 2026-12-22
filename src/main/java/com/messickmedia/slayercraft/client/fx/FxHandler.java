@@ -1,6 +1,6 @@
 package com.messickmedia.slayercraft.client.fx;
 
-import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.breath.Form;
 import com.messickmedia.slayercraft.client.ClientState;
 import com.messickmedia.slayercraft.core.Net;
 import com.messickmedia.slayercraft.entity.StrayDemon;
@@ -17,7 +17,7 @@ public final class FxHandler {
         if (e instanceof StrayDemon d && f.kind() != Net.FX_BURN && f.kind() != Net.FX_ASH) ClientState.watch(d);
         switch (f.kind()) {
             case Net.FX_HIT -> {
-                boolean soft = (int) f.power() == WaterForm.BLESSED_RAIN.ordinal();
+                boolean soft = (int) f.power() == Form.BLESSED_RAIN.ordinal();
                 WaterFx.burst(at, soft ? 7 : 13, soft ? .07 : .15, WaterFx.BLUES, .075f, .022f, 15, false);
                 Vec3 look = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(at).normalize();
                 Vec3 across = look.cross(new Vec3(0, 1, 0)).normalize(), up = across.cross(look).normalize();
@@ -42,6 +42,19 @@ public final class FxHandler {
                     WaterFx.cube(at.x + WaterFx.g(.12), at.y, at.z + WaterFx.g(.03), Math.cos(a) * s, .05 + Math.random() * .13, Math.sin(a) * s, .012f + (float) Math.random() * .016f, 1, .018f, 9 + i % 12, WaterFx.pick(WaterFx.SPARKS), true);
                 }
                 if (near) ClientState.shake(.12f + f.power() * .06f);
+            }
+            case Net.FX_LOST -> {
+                for (int i = 0; i < 9; i++) {
+                    double a = i * .7;
+                    MistFx.puff(at.x + Math.cos(a) * .22, at.y + i * .035, at.z + Math.sin(a) * .22, -Math.sin(a) * .03, .012, Math.cos(a) * .03, .24f, 26);
+                }
+            }
+            case Net.FX_AMBUSH -> {
+                Vec3 look = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(at).normalize(), across = look.cross(new Vec3(0, 1, 0)).normalize();
+                WaterFx.line(at, across.add(0, .8, 0).normalize(), 1.5f, .10f, 7, 0xFFFFFF);
+                WaterFx.line(at, across.add(0, -.8, 0).normalize(), 1.1f, .07f, 6, 0xCFF2EE);
+                MistFx.gust(at.x, at.y - .4, at.z, .2, .14, 10, .5f, 16);
+                if (near) ClientState.shake(.2f);
             }
             case Net.FX_SLAM -> {
                 WaterFx.ring(at.x, at.y, at.z, .5f, 3.4f, .34f, 12, 0x8C7A68, false);

@@ -1,10 +1,11 @@
 package com.messickmedia.slayercraft.world;
 
 import com.messickmedia.slayercraft.SlayerCraft;
+import com.messickmedia.slayercraft.breath.Style;
 import com.messickmedia.slayercraft.core.Reg;
 import com.messickmedia.slayercraft.data.SlayerData;
 import com.messickmedia.slayercraft.data.Stage;
-import com.messickmedia.slayercraft.entity.WaterTeacher;
+import com.messickmedia.slayercraft.entity.BreathTeacher;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -16,20 +17,25 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.StructureTags;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.saveddata.SavedData;
 
-/** One water teacher per village: in the dojo's yard, or by the bell in villages older than this mod. Placed the first time a player comes near. */
+import java.util.List;
+
+/** One teacher per village, and each teaches a single breathing: in the dojo's yard, or by the bell in villages older than this mod. Placed the first time a player comes near. */
 public final class Teachers extends SavedData {
-    private final LongOpenHashSet villages = new LongOpenHashSet();
+    /** Villages that have their teacher, and which of them teach something other than what their ground decided (all from before Mist: water). */
+    private final LongOpenHashSet villages = new LongOpenHashSet(), old = new LongOpenHashSet();
 
     private static Teachers of(ServerLevel l) {
         return l.getDataStorage().computeIfAbsent(new Factory<>(Teachers::new, (t, r) -> {
             Teachers s = new Teachers();
             for (long v : t.getLongArray("villages")) s.villages.add(v);
+            for (long v : t.getLongArray(t.contains("old") ? "old" : "villages")) s.old.add(v);
             return s;
         }), SlayerCraft.ID + "_teachers");
     }
@@ -37,7 +43,14 @@ public final class Teachers extends SavedData {
     @Override
     public CompoundTag save(CompoundTag t, HolderLookup.Provider r) {
         t.putLongArray("villages", villages.toLongArray());
+        t.putLongArray("old", old.toLongArray());
         return t;
+    }
+
+    /** What is taught in the village that starts at this chunk. Fixed by the world's seed, so a village can be pointed out before anyone has seen it. */
+    public static Style taught(ServerLevel l, ChunkPos village) {
+        if (of(l).old.contains(village.toLong())) return Style.WATER;
+        return Style.byId(new java.util.SplittableRandom(l.getSeed() * 31 + village.toLong() * 0x9E3779B97F4A7C15L).nextInt(Style.values().length));
     }
 
     /** Called once a second for players in the overworld. */
@@ -48,13 +61,25 @@ public final class Teachers extends SavedData {
         if (!start.isValid()) return;
         Teachers saved = of(l);
         long key = start.getChunkPos().toLong();
+        Style style = taught(l, start.getChunkPos());
+        BoundingBox all = start.getBoundingBox();
+        List<BreathTeacher> here = l.getEntitiesOfClass(BreathTeacher.class, new net.minecraft.world.phys.AABB(all.minX(), all.minY() - 8, all.minZ(), all.maxX(), all.maxY() + 24, all.maxZ()), t -> !t.hasCustomName());
+        if (here.size() > 1) {                                                     // one is enough: the one who teaches this village's breathing stays
+            BreathTeacher stays = here.stream().filter(t -> t.style() == style).findFirst().orElse(here.getFirst());
+            for (BreathTeacher t : here) if (t != stays) t.discard();
+        }
         if (saved.villages.contains(key)) return;
+        if (!here.isEmpty()) {
+            saved.villages.add(key);
+            saved.setDirty();
+            return;
+        }
         for (var piece : start.getPieces()) {
             if (!(piece instanceof net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece e) || !e.getElement().toString().contains("/dojo")) continue;
             BoundingBox yard = e.getBoundingBox();
             BlockPos mid = yard.getCenter();
             if (!l.isLoaded(mid)) return;                                       // not reached yet: look again when the dojo is near
-            if (inYard(l, yard) != null) {
+            if (inYard(l, yard, style) != null) {
                 saved.villages.add(key);
                 saved.setDirty();
             }
@@ -63,19 +88,20 @@ public final class Teachers extends SavedData {
         BoundingBox b = start.getBoundingBox();
         BlockPos center = l.getPoiManager().findClosest(h -> h.is(PoiTypes.MEETING), p.blockPosition(), 64, PoiManager.Occupancy.ANY).orElse(p.blockPosition());
         if (!b.isInside(new BlockPos(center.getX(), b.getCenter().getY(), center.getZ()))) center = p.blockPosition();
-        if (place(l, center) != null) {
+        if (place(l, center, style) != null) {
             saved.villages.add(key);
             saved.setDirty();
         }
     }
 
     /** The open ground inside the dojo's walls: the surface there is the plot's own ground layer, everywhere else is roof, tree or lantern. */
-    private static WaterTeacher inYard(ServerLevel l, BoundingBox b) {
+    private static BreathTeacher inYard(ServerLevel l, BoundingBox b, Style style) {
         for (int i = 0; i < 200; i++) {
             int x = b.minX() + 2 + l.random.nextInt(b.getXSpan() - 4), z = b.minZ() + 2 + l.random.nextInt(b.getZSpan() - 4), y = b.minY() + 1;
             if (l.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) != y) continue;
-            WaterTeacher t = Reg.TEACHER.get().create(l);
+            BreathTeacher t = Reg.TEACHER.get().create(l);
             if (t == null) return null;
+            t.style(style);
             t.moveTo(x + 0.5, y, z + 0.5, l.random.nextFloat() * 360, 0);
             if (!l.noCollision(t)) continue;
             t.restrictTo(new BlockPos(x, y, z), 8);
@@ -85,15 +111,16 @@ public final class Teachers extends SavedData {
         return null;
     }
 
-    public static WaterTeacher place(ServerLevel l, BlockPos center) {
+    public static BreathTeacher place(ServerLevel l, BlockPos center, Style style) {
         for (int i = 0; i < 40; i++) {
             int r = 3 + i / 8;
             int x = center.getX() + l.random.nextInt(r * 2 + 1) - r, z = center.getZ() + l.random.nextInt(r * 2 + 1) - r;
             if (!l.hasChunk(x >> 4, z >> 4)) continue;
             BlockPos at = new BlockPos(x, l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
             if (Math.abs(at.getY() - center.getY()) > 5 || !l.getFluidState(at.below()).isEmpty() || !l.getBlockState(at.below()).isSolidRender(l, at.below())) continue;
-            WaterTeacher t = Reg.TEACHER.get().create(l);
+            BreathTeacher t = Reg.TEACHER.get().create(l);
             if (t == null) return null;
+            t.style(style);
             t.moveTo(x + 0.5, at.getY(), z + 0.5, l.random.nextFloat() * 360, 0);
             if (!l.noCollision(t)) continue;
             t.restrictTo(at, 10);
@@ -111,7 +138,30 @@ public final class Teachers extends SavedData {
         d.goal = at;
         d.dirty = true;
         p.sendSystemMessage(Component.translatable(at == null ? "message.slayercraft.no_village" : "message.slayercraft.village",
-                at == null ? 0 : (int) Math.sqrt(at.distSqr(new BlockPos(p.getBlockX(), at.getY(), p.getBlockZ())))).withStyle(ChatFormatting.AQUA));
+                at == null ? 0 : away(p, at), at == null ? "" : taught(p.serverLevel(), new ChunkPos(at)).title()).withStyle(ChatFormatting.AQUA));
+    }
+
+    private static int away(ServerPlayer p, BlockPos at) { return (int) Math.sqrt(at.distSqr(new BlockPos(p.getBlockX(), at.getY(), p.getBlockZ()))); }
+
+    /** "Where is another teacher?": looks outward, village by village, for one that teaches this. */
+    public static void pointTo(ServerPlayer p, Style want) {
+        ServerLevel l = p.serverLevel();
+        if (l.dimension() != Level.OVERWORLD) return;
+        BlockPos best = null;
+        for (int ring = 0; ring < 4 && best == null; ring++) {
+            int n = ring == 0 ? 1 : 6;
+            for (int i = 0; i < n; i++) {
+                double a = Math.PI * 2 * i / n + ring;
+                BlockPos from = p.blockPosition().offset((int) (Math.cos(a) * ring * 560), 0, (int) (Math.sin(a) * ring * 560));
+                BlockPos at = l.findNearestMapStructure(StructureTags.VILLAGE, from, 30, false);
+                if (at == null || taught(l, new ChunkPos(at)) != want || best != null && at.distSqr(p.blockPosition()) >= best.distSqr(p.blockPosition())) continue;
+                best = at;
+            }
+        }
+        SlayerData d = Reg.data(p);
+        d.goal = best;
+        d.dirty = true;
+        p.sendSystemMessage(Component.translatable(best == null ? "message.slayercraft.no_teacher" : "message.slayercraft.village", best == null ? want.title() : away(p, best), want.title()).withStyle(ChatFormatting.AQUA));
     }
 
     private Teachers() {}

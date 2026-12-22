@@ -2,7 +2,9 @@ package com.messickmedia.slayercraft.combat;
 
 import com.messickmedia.slayercraft.anim.Ef;
 import com.messickmedia.slayercraft.breath.Timeline;
-import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.breath.Form;
+import com.messickmedia.slayercraft.breath.Forms;
+import com.messickmedia.slayercraft.breath.Style;
 import com.messickmedia.slayercraft.core.Net;
 import com.messickmedia.slayercraft.core.Reg;
 import com.messickmedia.slayercraft.data.SlayerData;
@@ -19,7 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 
-/** Moves a player along: katana, first demon, teacher, five forms. */
+/** Moves a player along: katana, first demon, teacher, forms. */
 public final class Path {
 
     public static void katanaMade(ServerPlayer p) {
@@ -33,7 +35,7 @@ public final class Path {
     public static void demonSlain(ServerPlayer p) {
         SlayerData d = Reg.data(p);
         d.kills++;
-        d.practice(WaterForm.Task.SLAY, 1);
+        d.practice(Form.Task.SLAY, 1);
         d.dirty = true;
         if (d.stage == Stage.HUNT || d.stage == Stage.FORGE) {
             d.stage = Stage.SEEK;
@@ -49,33 +51,41 @@ public final class Path {
     }
 
     /** Returns the form just learned, or null if the lesson is not finished. */
-    public static WaterForm learn(ServerPlayer p) {
+    public static Form learn(ServerPlayer p, Style s) {
         SlayerData d = Reg.data(p);
-        if (!d.lessonDone()) return null;
-        WaterForm f = d.lesson();
-        d.forms++;
-        d.progress = 0;
-        d.selected = f.ordinal();
+        if (!d.lessonDone(s)) return null;
+        Form f = d.lesson(s);
+        if (d.stage == Stage.SEEK) d.stage = Stage.LEARN;
+        d.forms(s, d.forms(s) + 1);
+        d.choose(f);
         d.breath = SlayerData.MAX_BREATH;
-        if (d.forms >= WaterForm.values().length) d.stage = Stage.MASTER;
-        d.dirty = true;
-        if (d.forms == 1) dyeKatanas(p);
+        dyeKatanas(p, s);
         Timeline.in(f.length + 6, () -> {
             if (p.hasDisconnected()) return;
             p.connection.send(new ClientboundSetTitlesAnimationPacket(8, 50, 16));
             p.connection.send(new ClientboundSetSubtitleTextPacket(f.title()));
-            p.connection.send(new ClientboundSetTitleTextPacket(f.ordinalName().withColor(0x8CC8F5)));
+            p.connection.send(new ClientboundSetTitleTextPacket(f.ordinalName().withColor(f.style.light)));
             p.level().playSound(null, p.blockPosition(), Reg.LEARN.get(), SoundSource.PLAYERS, 1f, 1f);
             Net.learnFx(p);
         });
         return f;
     }
 
-    /** The wrap takes the color of the breath the first time a form is learned. */
-    private static void dyeKatanas(ServerPlayer p) {
+    /** Take up another breathing; the blade follows. */
+    public static void use(ServerPlayer p, Style s) {
+        SlayerData d = Reg.data(p);
+        if (d.style == s) return;
+        d.use(s);
+        dyeKatanas(p, s);
+        Forms.sound(p, Reg.BREATH, 0.7f, s == Style.MIST ? 0.85f : 1.05f);
+        p.displayClientMessage(Component.translatable("message.slayercraft.style", s.title()).withColor(s.light), true);
+    }
+
+    /** The wrap takes the color of the breath in use. */
+    private static void dyeKatanas(ServerPlayer p, Style s) {
         for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
-            ItemStack s = p.getInventory().getItem(i);
-            if (NichirinKatana.is(s)) s.set(Reg.BLADE.get(), new BladeSpec(BladeSpec.WATER_BLUE, NichirinKatana.spec(s).quality()));
+            ItemStack k = p.getInventory().getItem(i);
+            if (NichirinKatana.is(k)) k.set(Reg.BLADE.get(), new BladeSpec(s.wrap, NichirinKatana.spec(k).quality()));
         }
     }
 

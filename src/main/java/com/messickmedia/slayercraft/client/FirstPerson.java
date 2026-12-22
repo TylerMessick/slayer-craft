@@ -1,7 +1,7 @@
 package com.messickmedia.slayercraft.client;
 
 import com.messickmedia.slayercraft.anim.SlayerClips;
-import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.breath.Form;
 import com.messickmedia.slayercraft.entity.StrayDemon;
 import com.messickmedia.slayercraft.item.NichirinKatana;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -42,7 +42,7 @@ import java.util.Map;
  * same way is chosen and stretched over the attack, so the blade crosses the view when the hit lands. Every change of motion is a short blend from whatever was on screen.
  */
 public final class FirstPerson {
-    private enum Mode { IDLE, WALK, RUN, GUARD, DRAW, SWING, FORM, CUT }
+    private enum Mode { IDLE, WALK, RUN, GUARD, SPREAD, DRAW, SWING, FORM, CUT }
 
     private static final String[] LEFT = {"Shoulder_L", "Arm_L", "Elbow_L", "Hand_L", "Tool_L"};
     private static Mode mode = Mode.IDLE;
@@ -93,17 +93,20 @@ public final class FirstPerson {
         String c, cut;
         float was = cutNow;
         int t = ClientState.tick - ClientState.formAt;
-        WaterForm f = ClientState.form;
+        Form f = ClientState.form;
         double speed = p.getDeltaMovement().horizontalDistance();
-        if (f != null && t < ticks("fp_water_" + (f.ordinal() + 1))) {
+        if (f != null && t < ticks("fp_" + f.clip)) {
             m = Mode.FORM;
-            c = "fp_water_" + (f.ordinal() + 1);
+            c = "fp_" + f.clip;
         } else if (patch.isEpicFightMode() && (cut = cut(patch)) != null) {
             m = Mode.CUT;
             c = cut;
         } else if (patch.isEpicFightMode() && patch.getClientAnimator().currentCompositeMotion() == LivingMotions.BLOCK) {
             m = Mode.GUARD;
             c = "fp_guard";
+        } else if (ClientState.spreading) {
+            m = Mode.SPREAD;
+            c = "fp_spread";
         } else if (mode == Mode.DRAW && age < 10) {
             m = Mode.DRAW;
             c = "fp_draw";
@@ -198,7 +201,7 @@ public final class FirstPerson {
         else {
             var a = SlayerClips.get(name).get();
             float len = a.getTotalTime(), t = mode == Mode.CUT ? Mth.lerp(pt, cutWas, cutNow) / 20f : Math.max(0, (age - 1 + pt) / 20f);
-            boolean loop = mode == Mode.IDLE || mode == Mode.WALK || mode == Mode.RUN || mode == Mode.GUARD;
+            boolean loop = mode == Mode.IDLE || mode == Mode.WALK || mode == Mode.RUN || mode == Mode.GUARD || mode == Mode.SPREAD;
             now = a.getPoseByTime(patch, loop ? t % len : Math.min(t, len), 1f);
         }
         float k = ease(pt);

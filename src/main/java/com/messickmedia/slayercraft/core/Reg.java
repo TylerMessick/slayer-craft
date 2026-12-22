@@ -5,7 +5,7 @@ import com.messickmedia.slayercraft.block.ForgeBlock;
 import com.messickmedia.slayercraft.block.ForgeBlockEntity;
 import com.messickmedia.slayercraft.data.SlayerData;
 import com.messickmedia.slayercraft.entity.StrayDemon;
-import com.messickmedia.slayercraft.entity.WaterTeacher;
+import com.messickmedia.slayercraft.entity.BreathTeacher;
 import com.messickmedia.slayercraft.item.BladeSpec;
 import com.messickmedia.slayercraft.item.NichirinKatana;
 import net.minecraft.core.component.DataComponentType;
@@ -71,8 +71,8 @@ public final class Reg {
     // ---------------------------------------------------------------- entities
     public static final DeferredHolder<EntityType<?>, EntityType<StrayDemon>> DEMON = ENTITIES.register("stray_demon",
             () -> EntityType.Builder.of(StrayDemon::new, MobCategory.MONSTER).sized(0.7f, 1.95f).eyeHeight(1.65f).clientTrackingRange(8).build("stray_demon"));
-    public static final DeferredHolder<EntityType<?>, EntityType<WaterTeacher>> TEACHER = ENTITIES.register("water_teacher",
-            () -> EntityType.Builder.of(WaterTeacher::new, MobCategory.MISC).sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10).build("water_teacher"));
+    public static final DeferredHolder<EntityType<?>, EntityType<BreathTeacher>> TEACHER = ENTITIES.register("water_teacher",
+            () -> EntityType.Builder.of(BreathTeacher::new, MobCategory.MISC).sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10).build("water_teacher"));
 
     // ---------------------------------------------------------------- items
     /** Paper screen for walls and windows: a thin panel that joins its neighbours like glass panes do. */
@@ -121,7 +121,8 @@ public final class Reg {
 
     // ---------------------------------------------------------------- sounds
     public static final DeferredHolder<SoundEvent, SoundEvent> WATER_SLASH = sound("water_slash"), WATER_WHEEL = sound("water_wheel"), WATER_FLOW = sound("water_flow"),
-            WATER_TIDE = sound("water_tide"), WATER_RAIN = sound("water_rain"), BREATH = sound("breath"), CLASH = sound("clash"), PARRY = sound("parry"),
+            WATER_TIDE = sound("water_tide"), WATER_RAIN = sound("water_rain"), MIST_THRUST = sound("mist_thrust"), MIST_CUT = sound("mist_cut"), MIST_SWIRL = sound("mist_swirl"), MIST_SHIFT = sound("mist_shift"),
+            MIST_SEA = sound("mist_sea"), MIST_LUNAR = sound("mist_lunar"), MIST_VEIL = sound("mist_veil"), MIST_SPREAD = sound("mist_spread"), BREATH = sound("breath"), CLASH = sound("clash"), PARRY = sound("parry"),
             STANCE_BREAK = sound("stance_break"), NECK_CUT = sound("neck_cut"), DEMON_IDLE = sound("demon_idle"), DEMON_ATTACK = sound("demon_attack"),
             DEMON_HURT = sound("demon_hurt"), DEMON_WARN = sound("demon_warn"), DEMON_DEATH = sound("demon_death"), KATANA_DRAW = sound("katana_draw"),
             KATANA_SHEATHE = sound("katana_sheathe"), FORGE_STRIKE = sound("forge_strike"), FORGE_PERFECT = sound("forge_perfect"),
@@ -150,7 +151,7 @@ public final class Reg {
         TABS.register(bus);
         bus.addListener((EntityAttributeCreationEvent e) -> {
             e.put(DEMON.get(), StrayDemon.attributes().build());
-            e.put(TEACHER.get(), WaterTeacher.attributes().build());
+            e.put(TEACHER.get(), BreathTeacher.attributes().build());
         });
         bus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(DEMON.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, StrayDemon::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));

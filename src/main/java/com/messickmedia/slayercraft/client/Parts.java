@@ -35,7 +35,7 @@ public final class Parts {
     static final ResourceManagerReloadListener LOADER = rm -> {
         BODIES.clear();
         CARRY.clear();
-        for (String body : new String[]{"demon", "demon_brute", "demon_stalker", "demon_howler", "teacher"}) {
+        for (String body : new String[]{"demon", "demon_brute", "demon_stalker", "demon_howler", "teacher", "teacher_mist"}) {
             Map<String, List<Quad>> joints = new HashMap<>();
             for (JsonElement e : read(rm, body).getAsJsonArray("parts")) {
                 JsonObject part = e.getAsJsonObject();

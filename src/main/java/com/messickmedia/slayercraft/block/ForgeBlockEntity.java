@@ -107,7 +107,7 @@ public class ForgeBlockEntity extends BlockEntity {
                 }
                 if (!server) return true;
                 held.consume(1, p);
-                ItemStack katana = NichirinKatana.make(Reg.data(p).forms > 0 ? BladeSpec.WATER_BLUE : BladeSpec.UNDYED, Math.min(100, score));
+                ItemStack katana = NichirinKatana.make(Reg.data(p).forms() > 0 ? Reg.data(p).style.wrap : BladeSpec.UNDYED, Math.min(100, score));
                 if (!p.addItem(katana)) p.drop(katana, false);
                 sound(Reg.KATANA_DRAW.get(), 1f, 1f);
                 go(Step.INGOTS);

@@ -1,7 +1,7 @@
 package com.messickmedia.slayercraft.client;
 
 import com.messickmedia.slayercraft.SlayerCraft;
-import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.breath.Form;
 import com.messickmedia.slayercraft.client.fx.FxHandler;
 import com.messickmedia.slayercraft.client.fx.Trails;
 import com.messickmedia.slayercraft.client.fx.WaterFx;
@@ -78,7 +78,7 @@ public final class ClientInit implements Net.Client {
     }
 
     @Override
-    public void form(int entity, WaterForm f, float yaw) {
+    public void form(int entity, Form f, float yaw) {
         LivingEntity e = living(entity);
         if (e == null) return;
         Trails.start(e, f);
@@ -101,6 +101,9 @@ public final class ClientInit implements Net.Client {
     public void talk(int entity, String line) { Minecraft.getInstance().setScreen(new TeacherScreen(living(entity), line)); }
 
     @Override
-    public void refused(int why, WaterForm f) { ClientState.refuse(why, f); }
+    public void mist(Net.Mist m) { com.messickmedia.slayercraft.client.fx.MistFx.bank(m); }
+
+    @Override
+    public void refused(int why, Form f) { ClientState.refuse(why, f); }
 
 }

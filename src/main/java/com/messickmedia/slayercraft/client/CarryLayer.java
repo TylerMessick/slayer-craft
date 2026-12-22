@@ -2,7 +2,7 @@ package com.messickmedia.slayercraft.client;
 
 import com.messickmedia.slayercraft.core.Net;
 import com.messickmedia.slayercraft.core.Reg;
-import com.messickmedia.slayercraft.entity.WaterTeacher;
+import com.messickmedia.slayercraft.entity.BreathTeacher;
 import com.messickmedia.slayercraft.item.BladeSpec;
 import com.messickmedia.slayercraft.item.NichirinKatana;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -43,7 +43,7 @@ final class CarryLayer<E extends LivingEntity, T extends LivingEntityPatch<E>, M
     private static Look look(LivingEntity e) {
         if (e.isInvisible() || e.isSleeping()) return null;
         boolean drawn = NichirinKatana.holding(e);
-        if (e instanceof WaterTeacher) return new Look(BladeSpec.WATER_BLUE, false, drawn);
+        if (e instanceof BreathTeacher t) return new Look(t.style().wrap, false, drawn);
         Net.Worn w = ClientState.WORN.get(e.getId());
         if (w == null || w.wrap() == -1) return null;
         // wings or a chest pack own the back: the scabbard moves to the hip

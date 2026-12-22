@@ -2,7 +2,8 @@ package com.messickmedia.slayercraft.entity;
 
 import com.messickmedia.slayercraft.breath.Forms;
 import com.messickmedia.slayercraft.breath.Timeline;
-import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.breath.Form;
+import com.messickmedia.slayercraft.breath.Style;
 import com.messickmedia.slayercraft.anim.SlayerClips;
 import com.messickmedia.slayercraft.combat.Duel;
 import com.messickmedia.slayercraft.combat.Path;
@@ -14,6 +15,9 @@ import com.messickmedia.slayercraft.item.BladeSpec;
 import com.messickmedia.slayercraft.item.NichirinKatana;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -33,15 +37,29 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** An old swordsman who settled in the village. Teaches Water Breathing, form by form, and keeps demons off his neighbours. */
-public class WaterTeacher extends PathfinderMob {
+/** An old swordsman who settled in the village. Teaches one breathing, form by form, and keeps demons off his neighbours. */
+public class BreathTeacher extends PathfinderMob {
+    private static final EntityDataAccessor<Byte> STYLE = SynchedEntityData.defineId(BreathTeacher.class, EntityDataSerializers.BYTE);
     private int performing, guardCooldown;
 
-    public WaterTeacher(EntityType<? extends WaterTeacher> type, Level level) {
+    public BreathTeacher(EntityType<? extends BreathTeacher> type, Level level) {
         super(type, level);
         setPersistenceRequired();
         setDropChance(EquipmentSlot.MAINHAND, 0);
     }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder b) {
+        super.defineSynchedData(b);
+        b.define(STYLE, (byte) 0);
+    }
+
+    public Style style() { return Style.byId(entityData.get(STYLE)); }
+
+    public void style(Style s) { entityData.set(STYLE, (byte) s.ordinal()); }
+
+    @Override
+    protected net.minecraft.network.chat.Component getTypeName() { return net.minecraft.network.chat.Component.translatable("entity.slayercraft." + style().id() + "_teacher"); }
 
     public static AttributeSupplier.Builder attributes() {
         return createMobAttributes().add(Attributes.MAX_HEALTH, 60).add(Attributes.MOVEMENT_SPEED, 0.26).add(Attributes.ATTACK_DAMAGE, 8).add(Attributes.KNOCKBACK_RESISTANCE, 1)
@@ -79,7 +97,7 @@ public class WaterTeacher extends PathfinderMob {
                     getX(), getY(), getZ(), getBoundingBox().inflate(4.5, 2, 4.5));
             if (near != null && !near.severed()) {
                 turnTo(near.position());
-                perform(WaterForm.SURFACE_SLASH, 0);
+                perform(style().form(0), 0);
                 Timeline.in(7, () -> {
                     if (near.isAlive() && !isRemoved()) Duel.neckCut(this, near, false);
                 });
@@ -93,9 +111,9 @@ public class WaterTeacher extends PathfinderMob {
         yBodyRot = yHeadRot = y;
     }
 
-    private void perform(WaterForm f, int delay) {
+    private void perform(Form f, int delay) {
         performing = f.length + 14 + delay;
-        setItemInHand(InteractionHand.MAIN_HAND, NichirinKatana.make(BladeSpec.WATER_BLUE, 100));
+        setItemInHand(InteractionHand.MAIN_HAND, NichirinKatana.make(style().wrap, 100));
         Forms.sound(this, Reg.KATANA_DRAW, 0.8f, 1f);
         if (delay <= 0) Forms.perform(this, f);
         else Timeline.in(delay, () -> {
@@ -116,17 +134,25 @@ public class WaterTeacher extends PathfinderMob {
             if (d.stage == Stage.FORGE) line = "forge";
             else if (d.stage == Stage.HUNT) line = "hunt";
             else {
-                if (d.stage == Stage.SEEK) {
-                    d.stage = Stage.LEARN;
-                    d.goal = null;
-                    d.dirty = true;
-                    line = "meet";
-                } else if (d.stage == Stage.MASTER) line = "master";
-                else line = d.lessonDone() ? "ready" + (d.forms + 1) : "practice" + (d.forms + 1);
+                Style s = style();
+                int known = d.forms(s);
+                d.goal = null;
+                d.dirty = true;
+                if (known == 0) {
+                    // his first student today, or someone else's
+                    line = d.stage == Stage.SEEK ? "meet" : "meet_other";
+                    if (d.stage == Stage.SEEK) {
+                        d.stage = Stage.LEARN;
+                        d.use(s);
+                    }
+                } else {
+                    Path.use(p, s);
+                    line = known >= s.count() ? "master" : (d.lessonDone(s) ? "ready" : "practice") + (known + 1);
+                }
                 Net.sync(p, d);
             }
             SlayerClips.play(this, "teacher_bow");
-            Net.teacher(p, this, line);
+            Net.teacher(p, this, style().id() + "." + line);
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
@@ -134,7 +160,7 @@ public class WaterTeacher extends PathfinderMob {
     /** "Teach me": he shows the form, then the student has it. */
     public void teach(ServerPlayer p) {
         if (performing() || distanceToSqr(p) > 100) return;
-        WaterForm f = Path.learn(p);
+        Form f = Path.learn(p, style());
         if (f == null) return;
         demonstrate(p, f);
     }
@@ -142,12 +168,12 @@ public class WaterTeacher extends PathfinderMob {
     /** "Show me again". */
     public void show(ServerPlayer p, int form) {
         if (performing() || distanceToSqr(p) > 100) return;
-        WaterForm f = WaterForm.byId(form);
-        if (Reg.data(p).knows(f)) demonstrate(p, f);
+        Form f = Form.byId(form);
+        if (f.style == style() && Reg.data(p).knows(f)) demonstrate(p, f);
     }
 
     /** Side-on to the student, so the whole cut can be seen. */
-    private void demonstrate(ServerPlayer p, WaterForm f) {
+    private void demonstrate(ServerPlayer p, Form f) {
         Vec3 to = p.position().subtract(position());
         turnTo(position().add(new Vec3(-to.z, 0, to.x).normalize().add(to.normalize().scale(0.35))));
         perform(f, 10);
@@ -171,12 +197,14 @@ public class WaterTeacher extends PathfinderMob {
     @Override
     public void addAdditionalSaveData(CompoundTag t) {
         super.addAdditionalSaveData(t);
+        t.putString("Style", style().id());
         if (hasRestriction()) t.putLong("home", getRestrictCenter().asLong());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag t) {
         super.readAdditionalSaveData(t);
+        style(Style.of(t.getString("Style")));
         if (t.contains("home")) restrictTo(BlockPos.of(t.getLong("home")), 10);
         setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
     }

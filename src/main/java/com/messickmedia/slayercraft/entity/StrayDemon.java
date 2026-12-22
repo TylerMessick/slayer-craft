@@ -3,7 +3,8 @@ package com.messickmedia.slayercraft.entity;
 import com.messickmedia.slayercraft.anim.Ef;
 import com.messickmedia.slayercraft.anim.SlayerClips;
 import com.messickmedia.slayercraft.breath.Forms;
-import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.breath.Form;
+import com.messickmedia.slayercraft.breath.MistField;
 import com.messickmedia.slayercraft.core.Net;
 import com.messickmedia.slayercraft.core.Reg;
 import net.minecraft.core.BlockPos;
@@ -154,6 +155,38 @@ public class StrayDemon extends Monster {
     public float posture() { return entityData.get(POSTURE); }
     public boolean broken() { return flag(F_BROKEN); }
     public boolean severed() { return flag(F_SEVERED); }
+    // ---------------------------------------------------------------- mist
+    private int unseen;
+    private long lostUntil;
+    private boolean inMist;
+
+    /** Prey hidden in mist cannot be picked as a target until it is within reach. */
+    @Override
+    public boolean canAttack(LivingEntity t) {
+        return super.canAttack(t) && (level().isClientSide || !(t instanceof Player) || level().getGameTime() >= lostUntil && !MistField.hides(t, this));
+    }
+
+    /** Loses track of someone, and looks for them where they were last. */
+    public void lose(ServerPlayer p, int ticks) {
+        if (broken() || severed() || getTarget() != p) return;
+        Vec3 last = p.position();
+        fight.cancel();
+        setTarget(null);
+        setLastHurtByMob(null);
+        lostUntil = level().getGameTime() + ticks;
+        unseen = 0;
+        getNavigation().moveTo(last.x + getRandom().nextGaussian() * 2, last.y, last.z + getRandom().nextGaussian() * 2, 0.8);
+        Net.lostFx(this);
+        Forms.sound(this, Reg.DEMON_IDLE, 0.9f, 1.15f);
+        Reg.data(p).practice(Form.Task.VANISH, 1);
+    }
+
+    private void lookForPrey() {
+        if (tickCount % 5 == 0) inMist = MistField.covers(this);
+        if (!(getTarget() instanceof ServerPlayer p) || !MistField.hides(p, this)) unseen = 0;
+        else if (++unseen > 14 && !attacking()) lose(p, 30);
+    }
+
     /** The red glint before an attack that cannot be guarded. */
     public boolean glint() { return flag(F_GLINT); }
     void glint(boolean on) { flag(F_GLINT, on); }
@@ -191,7 +224,7 @@ public class StrayDemon extends Monster {
         Forms.sound(this, Reg.STANCE_BREAK, 1f, 1f);
         Net.breakFx(this);
         if (by instanceof ServerPlayer p) {
-            Reg.data(p).practice(WaterForm.Task.BREAK, 1);
+            Reg.data(p).practice(Form.Task.BREAK, 1);
             Reg.data(p).dirty = true;
         }
     }
@@ -223,6 +256,7 @@ public class StrayDemon extends Monster {
         super.customServerAiStep();
         ServerLevel level = (ServerLevel) level();
         long now = level.getGameTime();
+        lookForPrey();
         if (broken()) {
             getNavigation().stop();
             if (now >= brokenUntil) {
@@ -274,7 +308,7 @@ public class StrayDemon extends Monster {
     /** Turns the whole body toward a point, at most max degrees this tick. */
     void face(Vec3 at, float max) {
         float want = (float) (Mth.atan2(at.z - getZ(), at.x - getX()) * Mth.RAD_TO_DEG) - 90f;
-        float y = Mth.approachDegrees(getYRot(), want, max);
+        float y = Mth.approachDegrees(getYRot(), want, inMist ? max * 0.5f : max);
         setYRot(y);
         yBodyRot = y;
         yHeadRot = y;

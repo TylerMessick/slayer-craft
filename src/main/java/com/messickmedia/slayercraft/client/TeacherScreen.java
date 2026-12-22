@@ -1,6 +1,8 @@
 package com.messickmedia.slayercraft.client;
 
-import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.breath.Form;
+import com.messickmedia.slayercraft.breath.Style;
+import com.messickmedia.slayercraft.entity.BreathTeacher;
 import com.messickmedia.slayercraft.core.Net;
 import com.messickmedia.slayercraft.data.SlayerData;
 import net.minecraft.client.gui.GuiGraphics;
@@ -19,13 +21,15 @@ final class TeacherScreen extends Screen {
     private static final int W = 320;
     private final LivingEntity teacher;
     private final String line;
+    private final Style style;
     private int age;
     private int top;
 
     TeacherScreen(LivingEntity teacher, String line) {
-        super(Component.translatable("entity.slayercraft.water_teacher"));
+        super(teacher == null ? Component.empty() : teacher.getName());
         this.teacher = teacher;
         this.line = line;
+        this.style = teacher instanceof BreathTeacher t ? t.style() : Style.WATER;
     }
 
     @Override
@@ -33,24 +37,27 @@ final class TeacherScreen extends Screen {
         SlayerData d = ClientState.data;
         int x = (width - W) / 2, y = height - 34;
         top = height - 118;
-        WaterForm lesson = d.lesson();
-        boolean ready = d.lessonDone();
+        Form lesson = d.lesson(style);
+        boolean ready = d.lessonDone(style);
+        int known = d.forms(style);
         if (ready) {
             addRenderableWidget(new Choice(x + 12, y, 190, Component.translatable("teacher.slayercraft.learn", lesson.title()), true, () -> act(Net.LEARN, 0)));
-        } else if (d.forms > 0) {
+        } else if (known > 0) {
             // every known form can be watched again
-            for (int i = 0; i < d.forms; i++) {
-                int form = i;
-                addRenderableWidget(new Choice(x + 12 + i * 34, y - 8, 30, Component.empty(), false, () -> act(Net.SHOW, form)) {
+            for (int i = 0; i < known; i++) {
+                Form form = style.form(i);
+                addRenderableWidget(new Choice(x + 10 + i * 31, y - 8, 30, Component.empty(), false, () -> act(Net.SHOW, form.ordinal())) {
                     @Override protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
                         Hud.frame(g, getX(), getY(), 30, 28, isHoveredOrFocused() ? 0xFFD9F0FF : 0xFF2A4468);
-                        Hud.icon(g, WaterForm.byId(form), true, getX() + 3, getY() + 2);
-                        if (isHoveredOrFocused()) g.renderTooltip(font, List.of(Component.translatable("teacher.slayercraft.show", WaterForm.byId(form).title()).getVisualOrderText()), mx, my);
+                        Hud.icon(g, form, true, getX() + 3, getY() + 2);
+                        if (isHoveredOrFocused()) g.renderTooltip(font, List.of(Component.translatable("teacher.slayercraft.show", form.title()).getVisualOrderText()), mx, my);
                     }
                 });
             }
         }
-        addRenderableWidget(new Choice(x + W - 92, y, 80, Component.translatable("teacher.slayercraft.leave"), false, this::onClose));
+        addRenderableWidget(new Choice(x + W - 90, y, 80, Component.translatable("teacher.slayercraft.leave"), false, this::onClose));
+        // he teaches one breathing only, but he knows who teaches the other
+        if (known > 0 && d.forms(style.other()) == 0) addRenderableWidget(new Choice(x + W - 90, y - 23, 80, Component.translatable("teacher.slayercraft.ask", style.other().title()), false, () -> act(Net.ASK, 0)));
     }
 
     private void act(int action, int arg) {
@@ -66,14 +73,14 @@ final class TeacherScreen extends Screen {
     public void render(GuiGraphics g, int mx, int my, float pt) {
         int x = (width - W) / 2;
         Hud.frame(g, x, top, W, 110, 0xFF2A4468);
-        g.fill(x + 1, top + 1, x + 4, top + 109, 0xFF4FA6EC);
-        g.drawString(font, title, x + 14, top + 9, 0xFFBFE4FA, false);
+        g.fill(x + 1, top + 1, x + 4, top + 109, 0xFF000000 | style.wrap);
+        g.drawString(font, title, x + 14, top + 9, 0xFF000000 | style.light, false);
         SlayerData d = ClientState.data;
         Component said = Component.translatable("teacher.slayercraft." + line, minecraft.player.getDisplayName());
         List<FormattedCharSequence> rows = font.split(typed(said, (int) ((age + pt) * 2.4f)), W - 28);
         for (int i = 0; i < rows.size() && i < 4; i++) g.drawString(font, rows.get(i), x + 14, top + 23 + i * 11, 0xFFE9EEF5, false);
-        WaterForm f = d.lesson();
-        if (f != null && !d.lessonDone()) g.drawString(font, Component.translatable("objective.slayercraft.count", f.taskText(), d.progress, f.need), x + 14, top + 66, 0xFFE3C27C, false);
+        Form f = d.lesson(style);
+        if (f != null && !d.lessonDone(style)) g.drawString(font, Component.translatable("objective.slayercraft.count", f.taskText(), d.progress(style), f.need), x + 14, top + 66, 0xFFE3C27C, false);
         super.render(g, mx, my, pt);
     }
 

@@ -2,7 +2,8 @@ package com.messickmedia.slayercraft.combat;
 
 import com.messickmedia.slayercraft.anim.Ef;
 import com.messickmedia.slayercraft.breath.Timeline;
-import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.breath.MistField;
+import com.messickmedia.slayercraft.breath.Style;
 import com.messickmedia.slayercraft.core.Net;
 import com.messickmedia.slayercraft.core.Reg;
 import com.messickmedia.slayercraft.data.SlayerData;
@@ -33,8 +34,14 @@ public final class CombatEvents {
         bus.addListener(EventPriority.HIGH, CombatEvents::incoming);
         bus.addListener(EventPriority.LOWEST, CombatEvents::damage);
         bus.addListener(CombatEvents::playerTick);
-        bus.addListener((ServerTickEvent.Post e) -> Timeline.tick());
-        bus.addListener((ServerStoppedEvent e) -> Timeline.clear());
+        bus.addListener((ServerTickEvent.Post e) -> {
+            Timeline.tick();
+            MistField.tick(e.getServer().getTickCount());
+        });
+        bus.addListener((ServerStoppedEvent e) -> {
+            Timeline.clear();
+            MistField.clear();
+        });
         bus.addListener((PlayerEvent.PlayerLoggedInEvent e) -> refresh(e.getEntity()));
         bus.addListener((PlayerEvent.PlayerChangedDimensionEvent e) -> refresh(e.getEntity()));
         bus.addListener((PlayerEvent.PlayerRespawnEvent e) -> {
@@ -83,7 +90,9 @@ public final class CombatEvents {
             e.setCanceled(true);
             Duel.clash(p, demon);
         } else {
-            demon.addPosture(p, 9);
+            boolean unseen = Duel.ambush(p, demon);
+            if (unseen) e.setAmount(e.getAmount() * Duel.AMBUSH);
+            demon.addPosture(p, unseen ? 14 : 9);
             SlayerData d = Reg.data(p);
             d.breath = Math.min(SlayerData.MAX_BREATH, d.breath + 4);
             d.dirty = true;
@@ -118,7 +127,7 @@ public final class CombatEvents {
         SlayerData d = Reg.data(p);
         long now = p.level().getGameTime();
         boolean calm = now - d.lastCombat > 100;
-        if (d.breath < SlayerData.MAX_BREATH && now >= d.busyUntil) {
+        if (d.breath < SlayerData.MAX_BREATH && now >= d.busyUntil && now >= d.spreadUntil) {
             d.breath = Math.min(SlayerData.MAX_BREATH, d.breath + (calm ? BREATH_REGEN_CALM : BREATH_REGEN));
             if (now % 5 == 0) d.dirty = true;
         }
@@ -127,8 +136,22 @@ public final class CombatEvents {
             d.skillsGiven = true;
             if (d.slayer()) Ef.grantSkills(p);
         }
-        if (now % 4 == 0) Net.wornIfChanged(p, d);
+        if (now % 4 == 0) {
+            Net.wornIfChanged(p, d);
+            stride(p, d);
+        }
         if (d.dirty) Net.sync(p, d);
+    }
+
+    private static final net.minecraft.resources.ResourceLocation STRIDE = com.messickmedia.slayercraft.SlayerCraft.id("mist_stride");
+
+    /** A Mist slayer moves faster inside mist. */
+    private static void stride(ServerPlayer p, SlayerData d) {
+        var speed = p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        boolean in = d.style == Style.MIST && d.forms() > 0 && MistField.covers(p);
+        if (in == speed.hasModifier(STRIDE)) return;
+        if (in) speed.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(STRIDE, 0.18, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        else speed.removeModifier(STRIDE);
     }
 
     /** Hunger drains at 40%; health returns quickly once the slayer is out of reach. */

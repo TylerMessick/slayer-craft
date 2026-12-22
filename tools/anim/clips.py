@@ -145,6 +145,151 @@ clip('water_5', 36, [
     stance(36),
 ], windup=12, contact=15, contact_end=19, lock=28)
 
+# =================================================================== MIST BREATHING
+# Nothing announces a Mist cut: the body is loose, low and already moving when the blade arrives.
+def turn(a, b): return tuple(b[i] - a[i] for i in range(3))      # the edge leads the way the blade is travelling
+
+# First Form: Low Clouds, Distant Haze. The blade is drawn back past the ear and the whole body goes in behind the point.
+clip('mist_1', 20, [
+    stance(0),
+    K(3.6, 'out', root=R(off=(0, -0.07, -0.21), yaw=30, lean=6), torso=S(18, 2, 0), chest=S(30, -2, 0), head=S(-74, -4, 0),
+      arm_r=A((0.30, -0.18, 0.16), pole=(0.9, -0.5, 0.2), blade=(-0.12, 0.99, -0.04), edge=(0.2, 0, -0.98)),
+      arm_l=A((-0.02, 0.50, 0.12), pole=(-0.8, 0, -0.6)), leg_r=L((0.16, 0.04, 0)), leg_l=L((-0.16, -0.36, 0))),
+    K(5, 'in', root=R(off=(0, -0.08, -0.23))),
+    K(6.4, 'snap', root=R(off=(0, 0.10, -0.31), yaw=-20, lean=25), torso=S(-14, 9, 0), chest=S(-28, 9, 0), head=S(58, -30, 0),
+      arm_r=A((0.04, 0.60, 0.10), pole=(0.8, 0, -0.6), blade=(0.03, 1.0, 0.0), edge=(0.1, 0, -1), stretch=1.08),
+      arm_l=A((-0.40, -0.30, 0.02), pole=(-0.6, -0.8, 0)), leg_r=L((0.12, 0.60, 0)), leg_l=L((-0.17, -0.50, 0))),
+    K(11, 'out3', root=R(off=(0, 0.10, -0.33)), arm_r=A((0.04, 0.58, 0.07), blade=(0.02, 1.0, -0.03), stretch=1.05)),
+    stance(20),
+], windup=4, contact=6, contact_end=9, lock=12)
+
+# Second Form: Eight-Layered Mist. Seven cuts too close together to count, and one that is not.
+_E = [((0.36, 0.06, 0.34), (0.50, -0.30, 0.81)), ((-0.24, 0.38, -0.20), (-0.70, 0.60, -0.38)), ((0.36, 0.36, -0.20), (0.72, 0.62, -0.31)), ((-0.26, 0.24, 0.32), (-0.60, 0.16, 0.78)),
+      ((0.44, 0.30, 0.02), (0.88, 0.46, -0.02)), ((-0.32, 0.34, 0.04), (-0.88, 0.46, 0.04)), ((0.34, 0.16, 0.36), (0.52, -0.06, 0.85)), ((-0.24, 0.40, -0.22), (-0.66, 0.62, -0.42))]
+def layer(i, t):
+    side = 1 if i % 2 == 0 else -1; hand, d = _E[i]; e = turn(_E[i - 1][1], d) if i else (0.3, 0.9, 0.3)
+    return K(t, 'inout', root=R(off=(side * 0.02, 0.01 * i, -0.20), yaw=side * 13, lean=11, side=side * 3), torso=S(side * 10, 7, 0), chest=S(side * 22, 7, side * 4), head=S(-side * 42, -20, 0),
+             arm_r=A(hand, pole=(0.8, -0.1, -0.5), blade=d, edge=e), arm_l=A((-0.38, 0.02 + side * 0.10, -0.12 - side * 0.06), pole=PL),
+             leg_r=L((0.17, 0.30 if side < 0 else 0.20, 0)), leg_l=L((-0.17, -0.30 if side < 0 else -0.22, 0)))
+clip('mist_2', 34, [
+    stance(0), *[layer(i, 3 + i * 2) for i in range(8)],
+    K(18.6, 'out', root=R(off=(0, 0, -0.22), yaw=-30, lean=6), torso=S(-22, 5, 0), chest=S(-34, 4, -4), head=S(74, -10, 0),
+      arm_r=A((-0.32, 0.10, -0.08), pole=(0.6, 0.6, -0.4), blade=(-0.70, -0.70, 0.12), edge=(-0.7, 0.7, 0)), arm_l=A((-0.32, 0.18, -0.14), pole=(-0.8, -0.4, -0.3))),
+    K(20.4, 'in', root=R(off=(0, 0.05, -0.27), yaw=6, lean=14), torso=S(6, 8, 0), chest=S(10, 8, 0), head=S(-14, -20, 0),
+      arm_r=A((0.10, 0.52, 0.02), pole=(0.7, -0.2, -0.6), blade=(0.10, 0.99, 0.0), edge=cw((0.1, 0.99))), arm_l=A((-0.42, -0.04, -0.06), pole=PL), leg_r=L((0.16, 0.46, 0)), leg_l=L((-0.18, -0.36, 0))),
+    K(22, 'out', root=R(yaw=30, lean=11), torso=S(22, 5, 0), chest=S(32, 4, 4), head=S(-70, -10, 0),
+      arm_r=A((0.54, 0.16, 0.10), pole=(0.3, -0.8, -0.5), blade=(0.93, -0.32, 0.12), edge=cw((0.93, -0.32))), arm_l=A((-0.44, -0.18, 0.02))),
+    K(26, 'out3', arm_r=A((0.55, 0.04, 0.12), blade=(0.74, -0.65, 0.14), edge=cw((0.74, -0.65)))),
+    stance(34),
+], windup=3, contact=4, contact_end=23, lock=27)
+
+# Third Form: Scattering Mist Splash. Two turns that open from the knees to over the head.
+clip('mist_3', 28, [
+    stance(0),
+    K(4, 'out', root=R(off=(0, 0, -0.30), yaw=-34, lean=16), torso=S(-22, 10, 0), chest=S(-32, 8, 0), head=S(78, -26, 0),
+      arm_r=A((-0.26, 0.20, -0.30), pole=(0.8, 0.4, -0.3), blade=(-0.78, -0.55, -0.28), edge=(-0.5, 0.8, 0)), arm_l=A((-0.36, 0.10, -0.24), pole=PL), leg_r=L((0.18, 0.22, 0)), leg_l=L((-0.20, -0.22, 0))),
+    K(8, 'in', root=R(off=(0, 0, -0.27), yaw=150, lean=8), torso=S(14, 6, 0), chest=S(20, 4, 0), head=S(-30, -8, 0),
+      arm_r=A((0.52, 0.22, -0.20), pole=(0.4, -0.8, -0.5), blade=(0.92, 0.34, -0.20), edge=cw((0.92, 0.34))), arm_l=A((-0.46, -0.06, -0.04), pole=(-0.4, -0.9, 0)), leg_r=L((0.20, 0.10, 0)), leg_l=L((-0.20, -0.08, 0))),
+    K(12, 'lin', root=R(off=(0, 0, -0.17), yaw=350, lean=3), torso=S(16, 0, 0), chest=S(22, -2, 0), head=S(-34, 0, 0),
+      arm_r=A((0.55, 0.18, 0.08), blade=(0.95, 0.28, 0.10), edge=cw((0.95, 0.28))), arm_l=A((-0.48, -0.04, 0.10)), leg_r=L((0.18, 0.16, 0)), leg_l=L((-0.18, -0.12, 0))),
+    K(16, 'lin', root=R(off=(0, 0, -0.06), yaw=560, lean=-3), torso=S(16, -5, 4), chest=S(20, -8, 6), head=S(-30, 10, 0),
+      arm_r=A((0.44, 0.18, 0.38), pole=(0.6, -0.8, -0.2), blade=(0.80, 0.26, 0.54), edge=cw((0.8, 0.26))), arm_l=A((-0.46, 0.0, 0.18)), leg_r=L((0.14, 0.10, 0)), leg_l=L((-0.14, -0.10, 0))),
+    K(20, 'out', root=R(off=(0, 0, -0.14), yaw=704, lean=5), torso=S(12, 3, 0), chest=S(18, 3, 0), head=S(-26, -8, 0),
+      arm_r=A((0.50, 0.14, 0.14), pole=(0.4, -0.8, -0.5), blade=(0.90, -0.40, 0.16), edge=cw((0.9, -0.4))), arm_l=A((-0.44, -0.10, 0.02)), leg_r=L((0.17, 0.26, 0)), leg_l=L((-0.18, -0.24, 0))),
+    stance(28, root=R(off=(0, 0, -0.05), yaw=720, lean=0, side=0)),
+], windup=4, contact=6, contact_end=18, lock=20)
+
+# Fourth Form: Shifting Flow Slash. Folded almost to the ground, drawn as he passes, finished behind you.
+clip('mist_4', 26, [
+    stance(0),
+    K(4, 'out', root=R(off=(0, -0.05, -0.38), yaw=-32, lean=30), torso=S(-22, 12, 0), chest=S(-30, 12, -4), head=S(72, -50, 0),
+      arm_r=A((-0.24, 0.20, -0.26), pole=(0.8, 0.5, -0.3), blade=(-0.62, -0.76, -0.16), edge=(-0.7, 0.6, 0)), arm_l=A((-0.32, 0.02, -0.26), pole=(-0.8, -0.6, -0.1)),
+      leg_r=L((0.18, 0.34, 0)), leg_l=L((-0.20, -0.30, 0))),
+    K(5.2, 'in', root=R(off=(0, -0.05, -0.40))),
+    K(6.8, 'snap', root=R(off=(0, 0.08, -0.47), yaw=10, lean=40), torso=S(12, 10, 0), chest=S(20, 8, 0), head=S(-26, -56, 0),
+      arm_r=A((0.38, 0.44, 0.00), pole=(0.5, -0.6, -0.5), blade=(0.72, 0.69, 0.02), edge=cw((0.72, 0.69))), arm_l=A((-0.44, -0.28, 0.06), pole=(-0.5, -0.8, 0.2)),
+      leg_r=L((0.15, 0.66, 0)), leg_l=L((-0.20, -0.62, 0))),
+    K(9.5, 'out', root=R(off=(0, 0.08, -0.48), yaw=26, lean=36), torso=S(20, 8, 0), chest=S(32, 4, 4), head=S(-62, -48, 0),
+      arm_r=A((0.56, 0.02, 0.10), pole=(0.3, -0.9, -0.3), blade=(0.80, -0.59, 0.12), edge=cw((0.8, -0.59))), leg_r=L((0.15, 0.62, 0)), leg_l=L((-0.20, -0.66, 0))),
+    K(14, 'out3', root=R(off=(0, 0.06, -0.40), yaw=30, lean=24), head=S(-66, -30, 0), arm_r=A((0.52, -0.16, 0.14), blade=(0.52, -0.84, 0.16), edge=cw((0.52, -0.84))), leg_r=L((0.15, 0.48, 0)), leg_l=L((-0.20, -0.48, 0))),
+    K(18, 'inout', root=R(off=(0, 0.02, -0.24), yaw=18, lean=10), torso=S(8, 4, 0), chest=S(14, 4, 0), head=S(-34, -12, 0), arm_r=A((0.44, 0.10, -0.24), pole=PR, blade=(0.42, 0.56, -0.71), edge=(0.5, -0.5, -0.4)), arm_l=A((-0.38, 0.02, -0.26), pole=PL), leg_r=L((0.15, 0.26, 0)), leg_l=L((-0.17, -0.28, 0))),
+    stance(26),
+], windup=5, contact=6, contact_end=11, lock=17)
+
+# Fifth Form: Sea of Clouds and Haze. A run that never straightens up, cutting on every step.
+def surge(t, s, hand, d, e, ease='inout', **o):
+    g = dict(root=R(off=(s * 0.04, 0, -0.24), yaw=s * 18, lean=20, side=s * 5), torso=S(s * 12, 8, 0), chest=S(s * 24, 8, s * 5), head=S(-s * 50, -34, 0),
+             arm_r=A(hand, pole=(0.7, -0.3, -0.5), blade=d, edge=e), arm_l=A((-0.42, -0.06 - s * 0.10, -0.04), pole=(-0.6, -0.8, 0)),
+             leg_r=L((0.14, 0.44 if s < 0 else -0.36, 0.0 if s < 0 else 0.05)), leg_l=L((-0.14, -0.40 if s < 0 else 0.42, 0.05 if s < 0 else 0.0)))
+    g.update(o); return K(t, ease, **g)
+clip('mist_5', 44, [
+    stance(0),
+    surge(3.4, 1, (0.40, 0.00, 0.30), (0.62, -0.55, 0.56), (0.3, 0.8, 0.4), 'out'),
+    surge(7, -1, (-0.28, 0.40, -0.18), (-0.80, 0.54, -0.25), ccw((-0.8, 0.54))),
+    surge(11, 1, (0.46, 0.30, 0.18), (0.86, 0.40, 0.32), cw((0.86, 0.4))),
+    # one turn on the run, the blade trailing a full circle of haze
+    K(17, 'inout', root=R(off=(0, 0, -0.26), yaw=364, lean=16), torso=S(16, 8, 0), chest=S(22, 4, 0), head=S(-36, -22, 0),
+      arm_r=A((0.54, 0.16, 0.0), pole=(0.4, -0.8, -0.5), blade=(0.96, 0.27, -0.04), edge=cw((0.96, 0.27))), arm_l=A((-0.46, -0.10, 0.06)), leg_r=L((0.16, 0.34, 0)), leg_l=L((-0.17, -0.32, 0))),
+    surge(20, -1, (-0.30, 0.36, 0.06), (-0.88, 0.46, 0.08), ccw((-0.88, 0.46)), root=R(off=(-0.04, 0, -0.25), yaw=342, lean=20, side=-5)),
+    surge(24, 1, (0.44, 0.32, -0.16), (0.82, 0.50, -0.27), cw((0.82, 0.5)), root=R(off=(0.04, 0, -0.25), yaw=378, lean=20, side=5)),
+    K(27.4, 'out', root=R(off=(0, 0, -0.10), yaw=366, lean=0, side=0), torso=S(6, -6, 0), chest=S(10, -10, 0), head=S(-14, 4, 0),
+      arm_r=A((0.12, 0.02, 0.56), pole=(1, 0.2, 0), blade=(0.08, -0.76, 0.64), edge=(0, 0.64, 0.76)), arm_l=A('hilt', pole=(-1, 0.2, 0)), leg_r=L((0.15, 0.10, 0.10)), leg_l=L((-0.16, -0.24, 0))),
+    K(30.4, 'in3', root=R(off=(0, 0.06, -0.35), yaw=360, lean=26), torso=S(0, 14, 0), chest=S(0, 14, 0), head=S(0, -46, 0),
+      arm_r=A((0.03, 0.48, -0.24), pole=PR, blade=(0.0, 0.88, -0.48), edge=(0, -0.48, -0.88)), leg_r=L((0.15, 0.58, 0)), leg_l=L((-0.19, -0.44, 0))),
+    K(35, 'out3', root=R(off=(0, 0.06, -0.37)), arm_r=A((0.03, 0.46, -0.28))),
+    stance(44, root=R(off=(0, 0, -0.05), yaw=360, lean=0, side=0)),
+], windup=3, contact=5, contact_end=31, lock=36)
+
+# Sixth Form: Lunar Dispersing Mist. Over their heads, upside down, scattering cuts like moonlight; then the ground.
+def moon(t, yaw, sgn, lean=172):
+    return K(t, 'lin', root=R(off=(0, 0, 0.16), yaw=yaw, lean=lean), torso=S(sgn * 18, 8, 0), chest=S(sgn * 26, 8, 0), head=S(-sgn * 20, -22, 0),
+             arm_r=A((0.30 if sgn > 0 else -0.16, 0.26, 0.44), pole=(0.8, -0.2, -0.3), blade=((0.72, 0.36, 0.59) if sgn > 0 else (-0.66, 0.46, 0.59)), edge=(cw((0.72, 0.36)) if sgn > 0 else ccw((-0.66, 0.46)))),
+             arm_l=A((-0.40, 0.04, 0.16), pole=(-0.8, -0.5, 0)), leg_r=L((0.12, 0.16, 0.30), (0.2, 1, 0), 1), leg_l=L((-0.12, -0.12, 0.16), (-0.2, 1, 0), 1))
+clip('mist_6', 36, [
+    stance(0),
+    K(4, 'out', root=R(off=(0, 0, -0.34), yaw=-14, lean=20), torso=S(-10, 14, 0), chest=S(-14, 12, 0), head=S(24, -40, 0),
+      arm_r=A((0.20, 0.10, -0.30), pole=PR, blade=(0.30, -0.70, -0.65), edge=(0.2, 0.7, -0.6)), arm_l=A((-0.36, 0.06, -0.26), pole=PL), leg_r=L((0.17, 0.14, 0)), leg_l=L((-0.17, -0.16, 0))),
+    K(6, 'in', root=R(off=(0, 0, 0.06), yaw=10, lean=10), torso=S(6, -10, 0), chest=S(8, -10, 0), head=S(-10, 6, 0),
+      arm_r=A((0.26, 0.22, 0.48), pole=(1, -0.2, -0.2), blade=(0.40, 0.25, 0.88), edge=(0, 0.9, -0.3)), leg_r=L((0.13, -0.08, 0.12), (0, 1, 0), 0.7), leg_l=L((-0.13, -0.22, 0.10), (0, 1, 0), 0.7)),
+    moon(9, 40, 1, 160), moon(11, 130, -1), moon(13, 220, 1), moon(15, 310, -1), moon(17, 372, 1, 190),
+    K(20, 'lin', root=R(off=(0, 0, 0.04), yaw=366, lean=330), torso=S(4, 10, 0), chest=S(6, 10, 0), head=S(-6, -20, 0),
+      arm_r=A((0.16, 0.10, 0.54), pole=(1, 0.1, 0), blade=(0.10, -0.60, 0.79), edge=(0, 0.79, 0.6)), leg_r=L((0.15, 0.30, 0.16), (0, 1, 0), 0.6), leg_l=L((-0.15, -0.06, 0.10), (0, 1, 0), 0.6)),
+    K(22, 'in', root=R(off=(0, 0.04, -0.40), yaw=360, lean=384), torso=S(0, 16, 0), chest=S(0, 14, 0), head=S(0, -48, 0),
+      arm_r=A((0.10, 0.46, -0.30), pole=PR, blade=(0.12, 0.86, -0.50), edge=(0, -0.5, -0.86)), arm_l=A((-0.46, -0.10, 0.04), pole=(-0.6, -0.8, 0.2)), leg_r=L((0.18, 0.46, 0), (0.1, 1, 0), 0), leg_l=L((-0.22, -0.34, 0), (-0.2, 1, 0), 0)),
+    K(27, 'out3', root=R(off=(0, 0.04, -0.41))),
+    stance(36, root=R(off=(0, 0, -0.05), yaw=360, lean=360, side=0)),
+], windup=5, contact=8, contact_end=23, lock=27)
+
+# Seventh Form: Obscuring Clouds. He does not hurry. Each time you find him he is somewhere else.
+def drift(t, e='inout', **o):
+    g = dict(root=R(off=(0, 0, 0.0), yaw=0, lean=0, side=0), torso=S(0, 0, 0), chest=S(4, 2, 0), head=S(-4, 10, 0),
+             arm_r=A((0.37, 0.10, -0.36), pole=PR, blade=(0.24, 0.52, -0.82), edge=(0.3, -0.8, -0.5)), arm_l=A((-0.35, 0.04, -0.36), pole=PL),
+             leg_r=L((0.10, 0.04, 0)), leg_l=L((-0.10, -0.06, 0)))
+    g.update(o); return K(t, e, **g)
+clip('mist_7', 52, [
+    stance(0),
+    drift(6), drift(10, root=R(off=(0.05, 0, -0.02), side=4), head=S(-8, 12, 6), leg_r=L((0.10, 0.18, 0)), leg_l=L((-0.10, -0.16, 0))),
+    K(13, 'out', root=R(off=(0, 0, -0.22), yaw=-30, lean=14), torso=S(-20, 6, 0), chest=S(-32, 4, 0), head=S(70, -18, 0),
+      arm_r=A((-0.28, 0.12, 0.02), pole=(0.6, 0.6, -0.4), blade=(-0.66, -0.74, 0.12), edge=(-0.7, 0.7, 0)), arm_l=A((-0.36, 0.08, -0.16), pole=PL), leg_r=L((0.14, 0.30, 0)), leg_l=L((-0.16, -0.30, 0))),
+    K(16, 'in', root=R(off=(0, 0.06, -0.26), yaw=24, lean=14), torso=S(18, 6, 0), chest=S(28, 5, 4), head=S(-58, -18, 0),
+      arm_r=A((0.52, 0.24, 0.10), pole=(0.3, -0.8, -0.5), blade=(0.96, 0.24, 0.10), edge=cw((0.96, 0.24))), arm_l=A((-0.44, -0.12, 0.0)), leg_r=L((0.16, 0.44, 0)), leg_l=L((-0.17, -0.40, 0))),
+    drift(20.5, 'inout', root=R(off=(-0.04, 0, -0.06), yaw=34, lean=2, side=-3), chest=S(16, 0, 0), torso=S(10, 0, 0), head=S(-52, 8, -5), arm_r=A((0.46, 0.02, 0.06), pole=(0.5, -0.8, -0.4), blade=(0.70, -0.70, 0.14), edge=ccw((0.7, -0.7)))),
+    K(25, 'in', root=R(off=(0, 0.06, -0.26), yaw=-22, lean=14), torso=S(-16, 6, 0), chest=S(-28, 6, -4), head=S(56, -18, 0),
+      arm_r=A((-0.32, 0.36, 0.06), pole=(0.8, 0.2, -0.5), blade=(-0.92, 0.38, 0.06), edge=ccw((-0.92, 0.38))), arm_l=A((-0.40, 0.0, -0.22), pole=PL), leg_r=L((0.16, -0.30, 0)), leg_l=L((-0.14, 0.40, 0))),
+    drift(30, 'inout', root=R(off=(0, 0, -0.01), yaw=6, lean=-4), torso=S(4, -5, 0), chest=S(8, -8, 0), head=S(-12, 6, 0), arm_r=A((0.18, 0.02, 0.56), pole=(1, 0.1, 0), blade=(0.24, -0.70, 0.67), edge=(0.2, 0.67, 0.7)), arm_l=A('hilt', pole=(-1, 0.2, 0)),
+          leg_r=L((0.12, 0.10, 0)), leg_l=L((-0.12, -0.14, 0))),
+    K(33.6, 'lin', root=R(off=(0, 0, 0.0))),
+    K(36, 'in3', root=R(off=(0, 0.08, -0.38), yaw=-16, lean=26), torso=S(-12, 14, -4), chest=S(-22, 14, -6), head=S(34, -46, 0),
+      arm_r=A((-0.14, 0.46, -0.28), pole=(0.8, 0.1, -0.6), blade=(-0.46, 0.76, -0.46), edge=(-0.55, -0.1, -0.8)), leg_r=L((0.14, 0.60, 0)), leg_l=L((-0.20, -0.46, 0))),
+    K(39, 'out', root=R(yaw=-26), arm_r=A((-0.36, 0.22, -0.30), pole=(0.8, 0.5, -0.4), blade=(-0.86, -0.20, -0.46), edge=(-0.3, 0.6, 0.6)), arm_l=A((-0.42, -0.06, -0.10), pole=PL)),
+    K(44, 'out3', root=R(off=(0, 0.08, -0.40))),
+    stance(52),
+], windup=12, contact=13, contact_end=40, lock=43)
+
+# laying mist: the blade trails low behind, the free hand opens to the side
+_SP = dict(chest=S(12, 4, 0), head=S(-10, 0, 0), arm_r=A((0.46, -0.20, -0.32), pole=(0.8, -0.7, -0.2), blade=(0.46, -0.72, -0.52), edge=(0.2, -0.4, -0.8)), arm_l=A((-0.52, 0.18, -0.20), pole=(-0.5, -0.8, -0.3)))
+clip('mist_spread', 34, [K(0, **_SP), K(12, 'inout', arm_r=A((0.48, -0.16, -0.31)), arm_l=A((-0.54, 0.22, -0.16))), K(24, 'inout', arm_r=A((0.46, -0.20, -0.32)), arm_l=A((-0.52, 0.18, -0.20))), K(34, 'inout', arm_r=A((0.44, -0.12, -0.30)), arm_l=A((-0.46, 0.18, -0.22)))], layer='upper')
+
 # =================================================================== SWORDSMAN EXTRAS
 # blades meet and throw both fighters apart
 clip('clash', 12, [
@@ -381,6 +526,28 @@ clip('fp_water_4', 32, [fp(0), cut(4, 'out', *RH), cut(6.5, 'in', (-0.02, 0.54, 
 # Fifth Form: raised like a prayer, then a slow line from right to left
 clip('fp_water_5', 36, [fp(0), fp(8, 'inout', arm_r=AR((0.10, 0.44, 0.20), (0.0, 0.12, 0.99), (0, 0.99, -0.12))), cut(12, 'inout', (0.36, 0.42, 0.20), (0.70, 0.46, 0.55), ccw((0.7, 0.46))), cut(16.5, 'inout', (0.04, 0.54, 0.20), (-0.10, 0.88, 0.47), ccw((-0.1, 0.88))),
     cut(19, 'inout', (-0.24, 0.46, 0.18), (-0.72, 0.52, 0.46), ccw((-0.72, 0.52))), cut(26, 'inout', (0.20, 0.44, 0.10), (0.06, 0.96, 0.26), (0.2, 0.2, -0.95)), cut(30, 'lin', (0.20, 0.44, 0.10), (0.06, 0.96, 0.26), (0.2, 0.2, -0.95)), fp(36)], contact=15)
+
+# ---- Mist, from the eye
+def pc(t, e, pose, **o): return cut(t, e, *pose, **o)
+BACK = ((0.30, 0.24, 0.24), (-0.16, 0.97, 0.16), (0.2, 0, -0.98)); POINT = ((0.07, 0.68, 0.22), (-0.05, 0.99, 0.12), (0.1, 0, -1))
+clip('fp_mist_1', 20, [fp(0), pc(3.6, 'out', BACK, arm_l=A((-0.10, 0.54, 0.12), pole=(-0.8, 0, -0.6))), pc(5, 'in', BACK), pc(6.4, 'snap', POINT), cut(11, 'out3', (0.08, 0.64, 0.20), (-0.05, 0.98, 0.16), (0.1, 0, -1)), fp(20)], contact=6)
+LU = ((-0.16, 0.44, 0.30), (-0.52, 0.26, 0.81), (-0.4, 0.5, 0)); RL = ((0.34, 0.48, 0.12), (0.66, 0.70, 0.28), (0.4, -0.2, -0.8))
+_F = [RH, LL, RL, LU, RR, LR, RH, LL]
+clip('fp_mist_2', 34, [fp(0), *[cut(3 + i * 2, 'inout', q[0], q[1], turn(_F[i - 1][1], q[1]) if i else (0.2, 0.9, 0.1)) for i, q in enumerate(_F)], pc(18.6, 'out', ((-0.24, 0.40, 0.20), (-0.74, 0.34, 0.58), (0.4, 0.8, 0))), cut(20.4, 'in', (0.04, 0.56, 0.20), (-0.04, 0.88, 0.47), cw((-0.04, 0.88))),
+    pc(22, 'out', RR), cut(26, 'out3', (0.40, 0.42, 0.18), (0.76, 0.46, 0.46), cw((0.76, 0.46))), fp(34)], contact=4)
+clip('fp_mist_3', 28, [fp(0), cut(4, 'out', (-0.24, 0.40, 0.08), (-0.80, 0.42, 0.42), (0.4, 0.8, 0)), cut(6, 'in', (0.02, 0.56, 0.12), (-0.10, 0.93, 0.35), cw((-0.1, 0.93))), cut(8, 'out', (0.38, 0.44, 0.13), (0.78, 0.50, 0.38), cw((0.78, 0.5))), cut(10, 'inout', (-0.22, 0.44, 0.20), (-0.76, 0.42, 0.50), (0.4, 0.8, 0)),
+    cut(12, 'lin', (0.08, 0.56, 0.22), (0.02, 0.86, 0.51), cw((0.02, 0.86))), cut(14, 'inout', (-0.20, 0.44, 0.28), (-0.68, 0.36, 0.64), (0.4, 0.8, 0)), cut(16, 'lin', (0.14, 0.54, 0.30), (0.20, 0.72, 0.66), cw((0.2, 0.72))), cut(20, 'out3', (0.40, 0.42, 0.24), (0.74, 0.40, 0.54), cw((0.74, 0.4))), fp(28)], contact=6)
+clip('fp_mist_4', 26, [fp(0), cut(4, 'out', (-0.24, 0.38, 0.12), (-0.86, 0.30, 0.40), (0.3, 0.8, 0)), cut(5.2, 'in', (-0.26, 0.37, 0.12), (-0.88, 0.24, 0.40), (0.3, 0.8, 0)), cut(6.8, 'snap', (0.20, 0.56, 0.16), (0.30, 0.86, 0.40), cw((0.3, 0.86))), cut(9.5, 'out', (0.42, 0.40, 0.18), (0.84, 0.38, 0.38), cw((0.84, 0.38))),
+    cut(14, 'out3', (0.44, 0.36, 0.18), (0.88, 0.24, 0.40), cw((0.88, 0.24))), fp(26)], contact=6)
+clip('fp_mist_5', 44, [fp(0), pc(3.4, 'out', RH), pc(7, 'inout', LL), cut(11, 'inout', (0.36, 0.44, 0.24), (0.66, 0.44, 0.60), (0.5, 0.1, 0.6)), pc(13, 'inout', LR), cut(15.4, 'inout', (0.04, 0.55, 0.20), (-0.06, 0.87, 0.48), cw((-0.06, 0.87))), pc(17, 'out', RR), pc(20, 'inout', ((-0.24, 0.46, 0.18), (-0.78, 0.46, 0.42), ccw((-0.78, 0.46)))),
+    pc(24, 'inout', RL), pc(27.4, 'inout', UP), pc(29.4, 'in', MID), pc(30.6, 'lin', DOWN), cut(35, 'out3', (0.08, 0.51, 0.09), (-0.07, 0.98, 0.16), (0, 0.16, -0.98)), fp(44)], contact=5)
+clip('fp_mist_6', 36, [fp(0), cut(4, 'out', (0.26, 0.38, 0.06), (0.30, 0.90, 0.30), (0.2, 0.3, -0.9)), pc(6.5, 'inout', UP), *[cut(8.5 + i * 2, 'inout', *((-0.18, 0.52, 0.12), (-0.62, 0.76, 0.20), (-0.5, -0.2, -0.8)) if i % 2 == 0 else ((0.34, 0.48, 0.16), (0.58, 0.76, 0.28), (0.5, -0.2, -0.8))) for i in range(5)],
+    pc(20, 'inout', UP), pc(21.4, 'in', MID), pc(22.4, 'lin', DOWN), cut(27, 'out3', (0.08, 0.51, 0.09), (-0.07, 0.98, 0.16), (0, 0.16, -0.98)), fp(36)], contact=8)
+clip('fp_mist_7', 52, [fp(0), cut(7, 'inout', (0.36, 0.40, 0.10), (0.30, 0.76, 0.58), (0.6, 0.2, -0.6)), cut(10, 'inout', (0.35, 0.40, 0.09), (0.26, 0.78, 0.57), (0.6, 0.2, -0.6)), cut(13, 'out', (-0.24, 0.40, 0.19), (-0.76, 0.34, 0.55), (0.4, 0.8, 0)), cut(15, 'in', (0.06, 0.56, 0.20), (0.02, 0.88, 0.47), cw((0.02, 0.88))), pc(16.4, 'out', RR),
+    cut(21, 'inout', (0.40, 0.40, 0.24), (0.70, 0.34, 0.62), ccw((0.7, 0.34))), cut(24, 'in', (0.0, 0.56, 0.20), (-0.18, 0.86, 0.47), ccw((-0.18, 0.86))), cut(25.6, 'out', (-0.24, 0.46, 0.18), (-0.78, 0.46, 0.42), ccw((-0.78, 0.46))),
+    pc(30, 'inout', ((0.32, 0.40, 0.34), (0.30, -0.06, 0.95), (0, 0.95, 0.1))), pc(33.6, 'lin', ((0.32, 0.40, 0.35), (0.31, -0.08, 0.95), (0, 0.95, 0.1))), cut(35.4, 'in3', (0.06, 0.55, 0.20), (-0.16, 0.86, 0.48), (-0.4, -0.4, -0.8)), cut(37.5, 'out', *LL), cut(44, 'out3', (-0.20, 0.50, 0.12), (-0.74, 0.63, 0.22), (-0.4, -0.1, -0.85)), fp(52)], contact=13)
+_SF = dict(arm_r=AR((0.42, 0.36, 0.08), (0.72, 0.62, 0.30), (0.3, 0.2, -0.9)), arm_l=A((-0.34, 0.50, 0.10), pole=(-0.8, -0.3, -0.7)))
+clip('fp_spread', 30, [fp(0, **_SF), fp(15, arm_r=AR((0.425, 0.36, 0.068), (0.73, 0.61, 0.30), (0.3, 0.2, -0.9)), arm_l=A((-0.36, 0.52, 0.125), pole=(-0.8, -0.3, -0.7))), fp(30, **_SF)], loop=True)
 
 for _n in ('brute_idle', 'brute_walk', 'stalker_idle', 'stalker_walk', 'stalker_run', 'howler_idle', 'howler_walk'): CLIPS[_n]['layer'] = 'living'
 for _n in ('teacher_idle', 'demon_idle', 'demon_walk', 'demon_run'): CLIPS[_n]['layer'] = 'living'

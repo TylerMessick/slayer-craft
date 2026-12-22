@@ -3,7 +3,8 @@ package com.messickmedia.slayercraft.client;
 import com.messickmedia.slayercraft.SlayerCraft;
 import com.messickmedia.slayercraft.block.ForgeBlockEntity;
 import com.messickmedia.slayercraft.breath.Forms;
-import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.breath.Style;
+import com.messickmedia.slayercraft.breath.Form;
 import com.messickmedia.slayercraft.data.SlayerData;
 import com.messickmedia.slayercraft.data.Stage;
 import com.messickmedia.slayercraft.entity.StrayDemon;
@@ -20,13 +21,16 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /** Quiet by default: breath and form while the katana is out, the next step on the path, and the demon's stance. */
 final class Hud {
-    private static final int INK = 0xE60A1220, EDGE = 0xFF2A4468, BREATH = 0xFF4FA6EC, PALE = 0xFFBFE4FA, DIM = 0xFF8FA0B6;
-    private static final ResourceLocation[] ICONS = new ResourceLocation[5];
+    private static final int INK = 0xE60A1220, EDGE = 0xFF2A4468, DIM = 0xFF8FA0B6;
+    /** Breath bar and its light, for each style. */
+    private static final int[] BREATHS = {0xFF4FA6EC, 0xFF86B4B6}, PALES = {0xFFBFE4FA, 0xFFE8F6F5};
+    private static int BREATH = BREATHS[0], PALE = PALES[0];
+    private static final ResourceLocation[] ICONS = new ResourceLocation[Form.values().length];
     private static final ResourceLocation LOCK = SlayerCraft.id("textures/gui/form_locked.png");
     private static float shownBreath = 100, stance;
 
     static {
-        for (int i = 0; i < 5; i++) ICONS[i] = SlayerCraft.id("textures/gui/form_" + (i + 1) + ".png");
+        for (Form f : Form.values()) ICONS[f.ordinal()] = SlayerCraft.id("textures/gui/" + f.clip + ".png");
     }
 
     static void render(GuiGraphics g, DeltaTracker dt) {
@@ -34,10 +38,12 @@ final class Hud {
         if (mc.player == null || mc.options.hideGui || mc.player.isSpectator()) return;
         float pt = dt.getGameTimeDeltaPartialTick(false), frame = Math.min(1, dt.getGameTimeDeltaTicks());
         SlayerData d = ClientState.data;
+        BREATH = BREATHS[d.style.ordinal()];
+        PALE = PALES[d.style.ordinal()];
         boolean blade = NichirinKatana.holding(mc.player);
         stance = Mth.lerp(Math.min(1, frame * .6f), stance, Input.stance() ? 1 : 0);
         shownBreath = Mth.lerp(Math.min(1, frame * .35f), shownBreath, d.breath);
-        if (blade && d.forms > 0 && !(mc.screen instanceof TeacherScreen) && (stance < .35f || g.guiWidth() / 2 - 91 >= 150)) breath(g, mc, d, pt);
+        if (blade && d.forms() > 0 && !(mc.screen instanceof TeacherScreen) && (stance < .35f || g.guiWidth() / 2 - 91 >= 150)) breath(g, mc, d, pt);
         if (stance > .02f) strip(g, mc, d);
         objective(g, mc, d);
         foe(g, mc);
@@ -53,7 +59,7 @@ final class Hud {
         g.fill(x + w - 1, y, x + w, y + h, border);
     }
 
-    static void icon(GuiGraphics g, WaterForm f, boolean known, int x, int y) { g.blit(known ? ICONS[f.ordinal()] : LOCK, x, y, 0, 0, 24, 24, 24, 24); }
+    static void icon(GuiGraphics g, Form f, boolean known, int x, int y) { g.blit(known ? ICONS[f.ordinal()] : LOCK, x, y, 0, 0, 24, 24, 24, 24); }
 
     private static void small(GuiGraphics g, Font f, Component c, int x, int y, int color) {
         g.pose().pushPose();
@@ -67,7 +73,7 @@ final class Hud {
     private static void breath(GuiGraphics g, Minecraft mc, SlayerData d, float pt) {
         // clear of the hotbar: beside it when there is room, above its height when there is not
         int x = 10, y = g.guiHeight() - (g.guiWidth() / 2 - 91 < 150 ? 88 : 42);
-        WaterForm f = WaterForm.byId(d.selected);
+        Form f = d.chosen();
         int since = ClientState.tick - ClientState.refusedAt;
         boolean no = since < 12 && since / 3 % 2 == 0;
         frame(g, x, y, 30, 30, no ? 0xFFD0485A : EDGE);
@@ -88,39 +94,44 @@ final class Hud {
         int cost = x + 35 + Math.round(w * f.cost / SlayerData.MAX_BREATH);
         g.fill(cost, by + 1, cost + 1, by + 8, d.breath >= f.cost ? 0xFFEAF6FF : 0xFFE05A68);
         Component hint = since < 30 && ClientState.refusedWhy == Forms.NO_BREATH ? Component.translatable("hud.slayercraft.no_breath")
+                : d.style == Style.MIST ? (mist(mc) ? Component.translatable("hud.slayercraft.hidden") : Component.translatable("hud.slayercraft.keys_mist", key(Input.CAST), key(Input.SPREAD)))
                 : Component.translatable("hud.slayercraft.keys", key(Input.CAST), key(Input.STANCE));
         small(g, mc.font, hint, x + 35, y + 25, since < 30 && ClientState.refusedWhy == Forms.NO_BREATH ? 0xFFF08A94 : DIM);
     }
 
+    private static boolean mist(Minecraft mc) { return com.messickmedia.slayercraft.client.fx.MistFx.covers(mc.player); }
+
     private static Component key(KeyMapping k) { return k.getTranslatedKeyMessage(); }
 
-    // ---------------------------------------------------------------- held: all five forms
+    // ---------------------------------------------------------------- held: every form of the breathing in use
     private static void strip(GuiGraphics g, Minecraft mc, SlayerData d) {
-        int cell = 34, w = cell * 5, x = (g.guiWidth() - w) / 2, y = g.guiHeight() - 104 + (int) ((1 - stance) * 14);
+        int cell = 34, w = cell * d.style.count(), x = (g.guiWidth() - w) / 2, y = g.guiHeight() - 104 + (int) ((1 - stance) * 14);
         if (stance < .35f) return;
-        for (WaterForm f : WaterForm.values()) {
-            int cx = x + f.ordinal() * cell;
-            boolean known = d.knows(f), sel = known && d.selected == f.ordinal();
+        for (Form f : d.style.forms()) {
+            int cx = x + f.index * cell;
+            boolean known = d.knows(f), sel = known && d.chosen() == f;
             frame(g, cx + 2, y - (sel ? 3 : 0), 30, 30, sel ? 0xFFD9F0FF : EDGE);
             icon(g, f, known, cx + 5, y + 3 - (sel ? 3 : 0));
-            g.drawCenteredString(mc.font, String.valueOf(f.ordinal() + 1), cx + 17, y + 31, known ? 0xFFEAF4FC : 0xFF5C6A80);
+            g.drawCenteredString(mc.font, String.valueOf(f.index + 1), cx + 17, y + 31, known ? 0xFFEAF4FC : 0xFF5C6A80);
         }
-        WaterForm s = WaterForm.byId(d.selected);
+        Form s = d.chosen();
         Component name = s.ordinalName().append(": ").append(s.title());
         g.drawCenteredString(mc.font, name, g.guiWidth() / 2, y - 16, 0xFFEAF4FC);
+        if (d.forms(d.style.other()) > 0) g.drawCenteredString(mc.font, Component.translatable("hud.slayercraft.other", key(Input.STYLE), d.style.other().title()), g.guiWidth() / 2, y + 42, 0xFF000000 | d.style.other().light);
     }
 
     // ---------------------------------------------------------------- top left: the next step
     private static void objective(GuiGraphics g, Minecraft mc, SlayerData d) {
-        if (d.stage == Stage.MASTER || mc.getDebugOverlay().showDebugScreen()) return;
+        if (d.stage == Stage.MASTER && d.goal == null || mc.getDebugOverlay().showDebugScreen()) return;
         Component head, line;
         String k = "objective.slayercraft." + d.stage.name().toLowerCase(java.util.Locale.ROOT);
         head = Component.translatable(k);
-        if (d.stage == Stage.LEARN && d.lesson() != null) {
-            WaterForm f = d.lesson();
+        if (d.goal == null && d.stage == Stage.LEARN && d.lesson() != null) {
+            Form f = d.lesson();
             head = f.ordinalName();
-            line = d.lessonDone() ? Component.translatable("objective.slayercraft.return") : Component.translatable("objective.slayercraft.count", f.taskText(), d.progress, f.need);
-        } else if (d.stage == Stage.SEEK && d.goal != null) {
+            line = d.lessonDone(d.style) ? Component.translatable("objective.slayercraft.return") : Component.translatable("objective.slayercraft.count", f.taskText(), d.progress(), f.need);
+        } else if (d.goal != null) {
+            if (d.stage != Stage.SEEK) head = Component.translatable("objective.slayercraft.other", d.style.other().title());
             double dx = d.goal.getX() + .5 - mc.player.getX(), dz = d.goal.getZ() + .5 - mc.player.getZ();
             line = Component.translatable("objective.slayercraft.distance", (int) Math.sqrt(dx * dx + dz * dz));
             arrow(g, 17, 24, (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90 - mc.player.getYRot());

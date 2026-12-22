@@ -2,7 +2,7 @@ package com.messickmedia.slayercraft.client.smoke;
 
 import com.messickmedia.slayercraft.SlayerCraft;
 import com.messickmedia.slayercraft.core.Reg;
-import com.messickmedia.slayercraft.entity.WaterTeacher;
+import com.messickmedia.slayercraft.entity.BreathTeacher;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderSet;
@@ -160,10 +160,10 @@ final class VillageTour {
     private static void count(ServerLevel l, String kind) {
         var box = net.minecraft.world.phys.AABB.of(whole).inflate(4, 30, 4);
         int v = l.getEntitiesOfClass(Villager.class, box).size(), g = l.getEntitiesOfClass(IronGolem.class, box).size();
-        var t = l.getEntitiesOfClass(WaterTeacher.class, box);
+        var t = l.getEntitiesOfClass(BreathTeacher.class, box);
         boolean home = !t.isEmpty() && dojo != null && dojo.isInside(t.getFirst().blockPosition());
         SmokeDriver.check(v >= 5 && g >= 1, kind + " village is lived in: " + v + " villagers, " + g + " golems");
-        SmokeDriver.check(t.size() == 1 && home, kind + " teacher is in his dojo (" + t.size() + ")");
+        SmokeDriver.check(t.size() == 1 && home, kind + " teacher is in his dojo (" + t.size() + ", " + (t.isEmpty() ? "none" : t.getFirst().style().id()) + ")");
     }
 
     private VillageTour() {}

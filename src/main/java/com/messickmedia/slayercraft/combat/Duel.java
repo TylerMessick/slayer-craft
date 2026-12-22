@@ -2,7 +2,8 @@ package com.messickmedia.slayercraft.combat;
 
 import com.messickmedia.slayercraft.anim.SlayerClips;
 import com.messickmedia.slayercraft.breath.Forms;
-import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.breath.Form;
+import com.messickmedia.slayercraft.breath.MistField;
 import com.messickmedia.slayercraft.core.Net;
 import com.messickmedia.slayercraft.core.Reg;
 import com.messickmedia.slayercraft.data.SlayerData;
@@ -22,7 +23,7 @@ public final class Duel {
     private static final Map<LivingEntity, long[]> LAST_CUT = new WeakHashMap<>();
 
     /** One beat of a breathing form lands. */
-    public static void formHit(ServerPlayer p, LivingEntity t, WaterForm f, float dmg, float posture, int once) {
+    public static void formHit(ServerPlayer p, LivingEntity t, Form f, float dmg, float posture, int once) {
         long now = p.level().getGameTime();
         long[] last = LAST_CUT.computeIfAbsent(t, k -> new long[]{-100});
         if (now - last[0] < once) return;
@@ -31,9 +32,9 @@ public final class Duel {
         d.lastCombat = now;
         Net.hitFx(p, t, f);
         if (t instanceof StrayDemon demon) {
-            d.practice(WaterForm.Task.FORM_HITS, 1);
+            d.practice(Form.Task.FORM_HITS, 1);
             if (demon.broken()) {
-                neckCut(p, demon, f == WaterForm.BLESSED_RAIN);
+                neckCut(p, demon, f == Form.BLESSED_RAIN);
                 return;
             }
             // a form always beats a bare claw: the demon's attack is cut short
@@ -41,11 +42,26 @@ public final class Duel {
                 demon.recoil();
                 posture += 10;
             }
+            if (ambush(p, demon)) {
+                dmg *= AMBUSH;
+                posture *= AMBUSH;
+            }
             demon.wound(p, dmg, posture);
             return;
         }
         t.invulnerableTime = 0;
         t.hurt(Reg.damage(p.level(), Reg.NICHIRIN, p), dmg);
+    }
+
+    /** How much harder a cut lands on a demon that cannot see where it came from. */
+    public static final float AMBUSH = 1.5f;
+
+    /** True if this demon has lost sight of the player in the mist. Counts, and shows it. */
+    public static boolean ambush(ServerPlayer p, StrayDemon demon) {
+        if (demon.getTarget() == p || !MistField.hidden(p)) return false;
+        Reg.data(p).practice(Form.Task.AMBUSH, 1);
+        Net.ambushFx(demon);
+        return true;
     }
 
     /** An ordinary cut met the demon's own strike. */
@@ -66,7 +82,7 @@ public final class Duel {
         Vec3 at = p.getEyePosition().add(demon.getEyePosition()).scale(0.5).subtract(0, 0.25, 0);
         Net.clashFx(p.serverLevel(), at, d.clashChain);
         Forms.sound(p, Reg.CLASH, 1f, 0.94f + d.clashChain * 0.07f);
-        d.practice(WaterForm.Task.DEFLECT, 1);
+        d.practice(Form.Task.DEFLECT, 1);
         Net.clashWindow(p, window, d.clashChain);
     }
 
@@ -98,7 +114,7 @@ public final class Duel {
         d.lastCombat = p.level().getGameTime();
         demon.recoil();
         demon.addPosture(p, 26);
-        d.practice(WaterForm.Task.DEFLECT, 1);
+        d.practice(Form.Task.DEFLECT, 1);
         Net.clashFx(p.serverLevel(), p.getEyePosition().add(p.getLookAngle().scale(0.9)).subtract(0, 0.2, 0), 2);
         Forms.sound(p, Reg.PARRY, 1f, 1f);
     }

@@ -3,7 +3,10 @@ package com.messickmedia.slayercraft.client.smoke;
 import com.messickmedia.slayercraft.SlayerCraft;
 import com.messickmedia.slayercraft.block.ForgeBlockEntity;
 import com.messickmedia.slayercraft.breath.Forms;
-import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.breath.Form;
+import com.messickmedia.slayercraft.breath.MistField;
+import com.messickmedia.slayercraft.breath.Style;
+import com.messickmedia.slayercraft.client.fx.MistFx;
 import com.messickmedia.slayercraft.client.ClientState;
 import com.messickmedia.slayercraft.client.Input;
 import com.messickmedia.slayercraft.client.fx.WaterFx;
@@ -13,7 +16,7 @@ import com.messickmedia.slayercraft.core.Reg;
 import com.messickmedia.slayercraft.data.SlayerData;
 import com.messickmedia.slayercraft.data.Stage;
 import com.messickmedia.slayercraft.entity.StrayDemon;
-import com.messickmedia.slayercraft.entity.WaterTeacher;
+import com.messickmedia.slayercraft.entity.BreathTeacher;
 import com.messickmedia.slayercraft.item.BladeSpec;
 import com.messickmedia.slayercraft.item.NichirinKatana;
 import net.minecraft.client.CameraType;
@@ -150,11 +153,11 @@ public final class SmokeDriver {
 
     static void useForge() { MC.gameMode.useItemOn(MC.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(FORGE).add(0, .4, 0), Direction.UP, FORGE, false)); }
 
-    static void clearDemons() { server(p -> { java.util.List<Entity> all = new java.util.ArrayList<>(); p.serverLevel().getAllEntities().forEach(all::add); for (Entity e : all) if (e instanceof StrayDemon || e instanceof WaterTeacher || e instanceof net.minecraft.world.entity.item.ItemEntity || e instanceof net.minecraft.world.entity.ExperienceOrb) e.discard(); }); }
+    static void clearDemons() { server(p -> { java.util.List<Entity> all = new java.util.ArrayList<>(); p.serverLevel().getAllEntities().forEach(all::add); for (Entity e : all) if (e instanceof StrayDemon || e instanceof BreathTeacher || e instanceof net.minecraft.world.entity.item.ItemEntity || e instanceof net.minecraft.world.entity.ExperienceOrb) e.discard(); }); }
 
     static StrayDemon demon() { return MC.level.getEntitiesOfClass(StrayDemon.class, MC.player.getBoundingBox().inflate(16)).stream().findFirst().orElse(null); }
 
-    static WaterTeacher teacher() { return MC.level.getEntitiesOfClass(WaterTeacher.class, MC.player.getBoundingBox().inflate(24)).stream().findFirst().orElse(null); }
+    static BreathTeacher teacher() { return MC.level.getEntitiesOfClass(BreathTeacher.class, MC.player.getBoundingBox().inflate(24)).stream().findFirst().orElse(null); }
 
     static void press(int i) {
         if (MC.screen == null) { log("SMOKE FAIL no dialogue open"); return; }
@@ -171,11 +174,13 @@ public final class SmokeDriver {
         forging();
         hunt();
         teacherPart();
-        formsByTeacher();
+        formsByTeacher(Style.WATER, WATER_AT);
         formsByPlayer();
         fight();
         firstPerson();
         demonKinds();
+        mist();
+        energy();
         world();
         add(10, () -> {
             log("SMOKE max cubes " + maxCubes);
@@ -253,14 +258,14 @@ public final class SmokeDriver {
         add(4, () -> shot("21_teacher_talk"));
         later("stage is LEARN after meeting", () -> ClientState.data.stage == Stage.LEARN);
         add(0, () -> { if (MC.screen != null) MC.setScreen(null); });
-        for (WaterForm f : WaterForm.values()) {
+        for (Form f : Style.WATER.forms()) {
             int n = f.ordinal() + 1;
             if (n > 1) add(6, () -> cmd("slayer lesson"));
             add(40, () -> MC.gameMode.interact(MC.player, teacher(), InteractionHand.MAIN_HAND));
             if (n == 3) add(2, () -> shot("22_teacher_lesson3"));
             add(20, () -> press(0));
             if (n == 1) add(1, () -> shot("23_teacher_shows"));
-            until(() -> ClientState.data.forms == n, 160, "learned form " + n);
+            until(() -> ClientState.data.forms() == n, 160, "learned form " + n);
             if (n == 1) add(1, () -> shot("24_learned"));
             add(75, () -> cmd("title @s clear"));
         }
@@ -272,27 +277,30 @@ public final class SmokeDriver {
     }
 
     /** Side view: the teacher performs each form at an angle, over uneven ground, among demons. */
-    private static void formsByTeacher() {
-        int[][] at = {{7, 9, 13}, {7, 11, 15, 19}, {8, 16, 24, 33}, {8, 15, 22, 29}, {8, 15, 22, 30}};
-        for (WaterForm f : WaterForm.values()) {
+    private static final int[][] WATER_AT = {{7, 9, 13}, {7, 11, 15, 19}, {8, 16, 24, 33}, {8, 15, 22, 29}, {8, 15, 22, 30}},
+            MIST_AT = {{6, 8, 12}, {8, 14, 21, 25}, {8, 13, 18}, {6, 9, 14}, {8, 17, 24, 31, 37}, {9, 14, 19, 23}, {10, 16, 25, 34, 38}};
+
+    private static void formsByTeacher(Style style, int[][] at) {
+        String group = style == Style.WATER ? "3" : "92_side_";
+        for (Form f : style.forms()) {
             add(25, () -> {
                 clearDemons();
                 MC.options.hideGui = true;
                 camera(CameraType.FIRST_PERSON);
                 cmd("effect clear @s minecraft:night_vision", "time set 13100", "tp @s 65.2 -60 1.9 90 8");
             });
-            add(14, () -> { cmd("summon slayercraft:water_teacher 60.5 -60 0.5 {Rotation:[-25f,0f],NoAI:1b}", "summon slayercraft:stray_demon 61.6 -60 3.0 {Rotation:[155f,0f],NoAI:1b}", "summon slayercraft:stray_demon 59.6 -60 4.4 {Rotation:[180f,0f],NoAI:1b}"); look(82, 9); });
+            add(14, () -> { cmd("summon slayercraft:water_teacher 60.5 -60 0.5 {Style:\"" + style.id() + "\",Rotation:[-25f,0f],NoAI:1b}", "summon slayercraft:stray_demon 61.6 -60 3.0 {Rotation:[155f,0f],NoAI:1b}", "summon slayercraft:stray_demon 59.6 -60 4.4 {Rotation:[180f,0f],NoAI:1b}"); look(82, 9); });
             add(0, () -> server(p -> {
-                WaterTeacher t = p.level().getEntitiesOfClass(WaterTeacher.class, p.getBoundingBox().inflate(16)).getFirst();
-                t.setItemInHand(InteractionHand.MAIN_HAND, NichirinKatana.make(BladeSpec.WATER_BLUE, 100));
+                BreathTeacher t = p.level().getEntitiesOfClass(BreathTeacher.class, p.getBoundingBox().inflate(16)).getFirst();
+                t.setItemInHand(InteractionHand.MAIN_HAND, NichirinKatana.make(style.wrap, 100));
                 t.setYRot(-25); t.yBodyRot = t.yHeadRot = -25;
                 Forms.perform(t, f);
             }));
-            int[] ts = at[f.ordinal()];
+            int[] ts = at[f.index];
             add(ts[0], () -> {});
             for (int i = 0; i < ts.length; i++) {
                 int k = i;
-                add(i + 1 < ts.length ? ts[i + 1] - ts[i] - 1 : 20, () -> shot("3" + (f.ordinal() + 1) + "_side_" + (char) ('a' + k)));
+                add(i + 1 < ts.length ? ts[i + 1] - ts[i] - 1 : 20, () -> shot(group + (f.index + 1) + "_side_" + (char) ('a' + k)));
             }
         }
         add(6, () -> { clearDemons(); MC.options.hideGui = false; });
@@ -301,7 +309,7 @@ public final class SmokeDriver {
     /** The player's own casts, from behind, facing 40 degrees off the axis. */
     private static void formsByPlayer() {
         int[][] at = {{6, 9}, {9, 16}, {12, 26}, {12, 21}, {13, 21}};
-        for (WaterForm f : WaterForm.values()) {
+        for (Form f : Style.WATER.forms()) {
             add(24, () -> { clearDemons(); cmd("tp @s 60.5 -60 0.5 40 14", "slayer breath"); camera(CameraType.THIRD_PERSON_BACK); });
             add(20, () -> { cmd("summon slayercraft:stray_demon 58.6 -60 2.8 {Rotation:[-140f,0f],NoAI:1b}", "summon slayercraft:stray_demon 56.6 -60 3.6 {Rotation:[-140f,0f],NoAI:1b}"); look(40, 14); });
             float[] hp = {0};
@@ -313,14 +321,14 @@ public final class SmokeDriver {
         }
         add(4, () -> server(p -> Reg.data(p).breath = 3));
         add(8, () -> { Reg.data(MC.player); server(p -> Reg.data(p).dirty = true); });
-        add(4, () -> Input.cast(WaterForm.STRIKING_TIDE));
+        add(4, () -> Input.cast(Form.STRIKING_TIDE));
         add(1, () -> shot("49_no_breath"));
         later("refused without breath", () -> ClientState.refusedWhy == Forms.NO_BREATH);
         // mercy: the Fifth Form ends a broken demon
         add(20, () -> { clearDemons(); cmd("slayer breath", "tp @s 60.5 -60 0.5 0 10"); });
         add(12, () -> { cmd("summon slayercraft:stray_demon 60.5 -60 3.0 {Rotation:[180f,0f],NoAI:1b}"); look(0, 10); });
         add(6, () -> server(p -> p.level().getEntitiesOfClass(StrayDemon.class, p.getBoundingBox().inflate(12)).getFirst().breakStance(p, 200)));
-        add(22, () -> Input.cast(WaterForm.BLESSED_RAIN));
+        add(22, () -> Input.cast(Form.BLESSED_RAIN));
         add(10, () -> shot("50_mercy_a"));
         add(40, () -> shot("51_mercy_b"));
         later("mercy ended the demon", () -> demon() == null || demon().severed() || !demon().isAlive());
@@ -399,7 +407,7 @@ public final class SmokeDriver {
         }
         later("a combo stops at sword's length", () -> { StrayDemon d = demon(); if (d == null) return false; double r = d.position().subtract(MC.player.position()).horizontalDistance(); log("SMOKE distance after combo " + r); return r > 1.2 && Math.abs(net.minecraft.util.Mth.wrapDegrees(Math.toDegrees(Math.atan2(-(d.getX() - MC.player.getX()), d.getZ() - MC.player.getZ())) - MC.player.getYRot())) < 80; });
         int[][] at = {{6, 9, 12}, {8, 12, 17}, {8, 16, 25}, {9, 15, 21}, {8, 15, 22}};
-        for (WaterForm f : WaterForm.values()) {
+        for (Form f : Style.WATER.forms()) {
             add(24, () -> { clearDemons(); cmd("tp @s 60.5 -60 0.5 40 5", "slayer breath"); });
             add(20, () -> { cmd("summon slayercraft:stray_demon 58.6 -60 2.8 {Rotation:[-140f,0f],NoAI:1b}"); look(40, 5); });
             int[] t = at[f.ordinal()];
@@ -470,6 +478,110 @@ public final class SmokeDriver {
         }
     }
 
+    /** The second breathing: a new teacher, seven lessons, then what mist does. */
+    private static void mist() {
+        add(24, () -> { clearDemons(); camera(CameraType.FIRST_PERSON); cmd("effect clear @s", "effect give @s minecraft:night_vision infinite 0 true", "time set 6000", "tp @s 80.5 -60 0.5 0 5"); look(0, 5); });
+        add(30, () -> cmd("summon slayercraft:water_teacher 80.5 -60 3.6 {Style:\"mist\",Rotation:[180f,0f],NoAI:1b}"));
+        add(4, () -> shot("90_mist_teacher"));
+        later("the teacher has a style of his own", () -> teacher() != null && teacher().style() == Style.MIST);
+        for (Form f : Style.MIST.forms()) {
+            int n = f.index + 1;
+            if (n > 1) add(6, () -> cmd("slayer lesson"));
+            add(40, () -> MC.gameMode.interact(MC.player, teacher(), InteractionHand.MAIN_HAND));
+            if (n == 1 || n == 7) add(2, () -> shot("90_mist_talk" + n));
+            add(12, () -> press(0));
+            until(() -> ClientState.data.forms(Style.MIST) == n, 160, "learned mist form " + n);
+            add(f.length + 26, () -> cmd("title @s clear"));
+        }
+        later("mist is mastered, water is kept", () -> ClientState.data.style == Style.MIST && ClientState.data.stage == Stage.MASTER && ClientState.data.forms(Style.WATER) == 5);
+        later("blade turned pale", () -> NichirinKatana.spec(MC.player.getInventory().getItem(0)).wrap() == Style.MIST.wrap);
+        add(8, () -> { clearDemons(); Input.forceStance = true; });
+        add(3, () -> shot("91_mist_strip"));
+        add(10, () -> Input.forceStance = false);
+        formsByTeacher(Style.MIST, MIST_AT);
+        for (Form f : Style.MIST.forms()) for (int view = 0; view < 2; view++) {
+            boolean eye = view == 1;
+            int[] t = MIST_AT[f.index];
+            add(30, () -> { clearDemons(); camera(eye ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_BACK); cmd("time set 6000", "tp @s 60.5 -60 0.5 40 " + (eye ? 5 : 14), "slayer breath"); });
+            add(20, () -> { cmd("summon slayercraft:stray_demon 58.6 -60 2.8 {Rotation:[-140f,0f],NoAI:1b}", "summon slayercraft:stray_demon 56.8 -60 3.8 {Rotation:[-140f,0f],NoAI:1b}"); look(40, eye ? 5 : 14); });
+            float[] hp = {0};
+            add(t[0], () -> { hp[0] = total(); Input.cast(f); });
+            for (int i = 0; i < t.length; i++) {
+                int k = i;
+                add(i + 1 < t.length ? t[i + 1] - t[i] - 1 : 26, () -> shot((eye ? "94_fp_mist" : "93_mist") + (f.index + 1) + (char) ('a' + k)));
+            }
+            if (!eye) later("mist form " + (f.index + 1) + " hurt demons, spent breath", () -> total() < hp[0] && ClientState.data.breath < SlayerData.MAX_BREATH);
+        }
+        // spread it by hand, and watch a live demon lose him
+        add(280, () -> { clearDemons(); camera(CameraType.THIRD_PERSON_BACK); cmd("time set 13200", "tp @s 60.5 -60 -30.5 0 16", "slayer breath", "effect give @s minecraft:regeneration infinite 3 true"); });
+        add(4, () -> { look(0, 16); Input.forceSpread = true; });
+        add(24, () -> MC.options.keyUp.setDown(true));
+        add(2, () -> shot("95_spread_a"));
+        add(16, () -> MC.options.keyUp.setDown(false));
+        add(2, () -> { camera(CameraType.FIRST_PERSON); look(0, 6); });
+        add(8, () -> shot("95_spread_fp"));
+        add(2, () -> shot("95_spread_fp2"));
+        later("mist lies on the ground, breath spent", () -> MistFx.banks() > 2 && MistFx.covers(MC.player) && ClientState.data.breath < 95);
+        add(4, () -> { Input.forceSpread = false; server(p -> { check(MistField.covers(p), "the server hides him too"); check(p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).hasModifier(com.messickmedia.slayercraft.SlayerCraft.id("mist_stride")), "faster inside mist"); }); });
+        add(2, () -> cmd("summon slayercraft:stray_demon 60.5 -60 -17.0 {Rotation:[180f,0f]}"));
+        add(1, () -> server(p -> live().setTarget(p)));
+        until(() -> live() != null && live().getTarget() == null, 80, "a demon loses him in the mist");
+        add(10, () -> { camera(CameraType.THIRD_PERSON_BACK); look(0, 14); });
+        add(4, () -> shot("96_lost"));
+        float[] cut = {0, 0};
+        add(2, () -> server(p -> {
+            StrayDemon d = live();
+            d.setNoAi(true);
+            d.setTarget(null);
+            d.moveTo(p.getX(), p.getY(), p.getZ() + 2.2, 0, 0);
+            float before = d.getHealth();
+            Duel.formHit(p, d, Form.LOW_CLOUDS, 4, 10, 1);
+            cut[0] = before - d.getHealth();
+            d.setHealth(before);
+        }));
+        add(24, () -> shot("96_ambush"));
+        add(2, () -> server(p -> {
+            StrayDemon d = live();
+            d.setTarget(p);
+            float before = d.getHealth();
+            Duel.formHit(p, d, Form.LOW_CLOUDS, 4, 10, 1);
+            cut[1] = before - d.getHealth();
+        }));
+        add(3, () -> check(cut[0] > cut[1] * 1.3f && cut[1] > 0, "a cut out of the mist is heavier: " + cut[0] + " against " + cut[1]));
+        // back to water with one key, and to mist again
+        add(6, () -> Input.send(Net.STYLE, 0));
+        later("changed to water", () -> ClientState.data.style == Style.WATER && NichirinKatana.spec(MC.player.getInventory().getItem(0)).wrap() == Style.WATER.wrap);
+        add(8, () -> Input.forceStance = true);
+        add(3, () -> shot("97_two_styles"));
+        add(6, () -> { Input.forceStance = false; Input.send(Net.STYLE, 0); });
+        later("and back to mist", () -> ClientState.data.style == Style.MIST);
+        // a volley thrown back by the Third Form
+        add(20, () -> { clearDemons(); cmd("tp @s 60.5 -60 40.5 0 5", "slayer breath"); look(0, 5); });
+        add(6, () -> Input.cast(Form.SCATTERING_SPLASH));
+        add(6, () -> cmd("summon minecraft:arrow 60.5 -58.8 44.0 {Motion:[0.0,0.0,-0.5],Tags:[\"volley\"]}"));
+        add(1, () -> server(p -> check(p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.AbstractArrow.class, p.getBoundingBox().inflate(14)).stream().allMatch(a -> a.getDeltaMovement().z > 0 || a.getOwner() == p), "arrows are blown back")));
+        add(20, () -> {});
+    }
+
+    /** What only a slayer sees around them. */
+    private static void energy() {
+        String line = "NoAI:1b,Invulnerable:1b}";
+        add(30, () -> { clearDemons(); camera(CameraType.FIRST_PERSON); MC.options.hideGui = true; cmd("effect clear @s", "time set 13600", "tp @s 20.5 -60 -30.5 0 4"); look(0, 4); });
+        add(40, () -> cmd("summon slayercraft:stray_demon 23.2 -60 -25.2 {Rotation:[155f,0f]," + line, "summon slayercraft:stray_demon 21.4 -60 -25.0 {Kind:\"brute\",Rotation:[165f,0f]," + line,
+                "summon slayercraft:stray_demon 19.6 -60 -25.4 {Kind:\"stalker\",Rotation:[190f,0f]," + line, "summon slayercraft:stray_demon 17.8 -60 -25.2 {Kind:\"howler\",Rotation:[205f,0f]," + line));
+        add(3, () -> shot("98_energy_night"));
+        add(6, () -> server(p -> MistField.spread(p, p.position().add(0, 0, 4.6), 5.5f, 200)));
+        add(34, () -> {});
+        add(3, () -> shot("98_energy_mist"));
+        add(4, () -> { clearDemons(); MistFx.banks(); });
+        add(8, () -> server(p -> { Reg.data(p).stage = Stage.HUNT; Reg.data(p).dirty = true; }));
+        add(20, () -> cmd("tp @s 0.5 -60 -60.5 0 4", "summon slayercraft:stray_demon 0.5 -60 -56.6 {Rotation:[180f,0f]," + line));
+        add(3, () -> shot("98_energy_not_a_slayer"));
+        add(8, () -> server(p -> { Reg.data(p).stage = Stage.LEARN; Reg.data(p).use(Style.MIST); }));
+        add(3, () -> shot("98_energy_slayer"));
+        add(10, () -> { MC.options.hideGui = false; clearDemons(); });
+    }
+
     private static void world() {
         add(20, () -> server(p -> {
             ServerLevel l = p.serverLevel();
@@ -507,8 +619,20 @@ public final class SmokeDriver {
         add(30, () -> { clearDemons(); cmd("gamerule doMobSpawning false", "time set 1000"); server(p -> { SlayerData d = Reg.data(p); d.stage = Stage.SEEK; com.messickmedia.slayercraft.world.Teachers.pointToVillage(p); }); });
         until(() -> ClientState.data.goal != null, 100, "village located");
         add(200, () -> cmd("tp @s " + ClientState.data.goal.getX() + " -60 " + ClientState.data.goal.getZ()));
-        until(() -> !MC.level.getEntitiesOfClass(WaterTeacher.class, MC.player.getBoundingBox().inflate(80)).isEmpty(), 200, "a water teacher lives in the village");
-        add(30, () -> { var t = MC.level.getEntitiesOfClass(WaterTeacher.class, MC.player.getBoundingBox().inflate(80)).getFirst();
+        until(() -> !MC.level.getEntitiesOfClass(BreathTeacher.class, MC.player.getBoundingBox().inflate(80)).isEmpty(), 200, "a water teacher lives in the village");
+        add(4, () -> server(p -> {
+            var here = p.serverLevel().getEntitiesOfClass(BreathTeacher.class, p.getBoundingBox().inflate(90));
+            var start = p.serverLevel().structureManager().getStructureWithPieceAt(p.blockPosition(), net.minecraft.tags.StructureTags.VILLAGE);
+            check(here.size() == 1 && (!start.isValid() || here.getFirst().style() == com.messickmedia.slayercraft.world.Teachers.taught(p.serverLevel(), start.getChunkPos())), "one teacher here, and he teaches " + here.getFirst().style().id());
+            long t0 = System.nanoTime();
+            for (Style s : Style.values()) {
+                com.messickmedia.slayercraft.world.Teachers.pointTo(p, s);
+                BlockPos g = Reg.data(p).goal;
+                check(g != null && com.messickmedia.slayercraft.world.Teachers.taught(p.serverLevel(), new net.minecraft.world.level.ChunkPos(g)) == s, "a village that teaches " + s.id() + " is at " + g);
+            }
+            log("SMOKE looking for both took " + (System.nanoTime() - t0) / 1000000 + " ms");
+        }));
+        add(30, () -> { var t = MC.level.getEntitiesOfClass(BreathTeacher.class, MC.player.getBoundingBox().inflate(80)).getFirst();
             for (int a = 0; a < 360; a += 15) {
                 Vec3 v = Vec3.directionFromRotation(0, a), at = t.position().subtract(v.scale(4.5));
                 if (!MC.level.noCollision(MC.player, MC.player.getDimensions(MC.player.getPose()).makeBoundingBox(at))) continue;

@@ -1,6 +1,6 @@
 package com.messickmedia.slayercraft.client;
 
-import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.breath.Form;
 import com.messickmedia.slayercraft.core.Net;
 import com.messickmedia.slayercraft.data.SlayerData;
 import com.messickmedia.slayercraft.entity.StrayDemon;
@@ -12,15 +12,17 @@ public final class ClientState {
     public static SlayerData data = new SlayerData();
     public static final Int2ObjectOpenHashMap<Net.Worn> WORN = new Int2ObjectOpenHashMap<>();
     public static int tick;
-    public static WaterForm form, refusedForm;
+    public static Form form, refusedForm;
     public static int formAt = -1000, refusedAt = -1000, refusedWhy;
     public static int clashAt = -1000, clashLen, clashChain;
     public static boolean clashPressed;
     public static StrayDemon foe;
     public static int foeAt = -1000;
     public static float trauma;
+    /** The player is laying mist right now. */
+    public static boolean spreading;
 
-    static void formStart(WaterForm f) {
+    static void formStart(Form f) {
         form = f;
         formAt = tick;
     }
@@ -38,7 +40,7 @@ public final class ClientState {
         shake(ticks == 0 ? 0.5f : 0.35f + chain * 0.06f);
     }
 
-    static void refuse(int why, WaterForm f) {
+    static void refuse(int why, Form f) {
         refusedWhy = why;
         refusedForm = f;
         refusedAt = tick;
@@ -64,6 +66,7 @@ public final class ClientState {
         form = null;
         foe = null;
         trauma = 0;
+        spreading = false;
     }
 
     private ClientState() {}

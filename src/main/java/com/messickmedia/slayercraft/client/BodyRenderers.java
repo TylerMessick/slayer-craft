@@ -5,7 +5,7 @@ import com.messickmedia.slayercraft.anim.DemonPatch;
 import com.messickmedia.slayercraft.anim.TeacherPatch;
 import com.messickmedia.slayercraft.entity.DemonKind;
 import com.messickmedia.slayercraft.entity.StrayDemon;
-import com.messickmedia.slayercraft.entity.WaterTeacher;
+import com.messickmedia.slayercraft.entity.BreathTeacher;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -39,7 +39,7 @@ final class BodyRenderers {
     private static ResourceLocation tex(String n) { return SlayerCraft.id("textures/entity/" + n + ".png"); }
 
     /** Which skin and parts this body wears. */
-    static String look(Mob e, String name) { return e instanceof StrayDemon d ? d.kind().look : name; }
+    static String look(Mob e, String name) { return e instanceof StrayDemon d ? d.kind().look : e instanceof BreathTeacher t ? t.style().teacher : name; }
 
     private static final java.util.Map<String, RenderType> GLOWS = new java.util.HashMap<>();
 
@@ -73,7 +73,7 @@ final class BodyRenderers {
         @Override protected float getFlipDegrees(StrayDemon e) { return 0; }
     }
 
-    static final class Teacher extends Base<WaterTeacher> {
+    static final class Teacher extends Base<BreathTeacher> {
         Teacher(EntityRendererProvider.Context c) {
             super(c, "teacher");
             addLayer(new CarryLayer.Vanilla<>(this));
@@ -201,7 +201,7 @@ final class BodyRenderers {
 
     private static final yesman.epicfight.api.event.IdentifierProvider FADE = yesman.epicfight.api.event.IdentifierProvider.constant(SlayerCraft.id("ash"));
 
-    static final class PatchedTeacher extends PHumanoidRenderer<WaterTeacher, TeacherPatch, PlayerModel<WaterTeacher>, Teacher, HumanoidMesh> {
+    static final class PatchedTeacher extends PHumanoidRenderer<BreathTeacher, TeacherPatch, PlayerModel<BreathTeacher>, Teacher, HumanoidMesh> {
         PatchedTeacher(EntityRendererProvider.Context c, EntityType<?> t) {
             super(Meshes.BIPED, c, t);
             addPatchedLayerAlways(Glow.class, new EfGlow<>("teacher"));

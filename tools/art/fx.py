@@ -80,13 +80,13 @@ save(em, 'block/forge_coals'); json.dump({'animation': {'frametime': 4, 'interpo
 save(tile(lambda x, y: (30 + 6 * math.sin(y * .8 + x * .2) + r(2), 74 + 14 * math.sin(y * .8 + x * .3), 130 + 22 * math.sin(y * .8 + x * .3))), 'block/forge_water')
 
 # ---- form icons, 24x24, one brush idea each
-def icon(n, draw):
+def icon(n, draw, pal=(NAVY, DEEP, MID, SKY, PALE, FOAM)):
     S = 4; im = Image.new('RGBA', (24 * S, 24 * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); draw(d, S); im = im.resize((24, 24), Image.BOX)
     q = im.load()
     for y in range(24):
         for x in range(24):
-            c = q[x, y]; q[x, y] = (0, 0, 0, 0) if c[3] < 110 else min((NAVY, DEEP, MID, SKY, PALE, FOAM), key=lambda k: sum((k[i] - c[i]) ** 2 for i in range(3))) + (255,)
-    save(im, 'gui/form_%d' % n)
+            c = q[x, y]; q[x, y] = (0, 0, 0, 0) if c[3] < 110 else min(pal, key=lambda k: sum((k[i] - c[i]) ** 2 for i in range(3))) + (255,)
+    save(im, 'gui/' + n)
 def arc(d, S, cx, cy, rad, a0, a1, wd, col): d.arc([(cx - rad) * S, (cy - rad) * S, (cx + rad) * S, (cy + rad) * S], a0, a1, fill=col, width=int(wd * S))
 def i1(d, S): [arc(d, S, 12, 3 + k, 15 - k * .4, 20, 160, w_, c) for k, w_, c in ((0, 6, DEEP), (-1, 4, MID), (-1.4, 1.6, FOAM))]; d.line([(2 * S, 20.6 * S), (22 * S, 20.6 * S)], fill=SKY, width=S)
 def i2(d, S):
@@ -101,8 +101,88 @@ def i5(d, S):
     for x, y in ((4, 2), (9, 5), (14, 1), (19, 4), (6, 9), (17, 9)): d.line([(x * S, y * S), ((x - 1) * S, (y + 5) * S)], fill=SKY, width=int(1.3 * S))
     for rad, c in ((9, MID), (5.4, PALE)): d.ellipse([(12 - rad) * S, (19 - rad * .34) * S, (12 + rad) * S, (19 + rad * .34) * S], outline=c, width=int(1.4 * S))
     d.line([(3 * S, 16 * S), (21 * S, 13 * S)], fill=FOAM, width=int(1.6 * S))
-for n, f in enumerate((i1, i2, i3, i4, i5), 1): icon(n, f)
+for n, f in enumerate((i1, i2, i3, i4, i5), 1): icon('water_%d' % n, f)
 lock = Image.new('RGBA', (24, 24), (0, 0, 0, 0)); d = ImageDraw.Draw(lock); d.rectangle([7, 11, 16, 18], fill=(92, 98, 116, 255)); d.arc([8, 5, 15, 15], 180, 360, fill=(92, 98, 116, 255), width=2); d.rectangle([11, 13, 12, 16], fill=(30, 34, 46, 255)); save(lock, 'gui/form_locked')
+
+# ==================================================================== mist
+SLATE, STEEL, HAZE, CLOUD, MILK = (58, 78, 88), (96, 124, 132), (150, 180, 184), (204, 224, 224), (244, 251, 250)
+# ---- the veil a Mist cut leaves: same layout as the water body, but it frays instead of breaking. Tiles along u.
+m = Image.new('RGBA', (64, 32)); p = m.load()
+for x in range(64):
+    a = 2 * math.pi * x / 64
+    crest = 26.5 + 1.9 * math.sin(a * 3 + .6) + 1.2 * math.sin(a * 7)
+    for y in range(32):
+        t = y / 31; yy = y + 2.2 * math.sin(a * 2 + y * .22) + 1.1 * math.sin(a * 5 + y * .4 + 1)
+        band = yy % 9.0
+        c = lerp(HAZE, STEEL, max(0, 1 - abs(t - .36) * 2.8)); al = 40 + 175 * min(1, t * 1.7)
+        if band < 1.6: c = CLOUD
+        elif band < 2.6: c = lerp(HAZE, CLOUD, .5)
+        elif 5.6 < band < 6.6: c = lerp(STEEL, SLATE, .55); al *= .82
+        if y > crest - 5: c = lerp(c, CLOUD, .6)
+        if y > crest - 1.8: c = MILK; al = 235
+        if y > crest + 1.2: al = 150 if (x + y * 2) % 5 < 2 else 0
+        if y > crest + 3.0: al = 0
+        if t < .22 and (x * 5 + y * 3) % 7 < 7 * (1 - t / .22): al = 0
+        p[x, y] = clamp(c) + (int(al),)
+save(m, 'fx/mist')
+# ---- four pixel clouds, 32x32 each: round lobes, flat undersides, a few stepped shades and a ragged rim
+puffs = Image.new('RGBA', (128, 32), (0, 0, 0, 0)); p = puffs.load(); rs = random.Random(9)
+for n in range(4):
+    lobes = [(16 + rs.uniform(-8, 8), 17 + rs.uniform(-4, 3), rs.uniform(5.5, 8.5)) for _ in range(6)] + [(16, 16, 9.5)]
+    for y in range(32):
+        for x in range(32):
+            d = max(1 - math.hypot(x + .5 - cx, (y + .5 - cy) * 1.15) / rad for cx, cy, rad in lobes)
+            if y > 24: d -= (y - 24) * .10
+            d += rs.uniform(-.035, .035)
+            if d <= .02: continue
+            step = min(4, int(d * 7)); light = max(0, min(1, (20 - y) / 14))
+            p[n * 32 + x, y] = clamp(lerp(lerp(STEEL, HAZE, .55), MILK, .30 + .16 * step * .6 + light * .42)) + ((60, 118, 172, 214, 236)[step],)
+save(puffs, 'fx/mist_puff')
+# ---- a body made of mist (laid over the player mesh): soft bands, no features
+b = Image.new('RGBA', (64, 64)); p = b.load()
+for y in range(64):
+    for x in range(64):
+        k = .5 + .5 * math.sin(y * .55 + 1.6 * math.sin(x * .35)); p[x, y] = clamp(lerp(HAZE, MILK, round(k * 4) / 4)) + (int(150 + 70 * round(k * 3) / 3),)
+save(b, 'fx/mist_body')
+# ---- demon energy: four climbing wisps (16x32 each) and one tall soft glow, white so the game can tint it. 128x32
+u = Image.new('RGBA', (128, 32), (0, 0, 0, 0)); p = u.load()
+for n in range(4):
+    for y in range(32):
+        t = 1 - y / 31; mid = 7.5 + 2.6 * math.sin(t * 5.2 + n * 1.7) * t; half = (4.6 if n % 2 else 3.6) * (1 - t) ** .75 * min(1, .35 + (1 - abs(t - .12)) * .8)
+        for x in range(16):
+            d = 1 - abs(x - mid) / max(.4, half)
+            if d <= 0 or half < .45: continue
+            step = min(3, int(d * 4)); fork = (x * 3 + y * 5 + n) % 11 == 0 and t > .4
+            if fork: continue
+            p[n * 16 + x, y] = ((214, 226, 240, 255)[step],) * 3 + (int((70, 130, 200, 245)[step] * (1 - t * .45)),)
+for y in range(32):
+    for x in range(64):
+        dx = (x - 31.5) / 32; dy = (y - 16.5) / 16; d = 1 - math.sqrt(dx * dx * 1.05 + dy * dy)
+        if d > 0: p[64 + x, y] = (255, 255, 255, int(round(min(1, d * 1.5) * 6) / 6 * 200))
+save(u, 'fx/aura')
+# ---- icons
+MP = (SLATE, STEEL, HAZE, CLOUD, MILK, (34, 48, 58))
+def cloud(d, S, cx, cy, k, col):
+    for ox, oy, rad in ((-3.4, .6, 2.6), (0, -1, 3.6), (3.6, .5, 2.8)): d.ellipse([(cx + (ox - rad) * k) * S, (cy + (oy - rad) * k) * S, (cx + (ox + rad) * k) * S, (cy + (oy + rad) * k) * S], fill=col)
+    d.rectangle([(cx - 5.4 * k) * S, (cy + .6 * k) * S, (cx + 5.6 * k) * S, (cy + 3.2 * k) * S], fill=col)
+def m1(d, S):
+    cloud(d, S, 8, 17, 1.0, STEEL); cloud(d, S, 14, 19, .8, HAZE); d.polygon([(2 * S, 14.4 * S), (22.4 * S, 6 * S), (4 * S, 17 * S)], fill=MILK); d.line([(5 * S, 9 * S), (16 * S, 4.6 * S)], fill=HAZE, width=int(1.2 * S))
+def m2(d, S):
+    for k in range(8): y = 3 + k * 2.4; o = (k % 2) * 3; d.line([((2 + o) * S, (y + 1.6) * S), ((19 + o) * S, (y - 1) * S)], fill=(SLATE, STEEL, HAZE, CLOUD, MILK)[min(4, k // 2 + (k % 2))], width=int(1.7 * S))
+def m3(d, S):
+    for rad, a, c, w_ in ((10.4, 0, STEEL, 2.6), (7.6, 70, HAZE, 2.4), (4.6, 150, CLOUD, 2)): arc(d, S, 12, 12, rad, a, a + 250, w_, c)
+    for a in (20, 110, 200, 290): x, y = 12 + 9.6 * math.cos(math.radians(a)), 12 + 9.6 * math.sin(math.radians(a)); d.ellipse([(x - 1.8) * S, (y - 1.8) * S, (x + 1.8) * S, (y + 1.8) * S], fill=MILK)
+def m4(d, S):
+    for k, c in ((0, STEEL), (3.4, HAZE), (6.8, CLOUD)): d.line([((1 + k * .5) * S, (18 - k) * S), ((13 + k) * S, (17 - k) * S)], fill=c, width=int(1.6 * S))
+    arc(d, S, 10, 14, 11, 300, 60, 2.6, MILK); arc(d, S, 8.4, 14, 11, 310, 50, 1.4, HAZE)
+def m5(d, S): cloud(d, S, 6, 9, .9, STEEL); cloud(d, S, 17, 10, .95, STEEL); cloud(d, S, 11, 14, 1.2, HAZE); cloud(d, S, 5, 19, 1.0, CLOUD); cloud(d, S, 17, 19.4, 1.15, MILK)
+def m6(d, S):
+    d.ellipse([5 * S, 2 * S, 19 * S, 16 * S], fill=CLOUD); d.ellipse([9.5 * S, .4 * S, 21 * S, 12.6 * S], fill=(0, 0, 0, 0))
+    for x, y in ((5, 15), (10, 17.4), (15, 15.4), (20, 16.6)): d.line([(x * S, y * S), ((x - 2.4) * S, (y + 6) * S)], fill=(HAZE, MILK)[int(x) % 2], width=int(1.6 * S))
+def m7(d, S):
+    for x, c in ((5, SLATE), (19, SLATE), (12, STEEL)): d.ellipse([(x - 2) * S, 4.4 * S, (x + 2) * S, 8.6 * S], fill=c); d.polygon([((x - 3.2) * S, 20 * S), ((x - 1.8) * S, 8.6 * S), ((x + 1.8) * S, 8.6 * S), ((x + 3.2) * S, 20 * S)], fill=c)
+    cloud(d, S, 6, 19, .9, HAZE); cloud(d, S, 17.5, 19.4, .95, CLOUD); d.line([(2 * S, 15.4 * S), (22 * S, 7 * S)], fill=MILK, width=int(1.7 * S))
+for n, f in enumerate((m1, m2, m3, m4, m5, m6, m7), 1): icon('mist_%d' % n, f, MP)
 print('fx ok')
 
 # ---- paper screen: warm paper behind a dark lattice, repeats in both directions

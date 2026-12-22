@@ -1,6 +1,7 @@
 package com.messickmedia.slayercraft.client.fx;
 
-import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.breath.Form;
+import com.messickmedia.slayercraft.breath.Style;
 import com.messickmedia.slayercraft.client.FirstPerson;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -26,16 +27,18 @@ public final class Trails {
 
     private static final class Trail {
         final LivingEntity owner;
-        final WaterForm form;
+        final Form form;
         final int from, to;
         final float life, wide, thick;
+        /** How far the cut sinks as it ages; mist climbs instead. */
+        final double rise;
         /** ax ay az bx by bz time */
         final double[] s = new double[CAP * STRIDE];
         int head, count, age;
         /** Drawn round the player's own first-person view. */
         boolean mine;
 
-        Trail(LivingEntity owner, WaterForm form) {
+        Trail(LivingEntity owner, Form form) {
             this.owner = owner;
             this.form = form;
             int[] w = switch (form) {
@@ -44,18 +47,26 @@ public final class Trails {
                 case FLOWING_DANCE -> new int[]{3, 35};
                 case STRIKING_TIDE -> new int[]{4, 23};
                 case BLESSED_RAIN -> new int[]{11, 21};
+                case LOW_CLOUDS -> new int[]{4, 10};
+                case EIGHT_LAYERS -> new int[]{3, 24};
+                case SCATTERING_SPLASH -> new int[]{4, 19};
+                case SHIFTING_FLOW -> new int[]{4, 13};
+                case SEA_OF_CLOUDS -> new int[]{4, 33};
+                case LUNAR_MIST -> new int[]{7, 23};
+                case OBSCURING_CLOUDS -> new int[]{12, 41};
             };
             from = w[0];
             to = w[1];
-            life = switch (form) { case FLOWING_DANCE -> 15; case BLESSED_RAIN -> 16; case STRIKING_TIDE -> 9; default -> 11; };
-            wide = form == WaterForm.STRIKING_TIDE ? 1.65f : form == WaterForm.BLESSED_RAIN ? 1.2f : 1.42f;
-            thick = form == WaterForm.BLESSED_RAIN ? 0.05f : form == WaterForm.STRIKING_TIDE ? 0.17f : 0.11f;
+            life = switch (form) { case FLOWING_DANCE -> 15; case BLESSED_RAIN -> 16; case STRIKING_TIDE -> 9; case EIGHT_LAYERS -> 8; case SEA_OF_CLOUDS -> 15; case OBSCURING_CLOUDS, SCATTERING_SPLASH -> 14; default -> 11; };
+            rise = form.style == Style.MIST ? -0.10 : 0.28;
+            wide = form == Form.STRIKING_TIDE || form == Form.OBSCURING_CLOUDS ? 1.65f : form == Form.EIGHT_LAYERS ? 1.25f : form == Form.BLESSED_RAIN ? 1.2f : 1.42f;
+            thick = form == Form.BLESSED_RAIN ? 0.05f : form == Form.STRIKING_TIDE ? 0.17f : 0.11f;
         }
 
         int at(int i) { return Math.floorMod(head - count + i, CAP) * STRIDE; }
     }
 
-    public static void start(LivingEntity e, WaterForm f) {
+    public static void start(LivingEntity e, Form f) {
         LIVE.add(new Trail(e, f));
         WaterFx.begin(e, f);
     }
@@ -112,10 +123,12 @@ public final class Trails {
         // the crest throws off drops and foam
         int i = t.at(t.count - 1), j = t.at(Math.max(0, t.count - 1 - PER_TICK));
         double vx = t.s[i + 3] - t.s[j + 3], vy = t.s[i + 4] - t.s[j + 4], vz = t.s[i + 5] - t.s[j + 5], v = Math.sqrt(vx * vx + vy * vy + vz * vz);
-        int drops = t.form == WaterForm.BLESSED_RAIN ? 1 : Math.min(5, (int) (v * 3.2));
+        int drops = t.form == Form.BLESSED_RAIN ? 1 : Math.min(5, (int) (v * 3.2));
         for (int d = 0; d < drops; d++) {
             double f = Math.random();
-            WaterFx.drop(t.s[j + 3] + vx * f, t.s[j + 4] + vy * f, t.s[j + 5] + vz * f, vx * 0.16, vy * 0.16 + 0.05, vz * 0.16, d % 3 != 0);
+            if (t.form.style == Style.MIST) {
+                if (d % 2 == 0) MistFx.drop(t.s[j + 3] + vx * f, t.s[j + 4] + vy * f, t.s[j + 5] + vz * f, vx * 0.16, vy * 0.16, vz * 0.16);
+            } else WaterFx.drop(t.s[j + 3] + vx * f, t.s[j + 4] + vy * f, t.s[j + 5] + vz * f, vx * 0.16, vy * 0.16 + 0.05, vz * 0.16, d % 3 != 0);
         }
     }
 
@@ -123,9 +136,10 @@ public final class Trails {
     private static boolean own;
     private static final double[] PREV = new double[12], CUR = new double[12];
 
-    static void render(VertexConsumer vc, Vec3 cam, float pt, float bright) {
+    static void render(VertexConsumer vc, Vec3 cam, float pt, float bright, Style style) {
         double now = WaterFx.time - 1 + pt;
         for (Trail t : LIVE) {
+            if (t.form.style != style) continue;
             own = t.mine;
             boolean have = false;
             float pu = 0, pa = 0;
@@ -164,7 +178,7 @@ public final class Trails {
         double dx = s[nx + 3] - s[pv + 3], dy = s[nx + 4] - s[pv + 4], dz = s[nx + 5] - s[pv + 5];
         double cx = wy * dz - wz * dy, cy = wz * dx - wx * dz, cz = wx * dy - wy * dx, cl = Math.sqrt(cx * cx + cy * cy + cz * cz) + 1e-6;
         double h = t.thick * Math.sin(Math.PI * Math.min(1, age * 1.6 + 0.12)) * (1 - age * age) / cl;
-        double in = len * (0.30 + age * 0.35), out = len * t.wide * (1 + age * 0.35), mid = in + (out - in) * 0.62, sag = age * age * 0.28;
+        double in = len * (0.30 + age * 0.35), out = len * t.wide * (1 + age * 0.35), mid = in + (out - in) * 0.62, sag = age * age * t.rise;
         double x = s[i] - cam.x, y = s[i + 1] - cam.y, z = s[i + 2] - cam.z;
         CUR[0] = x + wx * in; CUR[1] = y + wy * in; CUR[2] = z + wz * in;
         CUR[3] = x + wx * mid + cx * h; CUR[4] = y + wy * mid + cy * h - sag * 0.6; CUR[5] = z + wz * mid + cz * h;

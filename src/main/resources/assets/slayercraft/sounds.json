@@ -32,6 +32,56 @@
    "slayercraft:water_rain"
   ]
  },
+ "mist_cut": {
+  "subtitle": "subtitles.slayercraft.mist_cut",
+  "sounds": [
+   "slayercraft:mist_cut1",
+   "slayercraft:mist_cut2",
+   "slayercraft:mist_cut3"
+  ]
+ },
+ "mist_thrust": {
+  "subtitle": "subtitles.slayercraft.mist_thrust",
+  "sounds": [
+   "slayercraft:mist_thrust"
+  ]
+ },
+ "mist_swirl": {
+  "subtitle": "subtitles.slayercraft.mist_swirl",
+  "sounds": [
+   "slayercraft:mist_swirl"
+  ]
+ },
+ "mist_shift": {
+  "subtitle": "subtitles.slayercraft.mist_shift",
+  "sounds": [
+   "slayercraft:mist_shift"
+  ]
+ },
+ "mist_sea": {
+  "subtitle": "subtitles.slayercraft.mist_sea",
+  "sounds": [
+   "slayercraft:mist_sea"
+  ]
+ },
+ "mist_lunar": {
+  "subtitle": "subtitles.slayercraft.mist_lunar",
+  "sounds": [
+   "slayercraft:mist_lunar"
+  ]
+ },
+ "mist_veil": {
+  "subtitle": "subtitles.slayercraft.mist_veil",
+  "sounds": [
+   "slayercraft:mist_veil"
+  ]
+ },
+ "mist_spread": {
+  "subtitle": "subtitles.slayercraft.mist_spread",
+  "sounds": [
+   "slayercraft:mist_spread"
+  ]
+ },
  "breath": {
   "subtitle": "subtitles.slayercraft.breath",
   "sounds": [

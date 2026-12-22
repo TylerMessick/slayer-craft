@@ -1,7 +1,8 @@
 package com.messickmedia.slayercraft.client.fx;
 
 import com.messickmedia.slayercraft.SlayerCraft;
-import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.breath.Form;
+import com.messickmedia.slayercraft.breath.Style;
 import com.messickmedia.slayercraft.client.ClientState;
 import com.messickmedia.slayercraft.client.Parts;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -125,15 +126,20 @@ public final class WaterFx {
     static void line(Vec3 at, Vec3 dir, float half, float width, int life, int rgb) { LINES.add(new Line(at.subtract(dir.scale(half)), at.add(dir.scale(half)), width, (int) time, life, rgb)); }
 
     // ---------------------------------------------------------------- what each form adds around the blade
-    static void begin(LivingEntity e, WaterForm f) {
+    static void begin(LivingEntity e, Form f) {
+        if (f.style == Style.MIST) {
+            MistFx.begin(e, f);
+            return;
+        }
         // a breath drawn in: mist at the mouth
         Vec3 m = e.getEyePosition().add(e.getLookAngle().scale(.45)).subtract(0, .12, 0);
         for (int i = 0; i < 7; i++) cube(m.x + g(.05), m.y + g(.03), m.z + g(.05), e.getLookAngle().x * .05 + g(.012), .008 + g(.006), e.getLookAngle().z * .05 + g(.012), .035f + R.nextFloat() * .03f, 1, -.0006f, 18 + R.nextInt(10), BLUES[4], false);
     }
 
-    static void beat(LivingEntity e, WaterForm f, int t) {
+    static void beat(LivingEntity e, Form f, int t) {
         boolean me = e == Minecraft.getInstance().player;
         switch (f) {
+            default -> MistFx.beat(e, f, t);
             case SURFACE_SLASH -> {
                 if (t == 6) {
                     ring(e.getX(), e.getY(), e.getZ(), .5f, 4.4f, .10f, 13, BLUES[2], true);
@@ -187,6 +193,7 @@ public final class WaterFx {
         WAVES.clear();
         LINES.clear();
         Heads.clear();
+        MistFx.clear();
     }
 
     public static int cubesAlive() { return alive; }
@@ -220,6 +227,7 @@ public final class WaterFx {
             }
         }
         Heads.tick();
+        MistFx.tick();
     }
 
     // ---------------------------------------------------------------- drawing
@@ -241,7 +249,7 @@ public final class WaterFx {
         float sky = l.getBrightness(LightLayer.SKY, at) / 15f * l.getSkyDarken(pt), bright = Mth.clamp(.62f + .38f * Math.max(sky, l.getBrightness(LightLayer.BLOCK, at) / 15f), .62f, 1f);
         MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
         VertexConsumer water = buf.getBuffer(WATER);
-        Trails.render(water, cam, pt, bright);
+        Trails.render(water, cam, pt, bright, Style.WATER);
         for (Wave w : WAVES) wave(water, w, cam, pt, bright);
         buf.endBatch(WATER);
         VertexConsumer grain = buf.getBuffer(GRAIN);
@@ -250,6 +258,17 @@ public final class WaterFx {
         for (Line k : LINES) line(grain, k, cam, pt);
         buf.endBatch(GRAIN);
         Heads.render(buf, cam, pt, l);
+        // mist over everything on the ground, then its cuts, then what a slayer senses through it
+        Ghosts.render(buf, cam, pt, bright);
+        VertexConsumer puffs = buf.getBuffer(MistFx.PUFF);
+        MistFx.render(puffs, cam, e.getCamera().rotation(), pt, bright);
+        buf.endBatch(MistFx.PUFF);
+        VertexConsumer veil = buf.getBuffer(MistFx.VEIL);
+        MistFx.crescents(veil, cam, pt, bright);
+        Trails.render(veil, cam, pt, bright, Style.MIST);
+        buf.endBatch(MistFx.VEIL);
+        Aura.render(buf.getBuffer(Aura.TYPE), l, cam, pt);
+        buf.endBatch(Aura.TYPE);
     }
 
     private static void wave(VertexConsumer vc, Wave w, Vec3 cam, float pt, float bright) {

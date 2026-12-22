@@ -1,6 +1,6 @@
 package com.messickmedia.slayercraft.anim;
 
-import com.messickmedia.slayercraft.entity.WaterTeacher;
+import com.messickmedia.slayercraft.entity.BreathTeacher;
 import yesman.epicfight.api.animation.AnimationManager;
 import yesman.epicfight.api.animation.Animator;
 import yesman.epicfight.api.animation.LivingMotions;
@@ -10,8 +10,8 @@ import yesman.epicfight.world.capabilities.entitypatch.Factions;
 import yesman.epicfight.world.capabilities.entitypatch.MobPatch;
 import yesman.epicfight.world.damagesource.StunType;
 
-public final class TeacherPatch extends MobPatch<WaterTeacher> {
-    public TeacherPatch(WaterTeacher t) {
+public final class TeacherPatch extends MobPatch<BreathTeacher> {
+    public TeacherPatch(BreathTeacher t) {
         super(t, Factions.VILLAGER);
     }
 

@@ -2,11 +2,13 @@ package com.messickmedia.slayercraft.core;
 
 import com.messickmedia.slayercraft.SlayerCraft;
 import com.messickmedia.slayercraft.breath.Forms;
-import com.messickmedia.slayercraft.breath.WaterForm;
+import com.messickmedia.slayercraft.breath.Form;
+import com.messickmedia.slayercraft.breath.Style;
+import com.messickmedia.slayercraft.combat.Path;
 import com.messickmedia.slayercraft.combat.Duel;
 import com.messickmedia.slayercraft.data.SlayerData;
 import com.messickmedia.slayercraft.entity.StrayDemon;
-import com.messickmedia.slayercraft.entity.WaterTeacher;
+import com.messickmedia.slayercraft.entity.BreathTeacher;
 import com.messickmedia.slayercraft.item.NichirinKatana;
 import com.messickmedia.slayercraft.anim.SlayerClips;
 import com.messickmedia.slayercraft.anim.Ef;
@@ -28,9 +30,9 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 /** Events only: the server says what started and where; each client draws and moves the rest itself. */
 public final class Net {
     // client -> server actions
-    public static final int CAST = 0, CARRY = 1, CLASH = 2, LEARN = 3, SHOW = 4, SELECT = 5;
+    public static final int CAST = 0, CARRY = 1, CLASH = 2, LEARN = 3, SHOW = 4, SELECT = 5, SPREAD = 6, STYLE = 7, ASK = 8;
     // one-shot effects
-    public static final int FX_HIT = 0, FX_CLASH = 1, FX_BREAK = 2, FX_NECK = 3, FX_ASH = 4, FX_BURN = 5, FX_LEARN = 6, FX_FORGE = 7, FX_SLAM = 8, FX_HOWL = 9;
+    public static final int FX_HIT = 0, FX_CLASH = 1, FX_BREAK = 2, FX_NECK = 3, FX_ASH = 4, FX_BURN = 5, FX_LEARN = 6, FX_FORGE = 7, FX_SLAM = 8, FX_HOWL = 9, FX_LOST = 10, FX_AMBUSH = 11;
 
     public record Act(int action, int arg) implements CustomPacketPayload {
         static final Type<Act> TYPE = new Type<>(SlayerCraft.id("act"));
@@ -45,10 +47,10 @@ public final class Net {
     }
 
     /** Someone began a form. */
-    public record Form(int entity, int form, float yaw) implements CustomPacketPayload {
-        static final Type<Form> TYPE = new Type<>(SlayerCraft.id("form"));
-        static final StreamCodec<ByteBuf, Form> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Form::entity, ByteBufCodecs.VAR_INT, Form::form, ByteBufCodecs.FLOAT, Form::yaw, Form::new);
-        @Override public Type<Form> type() { return TYPE; }
+    public record Began(int entity, int form, float yaw) implements CustomPacketPayload {
+        static final Type<Began> TYPE = new Type<>(SlayerCraft.id("form"));
+        static final StreamCodec<ByteBuf, Began> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Began::entity, ByteBufCodecs.VAR_INT, Began::form, ByteBufCodecs.FLOAT, Began::yaw, Began::new);
+        @Override public Type<Began> type() { return TYPE; }
     }
 
     public record Fx(int kind, int entity, float x, float y, float z, float power) implements CustomPacketPayload {
@@ -84,30 +86,39 @@ public final class Net {
         @Override public Type<Refused> type() { return TYPE; }
     }
 
+    /** A bank of mist settles on the ground. */
+    public record Mist(float x, float y, float z, float r, int life) implements CustomPacketPayload {
+        static final Type<Mist> TYPE = new Type<>(SlayerCraft.id("mist"));
+        static final StreamCodec<ByteBuf, Mist> CODEC = StreamCodec.composite(ByteBufCodecs.FLOAT, Mist::x, ByteBufCodecs.FLOAT, Mist::y, ByteBufCodecs.FLOAT, Mist::z, ByteBufCodecs.FLOAT, Mist::r, ByteBufCodecs.VAR_INT, Mist::life, Mist::new);
+        @Override public Type<Mist> type() { return TYPE; }
+    }
+
     /** Filled in by the client, so a dedicated server never touches client classes. */
     public interface Client {
         void sync(CompoundTag tag);
-        void form(int entity, WaterForm f, float yaw);
+        void form(int entity, Form f, float yaw);
         void fx(Fx fx);
         void worn(Worn w);
         void window(int ticks, int chain);
         void talk(int entity, String line);
-        void refused(int why, WaterForm f);
+        void refused(int why, Form f);
+        void mist(Mist m);
     }
 
     public static Client client;
 
     public static void init(IEventBus bus) {
         bus.addListener((RegisterPayloadHandlersEvent e) -> {
-            var r = e.registrar("2");
+            var r = e.registrar("3");
             r.playToServer(Act.TYPE, Act.CODEC, (m, c) -> { if (c.player() instanceof ServerPlayer p) act(p, m); });
             r.playToClient(Sync.TYPE, Sync.CODEC, (m, c) -> client.sync(m.tag));
-            r.playToClient(Form.TYPE, Form.CODEC, (m, c) -> client.form(m.entity, WaterForm.byId(m.form), m.yaw));
+            r.playToClient(Began.TYPE, Began.CODEC, (m, c) -> client.form(m.entity, Form.byId(m.form), m.yaw));
             r.playToClient(Fx.TYPE, Fx.CODEC, (m, c) -> client.fx(m));
             r.playToClient(Worn.TYPE, Worn.CODEC, (m, c) -> client.worn(m));
             r.playToClient(Window.TYPE, Window.CODEC, (m, c) -> client.window(m.ticks, m.chain));
             r.playToClient(Talk.TYPE, Talk.CODEC, (m, c) -> client.talk(m.entity, m.line));
-            r.playToClient(Refused.TYPE, Refused.CODEC, (m, c) -> client.refused(m.why, WaterForm.byId(m.form)));
+            r.playToClient(Refused.TYPE, Refused.CODEC, (m, c) -> client.refused(m.why, Form.byId(m.form)));
+            r.playToClient(Mist.TYPE, Mist.CODEC, (m, c) -> client.mist(m));
         });
     }
 
@@ -115,13 +126,24 @@ public final class Net {
         SlayerData d = Reg.data(p);
         switch (m.action) {
             case CAST -> {
-                WaterForm f = WaterForm.byId(m.arg);
+                Form f = Form.byId(m.arg);
                 int why = Forms.cast(p, f);
                 if (why != Forms.OK) PacketDistributor.sendToPlayer(p, new Refused(why, f.ordinal()));
             }
             case SELECT -> {
-                if (m.arg >= 0 && m.arg < d.forms) d.selected = m.arg;
+                d.choose(Form.byId(m.arg));
                 d.dirty = true;
+            }
+            case SPREAD -> com.messickmedia.slayercraft.breath.MistForms.spread(p);
+            case STYLE -> {
+                Style s = d.style.other();
+                if (d.forms(s) > 0 && p.level().getGameTime() >= d.busyUntil) Path.use(p, s);
+            }
+            case ASK -> {
+                for (BreathTeacher t : p.level().getEntitiesOfClass(BreathTeacher.class, p.getBoundingBox().inflate(8))) {
+                    com.messickmedia.slayercraft.world.Teachers.pointTo(p, t.style().other());
+                    return;
+                }
             }
             case CARRY -> {
                 d.carryBack = !d.carryBack;
@@ -131,7 +153,7 @@ public final class Net {
             }
             case CLASH -> Duel.clashFollowUp(p);
             case LEARN, SHOW -> {
-                for (WaterTeacher t : p.level().getEntitiesOfClass(WaterTeacher.class, p.getBoundingBox().inflate(8))) {
+                for (BreathTeacher t : p.level().getEntitiesOfClass(BreathTeacher.class, p.getBoundingBox().inflate(8))) {
                     if (m.action == LEARN) t.teach(p);
                     else t.show(p, m.arg);
                     return;
@@ -146,15 +168,15 @@ public final class Net {
         PacketDistributor.sendToPlayer(p, new Sync(d.serializeNBT(p.registryAccess())));
     }
 
-    public static void form(LivingEntity e, WaterForm f) {
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(e, new Form(e.getId(), f.ordinal(), e.getYRot()));
+    public static void form(LivingEntity e, Form f) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(e, new Began(e.getId(), f.ordinal(), e.getYRot()));
     }
 
     private static void fx(ServerLevel l, int kind, int entity, Vec3 at, float power) {
         PacketDistributor.sendToPlayersNear(l, null, at.x, at.y, at.z, 64, new Fx(kind, entity, (float) at.x, (float) at.y, (float) at.z, power));
     }
 
-    public static void hitFx(ServerPlayer by, LivingEntity t, WaterForm f) {
+    public static void hitFx(ServerPlayer by, LivingEntity t, Form f) {
         fx(by.serverLevel(), FX_HIT, t.getId(), t.position().add(0, t.getBbHeight() * 0.6, 0), f.ordinal());
     }
 
@@ -166,6 +188,15 @@ public final class Net {
     public static void slamFx(ServerLevel l, Vec3 at) { fx(l, FX_SLAM, -1, at, 1); }
 
     public static void howlFx(StrayDemon d) { fx((ServerLevel) d.level(), FX_HOWL, d.getId(), d.position().add(0, d.getBbHeight() * 0.85, 0), 1); }
+
+    public static void mist(ServerLevel l, Vec3 at, float r, int life) {
+        PacketDistributor.sendToPlayersNear(l, null, at.x, at.y, at.z, 72, new Mist((float) at.x, (float) at.y, (float) at.z, r, life));
+    }
+
+    /** It has lost its prey. */
+    public static void lostFx(StrayDemon d) { fx((ServerLevel) d.level(), FX_LOST, d.getId(), d.position().add(0, d.getBbHeight() * d.getScale() + 0.35, 0), 1); }
+
+    public static void ambushFx(StrayDemon d) { fx((ServerLevel) d.level(), FX_AMBUSH, d.getId(), d.position().add(0, d.getBbHeight() * 0.6, 0), 1); }
 
     public static void breakFx(StrayDemon d) { fx((ServerLevel) d.level(), FX_BREAK, d.getId(), d.position().add(0, 1.2 * d.getScale(), 0), 1); }
 
@@ -182,7 +213,7 @@ public final class Net {
 
     public static void clashWindow(ServerPlayer p, int ticks, int chain) { PacketDistributor.sendToPlayer(p, new Window(ticks, chain)); }
 
-    public static void teacher(ServerPlayer p, WaterTeacher t, String line) { PacketDistributor.sendToPlayer(p, new Talk(t.getId(), line)); }
+    public static void teacher(ServerPlayer p, BreathTeacher t, String line) { PacketDistributor.sendToPlayer(p, new Talk(t.getId(), line)); }
 
     // ---------------------------------------------------------------- the worn katana
     private static Worn wornOf(ServerPlayer p) {

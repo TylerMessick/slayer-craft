@@ -54,6 +54,89 @@
     },
     "loop": false
   },
+  "mist_1": {
+    "length_ticks": 20,
+    "layer": "full",
+    "phases": {
+      "windup": 4,
+      "contact": 6,
+      "contact_end": 9,
+      "lock": 12
+    },
+    "loop": false
+  },
+  "mist_2": {
+    "length_ticks": 34,
+    "layer": "full",
+    "phases": {
+      "windup": 3,
+      "contact": 4,
+      "contact_end": 23,
+      "lock": 27
+    },
+    "loop": false
+  },
+  "mist_3": {
+    "length_ticks": 28,
+    "layer": "full",
+    "phases": {
+      "windup": 4,
+      "contact": 6,
+      "contact_end": 18,
+      "lock": 20
+    },
+    "loop": false
+  },
+  "mist_4": {
+    "length_ticks": 26,
+    "layer": "full",
+    "phases": {
+      "windup": 5,
+      "contact": 6,
+      "contact_end": 11,
+      "lock": 17
+    },
+    "loop": false
+  },
+  "mist_5": {
+    "length_ticks": 44,
+    "layer": "full",
+    "phases": {
+      "windup": 3,
+      "contact": 5,
+      "contact_end": 31,
+      "lock": 36
+    },
+    "loop": false
+  },
+  "mist_6": {
+    "length_ticks": 36,
+    "layer": "full",
+    "phases": {
+      "windup": 5,
+      "contact": 8,
+      "contact_end": 23,
+      "lock": 27
+    },
+    "loop": false
+  },
+  "mist_7": {
+    "length_ticks": 52,
+    "layer": "full",
+    "phases": {
+      "windup": 12,
+      "contact": 13,
+      "contact_end": 40,
+      "lock": 43
+    },
+    "loop": false
+  },
+  "mist_spread": {
+    "length_ticks": 34,
+    "layer": "upper",
+    "phases": {},
+    "loop": false
+  },
   "clash": {
     "length_ticks": 12,
     "layer": "full",
@@ -327,5 +410,67 @@
       "contact": 15
     },
     "loop": false
+  },
+  "fp_mist_1": {
+    "length_ticks": 20,
+    "layer": "full",
+    "phases": {
+      "contact": 6
+    },
+    "loop": false
+  },
+  "fp_mist_2": {
+    "length_ticks": 34,
+    "layer": "full",
+    "phases": {
+      "contact": 4
+    },
+    "loop": false
+  },
+  "fp_mist_3": {
+    "length_ticks": 28,
+    "layer": "full",
+    "phases": {
+      "contact": 6
+    },
+    "loop": false
+  },
+  "fp_mist_4": {
+    "length_ticks": 26,
+    "layer": "full",
+    "phases": {
+      "contact": 6
+    },
+    "loop": false
+  },
+  "fp_mist_5": {
+    "length_ticks": 44,
+    "layer": "full",
+    "phases": {
+      "contact": 5
+    },
+    "loop": false
+  },
+  "fp_mist_6": {
+    "length_ticks": 36,
+    "layer": "full",
+    "phases": {
+      "contact": 8
+    },
+    "loop": false
+  },
+  "fp_mist_7": {
+    "length_ticks": 52,
+    "layer": "full",
+    "phases": {
+      "contact": 13
+    },
+    "loop": false
+  },
+  "fp_spread": {
+    "length_ticks": 30,
+    "layer": "full",
+    "phases": {},
+    "loop": true
   }
 }

@@ -35,8 +35,8 @@ class Figure {
     for (const [e, k] of [[0, 'body'], [.017, 'jacket']]) { add('Chest', boxGeo([-.25 - e, -.02, -.125 - e], [.25 + e, .386 + e, .125 + e], UV[k], [0, 6.5])); add('Torso', boxGeo([-.25 - e, -.065, -.125 - e], [.25 + e, .30, .125 + e], UV[k], [6.5, 12])); }
     for (const [n, y0, y1, k, a, b] of LIMB) for (const [e, kk] of [[0, k], [.016, OUT[k]]]) { const g = boxGeo([-.125 - e, -y1, -.125 - e], [.125 + e, -y0, .125 + e], UV[kk], [a, b]); g.rotateX(Math.PI); add(n, g); }
     for (const part of (DATA.parts[kind] || [])) for (const b of part.boxes) { const c = new S3.Color(b.c), m = new S3.Mesh(boxGeo(b.f, b.t), new S3.MeshLambertMaterial({ color: c, map: T.grain, emissive: c, emissiveIntensity: b.glow || 0 })); m.position.set(...b.at); m.rotation.set(...b.rot.map(x => x * Math.PI / 180), 'ZYX'); this.j[part.joint].add(m); }
-    if (!kind.startsWith('demon')) { this.sword = swordItem('katana', DATA.meta.tint); this.sword.position.set(0, 0, -.13); this.sword.rotation.x = -Math.PI / 2; this.j.Tool_R.add(this.sword);
-      this.saya = swordItem('saya', DATA.meta.tint); this.saya.matrixAutoUpdate = false; this.j.Torso.add(this.saya); this.carry('hip'); }
+    if (!kind.startsWith('demon')) { const tint = kind === 'teacher_mist' ? '#9cc4c4' : DATA.meta.tint; this.sword = swordItem('katana', tint); this.sword.position.set(0, 0, -.13); this.sword.rotation.x = -Math.PI / 2; this.j.Tool_R.add(this.sword);
+      this.saya = swordItem('saya', tint); this.saya.matrixAutoUpdate = false; this.j.Torso.add(this.saya); this.carry('hip'); }
   }
   carry(where) { const c = DATA.meta.carry[where], o = new S3.Object3D(); o.position.set(...c.at); o.rotation.set(...c.rot.map(x => x * Math.PI / 180), 'ZYX'); o.updateMatrix(); this.saya.matrix.copy(o.matrix); this.j[c.joint].add(this.saya); }
   shape() { const k = this.kind, m = (n, x, y, z) => this.j[n].matrix.scale(V(x, y, z)); if (k === 'demon_brute') { m('Chest', 1.22, 1.06, 1.3); m('Head', .82, .94, .77); } if (k === 'demon_stalker') { m('Chest', .86, 1.08, .84); m('Head', 1.06, .87, 1.08); for (const n of ['Arm_R', 'Arm_L']) m(n, .88, 1.22, .88); for (const n of ['Thigh_R', 'Thigh_L']) m(n, .84, 1, .84); } }
@@ -61,4 +61,4 @@ function ribbon(samples, now, life, o = {}) { // samples: {a,b,t}; a = near the 
   for (let i = 0; i < N - 1; i++) for (let k = 0; k < 4; k++) { const A = R[i], B = R[i + 1], l = (k + 1) % 4; for (const [r, q] of [[A, k], [B, k], [B, l], [A, k], [B, l], [A, l]]) { const p = r.ring[q]; P.push(p.x, p.y, p.z); U.push(r.u, 1 - vv[q]); C.push(1, 1, 1, r.a); } }
   const g = new S3.BufferGeometry(); g.setAttribute('position', new S3.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new S3.Float32BufferAttribute(U, 2)); g.setAttribute('color', new S3.Float32BufferAttribute(C, 4)); return g;
 }
-const waterMat = () => { T.water.wrapS = S3.RepeatWrapping; return new S3.MeshBasicMaterial({ map: T.water, vertexColors: true, transparent: true, side: S3.DoubleSide, depthWrite: false, alphaTest: .05 }); };
+const waterMat = (k = 'water') => { T[k].wrapS = S3.RepeatWrapping; return new S3.MeshBasicMaterial({ map: T[k], vertexColors: true, transparent: true, side: S3.DoubleSide, depthWrite: false, alphaTest: .05 }); };
