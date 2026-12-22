@@ -28,10 +28,17 @@ public enum Form {
     BLOOMING_FLAME(Style.FLAME, "flame_4", 40, 32, 30, Task.BREAK, 4),
     FLAME_TIGER(Style.FLAME, "flame_5", 46, 36, 40, Task.DEFLECT, 6),
     /** The Ninth. Nobody alive has written down the Sixth, Seventh and Eighth. */
-    RENGOKU(Style.FLAME, "flame_6", 64, 50, 62, Task.SLAY, 8);
+    RENGOKU(Style.FLAME, "flame_6", 64, 50, 62, Task.SLAY, 8),
 
-    /** VANISH: make a demon lose you in the mist. AMBUSH: cut one that cannot see you. BURN: set one alight. */
-    public enum Task { NONE, FORM_HITS, DEFLECT, SLAY, BREAK, VANISH, AMBUSH, BURN }
+    THUNDERCLAP(Style.THUNDER, "thunder_1", 28, 16, 20, Task.NONE, 0),
+    RICE_SPIRIT(Style.THUNDER, "thunder_2", 28, 18, 22, Task.CHAIN, 5),
+    THUNDER_SWARM(Style.THUNDER, "thunder_3", 42, 33, 32, Task.FORM_HITS, 12),
+    DISTANT_THUNDER(Style.THUNDER, "thunder_4", 36, 25, 30, Task.DEFLECT, 5),
+    HEAT_LIGHTNING(Style.THUNDER, "thunder_5", 30, 19, 24, Task.ARC, 6),
+    RUMBLE_AND_FLASH(Style.THUNDER, "thunder_6", 60, 48, 58, Task.SLAY, 8);
+
+    /** VANISH: make a demon lose you in the mist. AMBUSH: cut one that cannot see you. BURN: set one alight. CHAIN: the First Form of Thunder again, straight out of itself. ARC: lightning leaps from one demon to the next. */
+    public enum Task { NONE, FORM_HITS, DEFLECT, SLAY, BREAK, VANISH, AMBUSH, BURN, CHAIN, ARC }
 
     public final Style style;
     /** Place within its style, from 0. */
@@ -53,6 +60,11 @@ public enum Form {
 
     /** What the form is called by: its place, except for the Ninth of Flame. */
     public int number() { return this == RENGOKU ? 9 : index + 1; }
+
+    /** The First Form of Thunder can follow itself: no crouch, only the next draw. step: how many have gone before in a row. */
+    public String clip(int step) { return step > 0 && this == THUNDERCLAP ? clip + "b" : clip; }
+    public int lock(int step) { return step > 0 && this == THUNDERCLAP ? 11 : lock; }
+    public int cost(int step) { return step > 0 && this == THUNDERCLAP ? 9 : cost; }
 
     public static Form byId(int i) { return values()[Math.max(0, Math.min(values().length - 1, i))]; }
 

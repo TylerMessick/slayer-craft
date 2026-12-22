@@ -19,20 +19,24 @@ import yesman.epicfight.world.capabilities.entitypatch.LivingEntityPatch;
 
 import java.util.ArrayList;
 
-/** Figures of mist: the body as it stood a moment ago, left behind by the fast Mist forms. */
+/** Figures of mist, or of light: the body as it stood a moment ago, left behind by the fast Mist and Thunder forms. */
 final class Ghosts {
     private static final RenderType BODY = RenderType.entityTranslucentEmissive(SlayerCraft.id("textures/fx/mist_body.png"), false);
 
-    private record Ghost(Vec3 at, OpenMatrix4f model, OpenMatrix4f[] poses, Armature armature, double start, int life, float alpha, LivingEntity owner) {}
+    private static final RenderType LIGHT = RenderType.entityTranslucentEmissive(SlayerCraft.id("textures/fx/thunder_body.png"), false);
+
+    private record Ghost(Vec3 at, OpenMatrix4f model, OpenMatrix4f[] poses, Armature armature, double start, int life, float alpha, LivingEntity owner, boolean light) {}
 
     private static final ArrayList<Ghost> GHOSTS = new ArrayList<>();
 
-    static void leave(LivingEntity e, int life, float alpha) {
+    static void leave(LivingEntity e, int life, float alpha) { leave(e, life, alpha, false); }
+
+    static void leave(LivingEntity e, int life, float alpha, boolean light) {
         LivingEntityPatch<?> patch = EpicFightCapabilities.getEntityPatch(e, LivingEntityPatch.class);
         if (patch == null || GHOSTS.size() > 24) return;
         OpenMatrix4f[] now = patch.getArmature().getPoseAsTransformMatrix(patch.getAnimator().getPose(1f), false), keep = new OpenMatrix4f[now.length];
         for (int i = 0; i < now.length; i++) keep[i] = new OpenMatrix4f(now[i]);
-        GHOSTS.add(new Ghost(e.position(), new OpenMatrix4f(patch.getModelMatrix(1f)), keep, patch.getArmature(), WaterFx.time, life, alpha, e));
+        GHOSTS.add(new Ghost(e.position(), new OpenMatrix4f(patch.getModelMatrix(1f)), keep, patch.getArmature(), WaterFx.time, life, alpha, e, light));
     }
 
     static void tick() { GHOSTS.removeIf(g -> WaterFx.time > g.start + g.life); }
@@ -54,13 +58,14 @@ final class Ghosts {
             float a = g.alpha * (1 - t) * Mth.clamp((float) (g.owner.getPosition(pt).distanceTo(g.at) - .55) / .9f, 0, 1) * Mth.clamp((float) (d - (own && first ? 1.9 : .8)), 0, 1);
             if (a < .02f) continue;
             ps.pushPose();
-            ps.translate(g.at.x - cam.x, g.at.y - cam.y + t * .06, g.at.z - cam.z);
+            ps.translate(g.at.x - cam.x, g.at.y - cam.y + (g.light ? 0 : t * .06), g.at.z - cam.z);
             ps.mulPose(Axis.YP.rotationDegrees(180));
             MathUtils.mulStack(ps, g.model);
-            Meshes.BIPED.get().draw(ps, buf, BODY, 0xF000F0, bright, bright, bright, a, OverlayTexture.NO_OVERLAY, g.armature, g.poses);
+            Meshes.BIPED.get().draw(ps, buf, g.light ? LIGHT : BODY, 0xF000F0, bright, bright, bright, a, OverlayTexture.NO_OVERLAY, g.armature, g.poses);
             ps.popPose();
         }
         buf.endBatch(BODY);
+        buf.endBatch(LIGHT);
     }
 
     private Ghosts() {}

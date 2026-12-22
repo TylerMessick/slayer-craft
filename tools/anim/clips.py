@@ -613,10 +613,10 @@ def file_(t, fr, fl, zr, zl, s, bob):
     return poise(t, 'inout', root=R(off=(s * .03, 0, -0.09 + bob), lean=8, yaw=s * 5, side=s * 2), chest=S(-s * 8, 6, 0), head=S(s * 3, -15, 0), leg_r=L((0.14, fr, zr), (0.25, 1, 0)), leg_l=L((-0.14, fl, zl), (-0.25, 1, 0)),
                  arm_r=A((0.38, 0.28 - s * .08, -0.18)), arm_l=A((-0.38, 0.28 + s * .08, -0.18)))
 clip('six_walk', 26, [file_(0, .28, -.28, 0, 0, 1, -.02), file_(6.5, .02, -.06, 0, .11, 0, .02), file_(13, -.28, .28, 0, 0, -1, -.02), file_(19.5, -.06, .02, .11, 0, 0, .02), file_(26, .28, -.28, 0, 0, 1, -.02)], loop=True)
-def surge(t, fr, fl, zr, zl, s, bob):
+def scuttle(t, fr, fl, zr, zl, s, bob):
     return poise(t, 'inout', root=R(off=(0, 0, -0.17 + bob), lean=30, yaw=s * 7), torso=S(0, 12, 0), chest=S(-s * 11, 8, 0), head=S(s * 5, -46, 0), leg_r=L((0.15, fr, zr), (0.2, 1, 0)), leg_l=L((-0.15, fl, zl), (-0.2, 1, 0)),
                  arm_r=A((0.42, 0.20 - s * .12, -0.20)), arm_l=A((-0.42, 0.20 + s * .12, -0.20)))
-clip('six_run', 13, [surge(0, .42, -.46, 0, .10, 1, 0), surge(3.25, -.02, -.10, 0, .30, 0, .05), surge(6.5, -.46, .42, .10, 0, -1, 0), surge(9.75, -.10, -.02, .30, 0, 0, .05), surge(13, .42, -.46, 0, .10, 1, 0)], loop=True)
+clip('six_run', 13, [scuttle(0, .42, -.46, 0, .10, 1, 0), scuttle(3.25, -.02, -.10, 0, .30, 0, .05), scuttle(6.5, -.46, .42, .10, 0, -1, 0), scuttle(9.75, -.10, -.02, .30, 0, 0, .05), scuttle(13, .42, -.46, 0, .10, 1, 0)], loop=True)
 # six cuts in four beats: right hand, the high pair, left with the low pair, then everything closing
 clip('six_fold', 46, [
     poise(0),
@@ -661,6 +661,118 @@ clip('six_call', 26, [
     poise(26),
 ], windup=6, contact=10, contact_end=11)
 
+# =================================================================== THUNDER BREATHING: still, and then somewhere else
+# The blade at home at the left hip: the left hand holds the scabbard at the one offset the game draws it at (see _HL below), so blade and scabbard meet.
+_ID = (-0.526, -0.809, -0.263); _IE = (-0.143, -0.222, 0.965)
+def iai(t, e='inout', at=(0.02, 0.30, -0.22), out=0, d=_ID, ed=_IE, **o):
+    g = dict(root=R(off=(0, -0.05, -0.34), yaw=26, lean=30, side=0), torso=S(8, 14, 0), chest=S(10, 12, 0), head=S(-42, -48, 0),
+             arm_r=A(tuple(at[i] - d[i] * out for i in range(3)), pole=(0.9, 0.1, -0.5), blade=d, edge=ed), arm_l=A(tuple(at[i] + d[i] * 0.36 for i in range(3)), pole=(-0.9, -0.5, 0.1), blade=d, edge=ed),
+             leg_r=L((0.17, 0.44, 0), (0.2, 1, 0)), leg_l=L((-0.20, -0.46, 0), (-0.4, 1, 0)))
+    g.update(o); return K(t, e, **g)
+_SD = (-0.45, -0.86, -0.24); _SL = A((-0.30, 0.02, -0.26), pole=(-0.9, -0.5, 0.1), blade=_SD, edge=(-0.12, -0.21, 0.97))          # scabbard pushed back, empty
+def drawn(t, e, hand, d, ed, **o):
+    g = dict(root=R(off=(0, 0.16, -0.38), yaw=-8, lean=34, side=0), torso=S(-4, 12, 0), chest=S(-6, 10, 0), head=S(12, -50, 0), arm_r=A(hand, pole=(0.7, -0.4, -0.5), blade=d, edge=ed, stretch=1.08), arm_l=_SL,
+             leg_r=L((0.15, 0.70, 0), (0.1, 1, 0)), leg_l=L((-0.20, -0.64, 0), (-0.3, 1, 0)))
+    g.update(o); return K(t, e, **g)
+# First Form: Thunderclap and Flash. A crouch with the blade at home, a breath too long, one draw.
+clip('thunder_1', 28, [
+    stance(0),
+    iai(4.5, 'out', root=R(off=(0, -0.06, -0.30), yaw=28, lean=26)),
+    iai(8, 'inout', root=R(off=(0, -0.10, -0.42), yaw=32, lean=38), head=S(-50, -56, 0), shake=dict(amp=1.2)),
+    iai(8.8, 'in', out=0.42, root=R(off=(0, 0.06, -0.40), yaw=16, lean=40), head=S(-28, -56, 0), shake=dict(amp=0.0)),
+    drawn(9.8, 'lin', (0.10, 0.58, 0.02), (0.10, 0.99, 0.02), cw((0.10, 0.99))),
+    drawn(11.2, 'out', (0.52, 0.30, 0.10), (0.93, 0.36, 0.08), cw((0.93, 0.36)), root=R(off=(0, 0.18, -0.40), yaw=22, lean=30), torso=S(16, 8, 0), chest=S(26, 6, 3), head=S(-58, -42, 0)),
+    drawn(17, 'out3', (0.56, 0.10, 0.14), (0.80, -0.58, 0.14), cw((0.80, -0.58)), root=R(off=(0, 0.18, -0.42), yaw=28, lean=26), torso=S(20, 6, 0), chest=S(30, 4, 3), head=S(-72, -36, 0)),
+    stance(28),
+], windup=8, contact=9, contact_end=12, lock=14)
+# and again, before the sound of the first one has arrived
+clip('thunder_1b', 18, [
+    iai(0, out=0.42, root=R(off=(0, 0.0, -0.36), yaw=18, lean=32)),
+    iai(1.6, 'out', root=R(off=(0, -0.08, -0.44), yaw=30, lean=40), head=S(-46, -58, 0)),
+    iai(2.3, 'in', out=0.42, root=R(off=(0, 0.06, -0.42), yaw=14, lean=42), head=S(-24, -58, 0)),
+    drawn(3.2, 'lin', (0.10, 0.58, 0.04), (0.10, 0.99, 0.04), cw((0.10, 0.99))),
+    drawn(4.6, 'out', (0.52, 0.30, 0.14), (0.93, 0.36, 0.12), cw((0.93, 0.36)), root=R(off=(0, 0.18, -0.40), yaw=22, lean=32), torso=S(16, 8, 0), chest=S(26, 6, 3), head=S(-58, -44, 0)),
+    drawn(9, 'out3', (0.56, 0.12, 0.16), (0.82, -0.55, 0.16), cw((0.82, -0.55)), root=R(off=(0, 0.18, -0.41), yaw=27, lean=28), torso=S(19, 6, 0), chest=S(29, 4, 3), head=S(-70, -38, 0)),
+    stance(18),
+], windup=2, contact=3, contact_end=6, lock=9)
+# Second Form: Rice Spirit. Five cuts in the time of one: he hardly seems to move his feet.
+clip('thunder_2', 28, [
+    stance(0),
+    K(5, 'out', root=R(off=(0, -0.10, -0.34), yaw=26, lean=20), torso=S(16, 8, 0), chest=S(28, 6, 4), head=S(-68, -30, 0),
+      arm_r=A((0.44, -0.12, 0.10), pole=(1, -0.5, 0.2), blade=(0.62, -0.76, 0.20), edge=ccw((0.62, -0.76))), arm_l=A((-0.06, 0.40, -0.12), pole=(-0.9, 0, -0.4)), **wide(1.05)),
+    K(6.4, 'in', root=R(off=(0, -0.12, -0.38), yaw=30, lean=23), head=S(-74, -34, 0)),
+    claw(7.6, -1, (-0.34, 0.36, 0.02), (-0.90, 0.43, 0.02), ccw((-0.90, 0.43)), 'snap'),
+    claw(9.0, 1, (0.38, 0.36, 0.30), (0.62, 0.40, 0.67), (0.5, 0.2, 0.7), 'lin'),
+    claw(10.4, -1, (-0.22, 0.42, -0.28), (-0.62, 0.62, -0.48), (-0.45, -0.1, -0.85), 'lin'),
+    claw(11.8, 1, (0.46, 0.34, -0.06), (0.88, 0.46, -0.10), cw((0.88, 0.46)), 'lin'),
+    claw(13.4, -1, (-0.30, 0.38, 0.30), (-0.68, 0.38, 0.62), (-0.4, 0.4, 0.8), 'out'),
+    claw(19, -1, (-0.34, 0.30, 0.32), (-0.74, 0.14, 0.66), (-0.4, 0.4, 0.8), 'out3'),
+    stance(28),
+], windup=6, contact=7, contact_end=14, lock=17)
+# Third Form: Thunder Swarm. Round and round the enemy, and a cut from every side of it.
+clip('thunder_3', 42, [
+    stance(0),
+    surge(3.5, 1, (0.42, -0.02, 0.18), (0.70, -0.60, 0.38), (0.3, 0.8, 0.4), 'out'),
+    surge(6.5, -1, (-0.32, 0.38, 0.04), (-0.90, 0.43, 0.05), ccw((-0.90, 0.43))),
+    surge(9.5, 1, (0.44, 0.32, 0.26), (0.76, 0.40, 0.51), cw((0.76, 0.40))),
+    surge(12.5, -1, (-0.26, 0.42, -0.22), (-0.76, 0.56, -0.33), ccw((-0.76, 0.56))),
+    surge(15.5, 1, (0.46, 0.32, 0.02), (0.90, 0.43, 0.02), cw((0.90, 0.43))),
+    surge(18.5, -1, (-0.28, 0.38, 0.28), (-0.70, 0.40, 0.59), ccw((-0.70, 0.40))),
+    surge(21.5, 1, (0.42, 0.36, -0.20), (0.80, 0.50, -0.33), cw((0.80, 0.50))),
+    surge(24.5, -1, (-0.32, 0.36, 0.06), (-0.90, 0.42, 0.10), ccw((-0.90, 0.42))),
+    K(28, 'out', root=R(off=(0, -0.10, -0.30), yaw=-20, lean=14), torso=S(-16, 6, 0), chest=S(-26, 4, 0), head=S(58, -24, 0),
+      arm_r=A((-0.32, 0.12, -0.04), pole=(0.8, 0.6, -0.3), blade=(-0.70, -0.70, 0.10), edge=(0.7, -0.7, 0)), arm_l=A((-0.36, 0.0, -0.18), pole=PL), **wide(1.0)),
+    K(30.4, 'snap', root=R(off=(0, 0.12, -0.36), yaw=22, lean=24), torso=S(18, 8, 0), chest=S(28, 8, 3), head=S(-62, -34, 0),
+      arm_r=A((0.52, 0.32, 0.10), pole=(0.3, -0.8, -0.5), blade=(0.92, 0.38, 0.08), edge=cw((0.92, 0.38)), stretch=1.06), arm_l=A((-0.44, -0.12, 0.0), pole=(-0.6, -0.8, 0)), leg_r=L((0.18, 0.60, 0)), leg_l=L((-0.20, -0.52, 0))),
+    K(35, 'out3', arm_r=A((0.56, 0.12, 0.12), blade=(0.82, -0.56, 0.12), edge=cw((0.82, -0.56)), stretch=1.0)),
+    stance(42),
+], windup=3, contact=5, contact_end=31, lock=33)
+# Fourth Form: Distant Thunder. The blade goes up to fetch it and comes down to let it go. The enemy does not have to be near.
+clip('thunder_4', 36, [
+    stance(0),
+    K(6, 'out', root=R(off=(0, -0.05, -0.02), yaw=4, lean=-8), torso=S(4, -8, 0), chest=S(8, -12, 0), head=S(-12, -8, 0),
+      arm_r=A((0.12, 0.14, 0.68), pole=(1, 0.2, 0), blade=(0.0, 0.10, 0.99), edge=(0, 0.99, -0.10)), arm_l=A('hilt', pole=(-1, 0.2, 0)), **wide(0.85)),
+    K(10, 'lin', root=R(off=(0, -0.07, 0.0), yaw=6, lean=-11), arm_r=A((0.12, 0.10, 0.70), blade=(0.0, -0.10, 0.99), edge=(0, 0.99, 0.10)), shake=dict(amp=1.4)),
+    K(12, 'in3', root=R(off=(0, 0.10, -0.42), yaw=0, lean=30), torso=S(0, 14, 0), chest=S(0, 13, 0), head=S(0, -48, 0),
+      arm_r=A((0.03, 0.50, -0.26), pole=PR, blade=(0.0, 0.90, -0.44), edge=(0, -0.44, -0.90)), leg_r=L((0.20, 0.62, 0), (0.2, 1, 0)), leg_l=L((-0.22, -0.50, 0)), shake=dict(amp=0.0)),
+    K(22, 'lin', root=R(off=(0, 0.10, -0.44)), arm_r=A((0.03, 0.49, -0.29)), shake=dict(amp=1.8)),
+    K(25, 'inout', shake=dict(amp=0.0)),
+    stance(36),
+], windup=10, contact=11, contact_end=22, lock=23)
+# Fifth Form: Heat Lightning. Straight up, off the ground, and it does not stop at the end of the blade.
+clip('thunder_5', 30, [
+    stance(0),
+    K(5, 'out', root=R(off=(0, -0.08, -0.42), yaw=16, lean=32), torso=S(8, 14, 0), chest=S(14, 12, 0), head=S(-36, -46, 0),
+      arm_r=A((0.24, 0.04, -0.52), pole=(0.9, -0.6, 0.1), blade=(0.12, -0.93, -0.34), edge=(0, 0.34, -0.93)), arm_l=A((0.06, 0.10, -0.44), pole=(-0.7, 0.3, -0.6)), **wide(1.1)),
+    K(7, 'in', root=R(off=(0, -0.08, -0.48), yaw=17, lean=36), head=S(-38, -52, 0)),
+    K(8.6, 'snap', root=R(off=(0, 0.08, 0.04), yaw=0, lean=-6), torso=S(0, -8, 0), chest=S(-4, -12, 0), head=S(4, 14, 0),
+      arm_r=A((0.10, 0.42, 0.36), pole=(0.9, -0.2, -0.4), blade=(0.02, 0.62, 0.78), edge=(0, -0.78, 0.62), stretch=1.12), arm_l=A((-0.44, -0.10, -0.10), pole=(-0.6, -0.8, 0)),
+      leg_r=L((0.13, 0.20, 0.30), (0.1, 1, 0.3), 1), leg_l=L((-0.14, -0.28, 0.06), (-0.2, 1, 0), 1)),
+    K(11, 'out', root=R(off=(0, 0.06, 0.10), yaw=-6, lean=-14), chest=S(-8, -16, 0), head=S(10, 24, 0), arm_r=A((0.16, 0.10, 0.70), blade=(0.05, -0.12, 0.99), edge=(0, -0.99, -0.12), stretch=1.06)),
+    K(16, 'inout', root=R(off=(0, 0.02, 0.02), lean=-8), arm_r=A((0.20, 0.06, 0.66), blade=(0.08, -0.30, 0.95), edge=(0, -0.95, -0.30), stretch=1.0)),
+    K(20, 'in', root=R(off=(0, 0.02, -0.26), yaw=0, lean=10), torso=S(0, 6, 0), chest=S(0, 6, 0), head=S(0, -16, 0), arm_r=A((0.30, 0.30, 0.06), pole=PR, blade=(0.24, 0.90, 0.36), edge=(0, 0.36, -0.9)), leg_r=L((0.16, 0.20, 0), (0.1, 1, 0), 0), leg_l=L((-0.17, -0.22, 0), (-0.25, 1, 0), 0)),
+    stance(30),
+], windup=7, contact=8, contact_end=11, lock=18)
+# Sixth Form: Rumble and Flash. It is gathered on one knee, scattered in the air, and nailed to the ground.
+def bolt(t, yaw, s, hand, d, e):
+    return K(t, 'lin', root=R(off=(0, 0, 0.16), yaw=yaw, lean=14, side=s * 6), torso=S(s * 16, 4, 0), chest=S(s * 26, 2, s * 5), head=S(-s * 36, -20, 0), arm_r=A(hand, pole=(0.7, -0.4, -0.4), blade=d, edge=e, stretch=1.06), arm_l=A((-0.42, 0.0 - s * .1, 0.12), pole=(-0.7, -0.7, 0)),
+             leg_r=L((0.15, 0.12, 0.26), (0.2, 1, 0.2), 1), leg_l=L((-0.16, -0.20, 0.10), (-0.2, 1, 0), 1))
+clip('thunder_6', 60, [
+    stance(0),
+    K(6, 'out', root=R(off=(0, -0.04, -0.46), yaw=8, lean=18), torso=S(4, 10, 0), chest=S(6, 10, 0), head=S(-14, -10, 0),
+      arm_r=A((0.10, 0.34, 0.02), pole=(0.9, -0.2, -0.6), blade=(0.0, 0.06, 1.0), edge=(0, 1.0, -0.06)), arm_l=A('hilt', pole=PL), leg_r=L((0.18, 0.34, 0), (0.25, 1, 0)), leg_l=L((-0.17, -0.40, 0.03), (-0.1, 1, -0.6))),
+    K(13, 'inout', root=R(off=(0, -0.05, -0.50), lean=22), head=S(-14, 2, 0), arm_r=A((0.10, 0.32, 0.0)), shake=dict(amp=2.0)),
+    K(15.5, 'snap', root=R(off=(0, 0, 0.14), yaw=20, lean=-4), torso=S(10, -8, 0), chest=S(20, -10, 0), head=S(-30, -10, 0), arm_r=A((0.44, -0.04, 0.42), pole=(1, -0.2, 0.2), blade=(0.62, -0.50, 0.60), edge=(0.4, 0.6, 0.6)), arm_l=A((-0.30, 0.30, 0.10), pole=(-0.8, 0, -0.3)),
+      leg_r=L((0.15, 0.10, 0.30), (0.2, 1, 0.3), 1), leg_l=L((-0.16, -0.24, 0.12), (-0.2, 1, 0), 1), shake=dict(amp=0.0)),
+    bolt(18, 70, -1, (-0.32, 0.34, 0.04), (-0.90, 0.43, 0.02), ccw((-0.90, 0.43))), bolt(20.5, 170, 1, (0.46, 0.30, 0.24), (0.80, 0.38, 0.46), cw((0.80, 0.38))), bolt(23, 270, -1, (-0.26, 0.40, -0.20), (-0.74, 0.58, -0.34), ccw((-0.74, 0.58))), bolt(25.5, 360, 1, (0.46, 0.32, 0.04), (0.90, 0.43, 0.06), cw((0.90, 0.43))),
+    K(29.5, 'out', root=R(off=(0, 0, 0.20), yaw=360, lean=-12, side=0), torso=S(0, -10, 0), chest=S(0, -16, 0), head=S(0, -14, 0), arm_r=A((0.10, 0.02, 0.68), pole=(1, 0.2, 0), blade=(0.0, 0.20, 0.98), edge=(0, 0.98, -0.20), stretch=1.0), arm_l=A('hilt', pole=(-1, 0.2, 0)), leg_r=L((0.16, 0.06, 0.34), None, 1), leg_l=L((-0.16, -0.30, 0.20), None, 1)),
+    K(31.5, 'lin', root=R(off=(0, 0, 0.22), lean=-15), arm_r=A((0.10, 0.0, 0.70), blade=(0.0, 0.05, 1.0), edge=(0, 1.0, -0.05))),
+    K(34, 'in3', root=R(off=(0, 0.02, -0.56), yaw=360, lean=30), torso=S(0, 16, 0), chest=S(0, 16, 0), head=S(0, -30, 0), arm_r=A((0.04, 0.44, -0.22), pole=(0.9, -0.2, -0.4), blade=(0.0, 0.22, -0.98), edge=(0, 0.98, 0.22)), arm_l=A('hilt', pole=(-0.9, -0.2, -0.4)),
+      leg_r=L((0.20, 0.36, 0), (0.3, 1, 0), 0), leg_l=L((-0.18, -0.42, 0.03), (-0.1, 1, -0.6), 0)),
+    K(46, 'lin', root=R(off=(0, 0.02, -0.57)), arm_r=A((0.04, 0.44, -0.24)), shake=dict(amp=1.6)),
+    K(49, 'inout', shake=dict(amp=0.0)),
+    stance(60, root=R(off=(0, 0, -0.05), yaw=360, lean=0, side=0)),
+], windup=14, contact=16, contact_end=44, lock=48)
 # =================================================================== FIRST PERSON
 # Seen from the player's own eye: 0.556 above the chest joint, looking along +Y. Only arms and blade are drawn, hips always face forward.
 # At rest the blade stands to the right of the crosshair with its flat turned to the eye, so it is seen and the enemy is too.
@@ -751,6 +863,19 @@ clip('fp_flame_5', 46, [fp(0), pc(6, 'out', ((0.34, 0.28, 0.26), (0.24, 0.36, 0.
     pc(24.4, 'inout', UP), pc(26.6, 'in', MID), pc(27.8, 'lin', DOWN), cut(34, 'out3', (0.08, 0.50, 0.06), (-0.07, 0.99, 0.10), (0, 0.10, -0.99)), fp(46)], contact=10)
 clip('fp_flame_6', 64, [fp(0), cut(7, 'inout', (0.32, 0.40, 0.28), (0.04, 0.10, 0.99), (0, 0.99, -0.1)), cut(13, 'inout', (0.36, 0.34, 0.31), (0.12, -0.12, 0.99), (0.1, 0.98, 0.12)), cut(18, 'in', (0.37, 0.30, 0.31), (0.16, -0.24, 0.96), (0.1, 0.96, 0.24)), cut(25, 'lin', (0.36, 0.34, 0.31), (0.20, -0.10, 0.97), (0.1, 0.97, 0.1)),
     cut(28, 'in', (0.12, 0.55, 0.22), (0.10, 0.84, 0.53), (-0.5, 0.3, -0.7)), pc(29.6, 'lin', LL), cut(33, 'out3', (-0.24, 0.46, 0.12), (-0.84, 0.48, 0.24), (-0.4, -0.2, -0.8)), cut(46, 'lin', (-0.23, 0.46, 0.12), (-0.83, 0.50, 0.24), (-0.4, -0.2, -0.8)), fp(64)], contact=19)
+
+# ---- Thunder, from the eye: the blade is at home until it is not
+_IN = dict(off=(-0.02, -0.06, -0.03))
+clip('fp_thunder_1', 28, [fp(0), inn(3.6, 'out', out=0.42, back=0.20), inn(5.4, 'inout'), inn(8, 'inout', off=(-0.03, -0.07, -0.05)), inn(8.8, 'in', out=0.44, back=0.20, **_IN),
+    fp(9.8, 'lin', arm_r=AR((0.10, 0.57, 0.20), (0.04, 0.89, 0.46), cw((0.04, 0.89)), PD), **_LOW), fp(11.2, 'out', arm_r=AR((0.38, 0.45, 0.18), (0.74, 0.52, 0.43), cw((0.74, 0.52)), PD), **_LOW), fp(17, 'out3', arm_r=AR((0.41, 0.41, 0.17), (0.80, 0.42, 0.43), cw((0.80, 0.42)), PD), **_LOW), fp(28)], contact=9)
+clip('fp_thunder_1b', 18, [inn(0, out=0.46, back=0.26), inn(1.6, 'out', off=(-0.03, -0.07, -0.05)), inn(2.3, 'in', out=0.44, back=0.20, **_IN),
+    fp(3.2, 'lin', arm_r=AR((0.10, 0.57, 0.20), (0.04, 0.89, 0.46), cw((0.04, 0.89)), PD), **_LOW), fp(4.6, 'out', arm_r=AR((0.38, 0.45, 0.18), (0.74, 0.52, 0.43), cw((0.74, 0.52)), PD), **_LOW), fp(9, 'out3', arm_r=AR((0.41, 0.41, 0.17), (0.80, 0.42, 0.43), cw((0.80, 0.42)), PD), **_LOW), fp(18)], contact=3)
+clip('fp_thunder_2', 28, [fp(0), pc(5, 'out', TAIL), pc(6.4, 'in', ((0.38, 0.32, 0.05), (0.66, 0.66, 0.35), ccw((0.66, 0.66)))), pc(7.6, 'snap', LEFT), pc(9, 'lin', RH), pc(10.4, 'lin', LL), pc(11.8, 'lin', RR), pc(13.4, 'out', LU), cut(19, 'out3', (-0.18, 0.42, 0.31), (-0.58, 0.20, 0.79), (-0.4, 0.5, 0)), fp(28)], contact=7)
+clip('fp_thunder_3', 42, [fp(0), pc(3.5, 'out', RH), *[pc(6.5 + i * 3, 'inout', q) for i, q in enumerate((LEFT, RH, LL, RR, LU, RL, LEFT))], cut(28, 'out', (-0.25, 0.38, 0.19), (-0.80, 0.28, 0.53), (0.4, 0.8, 0)), cut(29.4, 'in', (0.04, 0.56, 0.20), (-0.02, 0.88, 0.47), cw((-0.02, 0.88))), pc(30.6, 'out', RR), cut(35, 'out3', (0.41, 0.41, 0.18), (0.78, 0.44, 0.45), cw((0.78, 0.44))), fp(42)], contact=5)
+clip('fp_thunder_4', 36, [fp(0), pc(6, 'out', ((0.20, 0.42, 0.36), (-0.06, 0.10, 0.99), (0, 0.99, -0.10))), pc(10, 'lin', UP), pc(11.4, 'in', MID), pc(12.4, 'lin', DOWN), cut(22, 'lin', (0.08, 0.50, 0.07), (-0.07, 0.99, 0.11), (0, 0.11, -0.99)), fp(36)], contact=11)
+clip('fp_thunder_5', 30, [fp(0), pc(5, 'out', LOW), pc(7, 'in', ((0.20, 0.34, 0.0), (0.11, 0.99, 0.06), (0, 0.06, 0.99))), pc(8.6, 'snap', RISE), pc(11, 'out', TOP), cut(17, 'inout', (0.25, 0.40, 0.38), (0.03, -0.20, 0.98), (0, -0.98, -0.20)), fp(30)], contact=8)
+clip('fp_thunder_6', 60, [fp(0), cut(6, 'out', (0.12, 0.46, 0.14), (0.0, 0.10, 0.99), (0, 0.99, -0.1)), cut(13, 'inout', (0.12, 0.45, 0.12), (0.0, 0.08, 1.0), (0, 0.99, -0.1)), pc(15.5, 'out', RH), pc(18, 'lin', LL), pc(20.5, 'lin', RH), pc(23, 'lin', LL), pc(25.5, 'lin', RR), pc(29.5, 'inout', UP), pc(31.5, 'lin', UP),
+    cut(34, 'in3', (0.10, 0.50, 0.12), (-0.04, 0.52, -0.85), (0, 0.85, 0.5)), cut(46, 'lin', (0.10, 0.50, 0.10), (-0.04, 0.50, -0.86), (0, 0.86, 0.5)), fp(60)], contact=16)
 
 for _n in ('brute_idle', 'brute_walk', 'stalker_idle', 'stalker_walk', 'stalker_run', 'howler_idle', 'howler_walk'): CLIPS[_n]['layer'] = 'living'
 for _n in ('teacher_idle', 'demon_idle', 'demon_walk', 'demon_run'): CLIPS[_n]['layer'] = 'living'

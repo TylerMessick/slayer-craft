@@ -190,7 +190,7 @@ final class CrowScene {
             }
         }
         until(() -> boss() == null, 80, "the third takes his head");
-        until(() -> ClientState.data.lowerSix == 1 && ClientState.data.mission == null && ClientState.data.maxBreath() == 120, 40, "Lower Six has fallen, and breath is deeper");
+        until(() -> ClientState.data.lowerSix == 1 && ClientState.data.mission == null && ClientState.data.maxBreath() >= 120, 40, "Lower Six has fallen, and breath is deeper");
         add(45, () -> {});
         add(2, () -> shot("d8_six_fallen"));
         // he does not wait for the sun, and is there again the next night

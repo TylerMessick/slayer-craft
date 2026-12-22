@@ -135,6 +135,10 @@ public final class WaterFx {
             FlameFx.begin(e, f);
             return;
         }
+        if (f.style == Style.THUNDER) {
+            ThunderFx.begin(e, f);
+            return;
+        }
         // a breath drawn in: mist at the mouth
         Vec3 m = e.getEyePosition().add(e.getLookAngle().scale(.45)).subtract(0, .12, 0);
         for (int i = 0; i < 7; i++) cube(m.x + g(.05), m.y + g(.03), m.z + g(.05), e.getLookAngle().x * .05 + g(.012), .008 + g(.006), e.getLookAngle().z * .05 + g(.012), .035f + R.nextFloat() * .03f, 1, -.0006f, 18 + R.nextInt(10), BLUES[4], false);
@@ -201,6 +205,7 @@ public final class WaterFx {
         Hands.clear();
         MistFx.clear();
         FlameFx.clear();
+        ThunderFx.clear();
     }
 
     public static int cubesAlive() { return alive; }
@@ -217,7 +222,7 @@ public final class WaterFx {
             clear();
             Trails.clear();
             // read every effect's picture now, not in the middle of the first fight
-            if (world != null) for (String t : new String[]{"water", "grain", "flame", "flame_puff", "tiger", "scorch", "mist", "mist_puff", "mist_body", "aura"}) mc.getTextureManager().getTexture(SlayerCraft.id("textures/fx/" + t + ".png"));
+            if (world != null) for (String t : new String[]{"water", "grain", "flame", "flame_puff", "tiger", "scorch", "mist", "mist_puff", "mist_body", "aura", "thunder", "thunder_body"}) mc.getTextureManager().getTexture(SlayerCraft.id("textures/fx/" + t + ".png"));
         }
         DEMONS.clear();
         if (mc.level == null) return;
@@ -251,6 +256,13 @@ public final class WaterFx {
         Hands.tick();
         MistFx.tick();
         FlameFx.tick();
+        ThunderFx.tick();
+        // the longer the fight, the hotter the breath: it shows
+        float flow = ClientState.data.flow;
+        if (mc.player != null && flow > .3f && time % (int) (30 - flow * 12) < 5 && !mc.player.isInvisible()) {
+            Vec3 look = mc.player.getLookAngle(), m = mc.player.getEyePosition().add(look.scale(.42)).subtract(0, .14, 0);
+            cube(m.x + g(.03), m.y + g(.02), m.z + g(.03), look.x * .06 + g(.008), .012, look.z * .06 + g(.008), .035f + flow * .03f, 1, -.0008f, 14 + R.nextInt(8), 0xE9F2F6, false);
+        }
     }
 
     // ---------------------------------------------------------------- drawing
@@ -266,7 +278,7 @@ public final class WaterFx {
         ClientLevel l = mc.level;
         if (l == null || l != world) return;
         boolean slayer = ClientState.data.slayer() && !DEMONS.isEmpty(), wet = !WAVES.isEmpty() || Trails.any(Style.WATER), solid = alive > 0 || !RINGS.isEmpty() || !LINES.isEmpty();
-        if (!slayer && !wet && !solid && !Heads.any() && !Hands.any() && !MistFx.any() && !Trails.any(Style.MIST) && !FlameFx.any() && !Trails.any(Style.FLAME)) return;       // most of the time
+        if (!slayer && !wet && !solid && !Heads.any() && !Hands.any() && !MistFx.any() && !Trails.any(Style.MIST) && !FlameFx.any() && !Trails.any(Style.FLAME) && !ThunderFx.any() && !Trails.any(Style.THUNDER) && !Ghosts.any()) return;       // most of the time
         long began = PROBE ? System.nanoTime() : 0;
         SIGHT = e.getFrustum();
         Vec3 cam = e.getCamera().getPosition();
@@ -317,6 +329,14 @@ public final class WaterFx {
             MistFx.crescents(veil, cam, pt, bright);
             Trails.render(veil, cam, pt, bright, Style.MIST);
             buf.endBatch(MistFx.VEIL);
+        }
+        if (ThunderFx.any() || Trails.any(Style.THUNDER)) {
+            VertexConsumer sheet = buf.getBuffer(ThunderFx.SHEET);
+            ThunderFx.cuts(sheet, cam, pt);
+            Trails.render(sheet, cam, pt, 1, Style.THUNDER);
+            buf.endBatch(ThunderFx.SHEET);
+            ThunderFx.bolts(buf.getBuffer(GRAIN), cam, pt);
+            buf.endBatch(GRAIN);
         }
         if (slayer && Sense.amount() < 1) {
             Aura.render(buf.getBuffer(Aura.TYPE), cam, pt);

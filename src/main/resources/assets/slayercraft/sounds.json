@@ -1,4 +1,55 @@
 {
+ "thunder_charge": {
+  "subtitle": "subtitles.slayercraft.thunder_charge",
+  "sounds": [
+   "slayercraft:thunder_charge"
+  ]
+ },
+ "thunder_clap": {
+  "subtitle": "subtitles.slayercraft.thunder_clap",
+  "sounds": [
+   "slayercraft:thunder_clap1",
+   "slayercraft:thunder_clap2"
+  ]
+ },
+ "thunder_cut": {
+  "subtitle": "subtitles.slayercraft.thunder_cut",
+  "sounds": [
+   "slayercraft:thunder_cut1",
+   "slayercraft:thunder_cut2",
+   "slayercraft:thunder_cut3"
+  ]
+ },
+ "thunder_jump": {
+  "subtitle": "subtitles.slayercraft.thunder_jump",
+  "sounds": [
+   "slayercraft:thunder_jump"
+  ]
+ },
+ "thunder_far": {
+  "subtitle": "subtitles.slayercraft.thunder_far",
+  "sounds": [
+   "slayercraft:thunder_far"
+  ]
+ },
+ "thunder_rise": {
+  "subtitle": "subtitles.slayercraft.thunder_rise",
+  "sounds": [
+   "slayercraft:thunder_rise"
+  ]
+ },
+ "thunder_sky": {
+  "subtitle": "subtitles.slayercraft.thunder_sky",
+  "sounds": [
+   "slayercraft:thunder_sky"
+  ]
+ },
+ "rank_up": {
+  "subtitle": "subtitles.slayercraft.rank_up",
+  "sounds": [
+   "slayercraft:rank_up"
+  ]
+ },
  "crow_caw": {
   "subtitle": "subtitles.slayercraft.crow_caw",
   "sounds": [

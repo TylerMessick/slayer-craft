@@ -23,7 +23,7 @@ import net.minecraft.world.phys.BlockHitResult;
 final class Hud {
     private static final int INK = 0xE60A1220, EDGE = 0xFF2A4468, DIM = 0xFF8FA0B6;
     /** Breath bar and its light, for each style. */
-    private static final int[] BREATHS = {0xFF4FA6EC, 0xFF86B4B6, 0xFFE8641C}, PALES = {0xFFBFE4FA, 0xFFE8F6F5, 0xFFFFD27A};
+    private static final int[] BREATHS = {0xFF4FA6EC, 0xFF86B4B6, 0xFFE8641C, 0xFFEFB424}, PALES = {0xFFBFE4FA, 0xFFE8F6F5, 0xFFFFD27A, 0xFFFFF2B8};
     private static int BREATH = BREATHS[0], PALE = PALES[0];
     private static final ResourceLocation[] ICONS = new ResourceLocation[Form.values().length];
     private static final ResourceLocation LOCK = SlayerCraft.id("textures/gui/form_locked.png");
@@ -83,7 +83,7 @@ final class Hud {
         icon(g, f, true, x + 3, y + 3);
         int busy = ClientState.busy();
         if (busy > 0 && ClientState.form != null) {
-            int h = (int) (28 * Math.min(1, (busy - pt) / (ClientState.form.lock - 4f)));
+            int h = (int) (28 * Math.min(1, (busy - pt) / (ClientState.form.lock(ClientState.step) - 4f)));
             g.fill(x + 1, y + 29 - h, x + 29, y + 29, 0x90060C16);
         }
         small(g, mc.font, f.title(), x + 35, y + 3, 0xFFEAF4FC);
@@ -94,9 +94,22 @@ final class Hud {
         g.fill(x + 35, by + 1, x + 35 + fill, by + 2, PALE);
         // a small swell runs along the surface
         for (int i = 0; i < fill; i += 1) if (Math.sin(i * .35 + (ClientState.tick + pt) * .18) > .72) g.fill(x + 35 + i, by + 2, x + 36 + i, by + 3, PALE);
-        int cost = x + 35 + Math.round(w * f.cost / d.maxBreath());
-        g.fill(cost, by + 1, cost + 1, by + 8, d.breath >= f.cost ? 0xFFEAF6FF : 0xFFE05A68);
+        // Total Concentration: a mark for each level, and a line of light over the bar that lengthens as the breath settles into a fight
+        if (d.flow > .02f) {
+            int run = Math.round(w * d.flow), glow = d.flow >= 1 && (ClientState.tick / 4) % 2 == 0 ? 0xFFFFFFFF : PALE;
+            g.fill(x + 35, by - 1, x + 35 + run, by, glow);
+            g.fill(x + 35, by + 9, x + 35 + run, by + 10, glow);
+        }
+        for (int i = 0; i < 5; i++) {
+            int px = x + 38 + w + i * 5;
+            g.fill(px, by + 2, px + 4, by + 7, INK);
+            g.fill(px + 1, by + 3, px + 3, by + 6, i < d.focus() ? BREATH : 0xFF2C3850);
+            if (i < d.focus()) g.fill(px + 1, by + 3, px + 3, by + 4, PALE);
+        }
+        int spend = f.cost(ClientState.chains() ? 1 : 0), cost = x + 35 + Math.round(w * spend / d.maxBreath());
+        g.fill(cost, by + 1, cost + 1, by + 8, d.breath >= spend ? 0xFFEAF6FF : 0xFFE05A68);
         Component hint = since < 30 && ClientState.refusedWhy == Forms.NO_BREATH ? Component.translatable("hud.slayercraft.no_breath")
+                : ClientState.chains() && f == Form.THUNDERCLAP ? Component.translatable("hud.slayercraft.chain", key(Input.CAST), ClientState.step + 1, d.chainMost())
                 : d.style == Style.MIST && mist(mc) ? Component.translatable("hud.slayercraft.hidden")
                 : Component.translatable("hud.slayercraft.keys", key(Input.CAST), key(Input.STANCE));
         small(g, mc.font, hint, x + 35, y + 25, since < 30 && ClientState.refusedWhy == Forms.NO_BREATH ? 0xFFF08A94 : DIM);

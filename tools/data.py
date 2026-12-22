@@ -141,6 +141,24 @@ L.update({'entity.slayercraft.lower_six': 'Rokuhara, Lower Six', 'entity.slayerc
     'hud.slayercraft.crow': 'Your crow has a letter: %s', 'message.slayercraft.six_flees': 'He goes to ground before the sun. He will be back at nightfall.',
     'title.slayercraft.six': 'Rokuhara', 'title.slayercraft.six.sub': 'Lower Six', 'title.slayercraft.six_slain': 'Lower Six has fallen', 'title.slayercraft.six_slain.first': 'You breathe deeper now', 'title.slayercraft.six_slain.sub': 'Again', 'title.slayercraft.hunt_done': 'The night is quiet', 'title.slayercraft.hunt_done.sub': 'Your crow has something for you'})
 L.update({'subtitles.slayercraft.' + k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sound/subtitles.json'))).items()})
+L.update({'style.slayercraft.thunder': 'Thunder Breathing', 'entity.slayercraft.thunder_teacher': 'Thunder Teacher', 'task.slayercraft.chain': 'Strike again straight out of the First Form', 'task.slayercraft.arc': 'Make lightning leap between demons',
+    'hud.slayercraft.chain': 'Hold %s: again (%s of %s)'})
+L.update({'form.slayercraft.thunder_%d' % (i + 1): t for i, t in enumerate(('Thunderclap and Flash', 'Rice Spirit', 'Thunder Swarm', 'Distant Thunder', 'Heat Lightning', 'Rumble and Flash'))})
+L.update({'teacher.slayercraft.thunder.' + k: v for k, v in {
+    'forge': 'No sword? Then you are early. I am never early, I am on time. Go and forge one, quickly.', 'hunt': 'A sword that has not cut anything is luggage. One demon, tonight. Run back and tell me.',
+    'meet': 'You took your time, %s. I carried letters over that pass for forty years, and nobody ever saw me go by. They heard me, after. Crouch. Blade in. Breathe until it hurts. Now watch, because it is already over.',
+    'meet_other': 'Another breathing first, and now you want this one? Fine. That one teaches you to stand. This one teaches you to have left.',
+    'ready1': 'Crouch. Blade in. Watch, because it is already over.', 'ready2': 'Good, you do not stop to admire it any more. Now stand still for once. Five cuts, and your feet do not move.',
+    'ready3': 'Five is a start. Now pick one of them and go round it until it does not know where the front is.', 'ready4': 'You let them get very close. Brave, or slow, I cannot tell. Here is one for when they are too far to run to.',
+    'ready5': 'You have seen it jump by itself now. It wants to go somewhere. Give it a way up.', 'ready6': 'The last one. You kneel, you collect all of it, and then you let the whole mountain hear you. Not indoors.',
+    'practice1': 'Come closer. We have not begun.', 'practice2': 'Once is a letter. I want the whole bag delivered. Hold the breath and go again, straight out of the first one.', 'practice3': 'Quick is no use if it hits air. Go and land some of them.',
+    'practice4': 'You are fast, and you still duck. Stand there and turn their claws aside.', 'practice5': 'Find two of them standing close together. Cut one. Watch the other.', 'practice6': 'There are demons on my old road. I would like it to be a road again.',
+    'master': 'That is the lot, %s. My knees are glad. If you hear thunder on a clear day, wave.'}.items()})
+RANKS = 'Mizunoto Mizunoe Kanoto Kanoe Tsuchinoto Tsuchinoe Hinoto Hinoe Kinoto Kinoe Hashira'.split()
+L.update({'rank.slayercraft.' + r.lower(): r for r in RANKS})
+L.update({'rank.slayercraft.next': '%s of %s merit to %s', 'rank.slayercraft.top': 'There is no higher rank', 'rank.slayercraft.gate': 'Master a breathing and cut down a Lower Moon', 'title.slayercraft.rank': 'You have risen in rank', 'title.slayercraft.rank.heart': 'You have risen in rank. One more heart.', 'title.slayercraft.rank.hashira': 'Pillar of %s',
+    'message.slayercraft.hashira': '%s has become a Hashira of %s.', 'focus.slayercraft': 'Total Concentration', 'focus.slayercraft.level': 'Total Concentration %s of 5',
+    'title.slayercraft.focus.1': 'Your breath grows as the fight goes on', 'title.slayercraft.focus.2': 'Deeper', 'title.slayercraft.focus.3': 'It no longer stops while you cut', 'title.slayercraft.focus.4': 'Deeper still', 'title.slayercraft.focus.5': 'Constant. Fighting tires you no more than resting'})
 w(A + 'lang/en_us.json', L)
 os.remove(R + D + 'neoforge/biome_modifier/quiet_fields.json')
 print('data ok')

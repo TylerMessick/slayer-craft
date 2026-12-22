@@ -32,7 +32,7 @@ public final class Net {
     // client -> server actions
     public static final int CAST = 0, CARRY = 1, CLASH = 2, LEARN = 3, SHOW = 4, SELECT = 5, STYLE = 7, ASK = 8, MISSION = 9;
     // one-shot effects
-    public static final int FX_HIT = 0, FX_CLASH = 1, FX_BREAK = 2, FX_NECK = 3, FX_ASH = 4, FX_BURN = 5, FX_LEARN = 6, FX_FORGE = 7, FX_SLAM = 8, FX_HOWL = 9, FX_LOST = 10, FX_AMBUSH = 11, FX_HAND = 12, FX_ARMS = 13, FX_RISE = 14;
+    public static final int FX_HIT = 0, FX_CLASH = 1, FX_BREAK = 2, FX_NECK = 3, FX_ASH = 4, FX_BURN = 5, FX_LEARN = 6, FX_FORGE = 7, FX_SLAM = 8, FX_HOWL = 9, FX_LOST = 10, FX_AMBUSH = 11, FX_HAND = 12, FX_ARMS = 13, FX_RISE = 14, FX_LEAP = 15, FX_BOLT = 16;
 
     public record Act(int action, int arg) implements CustomPacketPayload {
         static final Type<Act> TYPE = new Type<>(SlayerCraft.id("act"));
@@ -46,10 +46,10 @@ public final class Net {
         @Override public Type<Sync> type() { return TYPE; }
     }
 
-    /** Someone began a form. */
-    public record Began(int entity, int form, float yaw) implements CustomPacketPayload {
+    /** Someone began a form; step counts how often the First Form of Thunder has followed itself. */
+    public record Began(int entity, int form, float yaw, int step) implements CustomPacketPayload {
         static final Type<Began> TYPE = new Type<>(SlayerCraft.id("form"));
-        static final StreamCodec<ByteBuf, Began> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Began::entity, ByteBufCodecs.VAR_INT, Began::form, ByteBufCodecs.FLOAT, Began::yaw, Began::new);
+        static final StreamCodec<ByteBuf, Began> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Began::entity, ByteBufCodecs.VAR_INT, Began::form, ByteBufCodecs.FLOAT, Began::yaw, ByteBufCodecs.VAR_INT, Began::step, Began::new);
         @Override public Type<Began> type() { return TYPE; }
     }
 
@@ -60,10 +60,10 @@ public final class Net {
         @Override public Type<Fx> type() { return TYPE; }
     }
 
-    /** What a player wears at the hip or back (wrap = -1: no katana), and whether a crow follows him. */
-    public record Worn(int entity, int wrap, boolean back, boolean crow) implements CustomPacketPayload {
+    /** What a player wears at the hip or back (wrap = -1: no katana), whether a crow follows him, and his rank (-1: none). */
+    public record Worn(int entity, int wrap, boolean back, boolean crow, int rank) implements CustomPacketPayload {
         static final Type<Worn> TYPE = new Type<>(SlayerCraft.id("worn"));
-        static final StreamCodec<ByteBuf, Worn> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Worn::entity, ByteBufCodecs.INT, Worn::wrap, ByteBufCodecs.BOOL, Worn::back, ByteBufCodecs.BOOL, Worn::crow, Worn::new);
+        static final StreamCodec<ByteBuf, Worn> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Worn::entity, ByteBufCodecs.INT, Worn::wrap, ByteBufCodecs.BOOL, Worn::back, ByteBufCodecs.BOOL, Worn::crow, ByteBufCodecs.INT, Worn::rank, Worn::new);
         @Override public Type<Worn> type() { return TYPE; }
     }
 
@@ -96,7 +96,7 @@ public final class Net {
     /** Filled in by the client, so a dedicated server never touches client classes. */
     public interface Client {
         void sync(CompoundTag tag);
-        void form(int entity, Form f, float yaw);
+        void form(int entity, Form f, float yaw, int step);
         void fx(Fx fx);
         void worn(Worn w);
         void window(int ticks, int chain);
@@ -109,10 +109,10 @@ public final class Net {
 
     public static void init(IEventBus bus) {
         bus.addListener((RegisterPayloadHandlersEvent e) -> {
-            var r = e.registrar("5");
+            var r = e.registrar("6");
             r.playToServer(Act.TYPE, Act.CODEC, (m, c) -> { if (c.player() instanceof ServerPlayer p) act(p, m); });
             r.playToClient(Sync.TYPE, Sync.CODEC, (m, c) -> client.sync(m.tag));
-            r.playToClient(Began.TYPE, Began.CODEC, (m, c) -> client.form(m.entity, Form.byId(m.form), m.yaw));
+            r.playToClient(Began.TYPE, Began.CODEC, (m, c) -> client.form(m.entity, Form.byId(m.form), m.yaw, m.step));
             r.playToClient(Fx.TYPE, Fx.CODEC, (m, c) -> client.fx(m));
             r.playToClient(Worn.TYPE, Worn.CODEC, (m, c) -> client.worn(m));
             r.playToClient(Window.TYPE, Window.CODEC, (m, c) -> client.window(m.ticks, m.chain));
@@ -171,8 +171,8 @@ public final class Net {
         PacketDistributor.sendToPlayer(p, new Sync(d.serializeNBT(p.registryAccess())));
     }
 
-    public static void form(LivingEntity e, Form f) {
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(e, new Began(e.getId(), f.ordinal(), e.getYRot()));
+    public static void form(LivingEntity e, Form f, int step) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(e, new Began(e.getId(), f.ordinal(), e.getYRot(), step));
     }
 
     private static void fx(ServerLevel l, int kind, int entity, Vec3 at, float power) {
@@ -194,6 +194,12 @@ public final class Net {
 
     /** The ground opens here, and a hand comes up `delay` ticks later. The size travels in the fraction. */
     public static void handFx(ServerLevel l, Vec3 at, int delay, float r) { fx(l, FX_HAND, -1, at, delay + Math.min(.99f, r * .4f)); }
+
+    /** Lightning goes from one demon to the next. */
+    public static void leapFx(StrayDemon from, StrayDemon to) { fx((ServerLevel) to.level(), FX_LEAP, to.getId(), from.position().add(0, from.getBbHeight() * .6, 0), 1); }
+
+    /** It strikes here. how: 0 along the ground from his blade and down, 1 only down. */
+    public static void boltFx(ServerLevel l, LivingEntity by, Vec3 at, int how) { fx(l, FX_BOLT, by.getId(), at, how); }
 
     /** A pair of arms comes off. */
     public static void armsFx(StrayDemon d, int left) { fx((ServerLevel) d.level(), FX_ARMS, d.getId(), d.position().add(0, d.getBbHeight() * .7, 0), left); }
@@ -230,7 +236,7 @@ public final class Net {
     private static Worn wornOf(ServerPlayer p) {
         ItemStack found = NichirinKatana.is(p.getMainHandItem()) ? p.getMainHandItem() : NichirinKatana.is(p.getOffhandItem()) ? p.getOffhandItem() : ItemStack.EMPTY;
         for (int i = 0; found.isEmpty() && i < 36; i++) if (NichirinKatana.is(p.getInventory().getItem(i))) found = p.getInventory().getItem(i);
-        return new Worn(p.getId(), found.isEmpty() ? -1 : NichirinKatana.spec(found).wrap(), Reg.data(p).carryBack, Reg.data(p).slayer());
+        return new Worn(p.getId(), found.isEmpty() ? -1 : NichirinKatana.spec(found).wrap(), Reg.data(p).carryBack, Reg.data(p).slayer(), Reg.data(p).slayer() ? Reg.data(p).rank().ordinal() : -1);
     }
 
     public static void worn(ServerPlayer seen, ServerPlayer by) { PacketDistributor.sendToPlayer(by, wornOf(seen)); }

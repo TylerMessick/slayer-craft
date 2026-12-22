@@ -34,23 +34,29 @@ public final class Forms {
         long now = p.level().getGameTime();
         if (!NichirinKatana.holding(p)) return NO_BLADE;
         if (!d.knows(f)) return UNKNOWN;
+        int step = f == Form.THUNDERCLAP && now <= d.chainUntil && d.chain < d.chainMost() ? d.chain : 0;
         if (now < d.busyUntil || !p.isAlive() || p.isSpectator() || p.isPassenger() || p.isSleeping()) return BUSY;
-        if (d.breath < f.cost && !p.getAbilities().instabuild) return NO_BREATH;
-        if (!p.getAbilities().instabuild) d.breath -= f.cost;
+        if (d.breath < f.cost(step) && !p.getAbilities().instabuild) return NO_BREATH;
+        if (!p.getAbilities().instabuild) d.breath -= f.cost(step);
         d.choose(f);
-        d.busyUntil = now + f.lock - 4;          // the tail of a form flows into the next one
+        d.busyUntil = now + f.lock(step) - 4;          // the tail of a form flows into the next one
         d.doing = f;
         d.lastCombat = now;
         d.dirty = true;
-        perform(p, f);
+        d.chain = f == Form.THUNDERCLAP ? step + 1 : 0;
+        d.chainUntil = d.busyUntil + 12;
+        if (step > 0) d.practice(Form.Task.CHAIN, 1);
+        perform(p, f, step);
         return OK;
     }
 
     /** Plays a form on any swordsman. Only players cut; the teacher's demonstration is for show. */
-    public static void perform(LivingEntity e, Form f) {
-        SlayerClips.play(e, f.clip);
-        Net.form(e, f);
-        sound(e, Reg.BREATH, 0.55f, 1f);
+    public static void perform(LivingEntity e, Form f) { perform(e, f, 0); }
+
+    public static void perform(LivingEntity e, Form f, int step) {
+        SlayerClips.play(e, f.clip(step));
+        Net.form(e, f, step);
+        if (step == 0) sound(e, Reg.BREATH, 0.55f, 1f);
         float base = (float) e.getAttributeValue(Attributes.ATTACK_DAMAGE) * NichirinKatana.spec(e.getMainHandItem()).bonus();
         if (f.style == Style.MIST) {
             MistForms.perform(e, f, base);
@@ -58,6 +64,10 @@ public final class Forms {
         }
         if (f.style == Style.FLAME) {
             FlameForms.perform(e, f, base);
+            return;
+        }
+        if (f.style == Style.THUNDER) {
+            ThunderForms.perform(e, f, base, step);
             return;
         }
         switch (f) {

@@ -132,7 +132,8 @@ public final class Reg {
             STANCE_BREAK = sound("stance_break"), NECK_CUT = sound("neck_cut"), DEMON_IDLE = sound("demon_idle"), DEMON_ATTACK = sound("demon_attack"),
             DEMON_HURT = sound("demon_hurt"), DEMON_WARN = sound("demon_warn"), DEMON_DEATH = sound("demon_death"), KATANA_DRAW = sound("katana_draw"),
             KATANA_SHEATHE = sound("katana_sheathe"), FORGE_STRIKE = sound("forge_strike"), FORGE_PERFECT = sound("forge_perfect"),
-            FORGE_QUENCH = sound("forge_quench"), LEARN = sound("learn"), CROW_CAW = sound("crow_caw"), CROW_WINGS = sound("crow_wings"), BLOOD_ART = sound("blood_art"), BLOOD_HAND = sound("blood_hand"), SIX_WAIL = sound("six_wail");
+            FORGE_QUENCH = sound("forge_quench"), LEARN = sound("learn"), CROW_CAW = sound("crow_caw"), CROW_WINGS = sound("crow_wings"), BLOOD_ART = sound("blood_art"), BLOOD_HAND = sound("blood_hand"), SIX_WAIL = sound("six_wail"),
+            THUNDER_CHARGE = sound("thunder_charge"), THUNDER_CLAP = sound("thunder_clap"), THUNDER_CUT = sound("thunder_cut"), THUNDER_JUMP = sound("thunder_jump"), THUNDER_FAR = sound("thunder_far"), THUNDER_RISE = sound("thunder_rise"), THUNDER_SKY = sound("thunder_sky"), RANK_UP = sound("rank_up");
 
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(SlayerCraft.id(name)));

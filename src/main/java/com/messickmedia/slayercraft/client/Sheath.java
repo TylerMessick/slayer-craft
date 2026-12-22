@@ -42,6 +42,7 @@ final class Sheath {
     static void clear() {
         GRIPS.clear();
         offset = null;
+        ours = null;
     }
 
     /** True while the animation on screen has the scabbard in the left hand. */
@@ -65,8 +66,13 @@ final class Sheath {
         var a = l.animationPlayer.getRealAnimation();
         // the name is asked of the accessor: the animations themselves throw when they are the second layer of another one (walking), and blends have none
         var id = a == null ? null : a.registryName();
-        return id != null && isSheath(id.getPath());
+        return id != null && (isSheath(id.getPath()) || draws(id.getPath()));
     }
+
+    /** The First Form of Thunder, which begins with the blade at home. */
+    private static boolean draws(String path) { return path.contains("biped/thunder_1"); }
+
+    private static OpenMatrix4f ours;
 
     static boolean isSheath(String path) { return path.contains("uchigatana_sheath") || path.contains("battojutsu"); }
 
@@ -111,6 +117,11 @@ final class Sheath {
     }
 
     static Matrix4f hand(LivingEntityPatch<?> patch, ItemStack katana, OpenMatrix4f[] poses) {
+        var a = patch.getClientAnimator().baseLayer.animationPlayer.getRealAnimation();
+        if (a != null && a.registryName() != null && draws(a.registryName().getPath())) {
+            if (ours == null) ours = between(patch.getArmature(), com.messickmedia.slayercraft.anim.SlayerClips.get("thunder_1").get().getPoseByTime(patch, 0.35f, 1f));
+            return hand(patch, katana, poses, ours);
+        }
         if (offset == null) offset = between(patch.getArmature(), Animations.BIPED_HOLD_UCHIGATANA_SHEATHING.get().getPoseByTime(patch, 0, 1f));
         return hand(patch, katana, poses, offset);
     }

@@ -111,6 +111,14 @@ public final class WorldEvents {
                 }))
                 .then(Commands.literal("mission").then(Commands.literal("hunt").executes(c -> mission(c, com.messickmedia.slayercraft.data.Mission.HUNT)))
                         .then(Commands.literal("lower_six").executes(c -> mission(c, com.messickmedia.slayercraft.data.Mission.LOWER_SIX))))
+                .then(Commands.literal("merit").then(Commands.argument("amount", IntegerArgumentType.integer(0, 9999)).executes(c -> {
+                    com.messickmedia.slayercraft.combat.Ranks.merit(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "amount"));
+                    return 1;
+                })))
+                .then(Commands.literal("concentration").then(Commands.argument("level", IntegerArgumentType.integer(0, 5)).executes(c -> {
+                    Reg.data(c.getSource().getPlayerOrException()).focus(IntegerArgumentType.getInteger(c, "level"));
+                    return 1;
+                })))
                 .then(Commands.literal("reset").executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     p.setData(Reg.SLAYER, new SlayerData());

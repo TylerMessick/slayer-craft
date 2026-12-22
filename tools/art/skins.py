@@ -358,6 +358,56 @@ out('crow', [
     {'joint': 'Folded', 'boxes': [box([-.013, -.045, -.10], [.013, .046, .07], [0, 0, 0], [0, 0, 0], BLK), box([-.010, -.036, .05], [.010, .030, .17], [.002, -.008, 0], [7, 0, 0], SHEEN), box([-.007, -.022, .14], [.007, .012, .25], [.004, -.018, 0], [9, 0, 0], DUSK)]},
     {'joint': 'Leg', 'boxes': [box([-.013, -.030, -.013], [.013, .02, .013], [0, 0, 0], [0, 0, 0], BLK), box([-.0065, -.078, -.0065], [.0065, -.028, .0065], [0, 0, 0], [0, 0, 0], '#3a3843'), *[box([-.006, -.004, -.046], [.006, .004, 0], [0, -.078, 0], [0, a, 0], '#3a3843') for a in (-26, 0, 26)], box([-.006, -.004, 0], [.006, .004, .028], [0, -.078, 0], [0, 0, 0], '#3a3843')]},
     {'joint': 'Letter', 'boxes': [box([-.034, -.011, -.011], [.034, .011, .011], [0, -.058, 0], [0, 0, 0], '#e8dfc6'), box([-.010, -.0125, -.0125], [.010, .0125, .0125], [0, -.058, 0], [0, 0, 0], '#3a3843')]}])
+
+# ============================================================ the thunder teacher: an old express courier. Small, quick, sun-browned; a long white braid, a storm-blue coat with one pale bolt down the back, a letter box on her hip
+c_ = Skin(); TAN, SNOW, STORM, STORM2, PALEY, WRAPS = (176, 118, 82), (226, 222, 216), (46, 58, 92), (34, 42, 70), (236, 200, 96), (214, 202, 178)
+c_.fill('head', shade(TAN, 4, .12))
+for f in ('back', 'right', 'left', 'top'):
+    _, _, w, h = face('head', f)
+    for x in range(w):
+        for y in range(h if f == 'top' else 7 if f == 'back' else 4 if (x < 5 if f == 'right' else x > 2) else 2): n = .84 + .22 * random.random() - (.12 if x % 3 == 0 else 0); c_.dot('head', f, x, y, tuple(v * n for v in SNOW))
+for x in range(8): c_.dot('head', 'front', x, 0, tuple(v * (.86 + .2 * random.random()) for v in SNOW))
+for x in (0, 1, 6, 7): c_.dot('head', 'front', x, 1, tuple(v * .9 for v in SNOW))
+for x in (1, 2, 5, 6): c_.dot('head', 'front', x, 2, (190, 184, 178))
+for x in (1, 6): c_.dot('head', 'front', x, 3, (244, 240, 230))
+for x in (2, 5): c_.dot('head', 'front', x, 3, (70, 46, 28))
+for x, y in ((0, 4), (7, 4), (1, 5), (6, 5)): c_.dot('head', 'front', x, y, mix(TAN, (104, 62, 42), .4))
+for x in (3, 4): c_.dot('head', 'front', x, 4, mix(TAN, (120, 70, 48), .22))
+for x in (2, 3, 4, 5): c_.dot('head', 'front', x, 6, (112, 58, 48) if x in (3, 4, 5) else mix(TAN, (112, 58, 48), .5))         # half a grin
+for p in ('body', 'arm_r', 'arm_l'): c_.fill(p, shade((232, 224, 208), 4))
+for p in ('arm_r', 'arm_l'):
+    for f in SIDES:
+        for x in range(4):
+            for y in range(5, 12): c_.dot(p, f, x, y, tuple(v + random.randint(-5, 5) for v in (TAN if y < 7 or y > 9 else WRAPS)))
+for p in ('leg_r', 'leg_l'):
+    c_.fill(p, shade((52, 50, 62), 4, .2))
+    for f in SIDES:
+        for x in range(4):
+            for y in range(4, 10): c_.dot(p, f, x, y, tuple(v * (.82 if (y + x // 2) % 2 else 1.0) for v in WRAPS))
+            for y in (10, 11): c_.dot(p, f, x, y, (150, 112, 62) if y == 11 else (96, 70, 44))
+def coat(hem, back=False, front=False):
+    def fn(f, x, y, w, h):
+        if f == 'bottom' or y > hem: return None
+        if front and f == 'front' and x in (3, 4): return None
+        if y >= hem - 1: return shade(PALEY if (x + (y == hem)) % 4 < 2 else STORM2, 4)(f, x, y, w, h)
+        if front and f == 'front' and x in (2, 5): return shade(PALEY, 4)(f, x, y, w, h)
+        if back and f == 'back' and (x, y) in ((5, 0), (5, 1), (4, 2), (4, 3), (3, 4), (4, 4), (5, 4), (4, 5), (3, 6), (3, 7), (2, 8), (4, 0), (3, 3)): return shade(PALEY, 4)(f, x, y, w, h)
+        return shade(STORM if (x * 3 + y) % 7 else STORM2, 4, .2)(f, x, y, w, h)
+    return fn
+c_.fill('jacket', coat(11, True, True)); [c_.fill(p, coat(4)) for p in ('sleeve_r', 'sleeve_l')]; [c_.fill(p, coat(2)) for p in ('pant_r', 'pant_l')]
+for f in SIDES:
+    for x in range(face('jacket', f)[2]): c_.dot('jacket', f, x, 8, (150, 48, 40) if x % 2 else (122, 36, 32)); c_.dot('jacket', f, x, 9, (166, 58, 46))
+c_.save('teacher_thunder')
+LACQ, LACQ2, CORD_, SNW = '#2a1d1c', '#4a2c24', '#c8a24a', '#ddd8d0'
+braid = [q for k in range(6) for q in (box([-.058 + k * .005, -.075, -.050], [.058 - k * .005, .02, .050], [(-1) ** k * .012, .24 - k * .088, .285 - (.055 if k > 1 else 0) - max(0, k - 2) * .012], [10 - k * 2, 0, (-1) ** k * 9], (SNW, '#c9c4bc')[k % 2]),)]
+out('teacher_thunder', [
+    {'joint': 'Head', 'boxes': [*braid, box([-.05, -.02, -.045], [.05, .025, .045], [0, -.27, .185], [0, 0, 0], '#b0392e'), box([-.030, -.10, -.030], [.030, 0, .030], [0, -.28, .185], [4, 0, 0], SNW),
+        box([-.258, .0, -.258], [.258, .05, .258], [0, .345, 0], [2, 0, 0], '#e8e2d2'), box([-.03, -.13, -.012], [.03, .02, .012], [-.272, .36, .06], [10, 0, -14], '#e8e2d2'), box([-.026, -.17, -.012], [.026, .02, .012], [-.276, .365, .10], [-8, 0, -22], '#cfc8b6'), box([-.03, -.03, -.03], [.03, .03, .03], [-.272, .37, .08], [0, 0, 45], '#e8e2d2'),
+        box([-.262, .32, -.262], [.262, .46, -.10], [0, 0, 0], [0, 0, 0], SNW), box([-.030, 0, -.04], [.030, .07, 0], [0, .15, -.25], [0, 0, 0], '#a86f4c')]},
+    {'joint': 'Chest', 'boxes': [box([-.035, -.36, -.012], [.035, .40, .012], [.02, .0, -.152], [0, 0, 38], '#8a6a34'), box([-.035, -.36, -.012], [.035, .40, .012], [.02, .0, .152], [0, 0, -38], '#8a6a34'), box([-.275, .33, -.15], [.275, .40, .155], [0, 0, 0], [0, 0, 0], '#2e3a5c')]},
+    {'joint': 'Torso', 'boxes': [box([-.09, -.20, -.13], [.09, .08, .13], [-.345, .02, .03], [0, 0, -5], LACQ), box([-.10, .07, -.14], [.10, .115, .14], [-.345, .02, .03], [0, 0, -5], LACQ2), box([-.096, -.10, -.136], [.096, -.07, .136], [-.345, .02, .03], [0, 0, -5], CORD_), box([-.03, -.05, -.142], [.03, .02, -.128], [-.345, .02, .03], [0, 0, -5], '#d9b45a', glow=.1),
+        box([-.285, .04, -.158], [.285, .12, .158], [0, 0, 0], [0, 0, 0], '#8c2f28'), box([-.024, -.16, -.024], [.024, .0, .024], [.16, .04, -.18], [6, 0, 8], CORD_), box([-.045, -.06, -.045], [.045, .03, .045], [.17, -.13, -.195], [0, 20, 6], '#d8b04c', glow=.12), box([-.012, -.085, -.012], [.012, -.055, .012], [.17, -.13, -.195], [0, 20, 6], '#5a4218')]},
+    *[{'joint': 'Leg_' + S, 'boxes': [box([-.145, .30, -.17], [.145, .392, .145], [0, 0, 0], [0, 0, 0], '#8a6a40'), box([-.148, .24, -.030], [.148, .31, .030], [0, 0, 0], [0, 0, 0], '#b08a52')]} for S in 'RL']])
 print('skins ok')
 
 # ============================================================ the mist teacher: a wanderer under a wide sedge hat, most of the face behind cloth

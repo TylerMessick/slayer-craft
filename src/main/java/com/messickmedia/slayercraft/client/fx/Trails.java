@@ -28,7 +28,7 @@ public final class Trails {
     private static final class Trail {
         final LivingEntity owner;
         final Form form;
-        final int from, to;
+        final int from, to, step;
         final float life, wide, thick;
         /** How far the cut sinks as it ages; mist climbs instead. */
         final double rise;
@@ -38,7 +38,8 @@ public final class Trails {
         /** Drawn round the player's own first-person view. */
         boolean mine;
 
-        Trail(LivingEntity owner, Form form) {
+        Trail(LivingEntity owner, Form form, int step) {
+            this.step = step;
             this.owner = owner;
             this.form = form;
             int[] w = switch (form) {
@@ -60,20 +61,27 @@ public final class Trails {
                 case BLOOMING_FLAME -> new int[]{5, 29};
                 case FLAME_TIGER -> new int[]{9, 29};
                 case RENGOKU -> new int[]{19, 32};
+                case THUNDERCLAP -> step > 0 ? new int[]{3, 8} : new int[]{9, 14};
+                case RICE_SPIRIT -> new int[]{7, 16};
+                case THUNDER_SWARM -> new int[]{4, 33};
+                case DISTANT_THUNDER -> new int[]{10, 14};
+                case HEAT_LIGHTNING -> new int[]{7, 12};
+                case RUMBLE_AND_FLASH -> new int[]{15, 36};
             };
             from = w[0];
             to = w[1];
-            life = switch (form) { case FLOWING_DANCE -> 15; case BLESSED_RAIN -> 16; case STRIKING_TIDE -> 9; case EIGHT_LAYERS -> 8; case SEA_OF_CLOUDS -> 15; case OBSCURING_CLOUDS, SCATTERING_SPLASH, RENGOKU -> 14; case FLAME_TIGER -> 9; case BLOOMING_FLAME -> 13; default -> 11; };
-            rise = form.style == Style.MIST ? -0.10 : form.style == Style.FLAME ? -0.40 : 0.28;
-            wide = form.style == Style.FLAME ? form == Form.FLAME_TIGER ? 1.5f : form == Form.RENGOKU ? 1.95f : 1.7f : form == Form.STRIKING_TIDE || form == Form.OBSCURING_CLOUDS ? 1.65f : form == Form.EIGHT_LAYERS ? 1.25f : form == Form.BLESSED_RAIN ? 1.2f : 1.42f;
-            thick = form == Form.BLESSED_RAIN ? 0.05f : form == Form.STRIKING_TIDE ? 0.17f : 0.11f;
+            life = form.style == Style.THUNDER ? 6 : switch (form) { case FLOWING_DANCE -> 15; case BLESSED_RAIN -> 16; case STRIKING_TIDE -> 9; case EIGHT_LAYERS -> 8; case SEA_OF_CLOUDS -> 15; case OBSCURING_CLOUDS, SCATTERING_SPLASH, RENGOKU -> 14; case FLAME_TIGER -> 9; case BLOOMING_FLAME -> 13; default -> 11; };
+            rise = form.style == Style.THUNDER ? 0 : form.style == Style.MIST ? -0.10 : form.style == Style.FLAME ? -0.40 : 0.28;
+            wide = form.style == Style.THUNDER ? 1.22f : form.style == Style.FLAME ? form == Form.FLAME_TIGER ? 1.5f : form == Form.RENGOKU ? 1.95f : 1.7f : form == Form.STRIKING_TIDE || form == Form.OBSCURING_CLOUDS ? 1.65f : form == Form.EIGHT_LAYERS ? 1.25f : form == Form.BLESSED_RAIN ? 1.2f : 1.42f;
+            thick = form.style == Style.THUNDER ? 0.05f : form == Form.BLESSED_RAIN ? 0.05f : form == Form.STRIKING_TIDE ? 0.17f : 0.11f;
         }
 
         int at(int i) { return Math.floorMod(head - count + i, CAP) * STRIDE; }
     }
 
-    public static void start(LivingEntity e, Form f) {
-        LIVE.add(new Trail(e, f));
+    public static void start(LivingEntity e, Form f, int step) {
+        LIVE.add(new Trail(e, f, step));
+        if (step > 0) return;
         WaterFx.begin(e, f);
     }
 
@@ -94,7 +102,8 @@ public final class Trails {
         for (int n = LIVE.size() - 1; n >= 0; n--) {
             Trail t = LIVE.get(n);
             t.age++;
-            WaterFx.beat(t.owner, t.form, t.age);
+            if (t.form.style == Style.THUNDER) ThunderFx.beat(t.owner, t.form, t.age, t.step);
+            else WaterFx.beat(t.owner, t.form, t.age);
             if (t.age >= t.from && t.age <= t.to && t.owner.isAlive()) sample(t, now);
             if (t.age > t.to + t.life + 2 || t.owner.isRemoved()) LIVE.remove(n);
         }
@@ -141,6 +150,8 @@ public final class Trails {
                 if (d % 2 == 0) MistFx.drop(t.s[j + 3] + vx * f, t.s[j + 4] + vy * f, t.s[j + 5] + vz * f, vx * 0.16, vy * 0.16, vz * 0.16);
             } else if (t.form.style == Style.FLAME) {
                 FlameFx.drop(t.s[j + 3] + vx * f, t.s[j + 4] + vy * f, t.s[j + 5] + vz * f, vx * 0.16, vy * 0.16, vz * 0.16, d % 2 != 0);
+            } else if (t.form.style == Style.THUNDER) {
+                ThunderFx.spark(t.s[j + 3] + vx * f, t.s[j + 4] + vy * f, t.s[j + 5] + vz * f, vx * 0.22, vy * 0.22, vz * 0.22);
             } else WaterFx.drop(t.s[j + 3] + vx * f, t.s[j + 4] + vy * f, t.s[j + 5] + vz * f, vx * 0.16, vy * 0.16 + 0.05, vz * 0.16, d % 3 != 0);
         }
     }

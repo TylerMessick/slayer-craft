@@ -24,12 +24,14 @@ public final class FxHandler {
                 } else if (Form.byId((int) f.power()).style == com.messickmedia.slayercraft.breath.Style.FLAME) {
                     for (int i = 0; i < 5; i++) FlameFx.lick(at.x + WaterFx.g(.16), at.y - .2 + WaterFx.g(.2), at.z + WaterFx.g(.16), WaterFx.g(.05), .05, WaterFx.g(.05), .55f, 13);
                     WaterFx.burst(at, 12, .16, FlameFx.EMBER, .05f, .010f, 16, true);
+                } else if (Form.byId((int) f.power()).style == com.messickmedia.slayercraft.breath.Style.THUNDER) {
+                    ThunderFx.hit(at);
                 } else
                     WaterFx.burst(at, soft ? 7 : 13, soft ? .07 : .15, WaterFx.BLUES, .075f, .022f, 15, false);
                 Vec3 look = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(at).normalize();
                 Vec3 across = look.cross(new Vec3(0, 1, 0)).normalize(), up = across.cross(look).normalize();
                 double a = Math.random() * Math.PI;
-                WaterFx.line(at.add(look.scale(.4)), across.scale(Math.cos(a)).add(up.scale(Math.sin(a))), 1.0f, .07f, 5, Form.byId((int) f.power()).style == com.messickmedia.slayercraft.breath.Style.FLAME ? 0xFFF2C8 : 0xF2FAFF);
+                WaterFx.line(at.add(look.scale(.4)), across.scale(Math.cos(a)).add(up.scale(Math.sin(a))), 1.0f, .07f, 5, Form.byId((int) f.power()).style == com.messickmedia.slayercraft.breath.Style.FLAME ? 0xFFF2C8 : Form.byId((int) f.power()).style == com.messickmedia.slayercraft.breath.Style.THUNDER ? 0xFFF6C0 : 0xF2FAFF);
             }
             case Net.FX_CLASH -> {
                 int c = (int) f.power();
@@ -68,6 +70,11 @@ public final class FxHandler {
                 WaterFx.ring(at.x, at.y, at.z, .2f, 2.4f, .16f, 9, 0xC9B69A, false);
                 WaterFx.burst(at.add(0, .1, 0), 34, .20, new int[]{0x5B5148, 0x7D7062, 0x9A8A76, 0x3E3832}, .10f, .030f, 18, false);
                 if (Minecraft.getInstance().player != null && Minecraft.getInstance().player.distanceToSqr(at) < 200) ClientState.shake(.65f);
+            }
+            case Net.FX_LEAP -> ThunderFx.leap(at, e);
+            case Net.FX_BOLT -> {
+                ThunderFx.strike(e, at, (int) f.power());
+                if (Minecraft.getInstance().player != null && Minecraft.getInstance().player.distanceToSqr(at) < 200) ClientState.shake(.26f);
             }
             case Net.FX_HAND -> Hands.rise(at, (int) f.power(), (f.power() - (int) f.power()) / .4f);
             case Net.FX_ARMS -> {
@@ -111,7 +118,7 @@ public final class FxHandler {
                         WaterFx.pick(i % 2 == 0 ? WaterFx.EMBERS : WaterFx.ASH), i % 2 == 0);
             }
             case Net.FX_LEARN -> {
-                int[] hue = switch (com.messickmedia.slayercraft.breath.Style.byId((int) f.power())) { case MIST -> new int[]{0x7FA6A8, 0x9CC4C4, 0xCFE6E6, 0xF4FBFA, 0xF4FBFA}; case FLAME -> new int[]{0xB01E16, 0xE44C16, 0xFA8E22, 0xFFCA54, 0xFFF0B8}; default -> WaterFx.BLUES; };
+                int[] hue = switch (com.messickmedia.slayercraft.breath.Style.byId((int) f.power())) { case MIST -> new int[]{0x7FA6A8, 0x9CC4C4, 0xCFE6E6, 0xF4FBFA, 0xF4FBFA}; case THUNDER -> new int[]{0xBA7C18, 0xF0BA28, 0xFFE26A, 0xFFF6C4, 0xFFFFFA}; case FLAME -> new int[]{0xB01E16, 0xE44C16, 0xFA8E22, 0xFFCA54, 0xFFF0B8}; default -> WaterFx.BLUES; };
                 for (int i = 0; i < 110; i++) {
                     double a = i * .34, r = 1.5 - i * .009, v = .10;
                     WaterFx.cube(at.x + Math.cos(a) * r, at.y + i * .021, at.z + Math.sin(a) * r, -Math.sin(a) * v, .035, Math.cos(a) * v, .055f + i % 3 * .02f, 1, -.0012f, 20 + i / 4, hue[1 + i % 4], false);

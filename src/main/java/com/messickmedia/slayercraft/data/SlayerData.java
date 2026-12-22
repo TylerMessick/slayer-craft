@@ -32,7 +32,19 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
     /** Night hunts finished, and times Lower Six has fallen. */
     public int hunts, lowerSix;
 
+    /** What he has earned, and the rank he holds; -1 until it has been counted for the first time. */
+    public int merit, rank = -1;
+    /** Ticks of his life spent in the middle of a fight, and how settled his breath is in this one, 0 to 1. */
+    public int fought;
+    public float flow;
+    /** Seconds of fighting for each level of Total Concentration. */
+    private static final int[] DEPTH = {90, 240, 480, 840, 1320};
+
     // not saved
+    /** The First Form of Thunder in a row, and until when it can go on. */
+    public transient int chain;
+    public transient long chainUntil, nextLeap;
+    public transient float shownFlow;
     public transient boolean dirty = true;
     public transient long busyUntil, clashUntil, lastHurt = -200, lastCombat = -200, veilUntil, guardUntil;
     /** The form in progress, or the last one. */
@@ -44,7 +56,29 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
     public transient int wornHash = Integer.MIN_VALUE;
 
     /** Killing a Lower Moon leaves deeper lungs behind. */
-    public float maxBreath() { return lowerSix > 0 ? MAX_BREATH + 20 : MAX_BREATH; }
+    public float maxBreath() { return MAX_BREATH + (lowerSix > 0 ? 20 : 0) + focus() * 10; }
+
+    /** Total Concentration, 0 to 5: ten more breath each, and it comes back faster while fighting. */
+    public int focus() {
+        int n = 0;
+        while (n < DEPTH.length && fought >= DEPTH[n] * 20) n++;
+        return n;
+    }
+
+    /** How far to the next level, 0 to 1. */
+    public float focusing() {
+        int n = focus();
+        if (n >= DEPTH.length) return 1;
+        float a = n == 0 ? 0 : DEPTH[n - 1] * 20;
+        return (fought - a) / (DEPTH[n] * 20 - a);
+    }
+
+    public void focus(int n) { fought = n <= 0 ? 0 : DEPTH[Math.min(DEPTH.length, n) - 1] * 20; dirty = true; }
+
+    public Rank rank() { return Rank.byId(rank); }
+
+    /** Sixfold; eightfold for one who knows all of Thunder. */
+    public int chainMost() { return forms(Style.THUNDER) >= Style.THUNDER.count() ? 8 : 6; }
 
     /** Every form of at least one breathing. */
     public boolean mastered() {
@@ -134,6 +168,10 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
         t.putString("goal_style", goalStyle.id());
         t.putInt("hunts", hunts);
         t.putInt("lower_six", lowerSix);
+        t.putInt("merit", merit);
+        t.putInt("rank", rank);
+        t.putInt("fought", fought);
+        t.putFloat("flow", flow);
         if (mission != null) {
             t.putString("mission", mission.id());
             t.putLong("mission_at", missionAt.asLong());
@@ -167,6 +205,17 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
         goalStyle = Style.of(t.getString("goal_style"));
         hunts = t.getInt("hunts");
         lowerSix = t.getInt("lower_six");
+        if (t.contains("rank")) {
+            merit = t.getInt("merit");
+            rank = t.getInt("rank");
+        } else {
+            // from before there were ranks: what is on record counts
+            merit = kills + hunts * 6 + (lowerSix > 0 ? 25 + (lowerSix - 1) * 10 : 0);
+            for (Style s : Style.values()) merit += forms(s) * 3 + (forms(s) >= s.count() ? 10 : 0);
+            rank = -1;
+        }
+        fought = t.getInt("fought");
+        flow = t.getFloat("flow");
         mission = Mission.of(t.getString("mission"));
         missionAt = BlockPos.of(t.getLong("mission_at"));
         missionLeft = t.getInt("mission_left");

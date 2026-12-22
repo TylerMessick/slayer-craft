@@ -23,7 +23,7 @@ public final class Input {
     public static final KeyMapping CAST = key("cast", GLFW.GLFW_KEY_V), STANCE = key("stance", GLFW.GLFW_KEY_X), CARRY = key("carry", GLFW.GLFW_KEY_H), STYLE = key("style", GLFW.GLFW_KEY_B), CROW = key("crow", GLFW.GLFW_KEY_J), SENSE = key("sense", GLFW.GLFW_KEY_N);
     /** A form pressed a moment too early waits here, so fast inputs are never swallowed. */
     private static Form queued;
-    private static int queuedAt;
+    private static int queuedAt, chainedAt;
     private static boolean attackWas;
     public static boolean forceStance;
 
@@ -70,6 +70,12 @@ public final class Input {
             for (int i = 0; i < 9; i++) while (mc.options.keyHotbarSlots[i].consumeClick()) if (i < ClientState.data.style.count()) cast(ClientState.data.style.form(i));
         }
         while (CAST.consumeClick()) if (mc.screen == null) cast(ClientState.data.chosen());
+        // held down, the First Form of Thunder goes on from one enemy to the next
+        if (mc.screen == null && CAST.isDown() && ClientState.chains() && ClientState.busy() == 0 && ClientState.tick - chainedAt > 6 && ClientState.data.chosen() == Form.THUNDERCLAP && ClientState.data.breath >= Form.THUNDERCLAP.cost(1)) {
+            chainedAt = ClientState.tick;
+            queued = null;
+            send(Net.CAST, Form.THUNDERCLAP.ordinal());
+        }
         while (STYLE.consumeClick()) if (mc.screen == null && ClientState.busy() == 0) send(Net.STYLE, 0);
         while (CROW.consumeClick()) if (mc.screen == null && ClientState.data.slayer()) mc.setScreen(new CrowScreen());
         while (SENSE.consumeClick()) if (mc.screen == null) com.messickmedia.slayercraft.client.fx.Sense.toggle();

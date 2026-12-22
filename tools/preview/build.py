@@ -27,10 +27,10 @@ def clip(f):
         for t in a['transform']: t['loc'] = [round(x, 4) for x in t['loc']]; t['rot'] = [round(x, 4) for x in t['rot']]; t['sca'] = [round(x, 3) for x in t['sca']]
     return d
 data = {'bones': BIPED, 'clips': {os.path.basename(f)[:-5]: clip(f) for f in sorted(glob.glob(A + '/animmodels/animations/biped/*.json'))}, 'manifest': man,
-        'parts': {k: json.load(open(A + '/parts/%s.json' % k))['parts'] for k in ('demon', 'demon_brute', 'demon_stalker', 'demon_howler', 'lower_six', 'crow', 'blood_hand', 'teacher', 'teacher_mist', 'teacher_flame')},
+        'parts': {k: json.load(open(A + '/parts/%s.json' % k))['parts'] for k in ('demon', 'demon_brute', 'demon_stalker', 'demon_howler', 'lower_six', 'crow', 'blood_hand', 'teacher', 'teacher_mist', 'teacher_flame', 'teacher_thunder')},
         'arms': json.load(open(A + '/parts/six_arms.json')),
         'textures': {'lower_six': png('entity/lower_six.png'), 'lower_six_glow': png('entity/lower_six_glow.png'), **{k: png('entity/%s.png' % k) for v in ('brute', 'stalker', 'howler') for k in ('demon_' + v, 'demon_%s_glow' % v)}, 'demon': png('entity/demon.png'), 'demon_glow': png('entity/demon_glow.png'), 'teacher': png('entity/teacher.png'), 'katana': png('item/katana.png'), 'wrap': png('item/katana_wrap.png'),
-                     'teacher_mist': png('entity/teacher_mist.png'), 'teacher_flame': png('entity/teacher_flame.png'), 'flame': png('fx/flame.png'), 'flamepuff': png('fx/flame_puff.png'), 'mist': png('fx/mist.png'), 'puff': png('fx/mist_puff.png'), 'water': png('fx/water.png'), 'grain': png('fx/grain.png')},
+                     'teacher_mist': png('entity/teacher_mist.png'), 'teacher_flame': png('entity/teacher_flame.png'), 'flame': png('fx/flame.png'), 'thunder': png('fx/thunder.png'), 'teacher_thunder': png('entity/teacher_thunder.png'), 'flamepuff': png('fx/flame_puff.png'), 'mist': png('fx/mist.png'), 'puff': png('fx/mist_puff.png'), 'water': png('fx/water.png'), 'grain': png('fx/grain.png')},
         'katana': obj('nichirin_katana'), 'saya': obj('nichirin_saya'), 'meta': json.load(open(A + '/parts/carry.json')) | {'tint': '#2f6fd0'}}
 three = open(os.environ.get('THREE', '/tmp/dec/node_modules/three/build/three.min.js')).read()
 page = open(os.path.join(HERE, 'page.html')).read()

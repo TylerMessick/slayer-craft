@@ -13,9 +13,15 @@ final class FormMotion {
     private static int t;
     private static float yaw;
     private static boolean beside;
+    private static int step;
+    /** Thunder: whom he is going for, whom he has just passed, and how far this dash is. */
+    private static LivingEntity mark, passed;
+    private static double reach;
 
-    static void start(Form f) {
+    static void start(Form f, int n) {
         form = f;
+        step = n;
+        if (n == 0) mark = passed = null;
         t = 0;
         beside = false;
         yaw = net.minecraft.client.Minecraft.getInstance().player.getYRot();
@@ -24,7 +30,7 @@ final class FormMotion {
     static void tick(LocalPlayer p) {
         if (form == null) return;
         t++;
-        if (t > form.lock || p.isPassenger() || p.getAbilities().flying) {
+        if (t > form.lock(step) || p.isPassenger() || p.getAbilities().flying) {
             form = null;
             return;
         }
@@ -94,6 +100,67 @@ final class FormMotion {
                 through = true;
                 p.fallDistance = 0;
             }
+            case THUNDERCLAP -> {
+                int go = step > 0 ? 3 : 9;
+                if (t == 1 && step > 0) {
+                    passed = mark;
+                    mark = next(p, 11);
+                }
+                if (t < go) {
+                    if (step > 0 && mark != null) {
+                        yaw = toward(p, mark);
+                        p.setYRot(net.minecraft.util.Mth.approachDegrees(p.getYRot(), p.getYRot() + net.minecraft.util.Mth.wrapDegrees(yaw - p.getYRot()), 74));
+                    } else yaw = p.getYRot();
+                } else if (t == go) {
+                    if (step == 0) mark = prey(p, 10);
+                    // straight at whoever he is nearly looking at, and out the other side
+                    if (mark != null && Math.abs(net.minecraft.util.Mth.wrapDegrees(toward(p, mark) - p.getYRot())) < (step > 0 ? 95 : 26)) yaw = toward(p, mark);
+                    else mark = null;
+                    reach = mark == null ? step > 0 ? 6.5 : 8.5 : Math.min(11, mark.position().subtract(p.position()).horizontalDistance() + 2.9);
+                }
+                if (t >= go && t <= go + 3) {
+                    p.setYRot(net.minecraft.util.Mth.approachDegrees(p.getYRot(), p.getYRot() + net.minecraft.util.Mth.wrapDegrees(yaw - p.getYRot()), 30));
+                    fwd = reach * new double[]{.42, .30, .19, .09}[t - go];
+                    if (!p.onGround()) up = Math.max(0, p.getDeltaMovement().y);
+                    p.fallDistance = 0;
+                } else fwd = t < go ? 0 : 0.03;
+                through = true;
+            }
+            case RICE_SPIRIT -> {
+                yaw = p.getYRot();
+                fwd = gap(p, t >= 6 && t <= 13 ? 0.10 : 0);
+            }
+            case THUNDER_SWARM -> {
+                yaw = p.getYRot();
+                if (mark == null || !mark.isAlive() || mark.distanceTo(p) > 9) mark = prey(p, 8);
+                if (mark == null) fwd = t >= 3 && t <= 30 ? 0.27 : 0;
+                else {
+                    // in short jumps from side to side of it, always facing in
+                    Vec3 from = p.position().subtract(mark.position()).multiply(1, 0, 1);
+                    double r = Math.max(.1, from.length()), want = t < 28 ? 2.5 : 2.1, turn = t < 4 || t > 27 ? 0 : Math.toRadians(t % 3 == 0 ? 36 : 11);
+                    double a = Math.atan2(from.z, from.x) + turn, k = r + Math.clamp(want - r, -1.3, .8);
+                    Vec3 go = new Vec3(Math.cos(a) * k - from.x, 0, Math.sin(a) * k - from.z);
+                    if (go.length() > 1.6) go = go.normalize().scale(1.6);
+                    if (t > 2 && t < 32) p.setYRot(net.minecraft.util.Mth.approachDegrees(p.getYRot(), p.getYRot() + net.minecraft.util.Mth.wrapDegrees(toward(p, mark) - p.getYRot()), 30));
+                    p.setDeltaMovement(go.x, p.getDeltaMovement().y, go.z);
+                    return;
+                }
+            }
+            case DISTANT_THUNDER -> yaw = p.getYRot();
+            case HEAT_LIGHTNING -> {
+                fwd = gap(p, ramp(6, 9, 0.45));
+                if (t == 8) up = 0.60;
+                else if (t >= 12 && t <= 16 && !p.onGround()) up = Math.max(p.getDeltaMovement().y, -0.05);
+                p.fallDistance = 0;
+            }
+            case RUMBLE_AND_FLASH -> {
+                yaw = p.getYRot();
+                if (t == 15) up = 0.82;
+                else if (t >= 19 && t <= 32 && !p.onGround()) up = Math.max(p.getDeltaMovement().y, 0.0);
+                else if (t >= 33 && t <= 44 && !p.onGround()) up = -1.5;
+                fwd = t >= 16 && t <= 30 && p.input.forwardImpulse > 0 ? 0.14 : 0;
+                p.fallDistance = 0;
+            }
             case OBSCURING_CLOUDS -> {
                 // drifting while they watch, sudden when they do not
                 yaw = p.getYRot();
@@ -118,7 +185,7 @@ final class FormMotion {
             }
         }
         Vec3 dir = Vec3.directionFromRotation(0, yaw);
-        if (fwd > 0 && form != Form.WATER_WHEEL && form != Form.LUNAR_MIST && form.style != com.messickmedia.slayercraft.breath.Style.FLAME && !through && blocked(p, dir)) fwd = 0.02;
+        if (fwd > 0 && form != Form.WATER_WHEEL && form != Form.LUNAR_MIST && form.style != com.messickmedia.slayercraft.breath.Style.FLAME && form.style != com.messickmedia.slayercraft.breath.Style.THUNDER && !through && blocked(p, dir)) fwd = 0.02;
         double side = form == Form.FLOWING_DANCE || form == Form.SEA_OF_CLOUDS || form == Form.FLAME_TIGER || form == Form.BLOOMING_FLAME ? p.input.leftImpulse * 0.10 : form == Form.OBSCURING_CLOUDS ? p.input.leftImpulse * 0.16 : 0;
         // past the enemy's shoulder, not through its chest
         if (form == Form.SHIFTING_FLOW && (t == 5 || t == 6) && (beside = beside || prey(p, 5) != null)) side = 0.48;
@@ -135,6 +202,22 @@ final class FormMotion {
         FirstPerson.keepReach(p);
         LivingEntity e = prey(p, 4);
         return e == null ? fwd : Math.min(fwd, Math.max(0, e.position().subtract(p.position()).horizontalDistance() - 1.9));
+    }
+
+    private static float toward(LocalPlayer p, LivingEntity e) { return (float) Math.toDegrees(Math.atan2(-(e.getX() - p.getX()), e.getZ() - p.getZ())); }
+
+    /** Whom Thunder goes for next: the nearest one it has not just come through, or that one again if there is nobody else. */
+    private static LivingEntity next(LocalPlayer p, double reach) {
+        LivingEntity best = null;
+        double near = Double.MAX_VALUE;
+        for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(reach, 3, reach), e -> e != p && Forms.enemy(p, e))) {
+            if (e instanceof com.messickmedia.slayercraft.entity.StrayDemon d && d.severed() || !p.hasLineOfSight(e)) continue;
+            double d = e.distanceTo(p) + (e == passed ? 40 : 0);
+            if (d >= near || e.distanceTo(p) > reach) continue;
+            near = d;
+            best = e;
+        }
+        return best;
     }
 
     /** The nearest enemy more or less in front. */

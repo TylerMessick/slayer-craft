@@ -70,6 +70,12 @@ public final class ClientInit implements Net.Client {
         FirstPerson.init(game);
         Crow.init(game);
         com.messickmedia.slayercraft.client.fx.Sense.init(game);
+        // a slayer's rank goes in front of his name
+        game.addListener((net.neoforged.neoforge.client.event.RenderNameTagEvent e) -> {
+            if (!(e.getEntity() instanceof net.minecraft.world.entity.player.Player p) || !(ClientState.WORN.get(p.getId()) instanceof Net.Worn w) || w.rank() < 0) return;
+            var r = com.messickmedia.slayercraft.data.Rank.byId(w.rank());
+            e.setContent(r.title().withColor(r.color()).append(net.minecraft.network.chat.Component.literal("  ").append(e.getContent().copy().withColor(0xFFFFFF))));
+        });
         game.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
             ClientState.reset();
             Trails.clear();
@@ -90,13 +96,13 @@ public final class ClientInit implements Net.Client {
     }
 
     @Override
-    public void form(int entity, Form f, float yaw) {
+    public void form(int entity, Form f, float yaw, int step) {
         LivingEntity e = living(entity);
         if (e == null) return;
-        Trails.start(e, f);
+        Trails.start(e, f, step);
         if (e == Minecraft.getInstance().player) {
-            ClientState.formStart(f);
-            FormMotion.start(f);
+            ClientState.formStart(f, step);
+            FormMotion.start(f, step);
         }
     }
 

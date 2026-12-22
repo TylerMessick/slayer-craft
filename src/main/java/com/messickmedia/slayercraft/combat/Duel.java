@@ -49,6 +49,7 @@ public final class Duel {
             }
             if (f.style == com.messickmedia.slayercraft.breath.Style.FLAME) demon.ignite(p, com.messickmedia.slayercraft.breath.FlameForms.burns(f));
             demon.wound(p, dmg, posture);
+            if (f.style == com.messickmedia.slayercraft.breath.Style.THUNDER) com.messickmedia.slayercraft.breath.ThunderForms.leap(p, demon, dmg, posture);
             return;
         }
         t.invulnerableTime = 0;
@@ -141,7 +142,7 @@ public final class Duel {
             d.breath = Math.min(d.maxBreath(), d.breath + (mercy ? 40 : 15));
             if (mercy) p.heal(4);
             d.dirty = true;
-            Path.demonSlain(p);
+            Path.demonSlain(p, demon instanceof com.messickmedia.slayercraft.entity.LowerSix ? null : demon.kind());
         }
     }
 

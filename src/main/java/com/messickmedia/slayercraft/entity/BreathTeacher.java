@@ -98,7 +98,7 @@ public class BreathTeacher extends PathfinderMob {
             if (near != null && !near.severed()) {
                 turnTo(near.position());
                 perform(style().form(0), 0);
-                Timeline.in(7, () -> {
+                Timeline.in(style() == Style.THUNDER ? 10 : 7, () -> {
                     if (near.isAlive() && !isRemoved()) Duel.neckCut(this, near, false);
                 });
             }

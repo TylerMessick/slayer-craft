@@ -20,15 +20,22 @@ public final class ClientState {
     public static int foeAt = -1000;
     public static float trauma;
 
-    static void formStart(Form f) {
+    /** How many times the form in progress has followed itself. */
+    public static int step;
+
+    static void formStart(Form f, int n) {
         form = f;
+        step = n;
         formAt = tick;
     }
 
     /** Ticks until another form can begin (0 = now). */
     public static int busy() {
-        return form == null ? 0 : Math.max(0, formAt + form.lock - 4 - tick);
+        return form == null ? 0 : Math.max(0, formAt + form.lock(step) - 4 - tick);
     }
+
+    /** The First Form of Thunder is under way or only just over, and can go straight on. */
+    public static boolean chains() { return form == Form.THUNDERCLAP && step + 1 < data.chainMost() && tick <= formAt + form.lock(step) - 4 + 11; }
 
     static void clash(int ticks, int chain) {
         clashChain = chain;

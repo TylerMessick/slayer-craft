@@ -32,11 +32,12 @@ public final class Path {
         title(p, "title.slayercraft.katana", "title.slayercraft.katana.sub", 0xE8E4DA);
     }
 
-    public static void demonSlain(ServerPlayer p) {
+    public static void demonSlain(ServerPlayer p, com.messickmedia.slayercraft.entity.DemonKind kind) {
         SlayerData d = Reg.data(p);
         d.kills++;
         d.practice(Form.Task.SLAY, 1);
         d.dirty = true;
+        Ranks.merit(p, kind == null ? 0 : Ranks.worth(kind));
         if (d.stage == Stage.HUNT || d.stage == Stage.FORGE) {
             d.stage = Stage.SEEK;
             Timeline.in(45, () -> {
@@ -59,6 +60,7 @@ public final class Path {
         d.forms(s, d.forms(s) + 1);
         d.choose(f);
         if (d.forms(s) >= s.count()) com.messickmedia.slayercraft.world.Missions.word(p);
+        Ranks.merit(p, Ranks.FORM + (d.forms(s) >= s.count() ? Ranks.STYLE : 0), f.length + 90);
         d.breath = d.maxBreath();
         dyeKatanas(p, s);
         Timeline.in(f.length + 6, () -> {
@@ -78,7 +80,7 @@ public final class Path {
         if (d.style == s) return;
         d.use(s);
         dyeKatanas(p, s);
-        Forms.sound(p, Reg.BREATH, 0.7f, s == Style.MIST ? 0.85f : s == Style.FLAME ? 1.2f : 1.05f);
+        Forms.sound(p, Reg.BREATH, 0.7f, s == Style.MIST ? 0.85f : s == Style.FLAME ? 1.2f : s == Style.THUNDER ? 1.35f : 1.05f);
     }
 
     /** The wrap takes the color of the breath in use. */

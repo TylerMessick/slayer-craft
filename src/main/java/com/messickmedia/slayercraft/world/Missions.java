@@ -187,6 +187,7 @@ public final class Missions {
                 boolean sent = d.mission == Mission.LOWER_SIX;
                 if (!d.slayer() || p.isSpectator() || p.distanceToSqr(f) > 64 * 64 && !(sent && p.getUUID().equals(f.hunter))) continue;
                 boolean first = d.lowerSix++ == 0;
+                com.messickmedia.slayercraft.combat.Ranks.merit(p, first ? com.messickmedia.slayercraft.combat.Ranks.SIX : com.messickmedia.slayercraft.combat.Ranks.SIX_AGAIN, 170);
                 if (sent) d.mission = null;
                 d.breath = d.maxBreath();
                 d.dirty = true;
@@ -206,11 +207,12 @@ public final class Missions {
         if (--d.missionLeft > 0) return;
         d.mission = null;
         d.hunts++;
+        com.messickmedia.slayercraft.combat.Ranks.merit(p, com.messickmedia.slayercraft.combat.Ranks.HUNT, 145);
         Timeline.in(50, () -> {
             if (p.hasDisconnected()) return;
             Path.title(p, "title.slayercraft.hunt_done", "title.slayercraft.hunt_done.sub", 0xE8E4DA);
             p.playNotifySound(Reg.LEARN.get(), SoundSource.PLAYERS, .7f, 1.1f);
-            reward(p, 2 + Math.min(2, d.hunts / 4), 45);
+            reward(p, 2 + Math.min(2, d.hunts / 4) + d.rank().ordinal() / 3, 45 + d.rank().ordinal() * 6);
         });
     }
 

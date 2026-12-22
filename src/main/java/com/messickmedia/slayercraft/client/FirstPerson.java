@@ -97,9 +97,9 @@ public final class FirstPerson {
         int t = ClientState.tick - ClientState.formAt;
         Form f = ClientState.form;
         double speed = p.getDeltaMovement().horizontalDistance();
-        if (f != null && t < ticks("fp_" + f.clip)) {
+        if (f != null && t < ticks("fp_" + f.clip(ClientState.step))) {
             m = Mode.FORM;
-            c = "fp_" + f.clip;
+            c = "fp_" + f.clip(ClientState.step);
         } else if (patch.isEpicFightMode() && (cut = cut(patch)) != null) {
             m = Mode.CUT;
             c = cut;
@@ -191,7 +191,7 @@ public final class FirstPerson {
     }
 
     /** Is the scabbard in the left hand? */
-    private static boolean saya() { return mode == Mode.SHEATH || mode == Mode.SHEATHE || mode == Mode.CUT && clip.startsWith("fp_iai"); }
+    private static boolean saya() { return mode == Mode.SHEATH || mode == Mode.SHEATHE || mode == Mode.CUT && clip.startsWith("fp_iai") || mode == Mode.FORM && clip.startsWith("fp_thunder_1"); }
 
     /** For the test scene: what is on screen. */
     public static String now() { return clip; }

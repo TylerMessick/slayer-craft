@@ -285,6 +285,59 @@ def f6(d, S):
     for k in range(5): arc(d, S, 4 + k * 4.2, 15 - k * 1.5, 3.4 + k * .75, 0, 360, 1.5, (WINE, BLOOD, BLAZE, AMBER, GOLD)[k])
     d.polygon([(1 * S, 17 * S), (23 * S, 6.4 * S), (23 * S, 9.4 * S), (2 * S, 19 * S)], fill=HEART); d.line([(1 * S, 22 * S), (22 * S, 19 * S)], fill=SOOT, width=int(2 * S)); d.line([(3 * S, 21.4 * S), (18 * S, 19.4 * S)], fill=AMBER, width=int(.9 * S))
 for n, f in enumerate((f1, f2, f3, f4, f5, f6), 1): icon('flame_%d' % n, f, FP)
+# ==================================================================== thunder
+NIGHT, UMBER, OCHRE, YOLK, LEMON, CREAM, WHITE_ = (38, 30, 58), (110, 66, 20), (186, 124, 24), (240, 186, 40), (255, 226, 106), (255, 246, 196), (255, 255, 250)
+tr_ = random.Random(71)
+# ---- what the blade leaves: thin sheets of light with white forks running through them. Same layout as the water body, tiles along u
+t2 = Image.new('RGBA', (64, 32), (0, 0, 0, 0)); p = t2.load()
+def saw(x, k, ph): v = (x * k / 64 + ph) % 1; return abs(v * 2 - 1)
+for x in range(64):
+    edge = 25 + 4.2 * saw(x, 5, .1) + 2.6 * saw(x, 11, .4) - 1.5
+    core = 19 + 5.0 * saw(x, 4, .3) - 2.5 * saw(x, 8, .1)
+    for y in range(32):
+        if y > edge: continue
+        q = y / edge; al = 0 if q < .10 else min(1, (q - .10) * 1.5)
+        gap = saw(x + y * 1.7, 9, .2)
+        c = OCHRE if q < .34 else YOLK if q < .62 else LEMON
+        if gap < .20 and q < .8: al *= .35
+        if abs(y - core) < 1.0 or abs(y - (core - 8 + 3 * saw(x, 6, .7))) < .55: c, al = WHITE_, 1
+        elif abs(y - core) < 2.2: c, al = CREAM, max(al, .9)
+        elif edge - y < 1.4: c, al = CREAM, 1
+        p[x, y] = c + (int(255 * al),)
+save(t2, 'fx/thunder')
+# ---- a figure of light, for the place he was standing in: horizontal scan of the body, brighter at the edges of each strip
+b2 = Image.new('RGBA', (64, 64)); p = b2.load()
+for y in range(64):
+    for x in range(64):
+        v = .55 + .45 * saw(x * 2 + y * 3, 7, .3) - (.25 if (y * 5 + x) % 11 < 2 else 0)
+        p[x, y] = clamp(lerp(OCHRE, CREAM, max(0, v))) + (int(150 + 90 * max(0, v)),)
+save(b2, 'fx/thunder_body')
+# ---- icons
+TP = (NIGHT, UMBER, OCHRE, YOLK, LEMON, CREAM, WHITE_)
+def zig(d, S, pts, w_, cols=(OCHRE, YOLK, WHITE_)):
+    for k, c in enumerate(cols): d.line([(x * S, y * S) for x, y in pts], fill=c, width=max(1, int(w_ * (1 - k * .34) * S)), joint='curve')
+def t1(d, S):
+    for y, x, w_ in ((6, 9, 1.2), (10, 5, 1.4), (18, 7, 1.2)): d.line([(1 * S, y * S), (x * S, y * S)], fill=OCHRE, width=int(w_ * S))
+    zig(d, S, [(2, 15.5), (8, 12.5), (9.5, 15), (15, 10.6), (16.2, 13.2), (22.6, 8.4)], 4.6); d.polygon([(22.8 * S, 8 * S), (17.4 * S, 8.2 * S), (20.4 * S, 12.4 * S)], fill=WHITE_)
+def t2_(d, S):
+    for k in range(5):
+        a = math.radians(-90 + k * 72); b = a + .42; zig(d, S, [(12 + 3 * math.cos(a), 12 + 3 * math.sin(a)), (12 + 7 * math.cos(b), 12 + 7 * math.sin(b)), (12 + 11 * math.cos(a), 12 + 11 * math.sin(a))], 3.0)
+    d.ellipse([(9.8 * S), (9.8 * S), (14.2 * S), (14.2 * S)], fill=WHITE_)
+def t3(d, S):
+    pts = []
+    for k in range(17): a = math.radians(k * 24 - 60); q = 10.4 if k % 2 else 7.6; pts.append((12 + q * math.cos(a), 12 + q * math.sin(a)))
+    zig(d, S, pts, 3.0); d.ellipse([10 * S, 10 * S, 14 * S, 14 * S], fill=UMBER); d.ellipse([11 * S, 11 * S, 13 * S, 13 * S], fill=LEMON)
+def t4(d, S):
+    d.line([(1 * S, 21.4 * S), (23 * S, 21.4 * S)], fill=UMBER, width=int(1.6 * S))
+    for x, h, w_ in ((5, 9, 2.0), (12, 4, 2.6), (19, 1, 3.4)): zig(d, S, [(x + 1.5, h), (x - 1, h + (20 - h) * .42), (x + 1.4, h + (20 - h) * .5), (x - .6, 20.6)], w_); d.ellipse([(x - 2.4) * S, 19.6 * S, (x + 2) * S, 22 * S], fill=LEMON)
+def t5(d, S):
+    zig(d, S, [(6, 22), (10.6, 15.6), (8.6, 13.4), (14.6, 8.2), (12.2, 6.4), (18.4, 1)], 5.0); arc(d, S, 9, 14, 9.4, 40, 118, 1.6, OCHRE)
+    for a, b in (((15, 9), (20, 11)), ((9.4, 13.6), (4, 11))): d.line([(a[0] * S, a[1] * S), (b[0] * S, b[1] * S)], fill=LEMON, width=int(1.2 * S))
+def t6(d, S):
+    for k, (x, y, w_, c) in enumerate(((5, 5, 9, NIGHT), (12, 3.6, 11, (62, 52, 88)), (17, 5.4, 9, NIGHT))): d.ellipse([(x - w_ / 2) * S, (y - 3) * S, (x + w_ / 2) * S, (y + 3) * S], fill=NIGHT)
+    for x, e in ((4, 2), (9, 8), (15, 15.6), (20, 22)): zig(d, S, [(x, 6), (x - 1 + (e - x) * .3, 12), (x + 1.2 + (e - x) * .5, 13), (e, 21.6)], 2.6)
+    d.line([(1 * S, 22.4 * S), (23 * S, 22.4 * S)], fill=LEMON, width=int(1.4 * S))
+for n, f in enumerate((t1, t2_, t3, t4, t5, t6), 1): icon('thunder_%d' % n, f, TP)
 print('fx ok')
 
 # ---- paper screen: warm paper behind a dark lattice, repeats in both directions

@@ -28,7 +28,6 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class CombatEvents {
     /** Share of normal hunger a slayer loses. */
     public static final float HUNGER = 0.4f;
-    private static final float BREATH_REGEN = 0.42f, BREATH_REGEN_CALM = 1.1f;
 
     public static void init(IEventBus bus) {
         bus.addListener(EventPriority.HIGH, CombatEvents::incoming);
@@ -53,6 +52,11 @@ public final class CombatEvents {
             d.breath = d.maxBreath();
             d.busyUntil = d.clashUntil = 0;
             refresh(e.getEntity());
+            if (e.getEntity() instanceof ServerPlayer p && !e.isEndConquered()) {
+                d.flow = 0;
+                Ranks.body(p, d);
+                p.setHealth(p.getMaxHealth());
+            }
         });
         bus.addListener((PlayerEvent.StartTracking e) -> {
             if (e.getTarget() instanceof ServerPlayer seen && e.getEntity() instanceof ServerPlayer by) Net.worn(seen, by);
@@ -82,6 +86,7 @@ public final class CombatEvents {
                 e.setCanceled(true);
                 return;
             }
+            if (src.getEntity() instanceof StrayDemon) d.lastCombat = now;
             // committed to a form: blows are half as heavy, and lighter still on someone who does not step back
             if (now < d.busyUntil && src.getEntity() instanceof StrayDemon) e.setAmount(e.getAmount() * (firm(d) ? 0.35f : 0.5f));
             return;
@@ -90,7 +95,7 @@ public final class CombatEvents {
         if (demon.severed()) return;
         if (!(src.getEntity() instanceof ServerPlayer p)) return;
         if (!blade(src)) return;
-        e.setAmount(e.getAmount() * NichirinKatana.spec(p.getMainHandItem()).bonus());
+        e.setAmount(e.getAmount() * NichirinKatana.spec(p.getMainHandItem()).bonus() * Reg.data(p).rank().edge());
         Reg.data(p).lastCombat = p.level().getGameTime();
         if (src.is(Reg.NICHIRIN)) return;                       // forms were judged before they got here
         if (demon.broken()) {
@@ -136,12 +141,12 @@ public final class CombatEvents {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
         SlayerData d = Reg.data(p);
         long now = p.level().getGameTime();
-        boolean calm = now - d.lastCombat > 100;
-        if (d.breath < d.maxBreath() && now >= d.busyUntil) {
-            d.breath = Math.min(d.maxBreath(), d.breath + (calm ? BREATH_REGEN_CALM : BREATH_REGEN));
-            if (now % 5 == 0) d.dirty = true;
-        }
+        Ranks.breathe(p, d, now);
         if (d.slayer()) body(p, d, now);
+        if (now % 20 == 0) {
+            if (d.slayer()) Ranks.check(p, 60);
+            Ranks.body(p, d);
+        }
         if (!d.skillsGiven && p.tickCount > 20) {
             d.skillsGiven = true;
             if (d.slayer()) Ef.grantSkills(p);
@@ -153,15 +158,22 @@ public final class CombatEvents {
         if (d.dirty) Net.sync(p, d);
     }
 
-    private static final net.minecraft.resources.ResourceLocation STRIDE = com.messickmedia.slayercraft.SlayerCraft.id("mist_stride");
+    private static final net.minecraft.resources.ResourceLocation STRIDE = com.messickmedia.slayercraft.SlayerCraft.id("mist_stride"), QUICK = com.messickmedia.slayercraft.SlayerCraft.id("thunder_stride"), OVER = com.messickmedia.slayercraft.SlayerCraft.id("thunder_step");
 
-    /** A Mist slayer moves faster inside mist. */
+    /** A Mist slayer moves faster inside mist, a Thunder slayer whenever his blade is out. */
     private static void stride(ServerPlayer p, SlayerData d) {
         var speed = p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
-        boolean in = d.style == Style.MIST && d.forms() > 0 && MistField.covers(p);
-        if (in == speed.hasModifier(STRIDE)) return;
-        if (in) speed.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(STRIDE, 0.18, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-        else speed.removeModifier(STRIDE);
+        set(speed, STRIDE, d.style == Style.MIST && d.forms() > 0 && MistField.covers(p), 0.18, true);
+        // Thunder is quick on its feet with a blade in hand, and no kerb stops it
+        boolean quick = d.style == Style.THUNDER && d.forms() > 0 && NichirinKatana.holding(p);
+        set(speed, QUICK, quick, 0.12, true);
+        set(p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT), OVER, quick, 0.5, false);
+    }
+
+    private static void set(net.minecraft.world.entity.ai.attributes.AttributeInstance a, net.minecraft.resources.ResourceLocation id, boolean on, double v, boolean share) {
+        if (on == a.hasModifier(id)) return;
+        if (on) a.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(id, v, share ? net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL : net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+        else a.removeModifier(id);
     }
 
     /** Hunger drains at 40%; health returns quickly once the slayer is out of reach. */

@@ -196,6 +196,7 @@ public final class SmokeDriver {
         demonKinds();
         mist();
         flame();
+        thunder();
         energy();
         CrowScene.crow();
         CrowScene.six();
@@ -321,10 +322,11 @@ public final class SmokeDriver {
     /** Side view: the teacher performs each form at an angle, over uneven ground, among demons. */
     private static final int[][] WATER_AT = {{7, 9, 13}, {7, 11, 15, 19}, {8, 16, 24, 33}, {8, 15, 22, 29}, {8, 15, 22, 30}},
             MIST_AT = {{6, 8, 12}, {8, 14, 21, 25}, {8, 13, 18}, {6, 9, 14}, {8, 17, 24, 31, 37}, {9, 14, 19, 23}, {10, 16, 25, 34, 38}},
-            FLAME_AT = {{6, 8, 10, 14}, {7, 9, 11, 15}, {8, 12, 14, 20}, {7, 13, 18, 26}, {9, 13, 20, 27, 29, 32}, {10, 18, 22, 26, 30, 38}};
+            FLAME_AT = {{6, 8, 10, 14}, {7, 9, 11, 15}, {8, 12, 14, 20}, {7, 13, 18, 26}, {9, 13, 20, 27, 29, 32}, {10, 18, 22, 26, 30, 38}},
+            THUNDER_AT = {{5, 9, 10, 11, 13, 17}, {6, 8, 11, 14}, {8, 14, 22, 31}, {9, 12, 15, 21}, {6, 9, 11, 16}, {8, 14, 20, 27, 35, 38, 42}};
 
     private static void formsByTeacher(Style style, int[][] at) {
-        String group = style == Style.WATER ? "3" : style == Style.MIST ? "92_side_" : "a2_side_";
+        String group = style == Style.WATER ? "3" : style == Style.MIST ? "92_side_" : style == Style.THUNDER ? "b2_side_" : "a2_side_";
         for (Form f : style.forms()) {
             add(25, () -> {
                 clearDemons();
@@ -332,7 +334,7 @@ public final class SmokeDriver {
                 camera(CameraType.FIRST_PERSON);
                 cmd("effect clear @s minecraft:night_vision", "time set 13100", "tp @s 65.2 -60 1.9 90 8");
             });
-            add(14, () -> { if (f == Form.FLAME_TIGER || f == Form.RENGOKU) cmd("tp @s 66.6 -60 3.4 90 8", "effect give @s minecraft:night_vision infinite 0 true"); cmd("summon slayercraft:water_teacher 60.5 -60 0.5 {Style:\"" + style.id() + "\",Rotation:[-25f,0f],NoAI:1b}", "summon slayercraft:stray_demon 61.6 -60 3.0 {Rotation:[155f,0f],NoAI:1b}", "summon slayercraft:stray_demon 59.6 -60 4.4 {Rotation:[180f,0f],NoAI:1b}"); look(82, 9); });
+            add(14, () -> { if (f == Form.FLAME_TIGER || f == Form.RENGOKU || style == Style.THUNDER) cmd("tp @s 66.6 -60 3.4 90 8", "effect give @s minecraft:night_vision infinite 0 true"); cmd("summon slayercraft:water_teacher 60.5 -60 0.5 {Style:\"" + style.id() + "\",Rotation:[-25f,0f],NoAI:1b}", "summon slayercraft:stray_demon 61.6 -60 3.0 {Rotation:[155f,0f],NoAI:1b}", "summon slayercraft:stray_demon 59.6 -60 4.4 {Rotation:[180f,0f],NoAI:1b}"); look(82, 9); });
             add(0, () -> server(p -> {
                 BreathTeacher t = p.level().getEntitiesOfClass(BreathTeacher.class, p.getBoundingBox().inflate(16)).getFirst();
                 t.setItemInHand(InteractionHand.MAIN_HAND, NichirinKatana.make(style.wrap, 100));
@@ -743,6 +745,129 @@ public final class SmokeDriver {
         add(30, () -> MC.gameMode.interact(MC.player, teacher(), InteractionHand.MAIN_HAND));
         add(4, () -> shot("a6_ask"));
         add(20, () -> { MC.setScreen(null); server(p -> { Reg.data(p).forms(Style.WATER, 5); Reg.data(p).forms(Style.MIST, 7); }); });
+    }
+
+    /** The fourth breathing, the ranks, and the breath that grows. */
+    private static void thunder() {
+        add(24, () -> { clearDemons(); camera(CameraType.FIRST_PERSON); cmd("effect clear @s", "effect give @s minecraft:night_vision infinite 0 true", "time set 6000", "tp @s 80.5 -60 0.5 0 5"); look(0, 5); });
+        add(30, () -> cmd("summon slayercraft:water_teacher 80.5 -60 3.2 {Style:\"thunder\",Rotation:[180f,0f],NoAI:1b}"));
+        add(4, () -> shot("b0_thunder_teacher"));
+        for (Form f : Style.THUNDER.forms()) {
+            int n = f.index + 1;
+            if (n > 1) add(6, () -> cmd("slayer lesson"));
+            add(40, () -> MC.gameMode.interact(MC.player, teacher(), InteractionHand.MAIN_HAND));
+            if (n == 1 || n == 6) add(2, () -> shot("b0_thunder_talk" + n));
+            add(12, () -> press(0));
+            until(() -> ClientState.data.forms(Style.THUNDER) == n, 160, "learned thunder form " + n);
+            add(f.length + 26, () -> cmd("title @s clear"));
+        }
+        later("thunder is mastered, the others are kept", () -> ClientState.data.style == Style.THUNDER && ClientState.data.stage == Stage.MASTER && ClientState.data.forms(Style.FLAME) == 6);
+        later("the wrap is gold", () -> NichirinKatana.spec(MC.player.getInventory().getItem(0)).wrap() == Style.THUNDER.wrap);
+        add(8, () -> { clearDemons(); Input.forceStance = true; });
+        add(3, () -> shot("b1_thunder_strip"));
+        add(10, () -> Input.forceStance = false);
+        cost("before");
+        formsByTeacher(Style.THUNDER, THUNDER_AT);
+        for (Form f : Style.THUNDER.forms()) for (int view = 0; view < 2; view++) {
+            boolean eye = view == 1;
+            int[] t = THUNDER_AT[f.index];
+            add(40, () -> { clearDemons(); camera(eye ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_BACK); cmd("time set " + (eye ? 6000 : 13000), "effect give @s minecraft:night_vision infinite 0 true", "tp @s 60.5 -60 0.5 40 " + (eye ? 5 : 14), "slayer breath"); });
+            add(20, () -> { double d = f == Form.DISTANT_THUNDER ? 3.4 : f == Form.THUNDERCLAP ? 1.6 : 1;
+                cmd("summon slayercraft:stray_demon " + (60.5 - 2.1 * d) + " -60 " + (.5 + 2.5 * d) + " {Rotation:[-140f,0f],NoAI:1b}", "summon slayercraft:stray_demon " + (60.5 - 4.4 * d) + " -60 " + (.5 + 4.2 * d) + " {Rotation:[-140f,0f],NoAI:1b}"); look(40, eye ? 5 : 14); });
+            float[] hp = {0};
+            double[] at = new double[2];
+            add(t[0], () -> { hp[0] = total(); at[0] = MC.player.getX(); at[1] = MC.player.getZ(); Input.cast(f); });
+            for (int i = 0; i < t.length; i++) {
+                int k = i;
+                add(i + 1 < t.length ? t[i + 1] - t[i] - 1 : f.length - t[t.length - 1] + 6, () -> shot((eye ? "b4_fp_thunder" : "b3_thunder") + (f.index + 1) + (char) ('a' + k)));
+            }
+            if (!eye) add(0, () -> { float now = total(); check(now < hp[0], "thunder form " + (f.index + 1) + " hurt demons: " + hp[0] + " to " + now); });
+            if (f == Form.THUNDERCLAP) add(0, () -> { double d = Math.hypot(MC.player.getX() - at[0], MC.player.getZ() - at[1]); check(d > 5, "he is " + d + " blocks from where he was, behind it"); });
+        }
+        cost("thunder forms");
+        // held down: from one to the next
+        int[] most = {0};
+        for (int view = 0; view < 2; view++) {
+            boolean eye = view == 1;
+            add(40, () -> { clearDemons(); camera(eye ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_BACK); cmd("time set 13000", "tp @s 60.5 -60 40.5 0 12", "slayer breath"); server(p -> Reg.data(p).choose(Form.THUNDERCLAP)); });
+            String far = ",attributes:[{id:\"minecraft:generic.max_health\",base:600}],Health:600f}";
+            add(20, () -> { cmd("summon slayercraft:stray_demon 60.5 -60 46.5 {NoAI:1b" + far, "summon slayercraft:stray_demon 55.5 -60 50.5 {NoAI:1b" + far, "summon slayercraft:stray_demon 65.5 -60 51.5 {NoAI:1b" + far); look(0, 12); most[0] = 0; });
+            add(0, () -> { Input.CAST.setDown(true); net.minecraft.client.KeyMapping.click(Input.CAST.getKey()); });
+            for (int i = 0; i < 24; i++) { int k = i; add(2, () -> { most[0] = Math.max(most[0], ClientState.form == Form.THUNDERCLAP ? ClientState.step : 0); if (k > 1) shot((eye ? "b5_fp_chain_" : "b5_chain_") + (char) ('a' + k)); }); }
+            add(0, () -> { Input.CAST.setDown(false); log("SMOKE chain got to " + (most[0] + 1) + ", breath left " + ClientState.data.breath); check(most[0] >= 4, "held down it goes on by itself"); });
+        }
+        // lightning leaps to the one beside it
+        add(60, () -> { clearDemons(); camera(CameraType.THIRD_PERSON_BACK); cmd("tp @s 60.5 -60 40.5 0 12", "slayer breath"); });
+        add(20, () -> cmd("summon slayercraft:stray_demon 60.5 -60 43.2 {Rotation:[180f,0f],NoAI:1b}", "summon slayercraft:stray_demon 64.0 -60 44.8 {Rotation:[180f,0f],NoAI:1b}"));
+        add(2, () -> server(p -> {
+            var two = p.level().getEntitiesOfClass(StrayDemon.class, p.getBoundingBox().inflate(12));
+            two.sort(java.util.Comparator.comparingDouble(p::distanceToSqr));
+            float a = two.get(1).getHealth();
+            Duel.formHit(p, two.get(0), Form.RICE_SPIRIT, 10, 5, 1);
+            check(two.get(1).getHealth() < a && two.get(1).posture() > 0, "it leaps to the next one: " + a + " to " + two.get(1).getHealth());
+        }));
+        add(1, () -> shot("b6_leap"));
+        // what the sixth looks like with ten of them round him
+        add(20, () -> { clearDemons(); cmd("tp @s 60.5 -60 40.5 0 20", "slayer breath"); });
+        for (int i = 0; i < 10; i++) { double a = i * Math.PI / 5; int k = i; add(0, () -> cmd("summon slayercraft:stray_demon " + (60.5 + Math.cos(a) * (3 + k % 3 * 2.4)) + " -60 " + (40.5 + Math.sin(a) * (3 + k % 3 * 2.4)) + " {NoAI:1b}")); }
+        add(20, () -> look(0, 20));
+        cost("before");
+        add(35, () -> Input.cast(Form.RUMBLE_AND_FLASH));
+        for (int i = 0; i < 5; i++) { int k = i; add(1, () -> shot("b7_worst_" + (char) ('a' + k))); }
+        add(20, () -> {});
+        cost("ten of them and the Sixth");
+        add(50, () -> {});
+        // ---- ranks
+        add(10, () -> { clearDemons(); cmd("effect clear @s", "time set 6000", "tp @s 60.5 -60 40.5 0 5"); server(p -> { var d = Reg.data(p); d.merit = 0; d.rank = 0; d.lowerSix = 0; d.dirty = true; }); });
+        add(4, () -> cmd("slayer merit 7"));
+        later("seven merit is not enough", () -> ClientState.data.rank().ordinal() == 0);
+        add(60, () -> cmd("slayer merit 32"));
+        add(2, () -> shot("b8_rank_title"));
+        later("thirty-nine make a Kanoe", () -> ClientState.data.rank() == com.messickmedia.slayercraft.data.Rank.KANOE);
+        add(30, () -> server(p -> check(p.getMaxHealth() == 22, "and one more heart: " + p.getMaxHealth())));
+        add(4, () -> cmd("slayer merit 600"));
+        add(60, () -> server(p -> check(Reg.data(p).rank() == com.messickmedia.slayercraft.data.Rank.KINOE, "without a Lower Moon nobody becomes a pillar: " + Reg.data(p).rank())));
+        add(4, () -> MC.setScreen(null));
+        add(20, () -> net.minecraft.client.KeyMapping.click(Input.CROW.getKey()));
+        add(2, () -> shot("b8_crow_gate"));
+        add(4, () -> MC.setScreen(null));
+        add(90, () -> server(p -> { var d = Reg.data(p); d.lowerSix = 1; d.dirty = true; }));
+        add(30, () -> shot("b8_hashira"));
+        later("then he is one", () -> ClientState.data.rank() == com.messickmedia.slayercraft.data.Rank.HASHIRA);
+        add(4, () -> server(p -> {
+            check(p.getMaxHealth() == 30, "five more hearts at the top: " + p.getMaxHealth());
+            var old = new SlayerData();
+            var t = Reg.data(p).serializeNBT(p.registryAccess());
+            for (String k : new String[]{"merit", "rank", "fought", "flow"}) t.remove(k);
+            t.putInt("kills", 30); t.putInt("hunts", 2); t.putInt("lower_six", 1);
+            old.deserializeNBT(p.registryAccess(), t);
+            check(old.rank == -1 && old.merit > 30 + 12 + 25 && old.focus() == 0, "a slayer from before the ranks is given what he has earned: " + old.merit);
+        }));
+        // ---- Total Concentration
+        float[] b = new float[4];
+        add(100, () -> cmd("title @s clear", "slayer concentration 0"));
+        for (int round = 0; round < 2; round++) {
+            int r = round;
+            add(4, () -> server(p -> { var d = Reg.data(p); d.focus(r * 5); d.flow = r; d.breath = 10; d.busyUntil = 0; d.lastCombat = p.level().getGameTime(); b[r * 2] = p.level().getGameTime(); }));
+            for (int i = 0; i < 4; i++) add(15, () -> server(p -> Reg.data(p).lastCombat = p.level().getGameTime()));
+            add(0, () -> server(p -> b[r * 2 + 1] = (Reg.data(p).breath - 10) / (p.level().getGameTime() - b[r * 2]) * 20));
+            add(1, () -> shot("b9_breath_" + r));
+        }
+        add(0, () -> check(b[1] > 7 && b[1] < 11 && b[3] > 18, "breath a second in a fight: " + b[1] + " for a beginner, " + b[3] + " at the end of the road"));
+        later("and more of it", () -> ClientState.data.maxBreath() == 170);
+        add(4, () -> server(p -> { var d = Reg.data(p); d.focus(0); d.fought = 90 * 20 - 30; d.flow = .4f; d.lastCombat = p.level().getGameTime(); d.breath = 20; }));
+        add(50, () -> {});
+        add(2, () -> shot("b9_level_up"));
+        later("one level deeper after ninety seconds of fighting", () -> ClientState.data.focus() == 1);
+        add(60, () -> server(p -> { var d = Reg.data(p); d.focus(3); d.dirty = true; }));
+        add(2, () -> {});
+        add(4, () -> net.minecraft.client.KeyMapping.click(Input.CROW.getKey()));
+        add(20, () -> {});
+        add(2, () -> shot("b9_crow_screen"));
+        add(10, () -> MC.setScreen(null));
+        // as it was for what follows
+        add(10, () -> server(p -> { var d = Reg.data(p); d.lowerSix = 0; d.merit = 0; d.rank = 0; d.focus(0); d.flow = 0; com.messickmedia.slayercraft.combat.Path.use(p, Style.FLAME); }));
+        add(10, () -> { clearDemons(); cmd("title @s clear"); });
     }
 
     /** What only a slayer sees around them. */

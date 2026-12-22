@@ -417,6 +417,83 @@
     },
     "loop": false
   },
+  "thunder_1": {
+    "length_ticks": 28,
+    "layer": "full",
+    "phases": {
+      "windup": 8,
+      "contact": 9,
+      "contact_end": 12,
+      "lock": 14
+    },
+    "loop": false
+  },
+  "thunder_1b": {
+    "length_ticks": 18,
+    "layer": "full",
+    "phases": {
+      "windup": 2,
+      "contact": 3,
+      "contact_end": 6,
+      "lock": 9
+    },
+    "loop": false
+  },
+  "thunder_2": {
+    "length_ticks": 28,
+    "layer": "full",
+    "phases": {
+      "windup": 6,
+      "contact": 7,
+      "contact_end": 14,
+      "lock": 17
+    },
+    "loop": false
+  },
+  "thunder_3": {
+    "length_ticks": 42,
+    "layer": "full",
+    "phases": {
+      "windup": 3,
+      "contact": 5,
+      "contact_end": 31,
+      "lock": 33
+    },
+    "loop": false
+  },
+  "thunder_4": {
+    "length_ticks": 36,
+    "layer": "full",
+    "phases": {
+      "windup": 10,
+      "contact": 11,
+      "contact_end": 22,
+      "lock": 23
+    },
+    "loop": false
+  },
+  "thunder_5": {
+    "length_ticks": 30,
+    "layer": "full",
+    "phases": {
+      "windup": 7,
+      "contact": 8,
+      "contact_end": 11,
+      "lock": 18
+    },
+    "loop": false
+  },
+  "thunder_6": {
+    "length_ticks": 60,
+    "layer": "full",
+    "phases": {
+      "windup": 14,
+      "contact": 16,
+      "contact_end": 44,
+      "lock": 48
+    },
+    "loop": false
+  },
   "fp_idle": {
     "length_ticks": 60,
     "layer": "full",
@@ -648,6 +725,62 @@
     "layer": "full",
     "phases": {
       "contact": 19
+    },
+    "loop": false
+  },
+  "fp_thunder_1": {
+    "length_ticks": 28,
+    "layer": "full",
+    "phases": {
+      "contact": 9
+    },
+    "loop": false
+  },
+  "fp_thunder_1b": {
+    "length_ticks": 18,
+    "layer": "full",
+    "phases": {
+      "contact": 3
+    },
+    "loop": false
+  },
+  "fp_thunder_2": {
+    "length_ticks": 28,
+    "layer": "full",
+    "phases": {
+      "contact": 7
+    },
+    "loop": false
+  },
+  "fp_thunder_3": {
+    "length_ticks": 42,
+    "layer": "full",
+    "phases": {
+      "contact": 5
+    },
+    "loop": false
+  },
+  "fp_thunder_4": {
+    "length_ticks": 36,
+    "layer": "full",
+    "phases": {
+      "contact": 11
+    },
+    "loop": false
+  },
+  "fp_thunder_5": {
+    "length_ticks": 30,
+    "layer": "full",
+    "phases": {
+      "contact": 8
+    },
+    "loop": false
+  },
+  "fp_thunder_6": {
+    "length_ticks": 60,
+    "layer": "full",
+    "phases": {
+      "contact": 16
     },
     "loop": false
   }
