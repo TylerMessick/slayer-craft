@@ -718,6 +718,105 @@ clip('six_call', 26, [
     poise(26),
 ], windup=6, contact=10, contact_end=11)
 
+# =================================================================== THE LOWER MOONS: upright, unhurried, until a hand moves
+def calm(t, e='inout', **o):
+    g = dict(root=R(off=(0, 0, -0.03), yaw=0, lean=1, side=0), torso=S(0, 2, 0), chest=S(0, 2, 0), head=S(0, -2, 0),
+             arm_r=A((0.30, 0.14, -0.36), pole=(0.9, -0.5, -0.2)), arm_l=A((-0.30, 0.14, -0.36), pole=(-0.9, -0.5, -0.2)),
+             leg_r=L((0.12, 0.05, 0), (0.25, 1, 0)), leg_l=L((-0.12, -0.05, 0), (-0.25, 1, 0)))
+    g.update(o); return K(t, e, **g)
+clip('moon_idle', 72, [calm(0), calm(18, chest=S(3, 0, 2), head=S(-5, -4, 9), arm_r=A((0.31, 0.18, -0.33))), calm(36, root=R(off=(0.02, 0, -0.045), lean=2), head=S(4, 0, 2)), calm(54, chest=S(-3, 1, -2), head=S(7, -3, -8), arm_l=A((-0.31, 0.19, -0.32))), calm(72)], loop=True)
+def glide(t, fr, fl, zr, zl, s, bob):
+    return calm(t, 'inout', root=R(off=(s * .02, 0, -0.05 + bob), lean=5, yaw=s * 4), chest=S(-s * 6, 3, 0), head=S(s * 2, -7, 0), leg_r=L((0.11, fr, zr), (0.2, 1, 0)), leg_l=L((-0.11, fl, zl), (-0.2, 1, 0)), arm_r=A((0.30, 0.10 - s * .10, -0.36)), arm_l=A((-0.30, 0.10 + s * .10, -0.36)))
+clip('moon_walk', 26, [glide(0, .28, -.28, 0, 0, 1, -.02), glide(6.5, .02, -.06, 0, .10, 0, .02), glide(13, -.28, .28, 0, 0, -1, -.02), glide(19.5, -.06, .02, .10, 0, 0, .02), glide(26, .28, -.28, 0, 0, 1, -.02)], loop=True)
+def rush_(t, fr, fl, zr, zl, s, bob):
+    return calm(t, 'inout', root=R(off=(0, 0, -0.13 + bob), lean=30, yaw=s * 6), torso=S(0, 10, 0), chest=S(-s * 9, 6, 0), head=S(s * 4, -42, 0), leg_r=L((0.13, fr, zr), (0.2, 1, 0)), leg_l=L((-0.13, fl, zl), (-0.2, 1, 0)), arm_r=A((0.40, -0.34 - s * .06, -0.10), pole=(0.7, 0.2, 0.7)), arm_l=A((-0.40, -0.34 + s * .06, -0.10), pole=(-0.7, 0.2, 0.7)))
+clip('moon_run', 13, [rush_(0, .44, -.48, 0, .10, 1, 0), rush_(3.25, -.02, -.10, 0, .30, 0, .06), rush_(6.5, -.48, .44, .10, 0, -1, 0), rush_(9.75, -.10, -.02, .30, 0, 0, .06), rush_(13, .44, -.48, 0, .10, 1, 0)], loop=True)
+# arms crossed tight, then flung wide: whatever was wound round the fingers comes with them
+clip('moon_weave', 36, [
+    calm(0),
+    calm(8, 'out', root=R(off=(0, -0.05, -0.12), yaw=0, lean=8), torso=S(0, 8, 0), chest=S(0, 10, 0), head=S(0, -14, 0), arm_r=A((-0.24, 0.32, 0.02), pole=(1, 0.1, 0.1)), arm_l=A((0.24, 0.28, -0.08), pole=(-1, 0.1, 0.1)), leg_r=L((0.17, 0.20, 0)), leg_l=L((-0.17, -0.20, 0))),
+    calm(13, 'lin', root=R(off=(0, -0.07, -0.14), lean=10), arm_r=A((-0.28, 0.30, 0.03), pole=(1, 0.1, 0.1)), arm_l=A((0.28, 0.26, -0.08), pole=(-1, 0.1, 0.1))),
+    calm(16, 'in', root=R(off=(0, 0.08, -0.12), lean=-4), torso=S(0, -6, 0), chest=S(0, -12, 0), head=S(0, 4, 0), arm_r=A((0.60, 0.22, 0.16), pole=(0.5, -0.9, -0.2), stretch=1.1), arm_l=A((-0.60, 0.22, 0.16), pole=(-0.5, -0.9, -0.2), stretch=1.1), leg_r=L((0.20, 0.30, 0)), leg_l=L((-0.20, -0.26, 0))),
+    calm(24, 'out', root=R(off=(0, 0.08, -0.13), lean=-5), torso=S(0, -6, 0), chest=S(0, -13, 0), head=S(0, 5, 0), arm_r=A((0.62, 0.08, 0.20), stretch=1.05), arm_l=A((-0.62, 0.08, 0.20), stretch=1.05), leg_r=L((0.20, 0.30, 0)), leg_l=L((-0.20, -0.26, 0))),
+    calm(36, arm_r=A((0.30, 0.14, -0.36), stretch=1.0), arm_l=A((-0.30, 0.14, -0.36), stretch=1.0)),
+], windup=13, contact=16, contact_end=17)
+# one hand thrown out, and the whole back into pulling it home
+clip('moon_pull', 34, [
+    calm(0),
+    calm(6, 'out', root=R(off=(0, -0.04, -0.10), yaw=24, lean=2), chest=S(22, -2, 0), head=S(-40, -4, 0), arm_r=A((0.42, -0.20, 0.14), pole=(1, -0.3, 0.2)), arm_l=A((-0.18, 0.34, -0.12))),
+    calm(10, 'in', root=R(off=(0, 0.08, -0.15), yaw=-20, lean=16), torso=S(-8, 8, 0), chest=S(-22, 8, 0), head=S(40, -26, 0), arm_r=A((0.04, 0.62, 0.02), pole=(0.8, 0, -0.6), stretch=1.15), arm_l=A((-0.40, -0.06, -0.14)), leg_r=L((0.15, 0.40, 0)), leg_l=L((-0.18, -0.28, 0))),
+    calm(16, 'lin', root=R(off=(0, 0.08, -0.16), yaw=-21, lean=16), arm_r=A((0.03, 0.62, 0.03), stretch=1.15), arm_l=A((-0.14, 0.40, -0.06)), leg_r=L((0.15, 0.40, 0)), leg_l=L((-0.18, -0.28, 0))),
+    calm(20, 'in', root=R(off=(0, -0.18, -0.24), yaw=30, lean=-10), torso=S(10, -6, 0), chest=S(28, -8, 0), head=S(-48, 4, 0), arm_r=A((0.40, -0.24, 0.02), pole=(1, -0.3, 0), stretch=1.0), arm_l=A((-0.12, 0.16, -0.10)), leg_r=L((0.16, 0.42, 0)), leg_l=L((-0.20, -0.40, 0))),
+    calm(26, 'out', root=R(off=(0, -0.18, -0.24), yaw=32, lean=-10), chest=S(28, -8, 0), head=S(-48, 4, 0), arm_r=A((0.42, -0.28, 0.04)), arm_l=A((-0.12, 0.14, -0.12)), leg_r=L((0.16, 0.42, 0)), leg_l=L((-0.20, -0.40, 0))),
+    calm(34),
+], windup=6, contact=10, contact_end=21)
+# both hands high, every finger spread; then two fists brought down and in
+clip('moon_cage', 50, [
+    calm(0),
+    calm(10, 'out', root=R(off=(0, 0, 0.0), lean=-8), torso=S(0, -6, 0), chest=S(0, -10, 0), head=S(0, 14, 0), arm_r=A((0.34, 0.12, 0.60), pole=(1, -0.2, 0)), arm_l=A((-0.34, 0.12, 0.60), pole=(-1, -0.2, 0))),
+    calm(34, 'lin', root=R(off=(0, 0, 0.01), lean=-10), torso=S(0, -7, 0), chest=S(0, -12, 0), head=S(0, 15, 0), arm_r=A((0.38, 0.08, 0.62), pole=(1, -0.2, 0)), arm_l=A((-0.38, 0.08, 0.62), pole=(-1, -0.2, 0)), shake=dict(amp=0.5)),
+    calm(38, 'in', root=R(off=(0, 0.06, -0.22), lean=20), torso=S(0, 12, 0), chest=S(0, 14, 0), head=S(0, -34, 0), arm_r=A((0.03, 0.36, -0.14), pole=(1, 0, 0.1)), arm_l=A((-0.03, 0.36, -0.14), pole=(-1, 0, 0.1)), leg_r=L((0.18, 0.24, 0)), leg_l=L((-0.18, -0.22, 0)), shake=dict(amp=0.0)),
+    calm(44, 'out', root=R(off=(0, 0.06, -0.23), lean=21), torso=S(0, 12, 0), chest=S(0, 14, 0), head=S(0, -34, 0), arm_r=A((0.03, 0.34, -0.18), pole=(1, 0, 0.1)), arm_l=A((-0.03, 0.34, -0.18), pole=(-1, 0, 0.1)), leg_r=L((0.18, 0.24, 0)), leg_l=L((-0.18, -0.22, 0))),
+    calm(50),
+], windup=10, contact=38, contact_end=39)
+def pitch_(t0, s):                                     # an overhand throw with the right (s=1) or left hand, let go four ticks after t0
+    a, b = ('arm_r', 'arm_l') if s > 0 else ('arm_l', 'arm_r'); la, lb = ('leg_l', 'leg_r') if s > 0 else ('leg_r', 'leg_l')
+    return [calm(t0, 'inout', root=R(off=(0, -0.08, -0.12), yaw=30 * s, lean=-8), torso=S(10 * s, -6, 0), chest=S(28 * s, -8, 0), head=S(-52 * s, 2, 0), **{a: A((s * .44, -.24, .40), pole=(s, -.4, .1)), b: A((-s * .10, .42, .06)), la: L((-s * .14, .30, .05)), lb: L((s * .17, -.26, 0))}),
+            calm(t0 + 4, 'in', root=R(off=(0, 0.12, -0.18), yaw=-24 * s, lean=22), torso=S(-10 * s, 10, 0), chest=S(-26 * s, 12, 0), head=S(44 * s, -34, 0), **{a: A((-s * .04, .58, .06), pole=(s, 0, .2), stretch=1.12), b: A((-s * .44, -.10, -.08)), la: L((-s * .13, .44, 0)), lb: L((s * .19, -.30, 0))}),
+            calm(t0 + 7, 'out', root=R(off=(0, 0.12, -0.20), yaw=-30 * s, lean=26), torso=S(-12 * s, 12, 0), chest=S(-30 * s, 14, 0), head=S(52 * s, -38, 0), **{a: A((-s * .26, .36, -.26), stretch=1.0), b: A((-s * .44, -.12, -.06)), la: L((-s * .13, .44, 0)), lb: L((s * .19, -.30, 0))})]
+clip('moon_throw', 28, [calm(0), *pitch_(8, 1), calm(28)], windup=8, contact=12, contact_end=13)
+clip('moon_throws', 52, [calm(0), *pitch_(8, 1), *pitch_(18, -1), *pitch_(28, 1), calm(52)], windup=8, contact=12, contact_end=33)
+# up, once round, and the ball leaves the heel like a cannon shot
+clip('moon_kick', 40, [
+    calm(0),
+    calm(7, 'out', root=R(off=(0, -0.04, -0.28), yaw=-24, lean=14), torso=S(-6, 10, 0), chest=S(-14, 8, 0), head=S(30, -22, 0), arm_r=A((0.10, 0.34, 0.14)), arm_l=A((-0.46, 0.02, 0.10)), leg_r=L((0.18, 0.10, 0)), leg_l=L((-0.18, -0.16, 0))),
+    calm(12, 'in', root=R(off=(0, 0, 0.34), yaw=120, lean=4), chest=S(16, 0, 0), head=S(-30, -6, 0), arm_r=A((0.52, -0.04, 0.14)), arm_l=A((-0.52, -0.04, 0.14)), leg_r=L((0.16, 0.12, 0.55), None, 1), leg_l=L((-0.12, -0.10, 0.36), None, 1)),
+    calm(16, 'lin', root=R(off=(0, 0.04, 0.36), yaw=300, lean=-14, side=10), chest=S(20, -4, 0), head=S(-10, 4, 0), arm_r=A((0.54, -0.14, 0.16)), arm_l=A((-0.50, 0.10, 0.10)), leg_r=L((0.10, 0.74, 0.98), None, 1), leg_l=L((-0.12, -0.12, 0.40), None, 1)),
+    calm(20, 'out', root=R(off=(0, 0.04, 0.16), yaw=372, lean=-4), chest=S(10, 0, 0), head=S(-14, -4, 0), arm_r=A((0.50, -0.10, 0.10)), arm_l=A((-0.46, 0.14, 0.04)), leg_r=L((0.14, 0.56, 0.58), None, 1), leg_l=L((-0.12, -0.10, 0.20), None, 1)),
+    calm(25, 'in', root=R(off=(0, 0.02, -0.28), yaw=360, lean=18), torso=S(0, 10, 0), chest=S(0, 8, 0), head=S(0, -26, 0), arm_r=A((0.40, 0.16, -0.10)), arm_l=A((-0.40, 0.16, -0.10)), leg_r=L((0.18, 0.24, 0)), leg_l=L((-0.18, -0.20, 0))),
+    calm(40, root=R(off=(0, 0, -0.03), yaw=360, lean=1)),
+], windup=7, contact=16, contact_end=17)
+# an open palm: it finds you, and then it turns
+clip('moon_point', 32, [
+    calm(0),
+    calm(7, 'out', root=R(off=(0, 0.03, -0.09), yaw=-10, lean=6), chest=S(-10, 4, 0), head=S(16, -8, 0), arm_r=A((0.10, 0.62, 0.10), pole=(0.9, -0.2, -0.5), stretch=1.05), arm_l=A((-0.34, 0.02, -0.18)), leg_r=L((0.14, 0.26, 0)), leg_l=L((-0.15, -0.18, 0))),
+    calm(12, 'lin', root=R(off=(0, 0.03, -0.10), yaw=-11, lean=6), chest=S(-11, 4, 0), head=S(17, -8, 0), arm_r=A((0.08, 0.62, 0.11), stretch=1.05), arm_l=A((-0.34, 0.02, -0.18)), leg_r=L((0.14, 0.26, 0)), leg_l=L((-0.15, -0.18, 0))),
+    calm(15, 'in', root=R(off=(0, 0.0, -0.10), yaw=26, lean=2), torso=S(8, 0, 0), chest=S(24, 0, 0), head=S(-46, -4, 0), arm_r=A((0.66, 0.10, 0.18), pole=(0.3, -0.9, -0.3), stretch=1.05), arm_l=A((-0.30, 0.20, -0.16)), leg_r=L((0.14, 0.26, 0)), leg_l=L((-0.15, -0.18, 0))),
+    calm(23, 'out', root=R(off=(0, 0.0, -0.10), yaw=29, lean=2), chest=S(26, 0, 0), head=S(-50, -4, 0), arm_r=A((0.66, 0.0, 0.20), stretch=1.0), arm_l=A((-0.30, 0.20, -0.16)), leg_r=L((0.14, 0.26, 0)), leg_l=L((-0.15, -0.18, 0))),
+    calm(32),
+], windup=7, contact=15, contact_end=16)
+clip('moon_lift', 34, [
+    calm(0),
+    calm(8, 'out', root=R(off=(0, 0, -0.18), lean=14), torso=S(0, 10, 0), chest=S(0, 10, 0), head=S(0, -26, 0), arm_r=A((0.30, 0.40, -0.44)), arm_l=A((-0.30, 0.40, -0.44)), leg_r=L((0.18, 0.12, 0)), leg_l=L((-0.18, -0.12, 0))),
+    calm(13, 'in', root=R(off=(0, 0.02, 0.0), lean=-8), torso=S(0, -6, 0), chest=S(0, -10, 0), head=S(0, 10, 0), arm_r=A((0.28, 0.34, 0.48), pole=(1, -0.2, 0)), arm_l=A((-0.28, 0.34, 0.48), pole=(-1, -0.2, 0))),
+    calm(24, 'out', root=R(off=(0, 0.02, 0.0), lean=-9), torso=S(0, -6, 0), chest=S(0, -11, 0), head=S(0, 11, 0), arm_r=A((0.32, 0.30, 0.52), pole=(1, -0.2, 0)), arm_l=A((-0.32, 0.30, 0.52), pole=(-1, -0.2, 0))),
+    calm(34),
+], windup=8, contact=13, contact_end=14)
+# drums: a wide squat, and a palm that comes round to the shoulder like a door slamming
+def squat(t, e='inout', **o):
+    g = dict(root=R(off=(0, 0, -0.20), yaw=0, lean=8, side=0), torso=S(0, 5, 0), chest=S(0, 5, 0), head=S(0, -14, 0), arm_r=A((0.46, 0.22, -0.12), pole=(1, -0.4, -0.1)), arm_l=A((-0.46, 0.22, -0.12), pole=(-1, -0.4, -0.1)), leg_r=L((0.25, 0.08, 0), (0.6, 1, 0)), leg_l=L((-0.25, -0.06, 0), (-0.6, 1, 0)))
+    g.update(o); return K(t, e, **g)
+def beat_(t, s):
+    a, b = ('arm_r', 'arm_l') if s > 0 else ('arm_l', 'arm_r')
+    return [squat(t - 3, 'out', chest=S(12 * s, 2, 0), head=S(-14 * s, -12, 0), **{a: A((s * .62, .12, .26), pole=(s, -.4, .1)), b: A((-s * .48, .20, -.06))}),
+            squat(t, 'in', root=R(off=(0, 0, -0.25), yaw=-10 * s, lean=12), chest=S(-16 * s, 8, 0), head=S(20 * s, -20, 0), **{a: A((-s * .12, .26, .22), pole=(s, .2, -.1)), b: A((-s * .48, .16, .0))})]
+clip('drum_idle', 48, [squat(0), squat(12, chest=S(4, 7, 3), head=S(-6, -14, 8)), squat(24, root=R(off=(0, 0, -0.23), lean=9)), squat(36, chest=S(-4, 7, -3), head=S(6, -14, -8)), squat(48)], loop=True)
+clip('drum_one', 26, [squat(0), *beat_(9, 1), squat(26)], windup=6, contact=9, contact_end=10)
+clip('drum_left', 26, [squat(0), *beat_(9, -1), squat(26)], windup=6, contact=9, contact_end=10)
+clip('drum_roll', 64, [squat(0), *[k for i in range(5) for k in beat_(9 + i * 6, 1 if i % 2 == 0 else -1)],
+    squat(42, 'out', root=R(off=(0, -0.04, -0.06), lean=-10), torso=S(0, -8, 0), chest=S(0, -12, 0), head=S(0, 12, 0), arm_r=A((0.44, -0.04, 0.54), pole=(1, -0.2, 0)), arm_l=A((-0.44, -0.04, 0.54), pole=(-1, -0.2, 0))),
+    squat(46, 'in', root=R(off=(0, 0.04, -0.34), lean=26), torso=S(0, 14, 0), chest=S(0, 14, 0), head=S(0, -44, 0), arm_r=A((0.05, 0.30, -0.22), pole=(1, 0.2, 0.2)), arm_l=A((-0.05, 0.30, -0.22), pole=(-1, 0.2, 0.2))),
+    squat(54, 'lin', root=R(off=(0, 0.04, -0.35), lean=26), torso=S(0, 14, 0), chest=S(0, 14, 0), head=S(0, -42, 0), arm_r=A((0.05, 0.30, -0.24), pole=(1, 0.2, 0.2)), arm_l=A((-0.05, 0.30, -0.24), pole=(-1, 0.2, 0.2))), squat(64)], windup=6, contact=9, contact_end=47)
+# a finger to the lips; then the same hand, open, as if to close your eyes for you
+clip('moon_hush', 46, [
+    calm(0),
+    calm(9, 'inout', root=R(off=(0, 0, -0.05), lean=3), chest=S(4, 4, 0), head=S(-8, 2, 10), arm_r=A((0.05, 0.24, 0.24), pole=(1, 0, -0.5)), arm_l=A((-0.22, 0.24, -0.20))),
+    calm(16, 'lin', root=R(off=(0, 0, -0.05), lean=3), chest=S(4, 4, 0), head=S(-8, 4, 13), arm_r=A((0.05, 0.24, 0.25), pole=(1, 0, -0.5)), arm_l=A((-0.22, 0.24, -0.20))),
+    calm(21, 'out', root=R(off=(0, 0.05, -0.08), yaw=-6, lean=8), chest=S(-10, 6, 0), head=S(12, -12, 6), arm_r=A((0.12, 0.62, 0.14), pole=(0.9, -0.2, -0.5), stretch=1.05), arm_l=A((-0.34, 0.06, -0.24)), leg_r=L((0.13, 0.22, 0)), leg_l=L((-0.13, -0.16, 0))),
+    calm(36, 'lin', root=R(off=(0, 0.05, -0.08), yaw=-6, lean=8), chest=S(-10, 6, 0), head=S(12, -12, 8), arm_r=A((0.14, 0.60, 0.08), pole=(0.9, -0.2, -0.5), stretch=1.05), arm_l=A((-0.34, 0.06, -0.24)), leg_r=L((0.13, 0.22, 0)), leg_l=L((-0.13, -0.16, 0))),
+    calm(46, arm_r=A((0.30, 0.14, -0.36), stretch=1.0)),
+], windup=16, contact=21, contact_end=22)
+
 # =================================================================== THUNDER BREATHING: still, and then somewhere else
 # The blade at home at the left hip: the left hand holds the scabbard at the one offset the game draws it at (see _HL below), so blade and scabbard meet.
 _ID = (-0.526, -0.809, -0.263); _IE = (-0.143, -0.222, 0.965)
@@ -1109,5 +1208,5 @@ clip('fp_gourd_hold', 60, [fg(0), fg(30, .004, .012), fg(60)], loop=True)
 def fb(t, b, w=0): return fp(t, 'lin', arm_r=A((.10 + w, .47 - .03 * b, .23 - .02 * b), pole=(1, -.1, -.6), blade=_unit((-.12, -.92, .30)), edge=(1, 0, .1)), arm_l=A((-.15 + w, .62 - .03 * b, .10 - .02 * b), pole=(-1, -.1, -.6)))
 clip('fp_gourd_blow', 40, [fb(0, .55), fb(7, 0), fb(13, .9), fb(17, 1, .006), fb(21, .9, -.006), fb(25, 1, .006), fb(30, .85, -.005), fb(40, .55)], loop=True)
 
-for _n in ('bloater_idle', 'bloater_walk', 'lasher_idle', 'lasher_walk', 'sinker_idle', 'sinker_walk', 'spitter_idle', 'spitter_walk', 'gnawer_idle', 'gnawer_run', 'brute_idle', 'brute_walk', 'stalker_idle', 'stalker_walk', 'stalker_run', 'howler_idle', 'howler_walk'): CLIPS[_n]['layer'] = 'living'
+for _n in ('moon_idle', 'moon_walk', 'moon_run', 'drum_idle', 'bloater_idle', 'bloater_walk', 'lasher_idle', 'lasher_walk', 'sinker_idle', 'sinker_walk', 'spitter_idle', 'spitter_walk', 'gnawer_idle', 'gnawer_run', 'brute_idle', 'brute_walk', 'stalker_idle', 'stalker_walk', 'stalker_run', 'howler_idle', 'howler_walk'): CLIPS[_n]['layer'] = 'living'
 for _n in ('teacher_idle', 'demon_idle', 'demon_walk', 'demon_run'): CLIPS[_n]['layer'] = 'living'

@@ -513,6 +513,150 @@
     },
     "loop": false
   },
+  "moon_idle": {
+    "length_ticks": 72,
+    "layer": "living",
+    "phases": {},
+    "loop": true
+  },
+  "moon_walk": {
+    "length_ticks": 26,
+    "layer": "living",
+    "phases": {},
+    "loop": true
+  },
+  "moon_run": {
+    "length_ticks": 13,
+    "layer": "living",
+    "phases": {},
+    "loop": true
+  },
+  "moon_weave": {
+    "length_ticks": 36,
+    "layer": "full",
+    "phases": {
+      "windup": 13,
+      "contact": 16,
+      "contact_end": 17
+    },
+    "loop": false
+  },
+  "moon_pull": {
+    "length_ticks": 34,
+    "layer": "full",
+    "phases": {
+      "windup": 6,
+      "contact": 10,
+      "contact_end": 21
+    },
+    "loop": false
+  },
+  "moon_cage": {
+    "length_ticks": 50,
+    "layer": "full",
+    "phases": {
+      "windup": 10,
+      "contact": 38,
+      "contact_end": 39
+    },
+    "loop": false
+  },
+  "moon_throw": {
+    "length_ticks": 28,
+    "layer": "full",
+    "phases": {
+      "windup": 8,
+      "contact": 12,
+      "contact_end": 13
+    },
+    "loop": false
+  },
+  "moon_throws": {
+    "length_ticks": 52,
+    "layer": "full",
+    "phases": {
+      "windup": 8,
+      "contact": 12,
+      "contact_end": 33
+    },
+    "loop": false
+  },
+  "moon_kick": {
+    "length_ticks": 40,
+    "layer": "full",
+    "phases": {
+      "windup": 7,
+      "contact": 16,
+      "contact_end": 17
+    },
+    "loop": false
+  },
+  "moon_point": {
+    "length_ticks": 32,
+    "layer": "full",
+    "phases": {
+      "windup": 7,
+      "contact": 15,
+      "contact_end": 16
+    },
+    "loop": false
+  },
+  "moon_lift": {
+    "length_ticks": 34,
+    "layer": "full",
+    "phases": {
+      "windup": 8,
+      "contact": 13,
+      "contact_end": 14
+    },
+    "loop": false
+  },
+  "drum_idle": {
+    "length_ticks": 48,
+    "layer": "living",
+    "phases": {},
+    "loop": true
+  },
+  "drum_one": {
+    "length_ticks": 26,
+    "layer": "full",
+    "phases": {
+      "windup": 6,
+      "contact": 9,
+      "contact_end": 10
+    },
+    "loop": false
+  },
+  "drum_left": {
+    "length_ticks": 26,
+    "layer": "full",
+    "phases": {
+      "windup": 6,
+      "contact": 9,
+      "contact_end": 10
+    },
+    "loop": false
+  },
+  "drum_roll": {
+    "length_ticks": 64,
+    "layer": "full",
+    "phases": {
+      "windup": 6,
+      "contact": 9,
+      "contact_end": 47
+    },
+    "loop": false
+  },
+  "moon_hush": {
+    "length_ticks": 46,
+    "layer": "full",
+    "phases": {
+      "windup": 16,
+      "contact": 21,
+      "contact_end": 22
+    },
+    "loop": false
+  },
   "thunder_1": {
     "length_ticks": 28,
     "layer": "full",
