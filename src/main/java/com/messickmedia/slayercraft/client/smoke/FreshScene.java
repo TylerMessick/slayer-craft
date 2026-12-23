@@ -287,7 +287,9 @@ final class FreshScene {
         add(20, () -> cmd("tp @s 900.5 -60 0.5 0 5"));
         until(() -> teacher() != null && MC.player.getUUID().equals(teacher().leader()), 400, "even a long way off he turns up again");
         add(40, () -> cmd("tp @s 0.5 -60 180.5 180 5"));
-        add(160, () -> {});
+        add(60, () -> {});
+        until(() -> teacher() != null && MC.player.getUUID().equals(teacher().leader()), 400, "and again");
+        add(60, () -> {});
         later("and there is only one of him", () -> MC.level.getEntitiesOfClass(BreathTeacher.class, MC.player.getBoundingBox().inflate(48), t -> MC.player.getUUID().equals(t.leader())).size() == 1);
         talk();
         add(2, () -> shot("n9_stay_or_home"));

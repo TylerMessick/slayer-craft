@@ -111,7 +111,7 @@ public class BreathTeacher extends PathfinderMob {
         if (d.companion.isEmpty()) return;
         boolean here = !p.level().getEntitiesOfClass(BreathTeacher.class, p.getBoundingBox().inflate(48), t -> p.getUUID().equals(t.leader()) && t.trip == d.trip).isEmpty();
         d.alone = here || !p.onGround() || p.level().dimension() != Level.OVERWORLD ? 0 : d.alone + 1;
-        if (d.alone < 6) return;
+        if (d.alone < 4) return;
         BreathTeacher t = Reg.TEACHER.get().create(p.level());
         if (t == null) return;
         t.style(Style.of(d.companion));

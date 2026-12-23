@@ -848,7 +848,7 @@ public final class SmokeDriver {
         add(60, () -> cmd("slayer merit 32"));
         add(2, () -> shot("b8_rank_title"));
         later("thirty-nine make a Kanoe", () -> ClientState.data.rank() == com.messickmedia.slayercraft.data.Rank.KANOE);
-        add(30, () -> server(p -> check(p.getMaxHealth() == 22, "and one more heart: " + p.getMaxHealth())));
+        add(30, () -> server(p -> check(p.getMaxHealth() == 20 + 2 * Reg.data(p).rank().hearts(), "and more hearts: " + p.getMaxHealth())));
         add(4, () -> cmd("slayer merit 600"));
         add(60, () -> server(p -> check(Reg.data(p).rank() == com.messickmedia.slayercraft.data.Rank.KINOE, "without a Lower Moon nobody becomes a pillar: " + Reg.data(p).rank())));
         add(4, () -> MC.setScreen(null));
@@ -859,7 +859,7 @@ public final class SmokeDriver {
         add(30, () -> shot("b8_hashira"));
         later("then he is one", () -> ClientState.data.rank() == com.messickmedia.slayercraft.data.Rank.HASHIRA);
         add(4, () -> server(p -> {
-            check(p.getMaxHealth() == 30, "five more hearts at the top: " + p.getMaxHealth());
+            check(p.getMaxHealth() == 80, "forty hearts at the top: " + p.getMaxHealth());
             var old = new SlayerData();
             var t = Reg.data(p).serializeNBT(p.registryAccess());
             for (String k : new String[]{"merit", "rank", "fought", "flow"}) t.remove(k);
