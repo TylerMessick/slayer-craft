@@ -85,7 +85,7 @@ public final class SmokeDriver {
                 log("SMOKE begin");
                 if (CoopScene.HOST || CoopScene.GUEST) { CoopScene.connect(); return; }
                 MC.createWorldOpenFlows().createFreshLevel("smoke", new LevelSettings("smoke", GameType.SURVIVAL, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT),
-                        new WorldOptions(77L, true, false), r -> r.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow("villages".equals(System.getProperty("slayercraft.scene")) ? WorldPresets.NORMAL : WorldPresets.FLAT).value().createWorldDimensions(), new TitleScreen());
+                        new WorldOptions(77L, true, false), r -> r.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow("villages".equals(System.getProperty("slayercraft.scene")) || "perf".equals(System.getProperty("slayercraft.scene")) ? WorldPresets.NORMAL : WorldPresets.FLAT).value().createWorldDimensions(), new TitleScreen());
             }
             return;
         }
@@ -102,6 +102,7 @@ public final class SmokeDriver {
             built = true;
             log("SMOKE in world");
             if ("villages".equals(System.getProperty("slayercraft.scene"))) VillageTour.scene();
+            else if ("perf".equals(System.getProperty("slayercraft.scene"))) PerfScene.scene();
             else if ("fresh".equals(System.getProperty("slayercraft.scene"))) FreshScene.scene();
             else if (CoopScene.HOST) CoopScene.host();
             else if (!CoopScene.GUEST) scene();
