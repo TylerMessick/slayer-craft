@@ -30,9 +30,9 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 /** Events only: the server says what started and where; each client draws and moves the rest itself. */
 public final class Net {
     // client -> server actions
-    public static final int CAST = 0, CARRY = 1, CLASH = 2, LEARN = 3, SHOW = 4, SELECT = 5, STYLE = 7, ASK = 8, MISSION = 9;
+    public static final int CAST = 0, CARRY = 1, CLASH = 2, LEARN = 3, SHOW = 4, SELECT = 5, STYLE = 7, ASK = 8, MISSION = 9, TRAVEL = 10;
     // one-shot effects
-    public static final int FX_HIT = 0, FX_CLASH = 1, FX_BREAK = 2, FX_NECK = 3, FX_ASH = 4, FX_BURN = 5, FX_LEARN = 6, FX_FORGE = 7, FX_SLAM = 8, FX_HOWL = 9, FX_LOST = 10, FX_AMBUSH = 11, FX_HAND = 12, FX_ARMS = 13, FX_RISE = 14, FX_LEAP = 15, FX_BOLT = 16, FX_WILT = 17;
+    public static final int FX_HIT = 0, FX_CLASH = 1, FX_BREAK = 2, FX_NECK = 3, FX_ASH = 4, FX_BURN = 5, FX_LEARN = 6, FX_FORGE = 7, FX_SLAM = 8, FX_HOWL = 9, FX_LOST = 10, FX_AMBUSH = 11, FX_HAND = 12, FX_ARMS = 13, FX_RISE = 14, FX_LEAP = 15, FX_BOLT = 16, FX_WILT = 17, FX_BIND = 18;
 
     public record Act(int action, int arg) implements CustomPacketPayload {
         static final Type<Act> TYPE = new Type<>(SlayerCraft.id("act"));
@@ -93,6 +93,20 @@ public final class Net {
         @Override public Type<Mist> type() { return TYPE; }
     }
 
+    /** Something between two players: Squads has the list. */
+    public record Social(int what, java.util.UUID who) implements CustomPacketPayload {
+        static final Type<Social> TYPE = new Type<>(SlayerCraft.id("social"));
+        static final StreamCodec<ByteBuf, Social> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Social::what, net.minecraft.core.UUIDUtil.STREAM_CODEC, Social::who, Social::new);
+        @Override public Type<Social> type() { return TYPE; }
+    }
+
+    /** The squad, where everyone in it is, and who is asking for something. */
+    public record Band(CompoundTag tag) implements CustomPacketPayload {
+        static final Type<Band> TYPE = new Type<>(SlayerCraft.id("band"));
+        static final StreamCodec<ByteBuf, Band> CODEC = ByteBufCodecs.COMPOUND_TAG.map(Band::new, Band::tag);
+        @Override public Type<Band> type() { return TYPE; }
+    }
+
     /** Filled in by the client, so a dedicated server never touches client classes. */
     public interface Client {
         void sync(CompoundTag tag);
@@ -103,13 +117,16 @@ public final class Net {
         void talk(int entity, String line);
         void refused(int why, Form f);
         void mist(Mist m);
+        void band(CompoundTag tag);
+        /** Who this client's own player is dueling, or null. */
+        java.util.UUID foe();
     }
 
     public static Client client;
 
     public static void init(IEventBus bus) {
         bus.addListener((RegisterPayloadHandlersEvent e) -> {
-            var r = e.registrar("6");
+            var r = e.registrar("7");
             r.playToServer(Act.TYPE, Act.CODEC, (m, c) -> { if (c.player() instanceof ServerPlayer p) act(p, m); });
             r.playToClient(Sync.TYPE, Sync.CODEC, (m, c) -> client.sync(m.tag));
             r.playToClient(Began.TYPE, Began.CODEC, (m, c) -> client.form(m.entity, Form.byId(m.form), m.yaw, m.step));
@@ -118,6 +135,8 @@ public final class Net {
             r.playToClient(Window.TYPE, Window.CODEC, (m, c) -> client.window(m.ticks, m.chain));
             r.playToClient(Talk.TYPE, Talk.CODEC, (m, c) -> client.talk(m.entity, m.line));
             r.playToClient(Refused.TYPE, Refused.CODEC, (m, c) -> client.refused(m.why, Form.byId(m.form)));
+            r.playToServer(Social.TYPE, Social.CODEC, (m, c) -> { if (c.player() instanceof ServerPlayer p) com.messickmedia.slayercraft.world.Squads.act(p, m.what, m.who); });
+            r.playToClient(Band.TYPE, Band.CODEC, (m, c) -> client.band(m.tag));
             r.playToClient(Mist.TYPE, Mist.CODEC, (m, c) -> client.mist(m));
         });
     }
@@ -131,16 +150,23 @@ public final class Net {
                 if (why != Forms.OK) PacketDistributor.sendToPlayer(p, new Refused(why, f.ordinal()));
             }
             case SELECT -> {
-                d.choose(Form.byId(m.arg));
+                if (Form.byId(m.arg).style == d.style) d.choose(Form.byId(m.arg));
                 d.dirty = true;
             }
             case STYLE -> {
-                Style s = d.next();
-                if (s != null && p.level().getGameTime() >= d.busyUntil) Path.use(p, s);
+                // only ever a breathing he picked by name and said yes to
+                Style s = Style.byId(m.arg);
+                if (d.forms(s) > 0 && p.level().getGameTime() >= d.busyUntil) Path.use(p, s);
             }
             case ASK -> {
                 for (BreathTeacher t : p.level().getEntitiesOfClass(BreathTeacher.class, p.getBoundingBox().inflate(8))) {
                     com.messickmedia.slayercraft.world.Teachers.pointTo(p, Style.byId(m.arg));
+                    return;
+                }
+            }
+            case TRAVEL -> {
+                for (BreathTeacher t : p.level().getEntitiesOfClass(BreathTeacher.class, p.getBoundingBox().inflate(8))) {
+                    t.travel(p, m.arg);
                     return;
                 }
             }
@@ -157,7 +183,7 @@ public final class Net {
             }
             case LEARN, SHOW -> {
                 for (BreathTeacher t : p.level().getEntitiesOfClass(BreathTeacher.class, p.getBoundingBox().inflate(8))) {
-                    if (m.action == LEARN) t.teach(p);
+                    if (m.action == LEARN) t.teach(p, m.arg != 0);
                     else t.show(p, m.arg);
                     return;
                 }
@@ -203,6 +229,11 @@ public final class Net {
 
     /** The poison has it. */
     public static void wiltFx(StrayDemon d) { fx((ServerLevel) d.level(), FX_WILT, d.getId(), d.position(), d.getScale()); }
+
+    /** Coils close on it for this many ticks. */
+    public static void bindFx(StrayDemon d, int ticks) { fx((ServerLevel) d.level(), FX_BIND, d.getId(), d.position(), ticks); }
+
+    public static void band(ServerPlayer p, CompoundTag t) { PacketDistributor.sendToPlayer(p, new Band(t)); }
 
     /** A pair of arms comes off. */
     public static void armsFx(StrayDemon d, int left) { fx((ServerLevel) d.level(), FX_ARMS, d.getId(), d.position().add(0, d.getBbHeight() * .7, 0), left); }

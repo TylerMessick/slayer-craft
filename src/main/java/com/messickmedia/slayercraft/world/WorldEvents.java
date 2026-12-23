@@ -32,6 +32,7 @@ public final class WorldEvents {
             if (e.getEntity() instanceof ServerPlayer p && p.tickCount % 20 == 7 && p.level().dimension() == Level.OVERWORLD) {
                 Teachers.visit(p, p.tickCount % 200 == 7);
                 Missions.tick(p);
+                com.messickmedia.slayercraft.entity.BreathTeacher.catchUp(p, Reg.data(p));
                 SlayerData d = Reg.data(p);
                 if (d.stage == Stage.SEEK) p.level().getEntitiesOfClass(com.messickmedia.slayercraft.entity.BreathTeacher.class, p.getBoundingBox().inflate(72, 24, 72)).stream()
                         .min(java.util.Comparator.comparingDouble(p::distanceToSqr)).ifPresent(t -> {
@@ -43,6 +44,9 @@ public final class WorldEvents {
             }
         });
         bus.addListener(WorldEvents::commands);
+        bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> Squads.tick(e.getServer()));
+        bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> { if (e.getEntity() instanceof ServerPlayer p) Squads.left(p); });
+        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> Squads.clear());
     }
 
     public static boolean vanillaHostile(Entity e) {

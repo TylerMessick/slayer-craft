@@ -22,6 +22,7 @@ final class TeacherScreen extends Screen {
     private final Style style;
     private int age;
     private int top;
+    private boolean asking;
 
     TeacherScreen(LivingEntity teacher, String line) {
         super(teacher == null ? Component.empty() : teacher.getName());
@@ -39,7 +40,10 @@ final class TeacherScreen extends Screen {
         boolean ready = d.lessonDone(style);
         int known = d.forms(style);
         if (ready) {
-            addRenderableWidget(new Choice(x + 12, y, 190, Component.translatable("teacher.slayercraft.learn", lesson.title()), true, () -> act(Net.LEARN, 0)));
+            // someone who breathes another way keeps doing so, unless he says otherwise
+            boolean other = d.style != style && d.forms() > 0;
+            addRenderableWidget(new Choice(x + 12, y, 212, Component.translatable("teacher.slayercraft.learn", lesson.title()), true, () -> act(Net.LEARN, other ? 0 : 1)));
+            if (other) addRenderableWidget(new Choice(x + 12, y - 23, 212, Component.translatable("teacher.slayercraft.learn_switch", style.title()), false, () -> act(Net.LEARN, 1)));
         } else if (known > 0) {
             // every known form can be watched again
             for (int i = 0; i < known; i++) {
@@ -54,11 +58,25 @@ final class TeacherScreen extends Screen {
             }
         }
         addRenderableWidget(new Choice(x + W - 90, y, 80, Component.translatable("teacher.slayercraft.leave"), false, this::onClose));
+        if (known == 0) return;
+        int left = x, row = top - 24;
+        boolean mine = teacher instanceof BreathTeacher t && minecraft.player.getUUID().equals(t.leader()), taken = teacher instanceof BreathTeacher t && t.leader() != null && !mine;
+        if (mine) {
+            addRenderableWidget(new Choice(left, row, 62, Component.translatable("teacher.slayercraft.stay"), false, () -> act(Net.TRAVEL, BreathTeacher.STAY)));
+            addRenderableWidget(new Choice(left + 65, row, 62, Component.translatable("teacher.slayercraft.home"), false, () -> act(Net.TRAVEL, BreathTeacher.HOME)));
+            left += 130;
+        } else if (!taken) {
+            addRenderableWidget(new Choice(left, row, 98, Component.translatable("teacher.slayercraft.come"), false, () -> act(Net.TRAVEL, BreathTeacher.COME)));
+            left += 101;
+        }
+        if (d.style != style) addRenderableWidget(new Choice(left, row, 104, Component.translatable("teacher.slayercraft.switch"), false, () -> minecraft.setScreen(new SwitchScreen(style))));
         // he teaches one breathing only, but he knows who teaches the others
-        int n = 0;
-        if (known > 0) for (Style s : Style.values()) if (s != style && d.forms(s) == 0) {
-            addRenderableWidget(new Choice(x + W - 104 - n % 3 * 108, top - 24 - n / 3 * 23, 104, Component.translatable("teacher.slayercraft.ask", s.title()), false, () -> act(Net.ASK, s.ordinal())));
-            n++;
+        java.util.List<Style> rest = java.util.Arrays.stream(Style.values()).filter(s -> s != style && d.forms(s) == 0).toList();
+        if (rest.isEmpty()) return;
+        addRenderableWidget(new Choice(x + W - 82, row, 82, Component.translatable("teacher.slayercraft.others"), false, () -> { asking = !asking; rebuildWidgets(); }));
+        if (asking) for (int n = 0; n < rest.size(); n++) {
+            Style s = rest.get(n);
+            addRenderableWidget(new Choice(x + W - 104 - n % 3 * 108, row - 23 - n / 3 * 23, 104, Component.translatable("teacher.slayercraft.ask", s.title()), false, () -> act(Net.ASK, s.ordinal())));
         }
     }
 

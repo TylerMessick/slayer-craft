@@ -135,6 +135,10 @@ public final class WaterFx {
             FlameFx.begin(e, f);
             return;
         }
+        if (f.style == Style.SERPENT) {
+            SerpentFx.begin(e, f);
+            return;
+        }
         if (f.style == Style.INSECT) {
             InsectFx.begin(e, f);
             return;
@@ -211,6 +215,7 @@ public final class WaterFx {
         FlameFx.clear();
         ThunderFx.clear();
         InsectFx.clear();
+        SerpentFx.clear();
     }
 
     public static int cubesAlive() { return alive; }
@@ -227,7 +232,7 @@ public final class WaterFx {
             clear();
             Trails.clear();
             // read every effect's picture now, not in the middle of the first fight
-            if (world != null) for (String t : new String[]{"water", "grain", "flame", "flame_puff", "tiger", "scorch", "mist", "mist_puff", "mist_body", "aura", "thunder", "thunder_body", "insect", "wings"}) mc.getTextureManager().getTexture(SlayerCraft.id("textures/fx/" + t + ".png"));
+            if (world != null) for (String t : new String[]{"water", "grain", "flame", "flame_puff", "tiger", "scorch", "mist", "mist_puff", "mist_body", "aura", "thunder", "thunder_body", "insect", "wings", "serpent", "snake"}) mc.getTextureManager().getTexture(SlayerCraft.id("textures/fx/" + t + ".png"));
         }
         DEMONS.clear();
         if (mc.level == null) return;
@@ -284,7 +289,7 @@ public final class WaterFx {
         ClientLevel l = mc.level;
         if (l == null || l != world) return;
         boolean slayer = ClientState.data.slayer() && !DEMONS.isEmpty(), wet = !WAVES.isEmpty() || Trails.any(Style.WATER), solid = alive > 0 || !RINGS.isEmpty() || !LINES.isEmpty();
-        if (!slayer && !wet && !solid && !Heads.any() && !Hands.any() && !MistFx.any() && !Trails.any(Style.MIST) && !FlameFx.any() && !Trails.any(Style.FLAME) && !ThunderFx.any() && !Trails.any(Style.THUNDER) && !InsectFx.any() && !Trails.any(Style.INSECT) && !Ghosts.any()) return;       // most of the time
+        if (!slayer && !wet && !solid && !Heads.any() && !Hands.any() && !MistFx.any() && !Trails.any(Style.MIST) && !FlameFx.any() && !Trails.any(Style.FLAME) && !ThunderFx.any() && !Trails.any(Style.THUNDER) && !InsectFx.any() && !Trails.any(Style.INSECT) && !SerpentFx.any() && !Trails.any(Style.SERPENT) && !Ghosts.any()) return;       // most of the time
         long began = PROBE ? System.nanoTime() : 0;
         SIGHT = e.getFrustum();
         Vec3 cam = e.getCamera().getPosition();
@@ -353,6 +358,11 @@ public final class WaterFx {
             InsectFx.wings(buf.getBuffer(InsectFx.WINGS), cam, pt, bright);
             buf.endBatch(InsectFx.WINGS);
         }
+        if (Trails.any(Style.SERPENT)) {
+            Trails.render(buf.getBuffer(SerpentFx.BLADE), cam, pt, bright, Style.SERPENT);
+            buf.endBatch(SerpentFx.BLADE);
+        }
+        if (SerpentFx.any()) SerpentFx.render(buf, cam, pt);
         if (slayer && Sense.amount() < 1) {
             Aura.render(buf.getBuffer(Aura.TYPE), cam, pt);
             buf.endBatch(Aura.TYPE);

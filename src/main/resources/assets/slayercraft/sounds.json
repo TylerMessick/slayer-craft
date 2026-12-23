@@ -1,4 +1,60 @@
 {
+ "serpent_cut": {
+  "subtitle": "subtitles.slayercraft.serpent_cut",
+  "sounds": [
+   "slayercraft:serpent_cut1",
+   "slayercraft:serpent_cut2",
+   "slayercraft:serpent_cut3"
+  ]
+ },
+ "serpent_hiss": {
+  "subtitle": "subtitles.slayercraft.serpent_hiss",
+  "sounds": [
+   "slayercraft:serpent_hiss"
+  ]
+ },
+ "serpent_dart": {
+  "subtitle": "subtitles.slayercraft.serpent_dart",
+  "sounds": [
+   "slayercraft:serpent_dart"
+  ]
+ },
+ "serpent_coil": {
+  "subtitle": "subtitles.slayercraft.serpent_coil",
+  "sounds": [
+   "slayercraft:serpent_coil"
+  ]
+ },
+ "serpent_pull": {
+  "subtitle": "subtitles.slayercraft.serpent_pull",
+  "sounds": [
+   "slayercraft:serpent_pull"
+  ]
+ },
+ "serpent_twin": {
+  "subtitle": "subtitles.slayercraft.serpent_twin",
+  "sounds": [
+   "slayercraft:serpent_twin"
+  ]
+ },
+ "squad_join": {
+  "subtitle": "subtitles.slayercraft.squad_join",
+  "sounds": [
+   "slayercraft:squad_join"
+  ]
+ },
+ "duel_drum": {
+  "subtitle": "subtitles.slayercraft.duel_drum",
+  "sounds": [
+   "slayercraft:duel_drum"
+  ]
+ },
+ "duel_end": {
+  "subtitle": "subtitles.slayercraft.duel_end",
+  "sounds": [
+   "slayercraft:duel_end"
+  ]
+ },
  "insect_wings": {
   "subtitle": "subtitles.slayercraft.insect_wings",
   "sounds": [

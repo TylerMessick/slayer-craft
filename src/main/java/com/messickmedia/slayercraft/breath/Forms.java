@@ -34,6 +34,7 @@ public final class Forms {
         long now = p.level().getGameTime();
         if (!NichirinKatana.holding(p)) return NO_BLADE;
         if (!d.knows(f)) return UNKNOWN;
+        if (f.style != d.style) return BUSY;                 // sent just before he changed breathing: it must not change him back
         int step = f == Form.THUNDERCLAP && now <= d.chainUntil && d.chain < d.chainMost() ? d.chain : 0;
         if (now < d.busyUntil || !p.isAlive() || p.isSpectator() || p.isPassenger() || p.isSleeping()) return BUSY;
         if (d.breath < f.cost(step) && !p.getAbilities().instabuild) return NO_BREATH;
@@ -72,6 +73,10 @@ public final class Forms {
         }
         if (f.style == Style.INSECT) {
             InsectForms.perform(e, f, base);
+            return;
+        }
+        if (f.style == Style.SERPENT) {
+            SerpentForms.perform(e, f, base);
             return;
         }
         switch (f) {
@@ -160,9 +165,8 @@ public final class Forms {
         if (t == by || !t.isAlive() || t.isSpectator() || t.isInvulnerable() || t.isAlliedTo(by)) return false;
         if (t instanceof AbstractVillager || t instanceof BreathTeacher || t instanceof TamableAnimal a && a.isTame()) return false;
         if (t instanceof Animal) return false;
-        // slayers may duel, but with a demon about nobody's form cuts a friend
-        if (t instanceof Player q) return by instanceof Player p && p.canHarmPlayer(q) && !q.getAbilities().invulnerable
-                && q.level().getEntitiesOfClass(StrayDemon.class, q.getBoundingBox().inflate(24, 12, 24), StrayDemon::isAlive).isEmpty();
+        // nobody's form cuts a friend, outside a duel
+        if (t instanceof Player q) return by instanceof Player p && !q.getAbilities().invulnerable && com.messickmedia.slayercraft.combat.Duels.may(p, q);
         return true;
     }
 

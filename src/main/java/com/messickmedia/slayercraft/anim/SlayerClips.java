@@ -55,6 +55,11 @@ public final class SlayerClips {
         CLIPS.put("insect_2", new Clip(Kind.ACTION, 0.08f, 15));
         CLIPS.put("insect_3", new Clip(Kind.STEER, 0.08f, 24));
         CLIPS.put("insect_4", new Clip(Kind.STEER, 0.08f, 37));
+        CLIPS.put("serpent_1", new Clip(Kind.STEER, 0.08f, 20));
+        CLIPS.put("serpent_2", new Clip(Kind.STEER, 0.08f, 19));
+        CLIPS.put("serpent_3", new Clip(Kind.STEER, 0.08f, 37));
+        CLIPS.put("serpent_4", new Clip(Kind.STEER, 0.08f, 24));
+        CLIPS.put("serpent_5", new Clip(Kind.STEER, 0.08f, 47));
         CLIPS.put("clash", new Clip(Kind.ACTION, 0.03f, 5));
         CLIPS.put("draw_back", new Clip(Kind.UPPER, 0.08f, 0));
         CLIPS.put("teacher_idle", new Clip(Kind.LOOP, 0.25f, 0));
@@ -76,7 +81,7 @@ public final class SlayerClips {
         CLIPS.put("demon_rage", new Clip(Kind.ACTION, 0.10f, 28));
         for (String s : new String[]{"brute_idle", "brute_walk", "stalker_idle", "stalker_walk", "stalker_run", "howler_idle", "howler_walk", "six_idle", "six_walk", "six_run"}) CLIPS.put(s, new Clip(Kind.LOOP, 0.15f, 0));
         for (String s : new String[]{"fp_idle", "fp_walk", "fp_run", "fp_guard", "fp_free", "fp_sheath"}) CLIPS.put(s, new Clip(Kind.LOOP, 0f, 0));
-        for (String s : new String[]{"fp_draw", "fp_swing", "fp_cut_left", "fp_cut_right", "fp_cut_down", "fp_cut_up", "fp_cut_thrust", "fp_sheathe", "fp_iai", "fp_water_1", "fp_water_2", "fp_water_3", "fp_water_4", "fp_water_5", "fp_mist_1", "fp_mist_2", "fp_mist_3", "fp_mist_4", "fp_mist_5", "fp_mist_6", "fp_mist_7", "fp_flame_1", "fp_flame_2", "fp_flame_3", "fp_flame_4", "fp_flame_5", "fp_flame_6", "fp_thunder_1", "fp_thunder_1b", "fp_thunder_2", "fp_thunder_3", "fp_thunder_4", "fp_thunder_5", "fp_thunder_6", "fp_insect_1", "fp_insect_2", "fp_insect_3", "fp_insect_4"}) CLIPS.put(s, new Clip(Kind.UPPER, 0f, 0));
+        for (String s : new String[]{"fp_draw", "fp_swing", "fp_cut_left", "fp_cut_right", "fp_cut_down", "fp_cut_up", "fp_cut_thrust", "fp_sheathe", "fp_iai", "fp_water_1", "fp_water_2", "fp_water_3", "fp_water_4", "fp_water_5", "fp_mist_1", "fp_mist_2", "fp_mist_3", "fp_mist_4", "fp_mist_5", "fp_mist_6", "fp_mist_7", "fp_flame_1", "fp_flame_2", "fp_flame_3", "fp_flame_4", "fp_flame_5", "fp_flame_6", "fp_thunder_1", "fp_thunder_1b", "fp_thunder_2", "fp_thunder_3", "fp_thunder_4", "fp_thunder_5", "fp_thunder_6", "fp_insect_1", "fp_insect_2", "fp_insect_3", "fp_insect_4", "fp_serpent_1", "fp_serpent_2", "fp_serpent_3", "fp_serpent_4", "fp_serpent_5"}) CLIPS.put(s, new Clip(Kind.UPPER, 0f, 0));
         CLIPS.put("demon_death", new Clip(Kind.DEATH, 0.10f, 40));
     }
 

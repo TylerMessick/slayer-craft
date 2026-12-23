@@ -40,10 +40,16 @@ public enum Form {
     CAPRICE(Style.INSECT, "insect_1", 36, 26, 18, Task.NONE, 0),
     TRUE_FLUTTER(Style.INSECT, "insect_2", 26, 15, 16, Task.POISON, 6),
     COMPOUND_EYE(Style.INSECT, "insect_3", 36, 24, 28, Task.FORM_HITS, 15),
-    ZIGZAG(Style.INSECT, "insect_4", 48, 37, 46, Task.WILT, 5);
+    ZIGZAG(Style.INSECT, "insect_4", 48, 37, 46, Task.WILT, 5),
 
-    /** VANISH: make a demon lose you in the mist. AMBUSH: cut one that cannot see you. BURN: set one alight. CHAIN: the First Form of Thunder again, straight out of itself. ARC: lightning leaps from one demon to the next. POISON: get poison into a clean one. WILT: let the poison finish it. */
-    public enum Task { NONE, FORM_HITS, DEFLECT, SLAY, BREAK, VANISH, AMBUSH, BURN, CHAIN, ARC, POISON, WILT }
+    WINDING_SLASH(Style.SERPENT, "serpent_1", 32, 20, 16, Task.NONE, 0),
+    VENOM_FANGS(Style.SERPENT, "serpent_2", 30, 19, 22, Task.FORM_HITS, 10),
+    COIL_CHOKE(Style.SERPENT, "serpent_3", 48, 37, 34, Task.DEFLECT, 5),
+    TWIN_HEADED(Style.SERPENT, "serpent_4", 36, 24, 28, Task.BIND, 4),
+    SLITHERING(Style.SERPENT, "serpent_5", 60, 47, 52, Task.SLAY, 8);
+
+    /** VANISH: make a demon lose you in the mist. AMBUSH: cut one that cannot see you. BURN: set one alight. CHAIN: the First Form of Thunder again, straight out of itself. ARC: lightning leaps from one demon to the next. POISON: get poison into a clean one. WILT: let the poison finish it. BIND: coil one up until it cannot move. */
+    public enum Task { NONE, FORM_HITS, DEFLECT, SLAY, BREAK, VANISH, AMBUSH, BURN, CHAIN, ARC, POISON, WILT, BIND }
 
     public final Style style;
     /** Place within its style, from 0. */

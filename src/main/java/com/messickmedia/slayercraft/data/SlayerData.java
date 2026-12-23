@@ -29,6 +29,9 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
     public Mission mission;
     public BlockPos missionAt = BlockPos.ZERO;
     public int missionLeft, missionStep;
+    /** The breathing of the teacher who travels with him, or empty, and which of them is the real one: an older one that turns up somewhere is not. */
+    public String companion = "";
+    public int trip;
     /** Night hunts finished, and times Lower Six has fallen. */
     public int hunts, lowerSix;
 
@@ -42,7 +45,7 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
 
     // not saved
     /** The First Form of Thunder in a row, and until when it can go on. */
-    public transient int chain;
+    public transient int chain, alone;
     /** Ticks of running without a break. */
     public transient int running;
     public transient long chainUntil, nextLeap;
@@ -116,6 +119,9 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
         dirty = true;
     }
 
+    /** Remembers a form as the chosen one of its own breathing, without taking that breathing up. */
+    public void pick(Form f) { if (knows(f)) selected[f.style.ordinal()] = f.index; }
+
     /** Take up another breathing. */
     public void use(Style s) {
         style = s;
@@ -171,6 +177,8 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
         t.putInt("hunts", hunts);
         t.putInt("lower_six", lowerSix);
         t.putInt("merit", merit);
+        if (!companion.isEmpty()) t.putString("companion", companion);
+        t.putInt("trip", trip);
         t.putInt("rank", rank);
         t.putInt("fought", fought);
         t.putFloat("flow", flow);
@@ -217,6 +225,8 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
             rank = -1;
         }
         fought = t.getInt("fought");
+        companion = t.getString("companion");
+        trip = t.getInt("trip");
         flow = t.getFloat("flow");
         mission = Mission.of(t.getString("mission"));
         missionAt = BlockPos.of(t.getLong("mission_at"));

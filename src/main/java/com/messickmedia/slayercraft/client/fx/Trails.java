@@ -71,13 +71,18 @@ public final class Trails {
                 case COMPOUND_EYE -> new int[]{7, 18};
                 case ZIGZAG -> new int[]{4, 31};
                 case RUMBLE_AND_FLASH -> new int[]{15, 36};
+                case WINDING_SLASH -> new int[]{4, 17};
+                case VENOM_FANGS -> new int[]{8, 14};
+                case COIL_CHOKE -> new int[]{5, 33};
+                case TWIN_HEADED -> new int[]{8, 18};
+                case SLITHERING -> new int[]{4, 43};
             };
             from = w[0];
             to = w[1];
-            life = form.style == Style.THUNDER ? 6 : form.style == Style.INSECT ? 5 : switch (form) { case FLOWING_DANCE -> 15; case BLESSED_RAIN -> 16; case STRIKING_TIDE -> 9; case EIGHT_LAYERS -> 8; case SEA_OF_CLOUDS -> 15; case OBSCURING_CLOUDS, SCATTERING_SPLASH, RENGOKU -> 14; case FLAME_TIGER -> 9; case BLOOMING_FLAME -> 13; default -> 11; };
-            rise = form.style == Style.THUNDER || form.style == Style.INSECT ? 0 : form.style == Style.MIST ? -0.10 : form.style == Style.FLAME ? -0.40 : 0.28;
-            wide = form.style == Style.INSECT ? 1.06f : form.style == Style.THUNDER ? 1.22f : form.style == Style.FLAME ? form == Form.FLAME_TIGER ? 1.5f : form == Form.RENGOKU ? 1.95f : 1.7f : form == Form.STRIKING_TIDE || form == Form.OBSCURING_CLOUDS ? 1.65f : form == Form.EIGHT_LAYERS ? 1.25f : form == Form.BLESSED_RAIN ? 1.2f : 1.42f;
-            thick = form.style == Style.INSECT ? 0.025f : form.style == Style.THUNDER ? 0.05f : form == Form.BLESSED_RAIN ? 0.05f : form == Form.STRIKING_TIDE ? 0.17f : 0.11f;
+            life = form.style == Style.THUNDER ? 6 : form.style == Style.INSECT ? 5 : form.style == Style.SERPENT ? 7 : switch (form) { case FLOWING_DANCE -> 15; case BLESSED_RAIN -> 16; case STRIKING_TIDE -> 9; case EIGHT_LAYERS -> 8; case SEA_OF_CLOUDS -> 15; case OBSCURING_CLOUDS, SCATTERING_SPLASH, RENGOKU -> 14; case FLAME_TIGER -> 9; case BLOOMING_FLAME -> 13; default -> 11; };
+            rise = form.style == Style.SERPENT || form.style == Style.THUNDER || form.style == Style.INSECT ? 0 : form.style == Style.MIST ? -0.10 : form.style == Style.FLAME ? -0.40 : 0.28;
+            wide = form.style == Style.SERPENT ? 1.3f : form.style == Style.INSECT ? 1.06f : form.style == Style.THUNDER ? 1.22f : form.style == Style.FLAME ? form == Form.FLAME_TIGER ? 1.5f : form == Form.RENGOKU ? 1.95f : 1.7f : form == Form.STRIKING_TIDE || form == Form.OBSCURING_CLOUDS ? 1.65f : form == Form.EIGHT_LAYERS ? 1.25f : form == Form.BLESSED_RAIN ? 1.2f : 1.42f;
+            thick = form.style == Style.SERPENT ? 0.045f : form.style == Style.INSECT ? 0.025f : form.style == Style.THUNDER ? 0.05f : form == Form.BLESSED_RAIN ? 0.05f : form == Form.STRIKING_TIDE ? 0.17f : 0.11f;
         }
 
         int at(int i) { return Math.floorMod(head - count + i, CAP) * STRIDE; }
@@ -91,6 +96,12 @@ public final class Trails {
 
     public static void clear() { LIVE.clear(); }
 
+    /** A form of his is still being drawn. */
+    static boolean busy(LivingEntity e) {
+        for (Trail t : LIVE) if (t.owner == e && t.age <= t.to + 2) return true;
+        return false;
+    }
+
     static boolean any(Style s) {
         for (Trail t : LIVE) if (t.form.style == s) return true;
         return false;
@@ -98,6 +109,7 @@ public final class Trails {
 
     /** After entities have moved: record where the blade was during the tick that just ended. */
     public static void tick() {
+        SerpentFx.tick();
         if (Minecraft.getInstance().level == null) {
             LIVE.clear();
             return;
@@ -108,6 +120,7 @@ public final class Trails {
             t.age++;
             if (t.form.style == Style.THUNDER) ThunderFx.beat(t.owner, t.form, t.age, t.step);
             else if (t.form.style == Style.INSECT) InsectFx.beat(t.owner, t.form, t.age);
+            else if (t.form.style == Style.SERPENT) SerpentFx.beat(t.owner, t.form, t.age);
             else WaterFx.beat(t.owner, t.form, t.age);
             if (t.age >= t.from && t.age <= t.to && t.owner.isAlive()) sample(t, now);
             if (t.age > t.to + t.life + 2 || t.owner.isRemoved()) LIVE.remove(n);
@@ -125,25 +138,31 @@ public final class Trails {
         t.count = Math.min(CAP, t.count + 1);
     }
 
+    /** Guard and tip of the katana in his hand at this part of the tick, as it is seen. */
+    static boolean blade(LivingEntity e, float pt, Vec3[] out) {
+        if (e == Minecraft.getInstance().player && FirstPerson.showing()) {
+            FirstPerson.blade(pt, GUARD, TIP, out);
+            return true;
+        }
+        LivingEntityPatch<?> patch = EpicFightCapabilities.getEntityPatch(e, LivingEntityPatch.class);
+        Joint tool = patch == null ? null : patch.getArmature().searchJointByName("Tool_R");
+        if (tool == null) return false;
+        Pose pose = patch.getAnimator().getPose(pt);
+        Vec3 p = e.getPosition(pt);
+        OpenMatrix4f m = patch.getArmature().getBoundTransformFor(pose, tool);
+        m.mulFront(OpenMatrix4f.createTranslation((float) -p.x, (float) p.y, (float) -p.z).mulBack(patch.getModelMatrix(pt)));
+        Vec3 a = OpenMatrix4f.transform(m, GUARD), b = OpenMatrix4f.transform(m, TIP);
+        out[0] = new Vec3(-a.x, a.y, -a.z);
+        out[1] = new Vec3(-b.x, b.y, -b.z);
+        return true;
+    }
+
     private static void sample(Trail t, double now) {
-        LivingEntityPatch<?> patch = EpicFightCapabilities.getEntityPatch(t.owner, LivingEntityPatch.class);
-        if (patch == null) return;
-        Joint tool = patch.getArmature().searchJointByName("Tool_R");
-        if (tool == null) return;
         t.mine = t.owner == Minecraft.getInstance().player && FirstPerson.showing();
         for (int k = 1; k <= PER_TICK; k++) {
             float pt = k / (float) PER_TICK;
-            if (t.mine) {
-                FirstPerson.blade(pt, GUARD, TIP, SEEN);
-                put(t, SEEN[0].x, SEEN[0].y, SEEN[0].z, SEEN[1].x, SEEN[1].y, SEEN[1].z, now - 1 + pt);
-                continue;
-            }
-            Pose pose = patch.getAnimator().getPose(pt);
-            Vec3 p = t.owner.getPosition(pt);
-            OpenMatrix4f m = patch.getArmature().getBoundTransformFor(pose, tool);
-            m.mulFront(OpenMatrix4f.createTranslation((float) -p.x, (float) p.y, (float) -p.z).mulBack(patch.getModelMatrix(pt)));
-            Vec3 a = OpenMatrix4f.transform(m, GUARD), b = OpenMatrix4f.transform(m, TIP);
-            put(t, -a.x, a.y, -a.z, -b.x, b.y, -b.z, now - 1 + pt);
+            if (!blade(t.owner, pt, SEEN)) return;
+            put(t, SEEN[0].x, SEEN[0].y, SEEN[0].z, SEEN[1].x, SEEN[1].y, SEEN[1].z, now - 1 + pt);
         }
         // the crest throws off drops and foam
         int i = t.at(t.count - 1), j = t.at(Math.max(0, t.count - 1 - PER_TICK));
@@ -159,6 +178,8 @@ public final class Trails {
                 ThunderFx.spark(t.s[j + 3] + vx * f, t.s[j + 4] + vy * f, t.s[j + 5] + vz * f, vx * 0.22, vy * 0.22, vz * 0.22);
             } else if (t.form.style == Style.INSECT) {
                 if (d == 0) InsectFx.dust(t.s[j + 3] + vx * f, t.s[j + 4] + vy * f, t.s[j + 5] + vz * f, vx * 0.1, vy * 0.1, vz * 0.1);
+            } else if (t.form.style == Style.SERPENT) {
+                if (d % 2 == 0) SerpentFx.scale(t.s[j + 3] + vx * f, t.s[j + 4] + vy * f, t.s[j + 5] + vz * f, vx * 0.12, vy * 0.12, vz * 0.12);
             } else WaterFx.drop(t.s[j + 3] + vx * f, t.s[j + 4] + vy * f, t.s[j + 5] + vz * f, vx * 0.16, vy * 0.16 + 0.05, vz * 0.16, d % 3 != 0);
         }
     }

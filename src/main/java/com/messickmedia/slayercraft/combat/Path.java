@@ -52,17 +52,20 @@ public final class Path {
     }
 
     /** Returns the form just learned, or null if the lesson is not finished. */
-    public static Form learn(ServerPlayer p, Style s) {
+    public static Form learn(ServerPlayer p, Style s, boolean take) {
         SlayerData d = Reg.data(p);
         if (!d.lessonDone(s)) return null;
         Form f = d.lesson(s);
         if (d.stage == Stage.SEEK) d.stage = Stage.LEARN;
+        // his breathing changes only if he said so, or if this is his first
+        boolean change = take || d.style == s || d.forms() == 0;
         d.forms(s, d.forms(s) + 1);
-        d.choose(f);
+        if (change) d.choose(f);
+        else d.pick(f);
         if (d.forms(s) >= s.count()) com.messickmedia.slayercraft.world.Missions.word(p);
         Ranks.merit(p, Ranks.FORM + (d.forms(s) >= s.count() ? Ranks.STYLE : 0), f.length + 90);
         d.breath = d.maxBreath();
-        dyeKatanas(p, s);
+        if (change) dyeKatanas(p, s);
         Timeline.in(f.length + 6, () -> {
             if (p.hasDisconnected()) return;
             p.connection.send(new ClientboundSetTitlesAnimationPacket(8, 50, 16));
@@ -80,7 +83,7 @@ public final class Path {
         if (d.style == s) return;
         d.use(s);
         dyeKatanas(p, s);
-        Forms.sound(p, Reg.BREATH, 0.7f, s == Style.MIST ? 0.85f : s == Style.FLAME ? 1.2f : s == Style.THUNDER ? 1.35f : s == Style.INSECT ? 1.5f : 1.05f);
+        Forms.sound(p, Reg.BREATH, 0.7f, s == Style.MIST ? 0.85f : s == Style.FLAME ? 1.2f : s == Style.THUNDER ? 1.35f : s == Style.INSECT ? 1.5f : s == Style.SERPENT ? .95f : 1.05f);
     }
 
     /** The wrap takes the color of the breath in use. */

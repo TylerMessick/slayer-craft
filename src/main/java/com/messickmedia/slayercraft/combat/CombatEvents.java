@@ -39,12 +39,17 @@ public final class CombatEvents {
         });
         bus.addListener((ServerTickEvent.Post e) -> {
             Timeline.tick();
+            Duels.tick(e.getServer());
             MistField.tick(e.getServer().getTickCount());
         });
         bus.addListener((ServerStoppedEvent e) -> {
             Timeline.clear();
+            Duels.clear();
             MistField.clear();
         });
+        bus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> { if (e.getEntity() instanceof ServerPlayer p) Duels.left(p); });
+        // not even a push, outside a duel
+        bus.addListener((net.neoforged.neoforge.event.entity.player.AttackEntityEvent e) -> { if (e.getEntity() instanceof ServerPlayer p && e.getTarget() instanceof ServerPlayer q && Duels.forbidden(q, p)) e.setCanceled(true); });
         bus.addListener((PlayerEvent.PlayerLoggedInEvent e) -> refresh(e.getEntity()));
         bus.addListener((PlayerEvent.PlayerChangedDimensionEvent e) -> refresh(e.getEntity()));
         bus.addListener((PlayerEvent.PlayerRespawnEvent e) -> {
@@ -82,6 +87,16 @@ public final class CombatEvents {
         if (e.getEntity() instanceof ServerPlayer p) {
             SlayerData d = Reg.data(p);
             long now = p.level().getGameTime();
+            if (src.getEntity() instanceof ServerPlayer by && by != p) {
+                if (Duels.forbidden(p, by)) {
+                    e.setCanceled(true);
+                    return;
+                }
+                if (Duels.in(p)) {
+                    e.setAmount(Duels.soften(e.getAmount(), src.is(Reg.NICHIRIN)));
+                    d.lastCombat = Reg.data(by).lastCombat = now;
+                }
+            }
             if (com.messickmedia.slayercraft.breath.FlameForms.swallow(p, src.getEntity())) {
                 e.setCanceled(true);
                 return;
@@ -123,6 +138,10 @@ public final class CombatEvents {
 
     /** Wounds alone never kill a demon: at the last heart its stance breaks instead. */
     private static void damage(LivingDamageEvent.Pre e) {
+        if (e.getEntity() instanceof ServerPlayer p) {
+            e.setNewDamage(Duels.hit(p, e.getSource(), e.getNewDamage()));
+            return;
+        }
         if (!(e.getEntity() instanceof StrayDemon demon) || demon.level().isClientSide || demon.severed()) return;
         DamageSource src = e.getSource();
         if (src.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || src.is(Reg.SUNLIGHT)) return;
@@ -194,7 +213,7 @@ public final class CombatEvents {
         }
         d.lastExhaustion = ex;
         if (p.hurtTime == p.hurtDuration && p.hurtTime > 0) d.lastHurt = now;
-        if (p.getHealth() >= p.getMaxHealth() || food.getFoodLevel() <= 0 || !p.isAlive()) return;
+        if (Duels.in(p) || p.getHealth() >= p.getMaxHealth() || food.getFoodLevel() <= 0 || !p.isAlive()) return;
         long since = now - d.lastHurt;
         if (since > 60 ? now % 10 == 0 : now % 50 == 0) p.heal(1);
     }

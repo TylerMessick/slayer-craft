@@ -53,7 +53,12 @@ public final class Duel {
             }
             if (f.style == com.messickmedia.slayercraft.breath.Style.FLAME) demon.ignite(p, com.messickmedia.slayercraft.breath.FlameForms.burns(f));
             demon.wound(p, dmg, posture);
+            if (f.style == com.messickmedia.slayercraft.breath.Style.SERPENT) demon.coil(p, com.messickmedia.slayercraft.breath.SerpentForms.coils(f, posture));
             if (f.style == com.messickmedia.slayercraft.breath.Style.THUNDER) com.messickmedia.slayercraft.breath.ThunderForms.leap(p, demon, dmg, posture);
+            return;
+        }
+        if (t instanceof ServerPlayer q) {
+            Duels.formLands(p, q, f, dmg);
             return;
         }
         t.invulnerableTime = 0;

@@ -68,6 +68,13 @@ public final class Reg {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<BladeSpec>> BLADE = COMPONENTS.register("blade",
             () -> DataComponentType.<BladeSpec>builder().persistent(BladeSpec.CODEC).networkSynchronized(BladeSpec.STREAM).build());
 
+    /** Where a dojo compass points. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.core.GlobalPos>> DOJO = COMPONENTS.register("dojo",
+            () -> DataComponentType.<net.minecraft.core.GlobalPos>builder().persistent(net.minecraft.core.GlobalPos.CODEC).networkSynchronized(net.minecraft.core.GlobalPos.STREAM_CODEC).build());
+
+    /** Off unless someone running the world wants it: slayers hurting each other outside a duel. */
+    public static net.minecraft.world.level.GameRules.Key<net.minecraft.world.level.GameRules.BooleanValue> FRIENDLY_FIRE;
+
     // ---------------------------------------------------------------- entities
     public static final DeferredHolder<EntityType<?>, EntityType<StrayDemon>> DEMON = ENTITIES.register("stray_demon",
             () -> EntityType.Builder.of(StrayDemon::new, MobCategory.MONSTER).sized(0.7f, 1.95f).eyeHeight(1.65f).clientTrackingRange(8).build("stray_demon"));
@@ -88,6 +95,11 @@ public final class Reg {
     public static final DeferredItem<Item> RAW_SCARLET_IRON = ITEMS.registerSimpleItem("raw_scarlet_iron");
     public static final DeferredItem<Item> SCARLET_INGOT = ITEMS.registerSimpleItem("scarlet_ingot");
     public static final DeferredItem<NichirinKatana> KATANA = ITEMS.register("nichirin_katana", () -> new NichirinKatana(new Item.Properties()));
+    /** One for each breathing. */
+    public static final java.util.Map<com.messickmedia.slayercraft.breath.Style, DeferredItem<com.messickmedia.slayercraft.item.DojoCompass>> COMPASSES = new java.util.EnumMap<>(com.messickmedia.slayercraft.breath.Style.class);
+    static {
+        for (var s : com.messickmedia.slayercraft.breath.Style.values()) COMPASSES.put(s, ITEMS.register(s.id() + "_dojo_compass", () -> new com.messickmedia.slayercraft.item.DojoCompass(s, new Item.Properties().stacksTo(1))));
+    }
     /** Drawn on the hip or back; never obtainable. */
     public static final DeferredItem<Item> SAYA = ITEMS.registerSimpleItem("nichirin_saya", new Item.Properties().stacksTo(1));
     /** Drawn on the anvil while the blade is forged; never obtainable. */
@@ -111,6 +123,7 @@ public final class Reg {
                 out.accept(DEEPSLATE_SCARLET_ORE_ITEM.get());
                 out.accept(RAW_SCARLET_IRON.get());
                 out.accept(SCARLET_INGOT.get());
+                COMPASSES.values().forEach(c -> out.accept(c.get()));
                 out.accept(DEMON_EGG.get());
                 out.accept(SIX_EGG.get());
                 out.accept(TEACHER_EGG.get());
@@ -134,7 +147,9 @@ public final class Reg {
             KATANA_SHEATHE = sound("katana_sheathe"), FORGE_STRIKE = sound("forge_strike"), FORGE_PERFECT = sound("forge_perfect"),
             FORGE_QUENCH = sound("forge_quench"), LEARN = sound("learn"), CROW_CAW = sound("crow_caw"), CROW_WINGS = sound("crow_wings"), BLOOD_ART = sound("blood_art"), BLOOD_HAND = sound("blood_hand"), SIX_WAIL = sound("six_wail"),
             THUNDER_CHARGE = sound("thunder_charge"), THUNDER_CLAP = sound("thunder_clap"), THUNDER_CUT = sound("thunder_cut"), THUNDER_JUMP = sound("thunder_jump"), THUNDER_FAR = sound("thunder_far"), THUNDER_RISE = sound("thunder_rise"), THUNDER_SKY = sound("thunder_sky"), RANK_UP = sound("rank_up"),
-            INSECT_WINGS = sound("insect_wings"), INSECT_STING = sound("insect_sting"), INSECT_LUNGE = sound("insect_lunge"), INSECT_SWARM = sound("insect_swarm"), INSECT_LEGS = sound("insect_legs"), INSECT_WILT = sound("insect_wilt");
+            INSECT_WINGS = sound("insect_wings"), INSECT_STING = sound("insect_sting"), INSECT_LUNGE = sound("insect_lunge"), INSECT_SWARM = sound("insect_swarm"), INSECT_LEGS = sound("insect_legs"), INSECT_WILT = sound("insect_wilt"),
+            SERPENT_CUT = sound("serpent_cut"), SERPENT_HISS = sound("serpent_hiss"), SERPENT_DART = sound("serpent_dart"), SERPENT_COIL = sound("serpent_coil"), SERPENT_PULL = sound("serpent_pull"), SERPENT_TWIN = sound("serpent_twin"),
+            SQUAD_JOIN = sound("squad_join"), DUEL_DRUM = sound("duel_drum"), DUEL_END = sound("duel_end");
 
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(SlayerCraft.id(name)));
@@ -150,6 +165,7 @@ public final class Reg {
 
     public static void init(IEventBus bus) {
         BLOCKS.register(bus);
+        FRIENDLY_FIRE = net.minecraft.world.level.GameRules.register("slayerFriendlyFire", net.minecraft.world.level.GameRules.Category.PLAYER, net.minecraft.world.level.GameRules.BooleanValue.create(false));
         ITEMS.register(bus);
         ENTITIES.register(bus);
         BLOCK_ENTITIES.register(bus);

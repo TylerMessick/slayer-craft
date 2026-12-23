@@ -43,7 +43,7 @@ public class StrayDemon extends Monster {
     private static final EntityDataAccessor<Float> POSTURE = SynchedEntityData.defineId(StrayDemon.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Byte> FLAGS = SynchedEntityData.defineId(StrayDemon.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> KIND = SynchedEntityData.defineId(StrayDemon.class, EntityDataSerializers.BYTE);
-    private static final int F_BROKEN = 1, F_SEVERED = 2, F_GLINT = 4, F_RAGE = 8, F_ALIGHT = 16, F_WILTED = 32;
+    private static final int F_BROKEN = 1, F_SEVERED = 2, F_GLINT = 4, F_RAGE = 8, F_ALIGHT = 16, F_WILTED = 32, F_BOUND = 64;
     private static final EntityDataAccessor<Byte> VENOM = SynchedEntityData.defineId(StrayDemon.class, EntityDataSerializers.BYTE);
     private static final net.minecraft.resources.ResourceLocation SICK = com.messickmedia.slayercraft.SlayerCraft.id("venom");
     /** The most poison one body holds, and how much of it is enough to kill at the last heart. */
@@ -222,7 +222,7 @@ public class StrayDemon extends Monster {
         if (broken() || severed() || !isAlive()) return;
         lastWound = level().getGameTime();
         float tired = getHealth() < getMaxHealth() * 0.35f ? 1.4f : 1f;
-        float v = posture() + amount * tired * kind().shaken;
+        float v = posture() + amount * tired * kind().shaken * (bound() ? 1.3f : 1);
         entityData.set(POSTURE, Math.min(100, v));
         if (v >= 100) breakStance(by, BROKEN);
     }
@@ -291,6 +291,40 @@ public class StrayDemon extends Monster {
     public void wilt(LivingEntity by) {
         flag(F_WILTED, true);
         sever(by);
+    }
+
+    // ---------------------------------------------------------------- coils
+    private int coils;
+    private long coilsUntil, boundUntil, freeUntil;
+
+    public boolean bound() { return flag(F_BOUND); }
+
+    /** Another turn of the serpent round it. Four within a few seconds hold it fast. */
+    public void coil(ServerPlayer by, int n) {
+        if (severed() || !isAlive()) return;
+        long now = level().getGameTime();
+        if (now > coilsUntil) coils = 0;
+        coils += n;
+        coilsUntil = now + 100;
+        if (coils >= 4) bind(by, 32);
+    }
+
+    /** It cannot move or strike, and its stance gives way more easily. Never twice in a row; the great ones shake it off sooner. */
+    public void bind(ServerPlayer by, int ticks) {
+        long now = level().getGameTime();
+        if (severed() || broken() || now < freeUntil) return;
+        if (steady()) ticks = Math.min(ticks, 16);
+        coils = 0;
+        boundUntil = now + ticks;
+        freeUntil = boundUntil + 110;
+        flag(F_BOUND, true);
+        flag(F_GLINT, false);
+        fight.cancel();
+        stagger(ticks);
+        SlayerClips.play(this, "demon_recoil");
+        Net.bindFx(this, ticks);
+        Forms.sound(this, Reg.SERPENT_PULL, 0.8f, 1.1f);
+        Reg.data(by).practice(Form.Task.BIND, 1);
     }
 
     /** Damage and posture from a breathing form. */
@@ -364,6 +398,11 @@ public class StrayDemon extends Monster {
         lookForPrey();
         if (alight()) smoulder(now);
         if (venom() > 0 && !severed()) sicken(now);
+        if (bound()) {
+            getNavigation().stop();
+            setDeltaMovement(0, Math.min(0, getDeltaMovement().y), 0);
+            if (now >= boundUntil || broken()) flag(F_BOUND, false);
+        }
         if (severed()) return;
         if (broken()) {
             getNavigation().stop();

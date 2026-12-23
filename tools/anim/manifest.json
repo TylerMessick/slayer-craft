@@ -538,6 +538,61 @@
     },
     "loop": false
   },
+  "serpent_1": {
+    "length_ticks": 32,
+    "layer": "full",
+    "phases": {
+      "windup": 12,
+      "contact": 13,
+      "contact_end": 17,
+      "lock": 20
+    },
+    "loop": false
+  },
+  "serpent_2": {
+    "length_ticks": 30,
+    "layer": "full",
+    "phases": {
+      "windup": 4,
+      "contact": 9,
+      "contact_end": 13,
+      "lock": 19
+    },
+    "loop": false
+  },
+  "serpent_3": {
+    "length_ticks": 48,
+    "layer": "full",
+    "phases": {
+      "windup": 3,
+      "contact": 6,
+      "contact_end": 33,
+      "lock": 37
+    },
+    "loop": false
+  },
+  "serpent_4": {
+    "length_ticks": 36,
+    "layer": "full",
+    "phases": {
+      "windup": 5,
+      "contact": 9,
+      "contact_end": 17,
+      "lock": 24
+    },
+    "loop": false
+  },
+  "serpent_5": {
+    "length_ticks": 60,
+    "layer": "full",
+    "phases": {
+      "windup": 3,
+      "contact": 6,
+      "contact_end": 44,
+      "lock": 47
+    },
+    "loop": false
+  },
   "fp_idle": {
     "length_ticks": 60,
     "layer": "full",
@@ -854,6 +909,46 @@
   },
   "fp_insect_4": {
     "length_ticks": 48,
+    "layer": "full",
+    "phases": {
+      "contact": 6
+    },
+    "loop": false
+  },
+  "fp_serpent_1": {
+    "length_ticks": 32,
+    "layer": "full",
+    "phases": {
+      "contact": 13
+    },
+    "loop": false
+  },
+  "fp_serpent_2": {
+    "length_ticks": 30,
+    "layer": "full",
+    "phases": {
+      "contact": 9
+    },
+    "loop": false
+  },
+  "fp_serpent_3": {
+    "length_ticks": 48,
+    "layer": "full",
+    "phases": {
+      "contact": 6
+    },
+    "loop": false
+  },
+  "fp_serpent_4": {
+    "length_ticks": 36,
+    "layer": "full",
+    "phases": {
+      "contact": 9
+    },
+    "loop": false
+  },
+  "fp_serpent_5": {
+    "length_ticks": 60,
     "layer": "full",
     "phases": {
       "contact": 6

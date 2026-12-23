@@ -78,6 +78,7 @@ public final class ClientState {
         trauma = 0;
         Sheath.clear();
         Crow.clear();
+        Band.clear();
     }
 
     private ClientState() {}

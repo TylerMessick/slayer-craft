@@ -17,6 +17,9 @@ final class FormMotion {
     /** Thunder: whom he is going for, whom he has just passed, and how far this dash is. */
     private static LivingEntity mark, passed;
     private static double reach;
+    /** Serpent: the way round it, and whom it has already gone past. */
+    private static double from, turn;
+    private static final it.unimi.dsi.fastutil.ints.IntArrayList BEEN = new it.unimi.dsi.fastutil.ints.IntArrayList();
 
     static void start(Form f, int n) {
         form = f;
@@ -191,6 +194,108 @@ final class FormMotion {
                     return;
                 }
                 fwd = gap(p, ramp(26, 28, 0.75));
+            }
+            case WINDING_SLASH -> {
+                yaw = p.getYRot();
+                // it never comes at you in a straight line
+                if (t >= 3 && t <= 11) {
+                    double aside = Math.cos((t - 3) * .78) * .34, on = gap(p, .16);
+                    Vec3 f = Vec3.directionFromRotation(0, yaw);
+                    p.setDeltaMovement(f.x * on - f.z * aside, p.getDeltaMovement().y, f.z * on + f.x * aside);
+                    return;
+                }
+                fwd = gap(p, ramp(12, 15, 0.55));
+            }
+            case VENOM_FANGS -> {
+                if (t == 4) {
+                    mark = prey(p, 9);
+                    if (mark != null) {
+                        // the short way round, and out behind it
+                        from = Math.atan2(p.getZ() - mark.getZ(), p.getX() - mark.getX());
+                        reach = Math.hypot(p.getX() - mark.getX(), p.getZ() - mark.getZ());
+                        double back = Math.toRadians(mark.yBodyRot - 90);
+                        turn = net.minecraft.util.Mth.wrapDegrees((float) Math.toDegrees(back - from));
+                        if (Math.abs(turn) > 170) turn = Math.abs(turn) * (p.getRandom().nextBoolean() ? 1 : -1);
+                    }
+                }
+                if (mark != null && mark.isAlive() && t >= 5 && t <= 11) {
+                    double s = Math.min(1, (t - 4) / 5.0), e = s * s * (3 - 2 * s), a = from + Math.toRadians(turn) * e, r = net.minecraft.util.Mth.lerp(e, reach, 1.9 * Math.max(1, mark.getScale())) + Math.sin(Math.PI * e) * Math.max(0, 2.3 - reach) * .6;
+                    double dx = mark.getX() + Math.cos(a) * r - p.getX(), dz = mark.getZ() + Math.sin(a) * r - p.getZ(), l = Math.max(1, Math.hypot(dx, dz) / 2.0);
+                    p.setYRot(net.minecraft.util.Mth.approachDegrees(p.getYRot(), p.getYRot() + net.minecraft.util.Mth.wrapDegrees(toward(p, mark) - p.getYRot()), 48));
+                    p.setDeltaMovement(dx / l, p.getDeltaMovement().y, dz / l);
+                    p.fallDistance = 0;
+                    return;
+                }
+                if (mark == null) {
+                    yaw = p.getYRot();
+                    double on = t >= 5 && t <= 9 ? .85 : 0, aside = t >= 5 && t <= 9 ? Math.cos((t - 5) * .8) * .5 : 0;
+                    Vec3 f = Vec3.directionFromRotation(0, yaw);
+                    p.setDeltaMovement(f.x * on - f.z * aside, p.getDeltaMovement().y, f.z * on + f.x * aside);
+                    return;
+                }
+                fwd = 0;
+            }
+            case COIL_CHOKE -> {
+                yaw = p.getYRot();
+                if (mark == null || !mark.isAlive() || mark.distanceTo(p) > 9) mark = prey(p, 7);
+                if (mark == null) fwd = t >= 4 && t <= 30 ? 0.20 : 0;
+                else {
+                    Vec3 at = p.position().subtract(mark.position()).multiply(1, 0, 1);
+                    double r = Math.max(.1, at.length()), want = (t < 30 ? 2.7 - t * .02 : 2.0) * Math.max(1, mark.getScale() * .9), spin = t < 4 || t > 30 ? 0 : -Math.toRadians(15);
+                    double a = Math.atan2(at.z, at.x) + spin, k = r + Math.clamp(want - r, -.9, .5);
+                    Vec3 go = new Vec3(Math.cos(a) * k - at.x, 0, Math.sin(a) * k - at.z);
+                    if (go.length() > 1.1) go = go.normalize().scale(1.1);
+                    if (t > 2 && t < 35) p.setYRot(net.minecraft.util.Mth.approachDegrees(p.getYRot(), p.getYRot() + net.minecraft.util.Mth.wrapDegrees(toward(p, mark) - p.getYRot()), 24));
+                    p.setDeltaMovement(go.x, p.getDeltaMovement().y, go.z);
+                    return;
+                }
+            }
+            case TWIN_HEADED -> {
+                yaw = p.getYRot();
+                if (t == 6) up = 0.56;
+                else if (t >= 10 && t <= 15 && !p.onGround()) up = Math.max(p.getDeltaMovement().y, -0.06);
+                else if (t > 16 && !p.onGround()) up = -0.5;
+                fwd = gap(p, ramp(6, 11, 0.52));
+                p.fallDistance = 0;
+            }
+            case SLITHERING -> {
+                if (t == 1) BEEN.clear();
+                if (t >= 4 && t <= 37) {
+                    // between them and past them: one shoulder, then the other
+                    if (mark != null && (!mark.isAlive() || mark.position().subtract(p.position()).horizontalDistance() < 1.9 || BEEN.size() > 40)) {
+                        BEEN.add(mark.getId());
+                        mark = null;
+                    }
+                    if (mark == null && (t < 33)) {
+                        double near = 81;
+                        for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(9, 3, 9), e -> e != p && Forms.enemy(p, e))) {
+                            if (BEEN.contains(e.getId()) || e.distanceToSqr(p) >= near || e instanceof com.messickmedia.slayercraft.entity.StrayDemon d && d.severed()) continue;
+                            near = e.distanceToSqr(p);
+                            mark = e;
+                        }
+                        // everyone has been passed: round again, but not straight back at the last one
+                        if (mark == null && !BEEN.isEmpty()) BEEN.subList(0, Math.max(1, BEEN.size() - 1)).clear();
+                    }
+                    if (mark != null) {
+                        Vec3 to = mark.position().subtract(p.position()).multiply(1, 0, 1), dir = to.normalize();
+                        double s = BEEN.size() % 2 == 0 ? 1.25 : -1.25;
+                        Vec3 go = to.add(-dir.z * s, 0, dir.x * s);
+                        yaw = net.minecraft.util.Mth.approachDegrees(yaw, yaw + net.minecraft.util.Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-go.x, go.z)) - yaw), 34);
+                        p.setYRot(net.minecraft.util.Mth.approachDegrees(p.getYRot(), p.getYRot() + net.minecraft.util.Mth.wrapDegrees(yaw - p.getYRot()), 26));
+                    } else yaw = net.minecraft.util.Mth.approachDegrees(yaw, yaw + net.minecraft.util.Mth.wrapDegrees(p.getYRot() - yaw), 20);
+                    double aside = mark == null ? Math.cos(t * .52) * .42 : 0;
+                    Vec3 f = Vec3.directionFromRotation(0, yaw);
+                    p.setDeltaMovement(f.x * .56 - f.z * aside, p.getDeltaMovement().y, f.z * .56 + f.x * aside);
+                    return;
+                }
+                yaw = p.getYRot();
+                if (t == 38) {
+                    LivingEntity e = prey(p, 7);
+                    if (e == null) e = next(p, 7);
+                    mark = e;
+                }
+                if (mark != null && t < 43) p.setYRot(net.minecraft.util.Mth.approachDegrees(p.getYRot(), p.getYRot() + net.minecraft.util.Mth.wrapDegrees(toward(p, mark) - p.getYRot()), 40));
+                fwd = gap(p, ramp(39, 42, 0.45));
             }
             case OBSCURING_CLOUDS -> {
                 // drifting while they watch, sudden when they do not

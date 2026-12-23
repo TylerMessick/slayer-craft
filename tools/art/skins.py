@@ -470,6 +470,60 @@ out('teacher_insect', [
         *[box([-.055, -.13, .070 + k * .022], [.055, .02, .086 + k * .022], [-.33, -.02, -.02], [0, 0, -6], ('#7a4f30', '#5c3a24')[k % 2]) for k in range(4)],
         box([-.285, .04, -.158], [.285, .11, .158], [0, 0, 0], [0, 0, 0], '#5a4028'), box([-.05, .025, -.172], [.05, .125, -.150], [0, 0, 0], [0, 0, 0], '#c9a45c')]},
     *[{'joint': 'Leg_' + S, 'boxes': [box([-.142, .02, -.142], [.142, .10, .142], [0, 0, 0], [0, 0, 0], '#8a6a44')]} for S in 'RL']])
+
+# ============================================================ the serpent teacher: a river ropemaker. Heavy, shaven-headed, long grey moustaches; a coil of rope over one shoulder, a rain cape of reeds, a coat woven in diamonds
+v_ = Skin(); OAK, GREYM, PINE, PINE2, FERN, SAND_ = (150, 104, 74), (150, 146, 138), (44, 74, 60), (32, 54, 46), (124, 160, 108), (206, 184, 140)
+v_.fill('head', shade(OAK, 4, .14))
+for x in range(8):
+    for y in range(8): v_.dot('head', 'top', x, y, mix(OAK, (222, 186, 150), .22 if 2 < x < 6 and 1 < y < 6 else .05))
+for x in (1, 2, 5, 6): v_.dot('head', 'front', x, 2, (92, 86, 80))
+for x in (1, 6): v_.dot('head', 'front', x, 3, (240, 234, 222))
+for x in (2, 5): v_.dot('head', 'front', x, 3, (62, 72, 40))
+for x, y in ((0, 4), (7, 4), (1, 1), (6, 1), (3, 1), (4, 1)): v_.dot('head', 'front', x, y, mix(OAK, (92, 58, 40), .45))
+for x in (2, 3, 4, 5): v_.dot('head', 'front', x, 5, GREYM)
+for x in (3, 4): v_.dot('head', 'front', x, 6, (118, 66, 54)); v_.dot('head', 'front', x, 7, GREYM)
+for y in (2, 3, 4): v_.dot('body', 'front', 3, y, (196, 180, 150)); v_.dot('body', 'front', 4, y, (180, 162, 132))
+for p in ('body', 'arm_r', 'arm_l'): v_.fill(p, shade(SAND_, 4))
+for p in ('arm_r', 'arm_l'):
+    for f in SIDES:
+        for x in range(4):
+            for y in range(5, 12): v_.dot(p, f, x, y, tuple(q + random.randint(-5, 5) for q in (OAK if y < 8 or y > 10 else (188, 150, 92))))
+for p in ('leg_r', 'leg_l'):
+    v_.fill(p, shade((66, 60, 52), 4, .2))
+    for f in SIDES:
+        for x in range(4):
+            for y in (6, 7, 8, 9): v_.dot(p, f, x, y, tuple(q * (.84 if (x + y) % 2 else 1.04) for q in (176, 150, 100)))
+            for y in (10, 11): v_.dot(p, f, x, y, OAK if y == 10 else (120, 88, 54))
+def weave(hem, front=False):
+    def fn(f, x, y, w, h):
+        if f == 'bottom' or y > hem: return None
+        if front and f == 'front' and x in (3, 4) and y < 7: return None
+        if y == hem: return shade(FERN, 4)(f, x, y, w, h)
+        k = (abs((x % 4) - 1.5) + abs((y % 6) - 2.5))
+        return shade(FERN if 1.6 < k < 2.4 else (72, 108, 80) if k < 1 else PINE if y % 6 else PINE2, 4, .18)(f, x, y, w, h)
+    return fn
+v_.fill('jacket', weave(11, True)); [v_.fill(p, weave(4)) for p in ('sleeve_r', 'sleeve_l')]; [v_.fill(p, weave(3)) for p in ('pant_r', 'pant_l')]
+for f in SIDES:
+    for x in range(face('jacket', f)[2]): v_.dot('jacket', f, x, 8, (150, 112, 62) if x % 2 else (182, 142, 84)); v_.dot('jacket', f, x, 9, (182, 142, 84) if x % 2 else (150, 112, 62))
+v_.save('teacher_serpent')
+HEMP, HEMP2, REEDC, REEDC2, STACHE = '#c29a5c', '#a07c44', '#a8935a', '#8a7746', '#a39e94'
+loop = lambda j, cx, cy, cz, r1, r2, n, c, tilt: [box([-.036, -.068, -.036], [.036, .068, .036], [cx, cy + r2 * math.cos(2 * math.pi * k / n), cz + r1 * math.sin(2 * math.pi * k / n)], [math.degrees(math.atan2(r1 * math.cos(2 * math.pi * k / n), -r2 * math.sin(2 * math.pi * k / n))), 0, tilt], (c, HEMP2)[k % 2]) for k in range(n)]
+out('teacher_serpent', [
+    {'joint': 'Head', 'boxes': [
+        box([-.035, 0, -.055], [.035, .10, 0], [0, .14, -.25], [0, 0, 0], '#8f6448'), box([-.262, .02, -.10], [-.245, .17, .06], [0, .10, 0], [0, 0, 0], '#8c6146'), box([.245, .02, -.10], [.262, .17, .06], [0, .10, 0], [0, 0, 0], '#8c6146'),
+        *[q for s in (-1, 1) for q in (box([-.055, -.022, -.03], [.055, .022, .012], [s * .075, .125, -.262], [0, 0, s * 12], STACHE), box([-.022, -.12, -.022], [.022, .02, .014], [s * .135, .108, -.262], [0, 0, s * 6], STACHE), box([-.015, -.13, -.016], [.015, .01, .012], [s * .148, .0, -.258], [4, 0, s * 3], '#8e897f'))],
+        box([-.035, -.12, -.03], [.035, .0, .012], [0, .02, -.248], [-6, 0, 0], STACHE), box([-.024, -.10, -.02], [.024, .0, .010], [0, -.09, -.236], [-10, 0, 0], '#8e897f')]},
+    {'joint': 'Chest', 'boxes': [
+        # the rain cape: three courses of reeds, each over the next
+        *[q for r_, (y0, y1, z0, w_) in enumerate(((-.46, -.10, .175, .27), (-.20, .16, .195, .27), (.04, .38, .215, .26))) for q in [box([-.030, y0 + .02 * ((k * 7 + r_) % 3), -.012], [.030, y1, .012], [-w_ + k * (2 * w_ / 8), 0, z0], [4, 0, (k - 4) * 1.1], (REEDC, REEDC2, '#b8a468')[(k + r_) % 3]) for k in range(9)]],
+        box([-.275, .335, -.150], [.275, .400, .225], [0, 0, 0], [0, 0, 0], REEDC2),
+        # the coil, over the left shoulder and under the right arm
+        *loop('c', .0, 0, 0, 0, 0, 0, HEMP, 0)]},
+    {'joint': 'Chest', 'boxes': [box([-.040, -.40, -.030], [.040, .42, .030], [.02 + k * .062, .0, -.170 - .012 * (k % 2)], [0, 0, 36], (HEMP, HEMP2, '#d2ac6c')[k]) for k in range(3)] + [box([-.055, -.05, -.05], [.055, .05, .02], [-.10, -.16, -.185], [0, 0, 36], '#8a6a3a')]},
+    {'joint': 'Torso', 'boxes': [
+        # a spare coil at the hip, a splicing spike and a small knife
+        *loop('t', .315, -.08, .02, .115, .125, 10, HEMP, 0), box([-.016, -.18, -.016], [.016, .06, .016], [-.29, .02, -.06], [10, 0, -6], '#e4dcc4'), box([-.024, .05, -.024], [.024, .09, .024], [-.29, .02, -.06], [10, 0, -6], '#6a4c2c'),
+        box([-.288, .035, -.160], [.288, .115, .160], [0, 0, 0], [0, 0, 0], HEMP2), box([-.05, -.13, -.022], [.05, .10, .010], [.0, .06, -.165], [0, 0, 0], HEMP), box([-.018, -.24, -.016], [.018, -.12, .008], [-.022, .06, -.165], [0, 0, 5], HEMP2), box([-.018, -.22, -.016], [.018, -.12, .008], [.026, .06, -.165], [0, 0, -7], HEMP2)]}])
 print('skins ok')
 
 # ============================================================ the mist teacher: a wanderer under a wide sedge hat, most of the face behind cloth

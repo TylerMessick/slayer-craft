@@ -395,6 +395,92 @@ def n4(d, S):
         for k in range(1, 4): t_ = k / 4; x, y = x0 + (x1 - x0) * t_, y0 + (y1 - y0) * t_; dx, dy = x1 - x0, y1 - y0; l = math.hypot(dx, dy); d.line([((x + dy / l * 2.8) * S, (y - dx / l * 2.8) * S), ((x - dy / l * 2.8) * S, (y + dx / l * 2.8) * S)], fill=LILAC, width=int(.8 * S))
     d.line([(x * S, y * S) for x, y in pts], fill=PLUM, width=int(3 * S), joint='curve'); d.line([(x * S, y * S) for x, y in pts], fill=VIO, width=int(1.4 * S), joint='curve'); thorn(d, S, (15.6, 5.6), (22.6, .8), 1.8, ROSE)
 for n, f in enumerate((n1, n2, n3, n4), 1): icon('insect_%d' % n, f, IP)
+# ==================================================================== serpent
+BOG, MOSS, JADE, SAGE, IVORY, BONE, AMBER = (16, 30, 26), (36, 70, 52), (74, 128, 88), (142, 190, 134), (220, 232, 196), (250, 252, 234), (236, 176, 52)
+# ---- what the blade leaves: a strip of scales, pale along the edge
+sc = Image.new('RGBA', (64, 32), (0, 0, 0, 0)); p = sc.load()
+for x in range(64):
+    e_ = 26 + 2.2 * math.sin(x * math.pi / 16)
+    for y in range(32):
+        if y > e_: continue
+        q = y / e_; al = max(0, min(1, (q - .12) * 1.5)); row = y // 4; u = (x + (row % 2) * 4) % 8; v = y % 4
+        rim = v == 3 and 1 < u < 6 or v == 2 and u in (1, 6) or v < 2 and u in (0, 7)
+        c = lerp(MOSS, JADE, min(1, q * 1.4)) if not rim else lerp(BOG, MOSS, q)
+        if not rim and v == 1 and u in (3, 4): c = SAGE
+        if q > .72: c = lerp(c, IVORY, (q - .72) * 2.6)
+        if e_ - y < 1.4: c = BONE
+        p[x, y] = clamp(c) + (int(255 * al),)
+save(sc, 'fx/serpent')
+# ---- a snake's hide, 64 long, 32 round: pale belly at both ends of v, dark back in the middle with a row of diamonds
+hd = Image.new('RGBA', (64, 32)); p = hd.load()
+for x in range(64):
+    for y in range(32):
+        b_ = abs(y - 15.5) / 15.5; row = y // 2; u = (x + (row % 2) * 2) % 4
+        c = lerp(JADE, MOSS, max(0, 1 - b_ * 2.2)); dm = abs((x % 16) - 7.5) / 7.5 + abs(y - 15.5) / 9
+        if dm < 1: c = BOG if dm > .74 else lerp(SAGE, JADE, dm)
+        if b_ > .66: c = lerp(IVORY, SAGE, (1 - b_) * 1.6) if x % 4 else SAGE
+        if u == 0 and b_ < .66: c = tuple(v * .80 for v in c)
+        p[x, y] = clamp(tuple(v + r(5) for v in c)) + (255,)
+save(hd, 'fx/snake')
+SP = (BOG, MOSS, JADE, SAGE, IVORY, BONE, AMBER)
+def snake(d, S, pts, w_, head=None, tail=.35):
+    n = len(pts)
+    for col, k in ((BOG, 1.0), (JADE, .74), (SAGE, .30)):
+        for i in range(n - 1): t_ = i / (n - 1); ww = w_ * (tail + (1 - tail) * min(1, t_ * 1.7)) * k; d.line([(pts[i][0] * S, pts[i][1] * S), (pts[i + 1][0] * S, pts[i + 1][1] * S)], fill=col, width=max(1, int(ww * S))); d.ellipse([(pts[i + 1][0] - ww / 2) * S, (pts[i + 1][1] - ww / 2) * S, (pts[i + 1][0] + ww / 2) * S, (pts[i + 1][1] + ww / 2) * S], fill=col)
+    x, y = pts[-1]; px, py = pts[-4 if n > 4 else 0]; l = math.hypot(x - px, y - py); dx, dy = (x - px) / l, (y - py) / l; w2 = w_ * .82
+    P = lambda a, b: ((x + dx * a - dy * b) * S, (y + dy * a + dx * b) * S)
+    d.polygon([P(-w2 * .5, -w2 * .55), P(w2 * .3, -w2 * .75), P(w2 * 1.35, -w2 * .22), P(w2 * 1.35, w2 * .22), P(w2 * .3, w2 * .75), P(-w2 * .5, w2 * .55)], fill=BOG); d.polygon([P(-w2 * .3, -w2 * .32), P(w2 * .3, -w2 * .48), P(w2 * 1.1, -w2 * .08), P(w2 * 1.1, w2 * .08), P(w2 * .3, w2 * .48), P(-w2 * .3, w2 * .32)], fill=SAGE)
+    for s_ in (-1, 1): e_ = P(w2 * .42, s_ * w2 * .36); d.ellipse([e_[0] - .7 * S, e_[1] - .7 * S, e_[0] + .7 * S, e_[1] + .7 * S], fill=AMBER)
+def r1(d, S): d.line([(2 * S, 19.6 * S), (22.4 * S, 15 * S)], fill=IVORY, width=int(1.6 * S)); snake(d, S, [(2 + i * .85, 9.6 + 4.6 * math.sin(i * .62)) for i in range(21)], 4.0)
+def r2(d, S):
+    snake(d, S, [(13 - 9.0 * math.cos(a_ * .1) , 13 - 8.6 * math.sin(a_ * .1)) for a_ in range(-14, 26)], 3.8)
+    for x in (15.2, 20.4): d.polygon([((x - 1.5) * S, 12.4 * S), ((x + 1.5) * S, 12.4 * S), ((x + .5) * S, 22.4 * S)], fill=BONE)
+def r3(d, S):
+    d.rectangle([9.6 * S, 2 * S, 14.4 * S, 22 * S], fill=MOSS)
+    for k in range(4): d.arc([(3 + k * .4) * S, (2.4 + k * 4.4) * S, (21 - k * .4) * S, (8.6 + k * 4.4) * S], -14, 194, fill=BOG, width=int(3.6 * S)); d.arc([(3.5 + k * .4) * S, (2.8 + k * 4.4) * S, (20.5 - k * .4) * S, (8.2 + k * 4.4) * S], -8, 188, fill=SAGE if k % 2 else JADE, width=int(2.0 * S))
+    snake(d, S, [(18.6, 4.8), (17.6, 3.4), (15.4, 2.8), (13.4, 3.2), (11.6, 4.2)], 3.4, tail=.9)
+def r4(d, S):
+    snake(d, S, [(12, 22), (11.6, 18), (9.4, 14.6), (6.4, 12), (5, 8.6), (6.6, 5)], 3.8, tail=.9); snake(d, S, [(12, 22), (12.4, 18), (14.6, 14.6), (17.6, 12), (19, 8.6), (17.4, 5)], 3.8, tail=.9)
+def r5(d, S):
+    for x, y in ((6, 6.4), (17.4, 9.6), (6.6, 17)): d.rectangle([(x - 1.5) * S, (y - 2.6) * S, (x + 1.5) * S, (y + 2.6) * S], fill=MOSS); d.rectangle([(x - .7) * S, (y - 1.6) * S, (x + .7) * S, (y + 1) * S], fill=BOG)
+    snake(d, S, [(12 + 9.6 * math.cos(t_ * .235), 2 + t_ * .74) for t_ in range(28)], 3.4)
+for n, f in enumerate((r1, r2, r3, r4, r5), 1): icon('serpent_%d' % n, f, SP)
+# ==================================================================== dojo compasses: one dial for each breathing, thirty-two needles for all of them
+DI = os.path.join(A, 'textures/item/dojo'); os.makedirs(DI, exist_ok=True)
+def hexc(h): return (h >> 16 & 255, h >> 8 & 255, h & 255)
+SIGN = {   # six by six, burnt into the lid: a drop, a cloud, a flame, a bolt, a butterfly, a coil
+    'water': ('..11..', '..11..', '.1111.', '111111', '111111', '.1111.'), 'mist': ('..11..', '.1111.', '111111', '......', '.11111', '1111..'), 'flame': ('..1...', '..11..', '.1111.', '11.111', '11..11', '.1111.'),
+    'thunder': ('...11.', '..11..', '.1111.', '...11.', '..11..', '.11...'), 'insect': ('11..11', '111111', '.1111.', '..11..', '.1111.', '11..11'), 'serpent': ('.1111.', '11..11', '.111..', '...11.', '11..11', '.1111.')}
+HUE = {'water': (0x2F6FD0, 0x8CC8F5), 'mist': (0x9CC4C4, 0xE4F4F4), 'flame': (0xD8481E, 0xFFB866), 'thunder': (0xE2AE22, 0xFFE88A), 'insect': (0x8A5FC8, 0xDDBEFA), 'serpent': (0x4E8A5C, 0xC6E4A8)}
+for nm, sg in SIGN.items():
+    im = Image.new('RGBA', (32, 32), (0, 0, 0, 0)); p = im.load(); wrap, light = map(hexc, HUE[nm])
+    for x in range(32):
+        for y in range(32):
+            q = math.hypot(x - 15.5, y - 16.5)
+            if q > 14.6: continue
+            if q > 13.4: c = (34, 26, 24)
+            elif q > 11.2: c = lerp((196, 154, 84), (122, 86, 42), max(0, min(1, (x + y - 18) / 28))); c = (244, 214, 140) if q > 12.6 and x + y < 26 else c
+            elif q > 10.2: c = (58, 42, 30)
+            else: c = lerp((240, 232, 212), (214, 200, 172), min(1, (x + y) / 52)); c = tuple(v - 8 * ((x * 5 + y * 3) % 7 == 0) for v in c)
+            p[x, y] = clamp(c) + (255,)
+    for a_ in range(0, 360, 45): x, y = int(round(15.5 + 8.6 * math.cos(math.radians(a_)))), int(round(16.5 + 8.6 * math.sin(math.radians(a_)))); p[x, y] = (96, 74, 56, 255)
+    # the sign, large and in the color of the breathing, with a cord of the same color through the ring
+    for yy, row in enumerate(sg):
+        for xx, ch in enumerate(row):
+            if ch == '1':
+                for a_ in (0, 1):
+                    for b_ in (0, 1): p[10 + xx * 2 + a_, 11 + yy * 2 + b_] = clamp(lerp(light, wrap, .35 + .65 * yy / 5)) + (255,)
+    for x, y in ((14, 1), (15, 0), (16, 0), (17, 1), (14, 2), (17, 2), (13, 3), (18, 3)): p[x, y] = wrap + (255,)
+    for x, y in ((18, 1), (19, 2), (20, 3), (20, 4), (21, 5), (21, 6)): p[x, y] = clamp(lerp(wrap, light, .4)) + (255,)
+    im.save(os.path.join(DI, nm + '.png'))
+for k in range(32):
+    S_ = 8; im = Image.new('RGBA', (32 * S_, 32 * S_), (0, 0, 0, 0)); d = ImageDraw.Draw(im); a_ = math.radians(k * 11.25 + 90); dx, dy = math.cos(a_), math.sin(a_); c_ = (16 * S_, 17 * S_)      # frame 0 points down, like the compass everyone knows
+    P = lambda f_, s_: (c_[0] + (dx * f_ - dy * s_) * S_, c_[1] + (dy * f_ + dx * s_) * S_)
+    d.polygon([P(9.6, 0), P(1, 2.0), P(-6.6, 0), P(1, -2.0)], fill=(28, 20, 24, 255)); d.polygon([P(8.6, 0), P(1, 1.1), P(0, 0), P(1, -1.1)], fill=(214, 44, 36, 255)); d.polygon([P(-5.6, 0), P(0, .9), P(0, -.9)], fill=(236, 232, 224, 255)); d.ellipse([c_[0] - 1.2 * S_, c_[1] - 1.2 * S_, c_[0] + 1.2 * S_, c_[1] + 1.2 * S_], fill=(246, 214, 130, 255))
+    im = im.resize((32, 32), Image.LANCZOS); q = im.load()
+    for x in range(32):
+        for y in range(32): v = q[x, y]; q[x, y] = v[:3] + (255,) if v[3] > 110 else (0, 0, 0, 0)
+    im.save(os.path.join(DI, 'needle_%02d.png' % k))
 print('fx ok')
 
 # ---- paper screen: warm paper behind a dark lattice, repeats in both directions

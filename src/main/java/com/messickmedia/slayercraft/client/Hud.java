@@ -23,7 +23,7 @@ import net.minecraft.world.phys.BlockHitResult;
 final class Hud {
     private static final int INK = 0xE60A1220, EDGE = 0xFF2A4468, DIM = 0xFF8FA0B6;
     /** Breath bar and its light, for each style. */
-    private static final int[] BREATHS = {0xFF4FA6EC, 0xFF86B4B6, 0xFFE8641C, 0xFFEFB424, 0xFF9A68DC}, PALES = {0xFFBFE4FA, 0xFFE8F6F5, 0xFFFFD27A, 0xFFFFF2B8, 0xFFEBD2FF};
+    private static final int[] BREATHS = {0xFF4FA6EC, 0xFF86B4B6, 0xFFE8641C, 0xFFEFB424, 0xFF9A68DC, 0xFF5FAE6E}, PALES = {0xFFBFE4FA, 0xFFE8F6F5, 0xFFFFD27A, 0xFFFFF2B8, 0xFFEBD2FF, 0xFFDDF5BE};
     private static int BREATH = BREATHS[0], PALE = PALES[0];
     private static final ResourceLocation[] ICONS = new ResourceLocation[Form.values().length];
     private static final ResourceLocation LOCK = SlayerCraft.id("textures/gui/form_locked.png");
@@ -50,6 +50,7 @@ final class Hud {
         mission(g, mc, d, objective(g, mc, d));
         g.pose().popPose();
         foe(g, mc);
+        Band.render(g, mc, pt);
         clash(g, mc, pt);
         forge(g, mc, pt);
     }
@@ -134,7 +135,7 @@ final class Hud {
         Component name = s.ordinalName().append(": ").append(s.title());
         g.drawCenteredString(mc.font, name, g.guiWidth() / 2, y - 16, 0xFFEAF4FC);
         Style next = d.next();
-        if (next != null) g.drawCenteredString(mc.font, Component.translatable("hud.slayercraft.other", key(Input.STYLE), next.title()), g.guiWidth() / 2, y + 42, 0xFF000000 | next.light);
+        if (next != null) g.drawCenteredString(mc.font, Component.translatable("hud.slayercraft.other", key(Input.STYLE)), g.guiWidth() / 2, y + 42, DIM);
     }
 
     // ---------------------------------------------------------------- top left: the next step
@@ -233,6 +234,7 @@ final class Hud {
             y += six ? 0 : 7;
         }
         if (f.broken() && f.isAlive()) g.drawCenteredString(mc.font, Component.translatable(stings() ? "hud.slayercraft.sting" : "hud.slayercraft.cut"), cx, y + (six ? 32 : 26), 0xFFFFE9C4);
+        else if (f.bound() && f.isAlive()) g.drawCenteredString(mc.font, Component.translatable("hud.slayercraft.bound"), cx, y + (six ? 32 : 26), 0xFFC6E4A8);
         else if (f.glint()) g.drawCenteredString(mc.font, Component.translatable("hud.slayercraft.dodge"), cx, y + (six ? 32 : 26), 0xFFFF6470);
     }
 

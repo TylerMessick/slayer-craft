@@ -47,6 +47,8 @@ public final class ClientInit implements Net.Client {
         bus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.HOTBAR, SlayerCraft.id("hud"), Hud::render));
         bus.addListener((RegisterColorHandlersEvent.Item e) -> e.register((stack, tint) -> tint == 0 ? 0xFF000000 | NichirinKatana.spec(stack).wrap() : -1,
                 Reg.KATANA.get(), Reg.SAYA.get()));
+        bus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(() -> Reg.COMPASSES.values().forEach(c -> net.minecraft.client.renderer.item.ItemProperties.register(c.get(), net.minecraft.resources.ResourceLocation.withDefaultNamespace("angle"),
+                new net.minecraft.client.renderer.item.CompassItemPropertyFunction((level, stack, who) -> com.messickmedia.slayercraft.item.DojoCompass.target(stack))))));
         bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(Reg.DEMON.get(), BodyRenderers.Demon::new);
             e.registerEntityRenderer(Reg.LOWER_SIX.get(), BodyRenderers.Demon::new);
@@ -70,6 +72,7 @@ public final class ClientInit implements Net.Client {
         WaterFx.init(game);
         FirstPerson.init(game);
         Crow.init(game);
+        Band.init(game);
         com.messickmedia.slayercraft.client.fx.Rush.init(game);              // before the sense: first the picture bends, then it loses its color
         com.messickmedia.slayercraft.client.fx.Sense.init(game);
         // a slayer's rank goes in front of his name
@@ -125,6 +128,12 @@ public final class ClientInit implements Net.Client {
 
     @Override
     public void mist(Net.Mist m) { com.messickmedia.slayercraft.client.fx.MistFx.bank(m); }
+
+    @Override
+    public void band(CompoundTag tag) { Band.hear(tag); }
+
+    @Override
+    public java.util.UUID foe() { return Band.foe; }
 
     @Override
     public void refused(int why, Form f) { ClientState.refuse(why, f); }

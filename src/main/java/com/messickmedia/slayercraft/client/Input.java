@@ -17,10 +17,10 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
-/** V breathes the chosen form. Hold X to see them all: a number casts one at once, the wheel changes the choice. H moves the scabbard, B changes breathing, J calls the crow, N opens the sense for demons. */
+/** V breathes the chosen form. Hold X to see them all: a number casts one at once, the wheel changes the choice. H moves the scabbard, B offers another breathing, U shows the squad, J calls the crow, N opens the sense for demons. */
 public final class Input {
     private static final String CAT = "key.categories.slayercraft";
-    public static final KeyMapping CAST = key("cast", GLFW.GLFW_KEY_V), STANCE = key("stance", GLFW.GLFW_KEY_X), CARRY = key("carry", GLFW.GLFW_KEY_H), STYLE = key("style", GLFW.GLFW_KEY_B), CROW = key("crow", GLFW.GLFW_KEY_J), SENSE = key("sense", GLFW.GLFW_KEY_N);
+    public static final KeyMapping CAST = key("cast", GLFW.GLFW_KEY_V), STANCE = key("stance", GLFW.GLFW_KEY_X), CARRY = key("carry", GLFW.GLFW_KEY_H), STYLE = key("style", GLFW.GLFW_KEY_B), CROW = key("crow", GLFW.GLFW_KEY_J), SENSE = key("sense", GLFW.GLFW_KEY_N), SQUAD = key("squad", GLFW.GLFW_KEY_U);
     /** A form pressed a moment too early waits here, so fast inputs are never swallowed. */
     private static Form queued;
     private static int queuedAt, chainedAt;
@@ -36,6 +36,7 @@ public final class Input {
         e.register(STYLE);
         e.register(CROW);
         e.register(SENSE);
+        e.register(SQUAD);
     }
 
     static void init(IEventBus bus) {
@@ -76,7 +77,11 @@ public final class Input {
             queued = null;
             send(Net.CAST, Form.THUNDERCLAP.ordinal());
         }
-        while (STYLE.consumeClick()) if (mc.screen == null && ClientState.busy() == 0) send(Net.STYLE, 0);
+        while (STYLE.consumeClick()) if (mc.screen == null && ClientState.busy() == 0) {
+            if (ClientState.data.next() == null) p.displayClientMessage(net.minecraft.network.chat.Component.translatable("switch.slayercraft.only_one"), true);
+            else mc.setScreen(new SwitchScreen(null));
+        }
+        while (SQUAD.consumeClick()) if (mc.screen == null) mc.setScreen(new SquadScreen());
         while (CROW.consumeClick()) if (mc.screen == null && ClientState.data.slayer()) mc.setScreen(new CrowScreen());
         while (SENSE.consumeClick()) if (mc.screen == null) com.messickmedia.slayercraft.client.fx.Sense.toggle();
         while (CARRY.consumeClick()) if (mc.screen == null) send(Net.CARRY, 0);

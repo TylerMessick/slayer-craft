@@ -33,8 +33,24 @@ final class XaeroMarks {
         boolean six = d.mission == Mission.LOWER_SIX;
         boolean changed = mark(marks, "mission", d.mission == null ? null : d.missionAt, d.mission == null ? "" : "mission.slayercraft." + d.mission.id(), six ? "6" : "!", six ? WaypointColor.RED : WaypointColor.GOLD);
         changed |= mark(marks, "teacher", d.goal, "mark.slayercraft.teacher", "T", WaypointColor.AQUA);
+        // the squad: moved only when someone has really gone somewhere, so the maps are not told every second
+        java.util.Set<String> still = new java.util.HashSet<>();
+        for (var e : Band.MATES.entrySet()) {
+            Band.Mate m = e.getValue();
+            if (!m.here || !m.dim.equals("minecraft:overworld")) continue;
+            String id = "mate_" + e.getKey();
+            still.add(id);
+            Waypoint now = marks.get(id);
+            if (now != null && Math.hypot(now.getX() - m.at.x, now.getZ() - m.at.z) < 6 && now.getName().equals(m.name)) continue;
+            changed |= mark(marks, id, BlockPos.containing(m.at), m.name, m.name.substring(0, 1).toUpperCase(java.util.Locale.ROOT), WaypointColor.GREEN);
+        }
+        for (String id : MATES) if (!still.contains(id)) changed |= mark(marks, id, null, "", "", WaypointColor.GREEN);
+        MATES.clear();
+        MATES.addAll(still);
         return changed;
     }
+
+    private static final java.util.Set<String> MATES = new java.util.HashSet<>();
 
     /** Where the space under the minimap begins, if it sits in the top left corner where our own lines go; otherwise 0. */
     static int under(int width, int height, double scale) {

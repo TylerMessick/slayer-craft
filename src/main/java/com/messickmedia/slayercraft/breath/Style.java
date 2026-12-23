@@ -11,7 +11,8 @@ public enum Style {
     MIST(0x9CC4C4, 0xCFE6E6, "teacher_mist"),
     FLAME(0xD8481E, 0xFFB866, "teacher_flame"),
     THUNDER(0xE2AE22, 0xFFE27A, "teacher_thunder"),
-    INSECT(0x8A5FC8, 0xDDBEFA, "teacher_insect");
+    INSECT(0x8A5FC8, 0xDDBEFA, "teacher_insect"),
+    SERPENT(0x4E8A5C, 0xC6E4A8, "teacher_serpent");
 
     /** Color of the handle wrap, color of titles, and the teacher's skin and parts. */
     public final int wrap, light;

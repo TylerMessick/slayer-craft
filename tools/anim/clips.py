@@ -826,6 +826,66 @@ clip('insect_4', 48, [
     stance(48),
 ], windup=3, contact=6, contact_end=30, lock=37)
 
+# =================================================================== SERPENT BREATHING: the blade is never where the arm says it is
+def slip(t, s, hand, d, e, ease='inout', low=.30, **o):
+    """Low and sidelong, the trunk leaning into the bend, the wrist a beat behind."""
+    g = dict(root=R(off=(s * .07, 0, -low), yaw=s * 24, lean=26, side=-s * 13), torso=S(s * 14, 10, s * 5), chest=S(s * 22, 8, s * 6), head=S(-s * 58, -42, 0), arm_r=A(hand, pole=(.7, -.2, -.6), blade=d, edge=e), arm_l=A((-.40, .10 - s * .16, -.02), pole=(-.6, -.7, -.2)),
+             leg_r=L((.17, .46 if s < 0 else -.36, 0 if s < 0 else .05), (.25, 1, 0)), leg_l=L((-.17, -.42 if s < 0 else .44, .05 if s < 0 else 0), (-.3, 1, 0)))
+    g.update(o); return K(t, ease, **g)
+# First Form: Winding Serpent Slash. Bend, bend, bend, and out of the last bend one level cut.
+clip('serpent_1', 32, [
+    stance(0),
+    slip(3, 1, (.42, -.10, -.02), (.74, -.64, -.20), (.4, .7, .3), 'out'), slip(6, -1, (.34, -.14, -.10), (.50, -.84, -.22), (.3, .8, .2)), slip(9, 1, (.46, -.06, -.04), (.80, -.56, -.20), (.4, .7, .3)),
+    slip(12, 1, (.46, -.20, .06), (.70, -.70, .10), ccw((.70, -.70)), low=.38, root=R(off=(.06, -.06, -.38), yaw=42, lean=22, side=-9), chest=S(36, 6, 6), head=S(-88, -34, 0)),
+    K(13.6, 'in', root=R(off=(.02, .06, -.36), yaw=14, lean=24), torso=S(6, 10, 0), chest=S(10, 10, 0), head=S(-28, -40, 0), arm_r=A((.26, .52, .02), pole=(.8, -.2, -.6), blade=_unit((.30, .95, .02)), edge=ccw((.30, .95))), arm_l=A((-.42, .06, .04), pole=(-.6, -.7, 0)), leg_r=L((.18, .60, 0)), leg_l=L((-.20, -.50, 0))),
+    K(15, 'out', root=R(off=(-.02, .10, -.34), yaw=-26, lean=22), torso=S(-18, 8, 0), chest=S(-32, 6, -3), head=S(74, -34, 0), arm_r=A((-.34, .34, .06), pole=(.6, .3, -.7), blade=_unit((-.92, .38, .06)), edge=ccw((-.92, .38)), stretch=1.06)),
+    K(21, 'out3', arm_r=A((-.38, .20, .08), blade=_unit((-.98, .02, .10)), edge=ccw((-.98, .02)), stretch=1.0), root=R(off=(-.02, .10, -.35), yaw=-30, lean=21)),
+    stance(32),
+], windup=12, contact=13, contact_end=17, lock=20)
+# Second Form: Venom Fangs of the Narrow Head. It is behind them before it has started.
+clip('serpent_2', 30, [
+    stance(0),
+    K(3.6, 'out', root=R(off=(0, -.06, -.44), yaw=28, lean=30, side=-8), torso=S(12, 12, 0), chest=S(20, 10, 0), head=S(-58, -48, 0), arm_r=A((.36, -.24, .02), pole=(.9, -.5, .3), blade=_unit((.10, -.98, .08)), edge=(.2, .1, -.97)), arm_l=A((-.20, .36, -.16), pole=(-.8, -.1, -.5)), **wide(1.15)),
+    slip(6, 1, (.40, -.24, -.02), (.40, -.91, .06), (.3, .2, -.9), 'lin', low=.40), slip(8.5, 1, (.44, -.12, .10), (.66, -.73, .16), ccw((.66, -.73)), 'lin', low=.36, root=R(off=(.06, 0, -.36), yaw=52, lean=24, side=-16)),
+    K(10.2, 'snap', root=R(off=(0, .06, -.10), yaw=-18, lean=12), torso=S(-14, 2, 0), chest=S(-26, 0, -2), head=S(58, -10, 0), arm_r=A((-.20, .46, .40), pole=(.7, .1, -.5), blade=_unit((-.80, .56, .20)), edge=ccw((-.80, .56)), stretch=1.08), arm_l=A((-.42, -.16, .10), pole=(-.6, -.8, 0)), leg_r=L((.16, .46, 0)), leg_l=L((-.18, -.46, 0))),
+    K(12, 'out', root=R(off=(0, .06, -.12), yaw=-34, lean=10), chest=S(-36, 0, -3), head=S(84, -8, 0), arm_r=A((-.42, .20, .38), blade=_unit((-.98, -.05, .16)), edge=ccw((-.98, -.05)), stretch=1.03)),
+    K(17, 'out3', arm_r=A((-.44, .10, .34), blade=_unit((-.93, -.36, .10)), edge=ccw((-.93, -.36)), stretch=1.0)),
+    stance(30),
+], windup=4, contact=9, contact_end=13, lock=19)
+# Third Form: Coil Choke. Round it, and round it, and every time the ring is smaller.
+clip('serpent_3', 48, [
+    stance(0),
+    slip(3.5, 1, (.44, -.04, .16), (.76, -.58, .30), (.3, .8, .4), 'out'),
+    slip(7.5, -1, (-.30, .40, .02), (-.86, .51, .04), ccw((-.86, .51))), slip(11.5, 1, (.46, .30, .22), (.82, .42, .40), cw((.82, .42))), slip(15.5, -1, (-.26, .42, -.20), (-.78, .55, -.30), ccw((-.78, .55))), slip(19.5, 1, (.46, .32, .0), (.90, .43, .0), cw((.90, .43))),
+    slip(23.5, -1, (-.30, .38, .26), (-.74, .40, .54), ccw((-.74, .40))), slip(27, 1, (.48, .24, .14), (.88, .32, .34), cw((.88, .32))),
+    # and the pull
+    K(30, 'in', root=R(off=(0, -.02, -.36), yaw=22, lean=16), torso=S(12, 6, 0), chest=S(20, 4, 0), head=S(-52, -26, 0), arm_r=A((.40, .40, .10), pole=(.8, -.3, -.5), blade=_unit((.76, .64, .10)), edge=ccw((.76, .64))), arm_l=A('hilt', pole=PL), **wide(1.1)),
+    K(32, 'snap', root=R(off=(0, -.14, -.46), yaw=-30, lean=4), torso=S(-16, -2, 0), chest=S(-28, -6, 0), head=S(74, 2, 0), arm_r=A((-.22, .02, -.02), pole=(.8, .4, -.4), blade=_unit((-.62, .78, .06)), edge=ccw((-.62, .78))), arm_l=A('hilt', pole=PL), leg_r=L((.22, .30, 0), (.4, 1, 0)), leg_l=L((-.24, -.46, 0), (-.4, 1, 0))),
+    K(38, 'out3', root=R(off=(0, -.16, -.48), yaw=-32, lean=3)),
+    stance(48),
+], windup=3, contact=6, contact_end=33, lock=37)
+# Fourth Form: Twin-Headed Reptile. One leap, two heads: they do not come from the same side.
+clip('serpent_4', 36, [
+    stance(0),
+    K(4.5, 'out', root=R(off=(0, -.04, -.44), yaw=0, lean=30), torso=S(0, 12, 0), chest=S(0, 10, 0), head=S(0, -46, 0), arm_r=A((.42, -.22, .0), pole=(.9, -.5, .3), blade=_unit((.40, -.90, .14)), edge=(.2, .2, -.95)), arm_l=A((-.40, .22, -.16), pole=(-.8, -.4, 0)), **wide(1.1)),
+    K(8, 'inout', root=R(off=(0, 0, .16), yaw=26, lean=10, side=-10), torso=S(14, 0, 0), chest=S(26, -2, 4), head=S(-66, -8, 0), arm_r=A((.44, -.04, .40), pole=(1, -.1, .2), blade=_unit((.66, -.58, .48)), edge=(.4, .7, .4)), arm_l=A((-.34, .26, .10), pole=(-.8, -.3, 0)), leg_r=L((.14, .16, .34), (.2, 1, .3), 1), leg_l=L((-.15, -.36, .16), (-.2, 1, 0), 1)),
+    K(10.4, 'snap', root=R(off=(0, 0, .12), yaw=-16, lean=22, side=8), torso=S(-12, 8, 0), chest=S(-22, 6, -4), head=S(48, -30, 0), arm_r=A((-.26, .40, .08), pole=(.7, .2, -.6), blade=_unit((-.84, .50, -.18)), edge=_unit((-.5, -.84, -.2)), stretch=1.05), arm_l=A((-.44, -.10, .20), pole=(-.6, -.8, 0)), leg_r=L((.14, .34, .16), (.2, 1, .2), 1), leg_l=L((-.15, -.46, .18), (-.2, 1, 0), 1)),
+    K(12.6, 'inout', root=R(off=(0, .02, -.20), yaw=-26, lean=20, side=0), arm_r=A((-.40, .10, .34), blade=_unit((-.88, -.16, .44)), edge=(.4, .3, .86), stretch=1.0), leg_r=L((.18, .52, 0), (.2, 1, 0), 0), leg_l=L((-.20, -.46, 0), (-.3, 1, 0), 0)),
+    K(15, 'snap', root=R(off=(0, .12, -.38), yaw=24, lean=26), torso=S(16, 10, 0), chest=S(28, 8, 3), head=S(-64, -40, 0), arm_r=A((.46, .32, .04), pole=(.3, -.7, -.6), blade=_unit((.88, .46, -.12)), edge=_unit((.46, -.88, -.1)), stretch=1.06), arm_l=A((-.42, -.16, .04), pole=(-.6, -.8, 0))),
+    K(21, 'out3', root=R(off=(0, .12, -.40), yaw=30, lean=23), arm_r=A((.54, .08, .08), blade=_unit((.86, -.50, .06)), edge=cw((.86, -.50)), stretch=1.0)),
+    stance(36),
+], windup=5, contact=9, contact_end=17, lock=24)
+# Fifth Form: Slithering Serpent. Between them, all of them, and the cut comes out the other side.
+_SL = [(1, (.46, .26, .10), (.86, .46, .22)), (-1, (-.28, .40, -.12), (-.82, .55, -.16)), (1, (.44, .30, .26), (.74, .42, .53)), (-1, (-.30, .38, .18), (-.80, .44, .40)), (1, (.46, .32, -.12), (.84, .50, -.20)), (-1, (-.30, .38, .02), (-.90, .43, .04))]
+clip('serpent_5', 60, [
+    stance(0), slip(3, 1, (.42, -.12, .10), (.70, -.68, .20), (.3, .8, .4), 'out', low=.36),
+    *[slip(7 + i * 5.6, s, h, _unit(d), ccw(d) if s < 0 else cw(d), low=.36) for i, (s, h, d) in enumerate(_SL)],
+    K(39, 'out', root=R(off=(0, -.06, -.46), yaw=-34, lean=24), torso=S(-16, 8, 0), chest=S(-30, 6, 0), head=S(78, -36, 0), arm_r=A((-.34, .10, -.06), pole=(.8, .5, -.3), blade=_unit((-.86, -.50, .06)), edge=_unit((.5, -.86, 0))), arm_l=A((-.42, .02, -.16), pole=PL), **wide(1.15)),
+    K(42, 'snap', root=R(off=(0, .08, -.34), yaw=26, lean=18), torso=S(18, 6, 0), chest=S(32, 6, 3), head=S(-74, -28, 0), arm_r=A((.52, .30, .16), pole=(.3, -.7, -.6), blade=_unit((.94, .30, .16)), edge=cw((.94, .30)), stretch=1.07), arm_l=A((-.46, -.14, .06), pole=(-.6, -.8, 0)), leg_r=L((.20, .58, 0)), leg_l=L((-.22, -.50, 0))),
+    K(48, 'out3', root=R(off=(0, .08, -.36), yaw=36, lean=16), arm_r=A((.54, .04, .18), blade=_unit((.84, -.52, .14)), edge=cw((.84, -.52)), stretch=1.0)),
+    stance(60),
+], windup=3, contact=6, contact_end=44, lock=47)
+
 # =================================================================== FIRST PERSON
 # Seen from the player's own eye: 0.556 above the chest joint, looking along +Y. Only arms and blade are drawn, hips always face forward.
 # At rest the blade stands to the right of the crosshair with its flat turned to the eye, so it is seen and the enemy is too.
@@ -939,6 +999,15 @@ clip('fp_insect_1', 36, [fp(0), fs(4.5, 0, -.3, 0, 'out'), fs(8, 0, .3, .05, 'ou
 clip('fp_insect_2', 26, [fp(0), fs(5, .2, -.2, -.25, 'out'), fs(6.6, .2, -.2, -.35, 'in'), fs(7.6, -.1, 0, 1.12, 'snap'), fs(14, -.1, 0, 1.02, 'out3'), fp(26)], contact=7)
 clip('fp_insect_3', 36, [fp(0), fs(6, 0, .2, -.15, 'out'), fs(7.2, 0, 1, 0, 'in'), *[q for i, (x, z) in enumerate(_HX) for q in (fs(8 + i * 1.6, x, z, 1, 'snap'), *([fs(8.9 + i * 1.6, *_HX[i + 1], .3)] if i < 5 else []))], fs(21, *_HX[5], .9, 'out3'), fp(36)], contact=8)
 clip('fp_insect_4', 48, [fp(0), *[cut(4 + i * 3, 'inout', (.36 + (.05 if i % 2 else -.05), .34, .06), _unit((.34 if i % 2 else .16, .92, .10)), (.1, .1, -.98), arm_l=A((-0.36, 0.30, -.04), pole=(-0.8, -0.8, -0.4))) for i in range(7)], fs(25, .1, -1.1, -.1, 'out'), fs(26.4, .1, -1.2, -.2, 'in'), fs(27.6, -.1, 1.0, 1.10, 'snap'), fs(34, -.1, .9, 1.0, 'out3'), fp(48)], contact=6)
+
+# ---- Serpent, from the eye: it comes in from the edges and never straight
+_SO = dict(arm_l=A((-0.36, 0.28, 0.0), pole=(-0.8, -0.8, -0.4)))
+def fz(t, s, z=0, e='inout'): return cut(t, e, (.30 + .10 * s, .38, .10 + z), _unit((.34 * s + .20, .86, .30 + z)), (.2 * s, .3, -.9), **_SO)
+clip('fp_serpent_1', 32, [fp(0), fz(3, 1, 0, 'out'), fz(6, -1, .04), fz(9, 1), pc(12, 'out', TAIL), cut(13.6, 'in', (.08, .56, .17), _unit((.02, .90, .42)), ccw((.02, .90))), pc(15, 'out', LEFT), cut(21, 'out3', (-.24, .42, .20), _unit((-.80, .32, .50)), ccw((-.80, .32))), fp(32)], contact=13)
+clip('fp_serpent_2', 30, [fp(0), cut(3.6, 'out', (.38, .28, .02), _unit((.36, .92, .12)), (.2, .1, -.97), **_SO), fz(6, 1.3), pc(8.5, 'inout', TAIL), cut(10.2, 'snap', (-.06, .52, .30), _unit((-.44, .72, .54)), ccw((-.44, .72))), cut(12, 'out', (-.26, .42, .30), _unit((-.80, .34, .50)), ccw((-.80, .34))), cut(17, 'out3', (-.27, .40, .28), _unit((-.82, .24, .52)), ccw((-.82, .24))), fp(30)], contact=9)
+clip('fp_serpent_3', 48, [fp(0), pc(3.5, 'out', RH), *[pc(7.5 + i * 4, 'inout', q) for i, q in enumerate((LEFT, RH, LL, RR, LU))], pc(27, 'inout', RL), cut(30, 'in', (.32, .48, .20), _unit((.50, .72, .48)), ccw((.50, .72))), cut(32, 'snap', (.0, .34, .06), _unit((-.46, .80, .38)), ccw((-.46, .80))), cut(38, 'out3', (-.01, .33, .05), _unit((-.48, .78, .38)), ccw((-.48, .78))), fp(48)], contact=6)
+clip('fp_serpent_4', 36, [fp(0), cut(4.5, 'out', (.40, .30, .02), _unit((.40, .88, .16)), (.2, .2, -.95), **_SO), pc(8, 'inout', RH), pc(10.4, 'snap', LL), pc(12.6, 'inout', LU), pc(15, 'snap', RR), cut(21, 'out3', (.41, .41, .16), _unit((.80, .42, .43)), cw((.80, .42))), fp(36)], contact=9)
+clip('fp_serpent_5', 60, [fp(0), fz(3, 1, 0, 'out'), *[pc(7 + i * 5.6, 'inout', q) for i, q in enumerate((RR, LL, RH, LEFT, RL, LU))], cut(39, 'out', (-.24, .36, .12), _unit((-.78, .40, .40)), (.4, .8, 0)), cut(40.6, 'in', (.04, .57, .19), _unit((-.02, .90, .44)), cw((-.02, .90))), pc(42, 'out', RR), cut(48, 'out3', (.41, .41, .18), _unit((.80, .42, .43)), cw((.80, .42))), fp(60)], contact=6)
 
 for _n in ('brute_idle', 'brute_walk', 'stalker_idle', 'stalker_walk', 'stalker_run', 'howler_idle', 'howler_walk'): CLIPS[_n]['layer'] = 'living'
 for _n in ('teacher_idle', 'demon_idle', 'demon_walk', 'demon_run'): CLIPS[_n]['layer'] = 'living'
