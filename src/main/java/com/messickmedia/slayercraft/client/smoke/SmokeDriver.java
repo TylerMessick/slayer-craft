@@ -422,7 +422,7 @@ public final class SmokeDriver {
         add(20, () -> { camera(CameraType.FIRST_PERSON); clearDemons(); cmd("effect clear @s", "tp @s 60.5 -60 0.5 0 5"); });
     }
 
-    private static void click() { MC.options.keyAttack.setDown(true); net.minecraft.client.KeyMapping.click(MC.options.keyAttack.getKey()); }
+    static void click() { MC.options.keyAttack.setDown(true); net.minecraft.client.KeyMapping.click(MC.options.keyAttack.getKey()); }
 
     /** The view that was broken: the blade must be in sight in every motion. */
     private static void firstPerson() {
