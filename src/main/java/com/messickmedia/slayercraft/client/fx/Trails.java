@@ -66,14 +66,18 @@ public final class Trails {
                 case THUNDER_SWARM -> new int[]{4, 33};
                 case DISTANT_THUNDER -> new int[]{10, 14};
                 case HEAT_LIGHTNING -> new int[]{7, 12};
+                case CAPRICE -> new int[]{10, 21};
+                case TRUE_FLUTTER -> new int[]{6, 11};
+                case COMPOUND_EYE -> new int[]{7, 18};
+                case ZIGZAG -> new int[]{4, 31};
                 case RUMBLE_AND_FLASH -> new int[]{15, 36};
             };
             from = w[0];
             to = w[1];
-            life = form.style == Style.THUNDER ? 6 : switch (form) { case FLOWING_DANCE -> 15; case BLESSED_RAIN -> 16; case STRIKING_TIDE -> 9; case EIGHT_LAYERS -> 8; case SEA_OF_CLOUDS -> 15; case OBSCURING_CLOUDS, SCATTERING_SPLASH, RENGOKU -> 14; case FLAME_TIGER -> 9; case BLOOMING_FLAME -> 13; default -> 11; };
-            rise = form.style == Style.THUNDER ? 0 : form.style == Style.MIST ? -0.10 : form.style == Style.FLAME ? -0.40 : 0.28;
-            wide = form.style == Style.THUNDER ? 1.22f : form.style == Style.FLAME ? form == Form.FLAME_TIGER ? 1.5f : form == Form.RENGOKU ? 1.95f : 1.7f : form == Form.STRIKING_TIDE || form == Form.OBSCURING_CLOUDS ? 1.65f : form == Form.EIGHT_LAYERS ? 1.25f : form == Form.BLESSED_RAIN ? 1.2f : 1.42f;
-            thick = form.style == Style.THUNDER ? 0.05f : form == Form.BLESSED_RAIN ? 0.05f : form == Form.STRIKING_TIDE ? 0.17f : 0.11f;
+            life = form.style == Style.THUNDER ? 6 : form.style == Style.INSECT ? 5 : switch (form) { case FLOWING_DANCE -> 15; case BLESSED_RAIN -> 16; case STRIKING_TIDE -> 9; case EIGHT_LAYERS -> 8; case SEA_OF_CLOUDS -> 15; case OBSCURING_CLOUDS, SCATTERING_SPLASH, RENGOKU -> 14; case FLAME_TIGER -> 9; case BLOOMING_FLAME -> 13; default -> 11; };
+            rise = form.style == Style.THUNDER || form.style == Style.INSECT ? 0 : form.style == Style.MIST ? -0.10 : form.style == Style.FLAME ? -0.40 : 0.28;
+            wide = form.style == Style.INSECT ? 1.06f : form.style == Style.THUNDER ? 1.22f : form.style == Style.FLAME ? form == Form.FLAME_TIGER ? 1.5f : form == Form.RENGOKU ? 1.95f : 1.7f : form == Form.STRIKING_TIDE || form == Form.OBSCURING_CLOUDS ? 1.65f : form == Form.EIGHT_LAYERS ? 1.25f : form == Form.BLESSED_RAIN ? 1.2f : 1.42f;
+            thick = form.style == Style.INSECT ? 0.025f : form.style == Style.THUNDER ? 0.05f : form == Form.BLESSED_RAIN ? 0.05f : form == Form.STRIKING_TIDE ? 0.17f : 0.11f;
         }
 
         int at(int i) { return Math.floorMod(head - count + i, CAP) * STRIDE; }
@@ -103,6 +107,7 @@ public final class Trails {
             Trail t = LIVE.get(n);
             t.age++;
             if (t.form.style == Style.THUNDER) ThunderFx.beat(t.owner, t.form, t.age, t.step);
+            else if (t.form.style == Style.INSECT) InsectFx.beat(t.owner, t.form, t.age);
             else WaterFx.beat(t.owner, t.form, t.age);
             if (t.age >= t.from && t.age <= t.to && t.owner.isAlive()) sample(t, now);
             if (t.age > t.to + t.life + 2 || t.owner.isRemoved()) LIVE.remove(n);
@@ -152,6 +157,8 @@ public final class Trails {
                 FlameFx.drop(t.s[j + 3] + vx * f, t.s[j + 4] + vy * f, t.s[j + 5] + vz * f, vx * 0.16, vy * 0.16, vz * 0.16, d % 2 != 0);
             } else if (t.form.style == Style.THUNDER) {
                 ThunderFx.spark(t.s[j + 3] + vx * f, t.s[j + 4] + vy * f, t.s[j + 5] + vz * f, vx * 0.22, vy * 0.22, vz * 0.22);
+            } else if (t.form.style == Style.INSECT) {
+                if (d == 0) InsectFx.dust(t.s[j + 3] + vx * f, t.s[j + 4] + vy * f, t.s[j + 5] + vz * f, vx * 0.1, vy * 0.1, vz * 0.1);
             } else WaterFx.drop(t.s[j + 3] + vx * f, t.s[j + 4] + vy * f, t.s[j + 5] + vz * f, vx * 0.16, vy * 0.16 + 0.05, vz * 0.16, d % 3 != 0);
         }
     }

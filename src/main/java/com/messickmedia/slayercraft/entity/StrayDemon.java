@@ -43,7 +43,11 @@ public class StrayDemon extends Monster {
     private static final EntityDataAccessor<Float> POSTURE = SynchedEntityData.defineId(StrayDemon.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Byte> FLAGS = SynchedEntityData.defineId(StrayDemon.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> KIND = SynchedEntityData.defineId(StrayDemon.class, EntityDataSerializers.BYTE);
-    private static final int F_BROKEN = 1, F_SEVERED = 2, F_GLINT = 4, F_RAGE = 8, F_ALIGHT = 16;
+    private static final int F_BROKEN = 1, F_SEVERED = 2, F_GLINT = 4, F_RAGE = 8, F_ALIGHT = 16, F_WILTED = 32;
+    private static final EntityDataAccessor<Byte> VENOM = SynchedEntityData.defineId(StrayDemon.class, EntityDataSerializers.BYTE);
+    private static final net.minecraft.resources.ResourceLocation SICK = com.messickmedia.slayercraft.SlayerCraft.id("venom");
+    /** The most poison one body holds, and how much of it is enough to kill at the last heart. */
+    public static final int FULL = 10, DEADLY = 4;
     private static final net.minecraft.resources.ResourceLocation RAGE_SPEED = com.messickmedia.slayercraft.SlayerCraft.id("rage");
 
     final Fight fight;
@@ -102,6 +106,7 @@ public class StrayDemon extends Monster {
         b.define(POSTURE, 0f);
         b.define(FLAGS, (byte) 0);
         b.define(KIND, (byte) 0);
+        b.define(VENOM, (byte) 0);
     }
 
     // ---------------------------------------------------------------- shape
@@ -239,6 +244,55 @@ public class StrayDemon extends Monster {
         else if (now % 10 == 0) setHealth(Math.max(1, getHealth() - 1));
     }
 
+    // ---------------------------------------------------------------- poison
+    private java.util.UUID poisoner;
+    private long venomFades;
+
+    /** Doses of wisteria poison in its blood, 0 to FULL. */
+    public int venom() { return entityData.get(VENOM); }
+
+    /** Killed by it: goes to ash whole. */
+    public boolean wilted() { return flag(F_WILTED); }
+
+    /** More poison. It eats health the whole time, slows it, and it cannot heal while any is left. Each dose lasts; the last one in keeps the others going. */
+    public void envenom(ServerPlayer by, int doses) {
+        if (severed() || !isAlive() || doses <= 0) return;
+        if (venom() == 0) Reg.data(by).practice(Form.Task.POISON, 1);
+        poisoner = by.getUUID();
+        venomFades = level().getGameTime() + 160;
+        venom(Math.min(FULL, venom() + doses));
+    }
+
+    private void venom(int n) {
+        entityData.set(VENOM, (byte) n);
+        var speed = getAttribute(Attributes.MOVEMENT_SPEED);
+        speed.removeModifier(SICK);
+        if (n > 0) speed.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(SICK, -.035 * n, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+    }
+
+    private void sicken(long now) {
+        int n = venom();
+        if (now >= venomFades) {
+            venomFades = now + 40;                                   // it leaves a dose at a time
+            venom(n - 1);
+            return;
+        }
+        if (now % 10 != 0) return;
+        lastWound = Math.max(lastWound, now - 45);                   // too sick to mend, though it still finds its feet
+        float left = getHealth() - .17f * n;
+        if (left > 1) setHealth(left);
+        else {
+            setHealth(1);
+            if (n >= DEADLY) com.messickmedia.slayercraft.combat.Duel.wilt(poisoner != null && level().getPlayerByUUID(poisoner) instanceof ServerPlayer p ? p : null, this);
+        }
+    }
+
+    /** The poison wins. */
+    public void wilt(LivingEntity by) {
+        flag(F_WILTED, true);
+        sever(by);
+    }
+
     /** Damage and posture from a breathing form. */
     public void wound(ServerPlayer by, float dmg, float posture) {
         invulnerableTime = 0;
@@ -276,6 +330,7 @@ public class StrayDemon extends Monster {
         flag(F_BROKEN, false);
         entityData.set(POSTURE, 0f);
         lastWound = level().getGameTime();
+        venom(venom() / 2);
         setHealth(getMaxHealth() * share);
     }
 
@@ -308,18 +363,20 @@ public class StrayDemon extends Monster {
         long now = level.getGameTime();
         lookForPrey();
         if (alight()) smoulder(now);
+        if (venom() > 0 && !severed()) sicken(now);
+        if (severed()) return;
         if (broken()) {
             getNavigation().stop();
             if (now >= brokenUntil) {
                 flag(F_BROKEN, false);
                 entityData.set(POSTURE, 0f);
-                heal(getMaxHealth() * 0.4f);
+                heal(getMaxHealth() * (venom() > 0 ? 0.2f : 0.4f));
                 Forms.sound(this, Reg.DEMON_WARN, 1f, 0.9f);
             }
         } else if (now - lastWound > 40 && posture() > 0 && !alight()) {
             entityData.set(POSTURE, Math.max(0, posture() - 0.8f));
         }
-        if (!broken() && !alight() && now % 20 == 0 && now - lastWound > 60) heal(2);
+        if (!broken() && !alight() && venom() == 0 && now % 20 == 0 && now - lastWound > 60) heal(2);
         if (now % 10 == 0 && level.isDay() && !level.isRainingAt(blockPosition()) && level.canSeeSky(BlockPos.containing(getX(), getEyeY(), getZ()))) {
             Net.burnFx(this);
             hurt(Reg.damage(level, Reg.SUNLIGHT, null), 6);

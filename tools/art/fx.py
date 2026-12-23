@@ -338,6 +338,63 @@ def t6(d, S):
     for x, e in ((4, 2), (9, 8), (15, 15.6), (20, 22)): zig(d, S, [(x, 6), (x - 1 + (e - x) * .3, 12), (x + 1.2 + (e - x) * .5, 13), (e, 21.6)], 2.6)
     d.line([(1 * S, 22.4 * S), (23 * S, 22.4 * S)], fill=LEMON, width=int(1.4 * S))
 for n, f in enumerate((t1, t2_, t3, t4, t5, t6), 1): icon('thunder_%d' % n, f, TP)
+# ==================================================================== insect
+INK_, PLUM, VIO, LILAC, ROSE, MILKY, TEAL = (30, 20, 46), (74, 42, 112), (132, 84, 188), (190, 146, 232), (236, 196, 246), (252, 244, 255), (86, 190, 190)
+# ---- what the point leaves: gauze, thin and nearly not there, with veins like a wing
+gz = Image.new('RGBA', (64, 32), (0, 0, 0, 0)); p = gz.load()
+for x in range(64):
+    e_ = 24 + 3 * math.sin(x * math.pi / 16) + 1.5 * math.sin(x * math.pi / 8 + 1)
+    for y in range(32):
+        if y > e_: continue
+        q = y / e_; al = max(0, q - .18) * .75; c = PLUM if q < .4 else VIO if q < .7 else LILAC
+        if (x + int(q * 9)) % 16 == 0 or (x - int(q * 13)) % 21 == 0: c, al = ROSE, al + .35
+        if e_ - y < 1.3: c, al = MILKY, 1
+        elif e_ - y < 3 : c, al = ROSE, .85
+        p[x, y] = c + (int(255 * min(1, al)),)
+save(gz, 'fx/insect')
+# ---- wings, 32 x 32 a side. Left half: butterfly (upper and lower wing in one); right half: dragonfly, long and clear. The body is at x = 0
+wg = Image.new('RGBA', (64, 32), (0, 0, 0, 0)); p = wg.load()
+for x in range(32):
+    for y in range(32):
+        up = ((x - 15) / 15.5) ** 2 + ((y - 10 + x * .10) / (9.5 - (0 if x > 9 else (9 - x) * .75))) ** 2; lo = ((x - 9) / 10.5) ** 2 + ((y - 22 - x * .12) / (7.5 - (0 if x > 5 else (5 - x) * .9))) ** 2
+        k = min(up, lo)
+        if k > 1: continue
+        a_ = math.atan2(y - 15, x + 1); vein = abs(((a_ * 5.2) % 1) - .5) > .42
+        c = INK_ if k > .80 else PLUM if vein else lerp(LILAC, VIO, min(1, k * 1.2)) if up <= lo else lerp(TEAL, VIO, min(1, k * 1.1))
+        if .80 < k < .93 and (x * 3 + y * 5) % 7 == 0: c = MILKY
+        p[x, y] = clamp(c) + (245 if k > .8 else 225,)
+for x in range(32):
+    for y in range(32):
+        k = min(((x - 16) / 16) ** 2 + ((y - 9 + x * .16) / (4.6 - max(0, 6 - x) * .55)) ** 2, ((x - 14) / 14.5) ** 2 + ((y - 21 - x * .16) / (5.0 - max(0, 5 - x) * .6)) ** 2)
+        if k > 1: continue
+        net = (x + y) % 5 == 0 or (x - y) % 7 == 0; tip = x > 25 and k > .5
+        p[32 + x, y] = clamp(PLUM if tip else ROSE if k > .78 else LILAC if net else (206, 226, 240)) + (235 if k > .78 or tip else 170 if net else 88,)
+save(wg, 'fx/wings')
+IP = (INK_, PLUM, VIO, LILAC, ROSE, MILKY, TEAL)
+def thorn(d, S, a, b, w_, c=LILAC, core=MILKY):
+    dx, dy = b[0] - a[0], b[1] - a[1]; l = math.hypot(dx, dy); nx, ny = -dy / l * w_, dx / l * w_; m = (a[0] + dx * .3, a[1] + dy * .3)
+    d.polygon([(a[0] * S, a[1] * S), ((m[0] + nx) * S, (m[1] + ny) * S), (b[0] * S, b[1] * S), ((m[0] - nx) * S, (m[1] - ny) * S)], fill=c); d.line([(m[0] * S, m[1] * S), (b[0] * S, b[1] * S)], fill=core, width=int(.9 * S))
+def n1(d, S):
+    for s_ in (-1, 1):
+        d.polygon([((12 + s_ * x) * S, y * S) for x, y in ((.8, 11), (4, 3.4), (9.6, 2.2), (10.6, 6.4), (7.6, 11.4), (1, 12.4))], fill=INK_); d.polygon([((12 + s_ * x) * S, y * S) for x, y in ((1.6, 10.6), (4.6, 4.8), (8.8, 3.6), (9.2, 6.4), (6.8, 10.2), (1.6, 11.4))], fill=VIO)
+        d.polygon([((12 + s_ * x) * S, y * S) for x, y in ((.8, 13), (6.6, 12.8), (8.2, 16.8), (5, 21.4), (2, 17))], fill=INK_); d.polygon([((12 + s_ * x) * S, y * S) for x, y in ((1.6, 13.8), (6, 14), (7, 16.8), (4.8, 19.8), (2.6, 16.4))], fill=TEAL)
+        d.ellipse([(12 + s_ * 7 - 1) * S, 5 * S, (12 + s_ * 7 + 1) * S, 7 * S], fill=MILKY)
+    thorn(d, S, (12, 5), (12, 22.4), 1.2, ROSE)
+def n2(d, S):
+    for k, a_ in enumerate((-.42, .42)): d.ellipse([(5.4 - 4) * S, (6.5 + (k * 9) - 1.6) * S, (5.4 + 5.5) * S, (6.5 + k * 9 + 3.2) * S], fill=PLUM)
+    thorn(d, S, (1.4, 12.2), (23, 12.2), 3.2, VIO); thorn(d, S, (5, 12.2), (23, 12.2), 1.6, ROSE)
+def n3(d, S):
+    pts = [(12 + 9.4 * math.sin(math.radians(a_)), 12 - 9.4 * math.cos(math.radians(a_))) for a_ in range(0, 360, 60)]
+    d.polygon([(x * S, y * S) for x, y in pts], outline=VIO, width=int(1.7 * S))
+    for x, y in pts: d.line([(12 * S, 12 * S), (x * S, y * S)], fill=PLUM, width=int(1.2 * S))
+    for x, y in pts: d.ellipse([(x - 2.2) * S, (y - 2.2) * S, (x + 2.2) * S, (y + 2.2) * S], fill=ROSE); d.ellipse([(x - 1) * S, (y - 1) * S, (x + 1) * S, (y + 1) * S], fill=MILKY)
+    d.ellipse([10 * S, 10 * S, 14 * S, 14 * S], fill=TEAL)
+def n4(d, S):
+    pts = [(2, 21), (8.5, 17.4), (4.6, 13), (13, 11), (10, 6.6), (18, 3)]
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        for k in range(1, 4): t_ = k / 4; x, y = x0 + (x1 - x0) * t_, y0 + (y1 - y0) * t_; dx, dy = x1 - x0, y1 - y0; l = math.hypot(dx, dy); d.line([((x + dy / l * 2.8) * S, (y - dx / l * 2.8) * S), ((x - dy / l * 2.8) * S, (y + dx / l * 2.8) * S)], fill=LILAC, width=int(.8 * S))
+    d.line([(x * S, y * S) for x, y in pts], fill=PLUM, width=int(3 * S), joint='curve'); d.line([(x * S, y * S) for x, y in pts], fill=VIO, width=int(1.4 * S), joint='curve'); thorn(d, S, (15.6, 5.6), (22.6, .8), 1.8, ROSE)
+for n, f in enumerate((n1, n2, n3, n4), 1): icon('insect_%d' % n, f, IP)
 print('fx ok')
 
 # ---- paper screen: warm paper behind a dark lattice, repeats in both directions

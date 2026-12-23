@@ -161,6 +161,37 @@ final class FormMotion {
                 fwd = t >= 16 && t <= 30 && p.input.forwardImpulse > 0 ? 0.14 : 0;
                 p.fallDistance = 0;
             }
+            case CAPRICE -> {
+                yaw = p.getYRot();
+                if (t == 6) up = 0.68;
+                else if (t >= 11 && t <= 20 && !p.onGround()) up = Math.max(p.getDeltaMovement().y, -0.03);       // it hangs there while it stings
+                else if (t > 21 && !p.onGround()) up = -0.6;
+                LivingEntity prey = prey(p, 6);
+                fwd = prey == null ? t >= 6 && t <= 14 ? 0.22 : 0 : Math.clamp((prey.position().subtract(p.position()).horizontalDistance() - 1.7) * .3, -.10, t >= 6 ? .42 : 0);
+                p.fallDistance = 0;
+                through = true;
+            }
+            case TRUE_FLUTTER -> fwd = gap(p, ramp(7, 10, 1.55));
+            case COMPOUND_EYE -> {
+                yaw = p.getYRot();
+                fwd = gap(p, ramp(7, 9, 0.40) + (t > 9 && t < 18 ? 0.05 : 0));
+            }
+            case ZIGZAG -> {
+                yaw = p.getYRot();
+                if (t >= 4 && t <= 24) {
+                    // sharp corners: three ticks one way, three the other
+                    int leg = (t - 4) / 3;
+                    double aside = (leg % 2 == 0 ? 1 : -1) * new double[]{.95, .62, .28}[(t - 4) % 3] * (leg == 0 || leg == 6 ? .55 : 1);
+                    LivingEntity prey = prey(p, 12);
+                    if (prey != null) yaw = toward(p, prey);
+                    double on = prey == null ? .46 : Math.clamp((prey.position().subtract(p.position()).horizontalDistance() - 2.2) * .4, -.05, .62);
+                    if (prey != null) p.setYRot(net.minecraft.util.Mth.approachDegrees(p.getYRot(), p.getYRot() + net.minecraft.util.Mth.wrapDegrees(yaw - p.getYRot()), 14));
+                    Vec3 f = Vec3.directionFromRotation(0, yaw);
+                    p.setDeltaMovement(f.x * on + f.z * aside, p.getDeltaMovement().y, f.z * on - f.x * aside);
+                    return;
+                }
+                fwd = gap(p, ramp(26, 28, 0.75));
+            }
             case OBSCURING_CLOUDS -> {
                 // drifting while they watch, sudden when they do not
                 yaw = p.getYRot();

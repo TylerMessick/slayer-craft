@@ -70,6 +70,10 @@ public final class Forms {
             ThunderForms.perform(e, f, base, step);
             return;
         }
+        if (f.style == Style.INSECT) {
+            InsectForms.perform(e, f, base);
+            return;
+        }
         switch (f) {
             case SURFACE_SLASH -> {
                 at(e, 4, () -> sound(e, Reg.WATER_SLASH, 1f, 1f));

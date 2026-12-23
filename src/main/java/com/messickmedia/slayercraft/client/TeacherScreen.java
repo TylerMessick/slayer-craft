@@ -55,10 +55,10 @@ final class TeacherScreen extends Screen {
         }
         addRenderableWidget(new Choice(x + W - 90, y, 80, Component.translatable("teacher.slayercraft.leave"), false, this::onClose));
         // he teaches one breathing only, but he knows who teaches the others
-        int right = x + W;
+        int n = 0;
         if (known > 0) for (Style s : Style.values()) if (s != style && d.forms(s) == 0) {
-            addRenderableWidget(new Choice(right - 104, top - 24, 104, Component.translatable("teacher.slayercraft.ask", s.title()), false, () -> act(Net.ASK, s.ordinal())));
-            right -= 108;
+            addRenderableWidget(new Choice(x + W - 104 - n % 3 * 108, top - 24 - n / 3 * 23, 104, Component.translatable("teacher.slayercraft.ask", s.title()), false, () -> act(Net.ASK, s.ordinal())));
+            n++;
         }
     }
 

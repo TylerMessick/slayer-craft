@@ -35,10 +35,15 @@ public enum Form {
     THUNDER_SWARM(Style.THUNDER, "thunder_3", 42, 33, 32, Task.FORM_HITS, 12),
     DISTANT_THUNDER(Style.THUNDER, "thunder_4", 36, 25, 30, Task.DEFLECT, 5),
     HEAT_LIGHTNING(Style.THUNDER, "thunder_5", 30, 19, 24, Task.ARC, 6),
-    RUMBLE_AND_FLASH(Style.THUNDER, "thunder_6", 60, 48, 58, Task.SLAY, 8);
+    RUMBLE_AND_FLASH(Style.THUNDER, "thunder_6", 60, 48, 58, Task.SLAY, 8),
 
-    /** VANISH: make a demon lose you in the mist. AMBUSH: cut one that cannot see you. BURN: set one alight. CHAIN: the First Form of Thunder again, straight out of itself. ARC: lightning leaps from one demon to the next. */
-    public enum Task { NONE, FORM_HITS, DEFLECT, SLAY, BREAK, VANISH, AMBUSH, BURN, CHAIN, ARC }
+    CAPRICE(Style.INSECT, "insect_1", 36, 26, 18, Task.NONE, 0),
+    TRUE_FLUTTER(Style.INSECT, "insect_2", 26, 15, 16, Task.POISON, 6),
+    COMPOUND_EYE(Style.INSECT, "insect_3", 36, 24, 28, Task.FORM_HITS, 15),
+    ZIGZAG(Style.INSECT, "insect_4", 48, 37, 46, Task.WILT, 5);
+
+    /** VANISH: make a demon lose you in the mist. AMBUSH: cut one that cannot see you. BURN: set one alight. CHAIN: the First Form of Thunder again, straight out of itself. ARC: lightning leaps from one demon to the next. POISON: get poison into a clean one. WILT: let the poison finish it. */
+    public enum Task { NONE, FORM_HITS, DEFLECT, SLAY, BREAK, VANISH, AMBUSH, BURN, CHAIN, ARC, POISON, WILT }
 
     public final Style style;
     /** Place within its style, from 0. */
@@ -70,7 +75,7 @@ public enum Form {
 
     public MutableComponent title() { return Component.translatable("form.slayercraft." + clip); }
 
-    public MutableComponent ordinalName() { return Component.translatable("form.slayercraft.ordinal" + number()); }
+    public MutableComponent ordinalName() { return Component.translatable((style == Style.INSECT ? "form.slayercraft.dance" : "form.slayercraft.ordinal") + number()); }
 
     public MutableComponent taskText() { return Component.translatable("task.slayercraft." + task.name().toLowerCase(java.util.Locale.ROOT)); }
 }

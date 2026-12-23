@@ -773,6 +773,59 @@ clip('thunder_6', 60, [
     K(49, 'inout', shake=dict(amp=0.0)),
     stance(60, root=R(off=(0, 0, -0.05), yaw=360, lean=0, side=0)),
 ], windup=14, contact=16, contact_end=44, lock=48)
+# =================================================================== INSECT BREATHING: nothing but the point
+def _unit(v): l = sum(c * c for c in v) ** .5; return tuple(c / l for c in v)
+def stab(t, x, z, out, e='lin', at=(0, 0), **o):
+    """One thrust toward (x aside, z up), out: 1 at full reach, 0 drawn back to the shoulder."""
+    d = _unit((x * .5, 1, z * .55)); far = (0.05 + x * .16, 0.60, 0.10 + z * .18); near = (0.30 + x * .06, 0.02, 0.16 + z * .08)
+    k = out * 1.0; h = tuple(near[i] + (far[i] - near[i]) * k for i in range(3)); s = 1 if out < .5 else -1
+    g = dict(root=R(off=(0, .04 * out, -.18), yaw=s * 15, lean=12 + 8 * out), torso=S(s * 10, 6, 0), chest=S(s * 20, 5, 0), head=S(-s * 42, -20, 0), arm_r=A(h, pole=(.85, -.3, -.4), blade=d, edge=(.12, .1, -.98), stretch=1 + .06 * out),
+             arm_l=A((-.36, -.02 - .22 * out, .10), pole=(-.7, -.7, 0)), **wide(.95))
+    g.update(o); return K(t, e, **g)
+def flit(t, x, z, out, e='lin', yaw=0, **o):
+    """The same in the air, looking down on it."""
+    s = 1 if out < .5 else -1
+    return stab(t, x, z - 1.0, out, e, root=R(off=(0, 0, .14), yaw=yaw + s * 12, lean=34, side=x * 9), head=S(-s * 38, -34, 0), leg_r=L((.12, -.12, .30), (.15, 1, .2), 1), leg_l=L((-.13, -.40, .22), (-.15, 1, 0), 1), **o)
+# Dance of the Butterfly: Caprice. Up, and then it seems to settle on them, five times.
+clip('insect_1', 36, [
+    stance(0),
+    K(4.5, 'out', root=R(off=(0, -.02, -.34), yaw=20, lean=22), torso=S(10, 8, 0), chest=S(18, 6, 0), head=S(-46, -34, 0), arm_r=A((.32, -.12, .02), pole=(.9, -.5, .2), blade=_unit((-.1, .95, -.2)), edge=(.1, -.2, -.97)), arm_l=A((-.30, .20, -.10), pole=PL), **wide(.7)),
+    flit(8, 0, .4, 0, 'out', arm_l=A((-.50, -.05, .34), pole=(-.6, -.7, .2))),
+    flit(10, -.3, .2, 0, 'inout'), flit(11, -.5, .1, 1, 'snap'), flit(12.2, .4, .2, 0), flit(13, .6, 0, 1, 'snap'), flit(14.2, -.1, 0, 0), flit(15, -.1, -.4, 1, 'snap'), flit(16.2, -.6, .2, 0), flit(17, -.8, -.1, 1, 'snap'), flit(18.2, .3, .2, 0), flit(19, .1, .2, 1, 'snap'),
+    K(23.5, 'inout', root=R(off=(0, .04, -.34), yaw=-14, lean=24), torso=S(-10, 8, 0), chest=S(-18, 6, 0), head=S(40, -32, 0), arm_r=A((.14, .52, -.12), pole=PR, blade=_unit((.1, .9, -.36)), edge=(.1, -.36, -.9)), arm_l=A((-.46, -.24, .14), pole=(-.6, -.8, 0)), leg_r=L((.17, .44, 0), (.2, 1, 0), 0), leg_l=L((-.18, -.44, 0), (-.25, 1, 0), 0)),
+    stance(36),
+], windup=6, contact=10, contact_end=20, lock=26)
+# Dance of the Bee Sting: True Flutter. One stab, and the whole of him is behind it.
+clip('insect_2', 26, [
+    stance(0),
+    K(5, 'out', root=R(off=(0, -.16, -.32), yaw=36, lean=14), torso=S(18, 6, 0), chest=S(30, 2, 0), head=S(-82, -18, 0), arm_r=A((.30, -.30, .12), pole=(.9, -.4, .3), blade=(-.10, .995, -.02), edge=(.1, 0, -.99)), arm_l=A((.0, .54, .12), pole=(-.8, 0, -.6)), leg_r=L((.17, .14, 0)), leg_l=L((-.18, -.52, 0), (-.4, 1, 0))),
+    K(6.6, 'in', root=R(off=(0, -.18, -.36), yaw=38, lean=17), shake=dict(amp=.8)),
+    K(7.6, 'snap', root=R(off=(0, .20, -.38), yaw=-26, lean=36), torso=S(-16, 10, 0), chest=S(-30, 8, 0), head=S(68, -42, 0), arm_r=A((.03, .64, .12), pole=(.7, -.2, -.6), blade=(.02, 1.0, .02), edge=(.1, 0, -.99), stretch=1.12), arm_l=A((-.36, -.46, .10), pole=(-.5, -.8, .1)), leg_r=L((.13, .76, 0), (.1, 1, 0)), leg_l=L((-.16, -.70, 0), (-.2, 1, 0)), shake=dict(amp=0)),
+    K(14, 'out3', root=R(off=(0, .20, -.40), yaw=-24, lean=34), arm_r=A((.03, .62, .10), stretch=1.08)),
+    stance(26),
+], windup=5, contact=7, contact_end=11, lock=15)
+# Dance of the Dragonfly: Compound Eye Hexagon. Six corners, one breath.
+_HX = [(math.sin(math.radians(a)), math.cos(math.radians(a))) for a in (0, 120, 240, 60, 180, 300)]
+clip('insect_3', 36, [
+    stance(0),
+    K(6, 'out', root=R(off=(0, -.12, -.24), yaw=28, lean=8), torso=S(14, 2, 0), chest=S(24, 0, 0), head=S(-64, -8, 0), arm_r=A((.32, -.16, .30), pole=(.95, -.1, .3), blade=_unit((-.14, .98, .06)), edge=(.1, .06, -.99)), arm_l=A((-.06, .46, .20), pole=(-.9, 0, -.4)), **wide(1.05)),
+    stab(7.2, *_HX[0], 0, 'in'),
+    *[q for i, (x, z) in enumerate(_HX) for q in (stab(8 + i * 1.6, x, z, 1, 'snap'), *([stab(8.9 + i * 1.6, *_HX[i + 1], .1)] if i < 5 else []))],
+    stab(21, *_HX[5], .92, 'out3'),
+    stance(36),
+], windup=6, contact=8, contact_end=17, lock=24)
+# Dance of the Centipede: Hundred-Legged Zigzag. The bridge shakes under it, and then it comes up from below.
+def skit(t, s, **o): return K(t, 'inout', root=R(off=(s * .06, 0, -.36), yaw=s * 22, lean=38, side=-s * 12), torso=S(s * 8, 10, 0), chest=S(s * 12, 8, 0), head=S(-s * 38, -58, 0), arm_r=A((.40, -.26, -.10), pole=(.8, -.5, .4), blade=_unit((.10, -.95, -.10)), edge=(0, .1, -.99)), arm_l=A((-.40, .10, -.24), pole=(-.8, -.4, .2)),
+             leg_r=L((.18, .50 if s < 0 else -.44, 0 if s < 0 else .06), (.3, 1, 0)), leg_l=L((-.18, -.44 if s < 0 else .50, .06 if s < 0 else 0), (-.3, 1, 0)))
+clip('insect_4', 48, [
+    stance(0), *[skit(4 + i * 3, 1 if i % 2 == 0 else -1) for i in range(7)],
+    K(25, 'out', root=R(off=(0, -.10, -.52), yaw=30, lean=40), torso=S(14, 14, 0), chest=S(24, 10, 0), head=S(-62, -52, 0), arm_r=A((.32, -.18, -.24), pole=(.9, -.4, .3), blade=_unit((-.06, .96, .22)), edge=(.1, .22, -.96)), arm_l=A((-.02, .42, -.20), pole=(-.8, 0, -.5)), **wide(1.15)),
+    K(26.4, 'in', shake=dict(amp=1.0)),
+    K(27.6, 'snap', root=R(off=(0, .20, -.14), yaw=-24, lean=10), torso=S(-14, -4, 0), chest=S(-28, -8, 0), head=S(62, 2, 0), arm_r=A((.05, .54, .40), pole=(.7, -.2, -.6), blade=_unit((.02, .84, .54)), edge=(.1, .53, -.83), stretch=1.12), arm_l=A((-.40, -.40, .0), pole=(-.5, -.8, .1)), leg_r=L((.14, .62, 0), (.1, 1, 0)), leg_l=L((-.17, -.58, 0), (-.2, 1, 0)), shake=dict(amp=0)),
+    K(34, 'out3', root=R(off=(0, .20, -.16)), arm_r=A((.05, .52, .38), stretch=1.06)),
+    stance(48),
+], windup=3, contact=6, contact_end=30, lock=37)
+
 # =================================================================== FIRST PERSON
 # Seen from the player's own eye: 0.556 above the chest joint, looking along +Y. Only arms and blade are drawn, hips always face forward.
 # At rest the blade stands to the right of the crosshair with its flat turned to the eye, so it is seen and the enemy is too.
@@ -876,6 +929,16 @@ clip('fp_thunder_4', 36, [fp(0), pc(6, 'out', ((0.20, 0.42, 0.36), (-0.06, 0.10,
 clip('fp_thunder_5', 30, [fp(0), pc(5, 'out', LOW), pc(7, 'in', ((0.20, 0.34, 0.0), (0.11, 0.99, 0.06), (0, 0.06, 0.99))), pc(8.6, 'snap', RISE), pc(11, 'out', TOP), cut(17, 'inout', (0.25, 0.40, 0.38), (0.03, -0.20, 0.98), (0, -0.98, -0.20)), fp(30)], contact=8)
 clip('fp_thunder_6', 60, [fp(0), cut(6, 'out', (0.12, 0.46, 0.14), (0.0, 0.10, 0.99), (0, 0.99, -0.1)), cut(13, 'inout', (0.12, 0.45, 0.12), (0.0, 0.08, 1.0), (0, 0.99, -0.1)), pc(15.5, 'out', RH), pc(18, 'lin', LL), pc(20.5, 'lin', RH), pc(23, 'lin', LL), pc(25.5, 'lin', RR), pc(29.5, 'inout', UP), pc(31.5, 'lin', UP),
     cut(34, 'in3', (0.10, 0.50, 0.12), (-0.04, 0.52, -0.85), (0, 0.85, 0.5)), cut(46, 'lin', (0.10, 0.50, 0.10), (-0.04, 0.50, -0.86), (0, 0.86, 0.5)), fp(60)], contact=16)
+
+# ---- Insect, from the eye: the blade lies back along the arm, and then the point is out there
+_BK = ((0.27, 0.30, 0.16), (-0.06, 0.96, 0.26), (0.2, 0.2, -0.96))
+def fs(t, x, z, out, e='lin', **o):
+    d = _unit((x * .30 - .05, 1, z * .30 + .16)); a, b = _BK[0], (0.10 + x * .16, 0.66, 0.22 + z * .13)
+    return cut(t, e, tuple(a[i] + (b[i] - a[i]) * out for i in range(3)), d, (.15, .15, -.97), arm_l=A((-0.34, 0.24 - .06 * out, 0.02), pole=(-0.8, -0.8, -0.4)), **o)
+clip('fp_insect_1', 36, [fp(0), fs(4.5, 0, -.3, 0, 'out'), fs(8, 0, .3, .05, 'out'), fs(10, -.4, 0, 0, 'inout'), fs(11, -.6, -.2, 1, 'snap'), fs(12.2, .4, 0, .1), fs(13, .7, -.3, 1, 'snap'), fs(14.2, 0, 0, .1), fs(15, -.1, -.8, 1, 'snap'), fs(16.2, -.5, 0, .1), fs(17, -.9, -.4, 1, 'snap'), fs(18.2, .2, 0, .1), fs(19, .1, -.1, 1, 'snap'), fs(24, .1, -.3, .75, 'out3'), fp(36)], contact=10)
+clip('fp_insect_2', 26, [fp(0), fs(5, .2, -.2, -.25, 'out'), fs(6.6, .2, -.2, -.35, 'in'), fs(7.6, -.1, 0, 1.12, 'snap'), fs(14, -.1, 0, 1.02, 'out3'), fp(26)], contact=7)
+clip('fp_insect_3', 36, [fp(0), fs(6, 0, .2, -.15, 'out'), fs(7.2, 0, 1, 0, 'in'), *[q for i, (x, z) in enumerate(_HX) for q in (fs(8 + i * 1.6, x, z, 1, 'snap'), *([fs(8.9 + i * 1.6, *_HX[i + 1], .3)] if i < 5 else []))], fs(21, *_HX[5], .9, 'out3'), fp(36)], contact=8)
+clip('fp_insect_4', 48, [fp(0), *[cut(4 + i * 3, 'inout', (.36 + (.05 if i % 2 else -.05), .34, .06), _unit((.34 if i % 2 else .16, .92, .10)), (.1, .1, -.98), arm_l=A((-0.36, 0.30, -.04), pole=(-0.8, -0.8, -0.4))) for i in range(7)], fs(25, .1, -1.1, -.1, 'out'), fs(26.4, .1, -1.2, -.2, 'in'), fs(27.6, -.1, 1.0, 1.10, 'snap'), fs(34, -.1, .9, 1.0, 'out3'), fp(48)], contact=6)
 
 for _n in ('brute_idle', 'brute_walk', 'stalker_idle', 'stalker_walk', 'stalker_run', 'howler_idle', 'howler_walk'): CLIPS[_n]['layer'] = 'living'
 for _n in ('teacher_idle', 'demon_idle', 'demon_walk', 'demon_run'): CLIPS[_n]['layer'] = 'living'

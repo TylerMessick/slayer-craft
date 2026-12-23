@@ -80,7 +80,7 @@ public final class Path {
         if (d.style == s) return;
         d.use(s);
         dyeKatanas(p, s);
-        Forms.sound(p, Reg.BREATH, 0.7f, s == Style.MIST ? 0.85f : s == Style.FLAME ? 1.2f : s == Style.THUNDER ? 1.35f : 1.05f);
+        Forms.sound(p, Reg.BREATH, 0.7f, s == Style.MIST ? 0.85f : s == Style.FLAME ? 1.2f : s == Style.THUNDER ? 1.35f : s == Style.INSECT ? 1.5f : 1.05f);
     }
 
     /** The wrap takes the color of the breath in use. */

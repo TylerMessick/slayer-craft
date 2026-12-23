@@ -135,6 +135,10 @@ public final class WaterFx {
             FlameFx.begin(e, f);
             return;
         }
+        if (f.style == Style.INSECT) {
+            InsectFx.begin(e, f);
+            return;
+        }
         if (f.style == Style.THUNDER) {
             ThunderFx.begin(e, f);
             return;
@@ -206,6 +210,7 @@ public final class WaterFx {
         MistFx.clear();
         FlameFx.clear();
         ThunderFx.clear();
+        InsectFx.clear();
     }
 
     public static int cubesAlive() { return alive; }
@@ -222,7 +227,7 @@ public final class WaterFx {
             clear();
             Trails.clear();
             // read every effect's picture now, not in the middle of the first fight
-            if (world != null) for (String t : new String[]{"water", "grain", "flame", "flame_puff", "tiger", "scorch", "mist", "mist_puff", "mist_body", "aura", "thunder", "thunder_body"}) mc.getTextureManager().getTexture(SlayerCraft.id("textures/fx/" + t + ".png"));
+            if (world != null) for (String t : new String[]{"water", "grain", "flame", "flame_puff", "tiger", "scorch", "mist", "mist_puff", "mist_body", "aura", "thunder", "thunder_body", "insect", "wings"}) mc.getTextureManager().getTexture(SlayerCraft.id("textures/fx/" + t + ".png"));
         }
         DEMONS.clear();
         if (mc.level == null) return;
@@ -257,6 +262,7 @@ public final class WaterFx {
         MistFx.tick();
         FlameFx.tick();
         ThunderFx.tick();
+        InsectFx.tick();
         // the longer the fight, the hotter the breath: it shows
         float flow = ClientState.data.flow;
         if (mc.player != null && flow > .3f && time % (int) (30 - flow * 12) < 5 && !mc.player.isInvisible()) {
@@ -278,7 +284,7 @@ public final class WaterFx {
         ClientLevel l = mc.level;
         if (l == null || l != world) return;
         boolean slayer = ClientState.data.slayer() && !DEMONS.isEmpty(), wet = !WAVES.isEmpty() || Trails.any(Style.WATER), solid = alive > 0 || !RINGS.isEmpty() || !LINES.isEmpty();
-        if (!slayer && !wet && !solid && !Heads.any() && !Hands.any() && !MistFx.any() && !Trails.any(Style.MIST) && !FlameFx.any() && !Trails.any(Style.FLAME) && !ThunderFx.any() && !Trails.any(Style.THUNDER) && !Ghosts.any()) return;       // most of the time
+        if (!slayer && !wet && !solid && !Heads.any() && !Hands.any() && !MistFx.any() && !Trails.any(Style.MIST) && !FlameFx.any() && !Trails.any(Style.FLAME) && !ThunderFx.any() && !Trails.any(Style.THUNDER) && !InsectFx.any() && !Trails.any(Style.INSECT) && !Ghosts.any()) return;       // most of the time
         long began = PROBE ? System.nanoTime() : 0;
         SIGHT = e.getFrustum();
         Vec3 cam = e.getCamera().getPosition();
@@ -337,6 +343,15 @@ public final class WaterFx {
             buf.endBatch(ThunderFx.SHEET);
             ThunderFx.bolts(buf.getBuffer(GRAIN), cam, pt);
             buf.endBatch(GRAIN);
+        }
+        if (InsectFx.any() || Trails.any(Style.INSECT)) {
+            InsectFx.legs(buf.getBuffer(GRAIN), cam, pt);
+            buf.endBatch(GRAIN);
+            VertexConsumer gauze = buf.getBuffer(InsectFx.GAUZE);
+            Trails.render(gauze, cam, pt, bright, Style.INSECT);
+            buf.endBatch(InsectFx.GAUZE);
+            InsectFx.wings(buf.getBuffer(InsectFx.WINGS), cam, pt, bright);
+            buf.endBatch(InsectFx.WINGS);
         }
         if (slayer && Sense.amount() < 1) {
             Aura.render(buf.getBuffer(Aura.TYPE), cam, pt);

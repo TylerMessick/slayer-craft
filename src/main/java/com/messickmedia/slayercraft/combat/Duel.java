@@ -34,8 +34,12 @@ public final class Duel {
         Net.hitFx(p, t, f);
         if (t instanceof StrayDemon demon) {
             d.practice(Form.Task.FORM_HITS, 1);
+            boolean sting = f.style == com.messickmedia.slayercraft.breath.Style.INSECT;
+            if (sting) demon.envenom(p, com.messickmedia.slayercraft.breath.InsectForms.doses(f, posture));
             if (demon.broken()) {
-                neckCut(p, demon, f == Form.BLESSED_RAIN);
+                // a point cannot take a head; into a demon that can no longer stand it only has to put in enough
+                if (!sting) neckCut(p, demon, f == Form.BLESSED_RAIN);
+                else if (demon.venom() >= StrayDemon.DEADLY) wilt(p, demon);
                 return;
             }
             // a form always beats a bare claw: the demon's attack is cut short
@@ -144,6 +148,24 @@ public final class Duel {
             d.dirty = true;
             Path.demonSlain(p, demon instanceof com.messickmedia.slayercraft.entity.LowerSix ? null : demon.kind());
         }
+    }
+
+    /** The other end of a demon: the poison has it. The head stays on. */
+    public static void wilt(LivingEntity by, StrayDemon demon) {
+        if (demon.severed() || !demon.isAlive()) return;
+        SlayerData d = by instanceof ServerPlayer p ? Reg.data(p) : null;
+        Net.wiltFx(demon);
+        if (demon.givesInstead(by)) {
+            if (d != null) { d.breath = Math.min(d.maxBreath(), d.breath + 40); d.dirty = true; }
+            return;
+        }
+        demon.wilt(by);
+        Forms.sound(demon, Reg.INSECT_WILT, 1f, 1f);
+        if (d == null) return;
+        d.breath = Math.min(d.maxBreath(), d.breath + 20);
+        d.dirty = true;
+        d.practice(Form.Task.WILT, 1);
+        Path.demonSlain((ServerPlayer) by, demon instanceof com.messickmedia.slayercraft.entity.LowerSix ? null : demon.kind());
     }
 
     public static void push(LivingEntity e, Vec3 v) {

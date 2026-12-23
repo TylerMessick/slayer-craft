@@ -197,6 +197,7 @@ public final class SmokeDriver {
         mist();
         flame();
         thunder();
+        insect();
         energy();
         CrowScene.crow();
         CrowScene.six();
@@ -323,10 +324,11 @@ public final class SmokeDriver {
     private static final int[][] WATER_AT = {{7, 9, 13}, {7, 11, 15, 19}, {8, 16, 24, 33}, {8, 15, 22, 29}, {8, 15, 22, 30}},
             MIST_AT = {{6, 8, 12}, {8, 14, 21, 25}, {8, 13, 18}, {6, 9, 14}, {8, 17, 24, 31, 37}, {9, 14, 19, 23}, {10, 16, 25, 34, 38}},
             FLAME_AT = {{6, 8, 10, 14}, {7, 9, 11, 15}, {8, 12, 14, 20}, {7, 13, 18, 26}, {9, 13, 20, 27, 29, 32}, {10, 18, 22, 26, 30, 38}},
-            THUNDER_AT = {{5, 9, 10, 11, 13, 17}, {6, 8, 11, 14}, {8, 14, 22, 31}, {9, 12, 15, 21}, {6, 9, 11, 16}, {8, 14, 20, 27, 35, 38, 42}};
+            THUNDER_AT = {{5, 9, 10, 11, 13, 17}, {6, 8, 11, 14}, {8, 14, 22, 31}, {9, 12, 15, 21}, {6, 9, 11, 16}, {8, 14, 20, 27, 35, 38, 42}},
+            INSECT_AT = {{7, 11, 15, 19}, {5, 8, 9, 13}, {7, 10, 13, 17}, {8, 14, 20, 28, 31}};
 
     private static void formsByTeacher(Style style, int[][] at) {
-        String group = style == Style.WATER ? "3" : style == Style.MIST ? "92_side_" : style == Style.THUNDER ? "b2_side_" : "a2_side_";
+        String group = style == Style.WATER ? "3" : style == Style.MIST ? "92_side_" : style == Style.INSECT ? "e2_side_" : style == Style.THUNDER ? "b2_side_" : "a2_side_";
         for (Form f : style.forms()) {
             add(25, () -> {
                 clearDemons();
@@ -334,7 +336,7 @@ public final class SmokeDriver {
                 camera(CameraType.FIRST_PERSON);
                 cmd("effect clear @s minecraft:night_vision", "time set 13100", "tp @s 65.2 -60 1.9 90 8");
             });
-            add(14, () -> { if (f == Form.FLAME_TIGER || f == Form.RENGOKU || style == Style.THUNDER) cmd("tp @s 66.6 -60 3.4 90 8", "effect give @s minecraft:night_vision infinite 0 true"); cmd("summon slayercraft:water_teacher 60.5 -60 0.5 {Style:\"" + style.id() + "\",Rotation:[-25f,0f],NoAI:1b}", "summon slayercraft:stray_demon 61.6 -60 3.0 {Rotation:[155f,0f],NoAI:1b}", "summon slayercraft:stray_demon 59.6 -60 4.4 {Rotation:[180f,0f],NoAI:1b}"); look(82, 9); });
+            add(14, () -> { if (f == Form.FLAME_TIGER || f == Form.RENGOKU || style == Style.THUNDER || style == Style.INSECT) cmd("tp @s 66.6 -60 3.4 90 8", "effect give @s minecraft:night_vision infinite 0 true"); cmd("summon slayercraft:water_teacher 60.5 -60 0.5 {Style:\"" + style.id() + "\",Rotation:[-25f,0f],NoAI:1b}", "summon slayercraft:stray_demon 61.6 -60 3.0 {Rotation:[155f,0f],NoAI:1b}", "summon slayercraft:stray_demon 59.6 -60 4.4 {Rotation:[180f,0f],NoAI:1b}"); look(82, 9); });
             add(0, () -> server(p -> {
                 BreathTeacher t = p.level().getEntitiesOfClass(BreathTeacher.class, p.getBoundingBox().inflate(16)).getFirst();
                 t.setItemInHand(InteractionHand.MAIN_HAND, NichirinKatana.make(style.wrap, 100));
@@ -887,6 +889,71 @@ public final class SmokeDriver {
         // as it was for what follows
         add(10, () -> server(p -> { var d = Reg.data(p); d.lowerSix = 0; d.merit = 0; d.rank = 0; d.focus(0); d.flow = 0; com.messickmedia.slayercraft.combat.Path.use(p, Style.FLAME); }));
         add(10, () -> { clearDemons(); cmd("title @s clear"); });
+    }
+
+    /** The fifth breathing: stabs, and what they leave behind. */
+    private static void insect() {
+        add(24, () -> { clearDemons(); camera(CameraType.FIRST_PERSON); cmd("effect clear @s", "effect give @s minecraft:night_vision infinite 0 true", "time set 6000", "tp @s 80.5 -60 0.5 0 5"); look(0, 5); });
+        add(30, () -> cmd("summon slayercraft:water_teacher 80.5 -60 3.2 {Style:\"insect\",Rotation:[180f,0f],NoAI:1b}"));
+        add(4, () -> shot("e0_insect_teacher"));
+        for (Form f : Style.INSECT.forms()) {
+            int n = f.index + 1;
+            if (n > 1) add(6, () -> cmd("slayer lesson"));
+            add(40, () -> MC.gameMode.interact(MC.player, teacher(), InteractionHand.MAIN_HAND));
+            if (n == 1 || n == 4) add(2, () -> shot("e0_insect_talk" + n));
+            add(12, () -> press(0));
+            until(() -> ClientState.data.forms(Style.INSECT) == n, 160, "learned insect dance " + n);
+            add(f.length + 26, () -> { if (n == 4) shot("e0_dance_title"); });
+            add(80, () -> cmd("title @s clear"));
+        }
+        later("insect is mastered", () -> ClientState.data.style == Style.INSECT && ClientState.data.stage == Stage.MASTER);
+        add(8, () -> { clearDemons(); Input.forceStance = true; });
+        add(3, () -> shot("e1_insect_strip"));
+        add(10, () -> Input.forceStance = false);
+        cost("before");
+        formsByTeacher(Style.INSECT, INSECT_AT);
+        for (Form f : Style.INSECT.forms()) for (int view = 0; view < 2; view++) {
+            boolean eye = view == 1;
+            int[] t = INSECT_AT[f.index];
+            add(40, () -> { clearDemons(); camera(eye ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_BACK); cmd("time set " + (eye ? 6000 : 13000), "effect give @s minecraft:night_vision infinite 0 true", "tp @s 60.5 -60 0.5 40 " + (eye ? 5 : 14), "slayer breath"); });
+            add(20, () -> { double d = f == Form.ZIGZAG ? 3.2 : 1.2;
+                cmd("summon slayercraft:stray_demon " + (60.5 - 2.1 * d) + " -60 " + (.5 + 2.5 * d) + " {Rotation:[-140f,0f],NoAI:1b}", "summon slayercraft:stray_demon " + (60.5 - 3.6 * d) + " -60 " + (.5 + 3.0 * d) + " {Rotation:[-140f,0f],NoAI:1b}"); look(40, eye ? 5 : 14); });
+            float[] hp = {0};
+            add(t[0], () -> { hp[0] = total(); Input.cast(f); });
+            for (int i = 0; i < t.length; i++) {
+                int k = i;
+                add(i + 1 < t.length ? t[i + 1] - t[i] - 1 : f.length - t[t.length - 1] + 6, () -> shot((eye ? "e4_fp_insect" : "e3_insect") + (f.index + 1) + (char) ('a' + k)));
+            }
+            if (!eye) add(0, () -> { int most = MC.level.getEntitiesOfClass(StrayDemon.class, MC.player.getBoundingBox().inflate(16)).stream().mapToInt(StrayDemon::venom).max().orElse(0); check(total() < hp[0] && most > 0, "insect dance " + (f.index + 1) + " hurt demons: " + hp[0] + " to " + total() + ", doses " + most); });
+        }
+        cost("insect dances");
+        // ---- poison
+        float[] v = new float[4];
+        add(40, () -> { clearDemons(); camera(CameraType.THIRD_PERSON_BACK); cmd("time set 13200", "effect clear @s", "effect give @s minecraft:night_vision infinite 0 true", "tp @s 60.5 -60 40.5 0 10", "slayer breath"); look(0, 10); });
+        add(20, () -> cmd("summon slayercraft:stray_demon 60.5 -60 44.0 {Rotation:[180f,0f],Kind:\"brute\"}"));
+        add(2, () -> server(p -> { StrayDemon d = live(); d.stagger(400); v[0] = d.getHealth(); v[1] = (float) d.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED); d.envenom(p, 10); }));
+        add(2, () -> server(p -> ClientState.watch(demon())));
+        add(80, () -> {});
+        add(1, () -> shot("e5_poisoned"));
+        add(2, () -> server(p -> { StrayDemon d = live(); float s = (float) d.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED); check(d.venom() == 10 && d.getHealth() < v[0] - 8 && s < v[1] * .7f, "ten doses: health " + v[0] + " to " + d.getHealth() + ", speed " + v[1] + " to " + s); }));
+        add(2, () -> server(p -> { StrayDemon d = live(); d.setHealth(2); v[2] = Reg.data(p).kills; v[3] = Reg.data(p).merit; }));
+        for (int i = 0; i < 6; i++) { int k = i; add(5, () -> shot("e5_wilt_" + (char) ('a' + k))); }
+        add(2, () -> server(p -> check(p.level().getEntitiesOfClass(StrayDemon.class, p.getBoundingBox().inflate(16), d -> !d.wilted()).isEmpty() && Reg.data(p).kills == v[2] + 1 && Reg.data(p).merit > v[3], "the poison finishes it, and it counts as his")));
+        // too little is not enough, and it wears off
+        add(60, () -> cmd("summon slayercraft:stray_demon 60.5 -60 44.0 {Rotation:[180f,0f],NoAI:1b}"));
+        add(4, () -> cmd("effect give @s minecraft:resistance infinite 4 true"));
+        add(2, () -> server(p -> { StrayDemon d = live(); d.setNoAi(false); d.stagger(600); d.setHealth(1.2f); d.envenom(p, 2); }));
+        add(60, () -> {});
+        add(2, () -> server(p -> check(live() != null && live().isAlive() && !live().severed(), "two doses do not kill")));
+        add(230, () -> {});
+        add(2, () -> server(p -> check(live().venom() == 0, "and they wear off: " + live().venom())));
+        // Lower Six gives a pair of arms for it, like for anything else
+        add(20, () -> clearDemons());
+        add(20, () -> cmd("time set 18000", "summon slayercraft:lower_six 60.5 -60 46.0 {Rotation:[180f,0f]}"));
+        add(4, () -> server(p -> { StrayDemon d = live(); d.stagger(200); d.setHealth(1.5f); d.envenom(p, 8); }));
+        add(24, () -> {});
+        add(2, () -> server(p -> { var six = (com.messickmedia.slayercraft.entity.LowerSix) live(); check(six.isAlive() && six.pairs() == 1 && six.getHealth() > 50, "poison costs Lower Six a pair of arms, not his life: " + six.pairs() + " left, health " + six.getHealth()); }));
+        add(20, () -> { clearDemons(); cmd("effect clear @s", "time set 6000", "title @s clear"); server(p -> { Reg.data(p).rank = 0; Reg.data(p).merit = 0; com.messickmedia.slayercraft.combat.Path.use(p, Style.FLAME); }); });
     }
 
     /** What only a slayer sees around them. */

@@ -42,16 +42,16 @@ final class CoopScene {
         add(10, () -> cmd("tp @a 0.5 -60 0.5", "fill -14 -60 -6 14 -42 20 minecraft:air"));
         add(10, () -> { for (String who : new String[]{"@s", "Guest"}) for (Style s : Style.values()) cmd("execute as " + who + " run slayer style " + s.id(), "execute as " + who + " run slayer forms " + s.count()); });
         add(40, () -> { MC.player.getInventory().selected = 0; cmd("tp Guest 0.5 -60 6.5 90 0", "tp @s 0.5 -60 0.5 0 6"); look(0, 6); });
-        later("synced from the server", () -> ClientState.data.style == Style.THUNDER && ClientState.data.forms() == 6 && NichirinKatana.holding(MC.player));
-        later("sees what the other one wears", () -> ClientState.WORN.get(other().getId()) != null && ClientState.WORN.get(other().getId()).wrap() == Style.THUNDER.wrap && NichirinKatana.holding(other()));
+        later("synced from the server", () -> ClientState.data.style == Style.INSECT && ClientState.data.forms() == 4 && NichirinKatana.holding(MC.player));
+        later("sees what the other one wears", () -> ClientState.WORN.get(other().getId()) != null && ClientState.WORN.get(other().getId()).wrap() == Style.INSECT.wrap && NichirinKatana.holding(other()));
         later("both crows are here", () -> com.messickmedia.slayercraft.client.Crow.count() == 2);
         // he walks, runs, stands still and draws, all on his own; we watch for ten seconds
         add(1, () -> cmd("tell Guest walk"));
         for (int i = 0; i < 10; i++) { int k = i; add(18, () -> { var o = other(); if (o != null) { var v = o.position().subtract(MC.player.position()); look((float) Math.toDegrees(Math.atan2(-v.x, v.z)), 6); } }); add(1, () -> shot("c1_guest_" + (char) ('a' + k))); }
-        for (Form f : new Form[]{Form.THUNDERCLAP, Form.FLAME_TIGER, Form.RUMBLE_AND_FLASH}) {
+        for (Form f : new Form[]{Form.THUNDERCLAP, Form.ZIGZAG, Form.RUMBLE_AND_FLASH}) {
             add(30, () -> { cmd("kill @e[type=slayercraft:stray_demon]", "tp Guest -4.5 -60 7.5 -90 0", "tp @s 0.5 -60 0.5 0 6", "execute as @a run slayer breath", "summon slayercraft:stray_demon -1.5 -60 7.5 {Rotation:[90f,0f],NoAI:1b}"); look(0, 6); });
             float[] hp = {0};
-            add(f == Form.THUNDERCLAP ? 11 : f == Form.FLAME_TIGER ? 29 : 36, () -> { hp[0] = health(); cmd("tell Guest cast " + f.ordinal()); });
+            add(f == Form.THUNDERCLAP ? 11 : f == Form.ZIGZAG ? 29 : 36, () -> { hp[0] = health(); cmd("tell Guest cast " + f.ordinal()); });
             add(3, () -> shot("c2_guest_" + f.clip + "_a"));
             add(30, () -> shot("c2_guest_" + f.clip + "_b"));
             later("the guest's " + f.clip + " is seen and cuts", () -> health() < hp[0]);

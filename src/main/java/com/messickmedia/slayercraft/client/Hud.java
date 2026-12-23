@@ -23,7 +23,7 @@ import net.minecraft.world.phys.BlockHitResult;
 final class Hud {
     private static final int INK = 0xE60A1220, EDGE = 0xFF2A4468, DIM = 0xFF8FA0B6;
     /** Breath bar and its light, for each style. */
-    private static final int[] BREATHS = {0xFF4FA6EC, 0xFF86B4B6, 0xFFE8641C, 0xFFEFB424}, PALES = {0xFFBFE4FA, 0xFFE8F6F5, 0xFFFFD27A, 0xFFFFF2B8};
+    private static final int[] BREATHS = {0xFF4FA6EC, 0xFF86B4B6, 0xFFE8641C, 0xFFEFB424, 0xFF9A68DC}, PALES = {0xFFBFE4FA, 0xFFE8F6F5, 0xFFFFD27A, 0xFFFFF2B8, 0xFFEBD2FF};
     private static int BREATH = BREATHS[0], PALE = PALES[0];
     private static final ResourceLocation[] ICONS = new ResourceLocation[Form.values().length];
     private static final ResourceLocation LOCK = SlayerCraft.id("textures/gui/form_locked.png");
@@ -221,9 +221,22 @@ final class Hud {
         int half = (int) (w / 2f * post), c = f.broken() ? (ClientState.tick / 2 % 2 == 0 ? 0xFFFFF2D8 : 0xFFFFB454) : post > .75f ? 0xFFFFB454 : 0xFFD9A24A;
         g.fill(cx - half, y + 16, cx + half, y + 20, c);
         g.fill(cx, y + 15, cx + 1, y + 21, 0xFFEFE6D2);
-        if (f.broken() && f.isAlive()) g.drawCenteredString(mc.font, Component.translatable("hud.slayercraft.cut"), cx, y + (six ? 32 : 26), 0xFFFFE9C4);
+        // how much poison is in it: once the marks to the notch are full, its last heart is enough
+        if (f.venom() > 0 && f.isAlive()) {
+            int vx = six ? cx + 26 : cx - com.messickmedia.slayercraft.entity.StrayDemon.FULL * 3, vy = y + 23;
+            for (int i = 0; i < com.messickmedia.slayercraft.entity.StrayDemon.FULL; i++) {
+                g.fill(vx + i * 6, vy, vx + i * 6 + 5, vy + 5, INK);
+                g.fill(vx + i * 6 + 1, vy + 1, vx + i * 6 + 4, vy + 4, i >= f.venom() ? 0xFF33264A : f.venom() >= com.messickmedia.slayercraft.entity.StrayDemon.DEADLY ? 0xFFC38CFF : 0xFF8658B8);
+            }
+            int notch = vx + com.messickmedia.slayercraft.entity.StrayDemon.DEADLY * 6 - 1;
+            g.fill(notch, vy - 1, notch + 1, vy + 6, 0xFFF4E6FF);
+            y += six ? 0 : 7;
+        }
+        if (f.broken() && f.isAlive()) g.drawCenteredString(mc.font, Component.translatable(stings() ? "hud.slayercraft.sting" : "hud.slayercraft.cut"), cx, y + (six ? 32 : 26), 0xFFFFE9C4);
         else if (f.glint()) g.drawCenteredString(mc.font, Component.translatable("hud.slayercraft.dodge"), cx, y + (six ? 32 : 26), 0xFFFF6470);
     }
+
+    private static boolean stings() { return ClientState.data.style == Style.INSECT; }
 
     // ---------------------------------------------------------------- under the crosshair: clash follow-up
     private static void clash(GuiGraphics g, Minecraft mc, float pt) {

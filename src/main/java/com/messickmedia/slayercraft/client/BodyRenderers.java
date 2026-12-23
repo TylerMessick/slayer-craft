@@ -148,7 +148,7 @@ final class BodyRenderers {
         protected void renderLayer(T patch, E e, VanillaParts<E> v, PoseStack ps, MultiBufferSource b, int light, OpenMatrix4f[] poses, float bob, float y, float x, float pt) {
             float a = fade(e, pt);
             var vc = b.getBuffer(a < 1 ? RenderType.entityTranslucent(Parts.GRAIN) : RenderType.entityCutoutNoCull(Parts.GRAIN));
-            boolean headless = e instanceof StrayDemon d && d.severed();
+            boolean headless = e instanceof StrayDemon d && d.severed() && !d.wilted();
             int overlay = OverlayTexture.pack(OverlayTexture.u(0), OverlayTexture.v(e.hurtTime > 6 && e.isAlive()));
             for (var part : Parts.body(look(e, name)).entrySet()) {
                 if (headless && part.getKey().equals("Head")) continue;
@@ -193,7 +193,7 @@ final class BodyRenderers {
                 shape(pose, "Thigh_R", 0.84f, 1f, 0.84f);
                 shape(pose, "Thigh_L", 0.84f, 1f, 0.84f);
             }
-            if (p.getOriginal().severed()) pose.orElseEmpty("Head").frontResult(JointTransform.scale(new Vec3f(0.001f, 0.001f, 0.001f)), OpenMatrix4f::mul);
+            if (p.getOriginal().severed() && !p.getOriginal().wilted()) pose.orElseEmpty("Head").frontResult(JointTransform.scale(new Vec3f(0.001f, 0.001f, 0.001f)), OpenMatrix4f::mul);
         }
 
         private static void shape(Pose pose, String joint, float x, float y, float z) { pose.orElseEmpty(joint).frontResult(JointTransform.scale(new Vec3f(x, y, z)), OpenMatrix4f::mul); }

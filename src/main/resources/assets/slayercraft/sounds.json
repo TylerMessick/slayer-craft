@@ -1,4 +1,42 @@
 {
+ "insect_wings": {
+  "subtitle": "subtitles.slayercraft.insect_wings",
+  "sounds": [
+   "slayercraft:insect_wings"
+  ]
+ },
+ "insect_sting": {
+  "subtitle": "subtitles.slayercraft.insect_sting",
+  "sounds": [
+   "slayercraft:insect_sting1",
+   "slayercraft:insect_sting2",
+   "slayercraft:insect_sting3"
+  ]
+ },
+ "insect_lunge": {
+  "subtitle": "subtitles.slayercraft.insect_lunge",
+  "sounds": [
+   "slayercraft:insect_lunge"
+  ]
+ },
+ "insect_swarm": {
+  "subtitle": "subtitles.slayercraft.insect_swarm",
+  "sounds": [
+   "slayercraft:insect_swarm"
+  ]
+ },
+ "insect_legs": {
+  "subtitle": "subtitles.slayercraft.insect_legs",
+  "sounds": [
+   "slayercraft:insect_legs"
+  ]
+ },
+ "insect_wilt": {
+  "subtitle": "subtitles.slayercraft.insect_wilt",
+  "sounds": [
+   "slayercraft:insect_wilt"
+  ]
+ },
  "thunder_charge": {
   "subtitle": "subtitles.slayercraft.thunder_charge",
   "sounds": [

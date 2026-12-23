@@ -159,6 +159,18 @@ L.update({'rank.slayercraft.' + r.lower(): r for r in RANKS})
 L.update({'rank.slayercraft.next': '%s of %s merit to %s', 'rank.slayercraft.top': 'There is no higher rank', 'rank.slayercraft.gate': 'Master a breathing and cut down a Lower Moon', 'title.slayercraft.rank': 'You have risen in rank', 'title.slayercraft.rank.heart': 'You have risen in rank. One more heart.', 'title.slayercraft.rank.hashira': 'Pillar of %s',
     'message.slayercraft.hashira': '%s has become a Hashira of %s.', 'focus.slayercraft': 'Total Concentration', 'focus.slayercraft.level': 'Total Concentration %s of 5',
     'title.slayercraft.focus.1': 'Your breath grows as the fight goes on', 'title.slayercraft.focus.2': 'Deeper', 'title.slayercraft.focus.3': 'It no longer stops while you cut', 'title.slayercraft.focus.4': 'Deeper still', 'title.slayercraft.focus.5': 'Constant. Fighting tires you no more than resting'})
+L.update({'style.slayercraft.insect': 'Insect Breathing', 'entity.slayercraft.insect_teacher': 'Insect Teacher', 'task.slayercraft.poison': 'Poison a demon that has none in it', 'task.slayercraft.wilt': 'Let the poison finish a demon', 'hud.slayercraft.sting': 'Sting it, or cut the neck'})
+L.update({'form.slayercraft.dance%d' % (i + 1): 'Dance of the ' + d for i, d in enumerate(('Butterfly', 'Bee Sting', 'Dragonfly', 'Centipede'))})
+L.update({'form.slayercraft.insect_%d' % (i + 1): t for i, t in enumerate(('Caprice', 'True Flutter', 'Compound Eye Hexagon', 'Hundred-Legged Zigzag'))})
+L.update({'teacher.slayercraft.insect.' + k: v for k, v in {
+    'forge': 'Mind the hives, please. No sword? Then you are only a visitor. Forge one and come back. Walk slowly on your way out.', 'hunt': 'That blade has never been used. I can tell, the bees are not interested. Take one demon, tonight.',
+    'meet': 'You killed one, %s, by cutting. Good. I cannot. My wrists went years ago, so I had to think of something else. A bee weighs nothing at all, and nobody argues with a bee. Watch the point, never the edge.',
+    'meet_other': 'Someone taught you to cut. Keep it, it is useful. I will teach you to need less. Watch the point, never the edge.',
+    'ready1': 'Watch the point, never the edge.', 'ready2': 'You have seen it now, that color under the skin. That is wisteria, and I brew it myself. Five small ones are pretty. This is one, and you go with it.',
+    'ready3': 'Your hand has stopped shaking. A dragonfly sees six of everything and misses none of them. Six corners. Do not breathe in the middle.', 'ready4': 'They lie down so quietly, do they not? The last one is not quiet. It runs along the ground and it never goes where it is looking.',
+    'practice1': 'Come closer. We have not begun.', 'practice2': 'Go and put some poison in them. A new one every time, so you learn how it starts.', 'practice3': 'More stings. A swarm is only patience, and a great many stings.',
+    'practice4': 'Now do not cut. Sting it, step back, and wait. Four doses are enough, once it is down to its last heart. Be polite about it. It was somebody.',
+    'master': 'That is every dance I have, %s. Take some honey. And if you are stung, scrape, never pinch.'}.items()})
 w(A + 'lang/en_us.json', L)
 os.remove(R + D + 'neoforge/biome_modifier/quiet_fields.json')
 print('data ok')

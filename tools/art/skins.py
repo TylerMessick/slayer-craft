@@ -409,6 +409,67 @@ out('teacher_thunder', [
     {'joint': 'Torso', 'boxes': [box([-.09, -.20, -.13], [.09, .08, .13], [-.345, .02, .03], [0, 0, -5], LACQ), box([-.10, .07, -.14], [.10, .115, .14], [-.345, .02, .03], [0, 0, -5], LACQ2), box([-.096, -.10, -.136], [.096, -.07, .136], [-.345, .02, .03], [0, 0, -5], CORD_), box([-.03, -.05, -.142], [.03, .02, -.128], [-.345, .02, .03], [0, 0, -5], '#d9b45a', glow=.1),
         box([-.285, .04, -.158], [.285, .12, .158], [0, 0, 0], [0, 0, 0], '#8c2f28'), box([-.024, -.16, -.024], [.024, .0, .024], [.16, .04, -.18], [6, 0, 8], CORD_), box([-.045, -.06, -.045], [.045, .03, .045], [.17, -.13, -.195], [0, 20, 6], '#d8b04c', glow=.12), box([-.012, -.085, -.012], [.012, -.055, .012], [.17, -.13, -.195], [0, 20, 6], '#5a4218')]},
     *[{'joint': 'Leg_' + S, 'boxes': [box([-.145, .30, -.17], [.145, .392, .145], [0, 0, 0], [0, 0, 0], '#8a6a40'), box([-.148, .24, -.030], [.148, .31, .030], [0, 0, 0], [0, 0, 0], '#b08a52')]} for S in 'RL']])
+
+# ============================================================ the insect teacher: a mountain beekeeper. Tall and stooped, a wide reed hat with its veil thrown back over the brim, a smoker at the belt, a rack of small bottles on the back
+b_ = Skin(); FAIR, ASHB, WAX, WAX2, VIOL, VIOL2, REED_ = (214, 172, 140), (112, 96, 84), (222, 196, 138), (196, 164, 104), (104, 78, 150), (76, 54, 116), (178, 146, 88)
+b_.fill('head', shade(FAIR, 4, .12))
+for f in ('back', 'right', 'left', 'top'):
+    _, _, w, h = face('head', f)
+    for x in range(w):
+        for y in range(h if f == 'top' else 6 if f == 'back' else 4 if (x < 5 if f == 'right' else x > 2) else 2): b_.dot('head', f, x, y, tuple(v * (.82 + .3 * random.random()) for v in ASHB))
+for x in range(8): b_.dot('head', 'front', x, 0, tuple(v * (.86 + .24 * random.random()) for v in ASHB))
+for x in (0, 7): b_.dot('head', 'front', x, 1, tuple(v * .92 for v in ASHB))
+for x in (1, 2, 5, 6): b_.dot('head', 'front', x, 2, mix(FAIR, ASHB, .7))
+for x in (1, 6): b_.dot('head', 'front', x, 3, (242, 238, 230))
+for x in (2, 5): b_.dot('head', 'front', x, 3, (72, 88, 62))
+for x, y in ((1, 5), (6, 4), (0, 5)): b_.dot('head', 'front', x, y, mix(FAIR, (206, 96, 84), .55))                 # stung, often, and long past minding
+for x in (3, 4): b_.dot('head', 'front', x, 4, mix(FAIR, (160, 104, 78), .35))
+for x in (3, 4): b_.dot('head', 'front', x, 6, (150, 84, 72))
+for p in ('body', 'arm_r', 'arm_l'): b_.fill(p, shade((230, 224, 212), 4))
+for p in ('arm_r', 'arm_l'):
+    for f in SIDES:
+        for x in range(4):
+            for y in range(6, 12): b_.dot(p, f, x, y, tuple(v * (.92 + .12 * ((x + y) % 2)) for v in ((150, 116, 72) if y > 6 else (112, 82, 50))))
+for p in ('leg_r', 'leg_l'):
+    b_.fill(p, shade((92, 84, 78), 4, .2))
+    for f in SIDES:
+        for x in range(4):
+            for y in (8, 9, 10, 11): b_.dot(p, f, x, y, (108, 78, 48) if y > 8 else (148, 112, 68))
+def smock(hem, front=False):
+    def fn(f, x, y, w, h):
+        if f == 'bottom' or y > hem: return None
+        if front and f == 'front' and 1 < x < 6 and y > 1: return shade(WAX if (x + y) % 5 else WAX2, 4)(f, x, y, w, h)                       # the apron
+        if y == hem: return shade(WAX2, 4)(f, x, y, w, h)
+        hx = (x + (y // 2 % 2) * 2) % 4 == 0 and y % 2 == 0                                                                                    # a thin honeycomb woven in
+        return shade((126, 98, 176) if hx else VIOL if y < hem - 2 else VIOL2, 4, .2)(f, x, y, w, h)
+    return fn
+b_.fill('jacket', smock(11, True)); [b_.fill(p, smock(6)) for p in ('sleeve_r', 'sleeve_l')]; [b_.fill(p, smock(5)) for p in ('pant_r', 'pant_l')]
+for y in (1, 2, 3, 4):
+    for p, xs in (('pant_r', (2, 3)), ('pant_l', (0, 1))):
+        for x in xs: b_.dot(p, 'front', x, y, WAX if (x + y) % 3 else WAX2)
+for f in SIDES:
+    for x in range(face('jacket', f)[2]): b_.dot('jacket', f, x, 8, (92, 66, 40)); b_.dot('jacket', f, x, 9, (122, 88, 52))
+b_.save('teacher_insect')
+RD, RD2, NET, TIN, TIN2, WOOD_ = '#b2925a', '#94763f', '#d9d2c2', '#8f8a84', '#6c6863', '#5a3f28'
+out('teacher_insect', [
+    {'joint': 'Head', 'boxes': [
+        *[box([-r, .0, -r], [r, .035, r], [0, .40 + k * .035, 0], [-4, 45 * (k % 2), 0], (RD, RD2)[k % 2]) for k, r in enumerate((.50, .46, .37, .27, .17))], box([-.05, 0, -.05], [.05, .05, .05], [0, .575, 0], [-4, 0, 0], RD2),
+        # the veil, up over the brim and hanging down behind
+        box([-.30, -.012, -.52], [.30, .012, .10], [0, .458, 0], [-4, 0, 0], NET), box([-.31, -.44, -.012], [.31, .02, .012], [0, .43, .47], [-8, 0, 0], NET), box([-.24, -.40, -.012], [.24, .0, .012], [0, .42, .50], [-12, 0, 0], '#c6bead'), box([-.31, -.02, -.03], [.31, .02, .03], [0, .455, -.50], [0, 0, 0], '#6a4f9a'),
+        box([-.030, 0, -.045], [.030, .085, 0], [0, .15, -.25], [0, 0, 0], '#cfa07e'),
+        # round glasses pushed down the nose
+        *[box([-.060, -.055, -.008], [.060, .055, .008], [s * .095, .165, -.272], [0, 0, 0], '#4a4038') for s in (-1, 1)], *[box([-.046, -.041, -.012], [.046, .041, .010], [s * .095, .165, -.272], [0, 0, 0], '#d8e8e0', glow=.12) for s in (-1, 1)], box([-.04, -.008, -.008], [.04, .008, .008], [0, .175, -.272], [0, 0, 0], '#4a4038')]},
+    {'joint': 'Chest', 'boxes': [
+        # the rack: two shelves of little bottles
+        box([-.22, -.26, -.02], [.22, .36, .02], [0, 0, .165], [0, 0, 0], WOOD_), *[box([-.24, -.02, .0], [.24, .015, .15], [0, y, .165], [0, 0, 0], '#6e4e32') for y in (-.24, .02, .30)], *[box([-.015, -.24, .13], [.015, .30, .15], [x, 0, .165], [0, 0, 0], '#6e4e32') for x in (-.225, .225)],
+        *[box([-.032, 0, -.032], [.032, .10 + .02 * (k % 2), .032], [-.165 + (k % 5) * .083, -.225 if k < 5 else .035, .245], [0, 20 * k, 0], ('#8a5fc8', '#5aa89c', '#c9b8e8', '#6a3f9e', '#d8b45a')[(k * 3) % 5], glow=.15) for k in range(10)], *[box([-.016, .0, -.016], [.016, .035, .016], [-.165 + (k % 5) * .083, (-.125 if k < 5 else .135) + .02 * (k % 2), .245], [0, 0, 0], '#c8a878') for k in range(10)],
+        *[box([-.03, -.34, -.010], [.03, .36, .012], [s * .165, .02, -.150], [0, 0, -s * 4], '#7a5638') for s in (-1, 1)]]},
+    {'joint': 'Torso', 'boxes': [
+        # the smoker: a can, a spout, and a bellows of old leather
+        box([-.065, -.16, -.065], [.065, .04, .065], [-.33, -.02, -.02], [0, 0, -6], TIN), box([-.070, .02, -.070], [.070, .045, .070], [-.33, -.02, -.02], [0, 0, -6], TIN2), box([-.045, .04, -.045], [.045, .11, .045], [-.33, -.02, -.02], [-18, 0, -6], TIN), box([-.022, .09, -.022], [.022, .16, .022], [-.33, -.02, -.02], [-42, 0, -6], TIN2),
+        *[box([-.055, -.13, .070 + k * .022], [.055, .02, .086 + k * .022], [-.33, -.02, -.02], [0, 0, -6], ('#7a4f30', '#5c3a24')[k % 2]) for k in range(4)],
+        box([-.285, .04, -.158], [.285, .11, .158], [0, 0, 0], [0, 0, 0], '#5a4028'), box([-.05, .025, -.172], [.05, .125, -.150], [0, 0, 0], [0, 0, 0], '#c9a45c')]},
+    *[{'joint': 'Leg_' + S, 'boxes': [box([-.142, .02, -.142], [.142, .10, .142], [0, 0, 0], [0, 0, 0], '#8a6a44')]} for S in 'RL']])
 print('skins ok')
 
 # ============================================================ the mist teacher: a wanderer under a wide sedge hat, most of the face behind cloth
