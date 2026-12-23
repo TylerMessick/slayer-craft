@@ -202,6 +202,8 @@ public final class MoonFight extends Fight {
         d.getNavigation().stop();
         Vec3 to = target.position().subtract(d.position()).multiply(1, 0, 1), f = ahead();
         double gap = to.length() - 2;
+        // up against him it stops: a fist that arrives behind you has missed
+        if (to.length() < 2 && art != Art.CLOSING && art != Art.BACK && d.getDeltaMovement().horizontalDistance() > .08) d.setDeltaMovement(0, d.getDeltaMovement().y, 0);
         int w = d.worse();
         float p = d.power();
         switch (art) {
