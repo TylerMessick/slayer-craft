@@ -718,6 +718,26 @@ clip('six_call', 26, [
     poise(26),
 ], windup=6, contact=10, contact_end=11)
 
+# =================================================================== THE ROLL: over the right shoulder, blade tucked along the arm, and up on the front foot
+def ball_(t, lean, z, e='lin', **o):
+    g = dict(root=R(off=(0, 0, z), lean=lean, side=6), torso=S(0, 36, 0), chest=S(4, 32, 0), head=S(0, 38, 0), arm_r=A((0.20, 0.30, -0.16), pole=(1, -0.2, -0.4), blade=(-0.55, -0.62, -0.56), edge=(0.5, 0.2, -0.8)), arm_l=A((-0.18, 0.34, -0.10), pole=(-1, -0.2, -0.3)),
+             leg_r=L((0.12, 0.30, 0.42), None, 1), leg_l=L((-0.12, 0.24, 0.34), None, 1))
+    g.update(o); return K(t, e, **g)
+clip('roll', 14, [
+    stance(0),
+    ball_(1.8, 44, -.26, 'out', torso=S(0, 14, 0), chest=S(4, 14, 0), head=S(0, 10, 0), leg_r=L((0.14, 0.24, 0), (0.1, 1, 0), 0), leg_l=L((-0.14, -0.34, 0.05), (-0.1, 1, 0), 0.2)),
+    ball_(3.6, 124, .22), ball_(5.4, 212, -.34), ball_(7.2, 296, -.50),
+    ball_(9, 366, -.34, 'out', torso=S(0, 14, 0), chest=S(-6, 12, 0), head=S(0, -26, 0), arm_r=A((0.36, 0.22, -0.26), pole=(1, -0.4, -0.4), blade=(0.34, 0.80, -0.30), edge=(0.2, -0.4, -0.9)), arm_l=A((-0.34, 0.20, -0.30), pole=(-1, -0.4, -0.4)), leg_r=L((0.15, 0.34, 0), (0.1, 1, 0), 0), leg_l=L((-0.16, -0.30, 0.04), (-0.2, 1, 0), 0)),
+    stance(14, root=R(off=(0, 0, -0.05), yaw=0, lean=360, side=0)),
+], windup=1, contact=2, contact_end=9)
+clip('roll_back', 14, [
+    stance(0),
+    ball_(1.8, -30, -.36, 'out', torso=S(0, 16, 0), chest=S(4, 18, 0), head=S(0, 20, 0), leg_r=L((0.14, 0.16, 0), (0.1, 1, 0), 0), leg_l=L((-0.14, 0.04, 0), (-0.1, 1, 0), 0)),
+    ball_(3.6, -118, -.40), ball_(5.4, -214, .24), ball_(7.2, -300, -.02),
+    ball_(9, -356, -.34, 'out', torso=S(0, 12, 0), chest=S(-6, 12, 0), head=S(0, -22, 0), arm_r=A((0.36, 0.22, -0.26), pole=(1, -0.4, -0.4), blade=(0.34, 0.80, -0.30), edge=(0.2, -0.4, -0.9)), arm_l=A((-0.34, 0.20, -0.30), pole=(-1, -0.4, -0.4)), leg_r=L((0.15, 0.30, 0), (0.1, 1, 0), 0), leg_l=L((-0.16, -0.30, 0), (-0.2, 1, 0), 0)),
+    stance(14, root=R(off=(0, 0, -0.05), yaw=0, lean=-360, side=0)),
+], windup=1, contact=2, contact_end=9)
+
 # =================================================================== THE LOWER MOONS: upright, unhurried, until a hand moves
 def calm(t, e='inout', **o):
     g = dict(root=R(off=(0, 0, -0.03), yaw=0, lean=1, side=0), torso=S(0, 2, 0), chest=S(0, 2, 0), head=S(0, -2, 0),
@@ -1099,6 +1119,7 @@ clip('fp_guard', 40, [fp(0, arm_r=AR((0.27, 0.42, 0.33), (-0.94, 0.12, 0.30), (0
 clip('fp_draw', 10, [fp(0, arm_r=AR((0.10, 0.20, -0.20), (-0.80, -0.50, -0.20), (-0.3, 0.8, -0.5)), arm_l=A((-0.24, 0.16, -0.16), pole=PL)), fp(5, 'in', arm_r=AR((0.36, 0.42, 0.24), (0.62, 0.70, 0.35), cw((0.6, 0.7))), arm_l=A((-0.30, 0.20, -0.06), pole=PL)), fp(10, 'out3')])
 # a plain cut, for when Epic Fight's battle mode is off
 clip('fp_swing', 8, [fp(0), fp(2, 'out', arm_r=AR((0.34, 0.40, 0.30), (0.36, 0.0, 0.93), (0.1, 0.95, 0.1)), arm_l=A((-0.42, 0.04, -0.28), pole=PL)), fp(4.5, 'in', arm_r=AR((-0.10, 0.52, 0.15), (-0.62, 0.74, 0.26), (-0.5, -0.3, -0.8))), fp(8, 'inout')])
+clip('fp_roll', 12, [fp(0), fp(3, 'out', arm_r=AR((0.20, 0.34, 0.16), (-0.86, 0.34, 0.38), (0.3, 0.9, 0.0)), arm_l=A((-0.24, 0.42, 0.10), pole=PL)), fp(7, 'lin', arm_r=AR((0.24, 0.30, 0.10), (-0.80, 0.10, 0.58), (0.1, 0.95, 0.0)), arm_l=A((-0.26, 0.40, 0.06), pole=PL)), fp(12, 'out3')])
 # free left hand, for a torch or shield
 clip('fp_free', 2, [fp(0, arm_l=A((-0.31, 0.46, 0.20), pole=(-0.8, -0.4, -0.8), blade=(0.12, 0.25, 0.96))), fp(2)], loop=True)
 # In the cuts the hands stay low and the blade leans up into view; the free arm keeps out of the picture.

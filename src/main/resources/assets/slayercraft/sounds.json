@@ -1,4 +1,10 @@
 {
+ "roll": {
+  "subtitle": "subtitles.slayercraft.roll",
+  "sounds": [
+   "slayercraft:roll"
+  ]
+ },
  "sash": {
   "subtitle": "subtitles.slayercraft.sash",
   "sounds": [

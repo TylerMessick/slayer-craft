@@ -513,6 +513,26 @@
     },
     "loop": false
   },
+  "roll": {
+    "length_ticks": 14,
+    "layer": "full",
+    "phases": {
+      "windup": 1,
+      "contact": 2,
+      "contact_end": 9
+    },
+    "loop": false
+  },
+  "roll_back": {
+    "length_ticks": 14,
+    "layer": "full",
+    "phases": {
+      "windup": 1,
+      "contact": 2,
+      "contact_end": 9
+    },
+    "loop": false
+  },
   "moon_idle": {
     "length_ticks": 72,
     "layer": "living",
@@ -941,6 +961,12 @@
   },
   "fp_swing": {
     "length_ticks": 8,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
+  "fp_roll": {
+    "length_ticks": 12,
     "layer": "full",
     "phases": {},
     "loop": false

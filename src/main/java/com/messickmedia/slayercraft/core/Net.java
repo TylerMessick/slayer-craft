@@ -32,7 +32,7 @@ public final class Net {
     // client -> server actions
     public static final int CAST = 0, CARRY = 1, CLASH = 2, LEARN = 3, SHOW = 4, SELECT = 5, STYLE = 7, ASK = 8, MISSION = 9, TRAVEL = 10, TRAIN = 11;
     // one-shot effects
-    public static final int FX_HIT = 0, FX_CLASH = 1, FX_BREAK = 2, FX_NECK = 3, FX_ASH = 4, FX_BURN = 5, FX_LEARN = 6, FX_FORGE = 7, FX_SLAM = 8, FX_HOWL = 9, FX_LOST = 10, FX_AMBUSH = 11, FX_HAND = 12, FX_ARMS = 13, FX_RISE = 14, FX_LEAP = 15, FX_BOLT = 16, FX_WILT = 17, FX_BIND = 18, FX_TRAIN = 19, FX_TRICK = 20, FX_ASLEEP = 21;
+    public static final int FX_HIT = 0, FX_CLASH = 1, FX_BREAK = 2, FX_NECK = 3, FX_ASH = 4, FX_BURN = 5, FX_LEARN = 6, FX_FORGE = 7, FX_SLAM = 8, FX_HOWL = 9, FX_LOST = 10, FX_AMBUSH = 11, FX_HAND = 12, FX_ARMS = 13, FX_RISE = 14, FX_LEAP = 15, FX_BOLT = 16, FX_WILT = 17, FX_BIND = 18, FX_TRAIN = 19, FX_TRICK = 20, FX_ASLEEP = 21, FX_ROLL = 22, FX_SLIP = 23;
 
     public record Act(int action, int arg) implements CustomPacketPayload {
         static final Type<Act> TYPE = new Type<>(SlayerCraft.id("act"));
@@ -229,6 +229,10 @@ public final class Net {
     public static void form(LivingEntity e, Form f, int step) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(e, new Began(e.getId(), f.ordinal(), e.getYRot(), step));
     }
+
+    /** He rolls: the way his body faces, and whether he goes backward. */
+    public static void rollFx(ServerPlayer p, float yaw, boolean back) { fx(p.serverLevel(), FX_ROLL, p.getId(), p.position(), net.minecraft.util.Mth.wrapDegrees(yaw) + (back ? 1000 : 0)); }
+    public static void slipFx(ServerPlayer p) { fx(p.serverLevel(), FX_SLIP, p.getId(), p.position().add(0, .8, 0), 1); }
 
     public static void art(ServerLevel l, int look, int who, Vec3 a, Vec3 b, float size, int delay, int life) {
         PacketDistributor.sendToPlayersNear(l, null, a.x, a.y, a.z, 72, new Art(look, who, a, b, size, delay, life));

@@ -97,6 +97,9 @@ public final class Reg {
     public static java.util.List<EntityType<com.messickmedia.slayercraft.entity.Moon>> moons() { return MOONS.values().stream().map(DeferredHolder::get).toList(); }
     public static EntityType<? extends com.messickmedia.slayercraft.entity.Moon> moon(com.messickmedia.slayercraft.entity.DemonKind k) { return MOONS.containsKey(k) ? MOONS.get(k).get() : LOWER_SIX.get(); }
 
+    private static final DeferredRegister<yesman.epicfight.skill.Skill> SKILLS = DeferredRegister.create(yesman.epicfight.registry.EpicFightRegistries.Keys.SKILL, SlayerCraft.ID);
+    public static final DeferredHolder<yesman.epicfight.skill.Skill, com.messickmedia.slayercraft.anim.SlayerRoll> SLAYER_ROLL = SKILLS.register("slayer_roll", com.messickmedia.slayercraft.anim.SlayerRoll::make);
+
     // ---------------------------------------------------------------- training
     public static final DeferredHolder<EntityType<?>, EntityType<com.messickmedia.slayercraft.entity.TrainingBoulder>> BOULDER = ENTITIES.register("training_boulder",
             () -> EntityType.Builder.<com.messickmedia.slayercraft.entity.TrainingBoulder>of(com.messickmedia.slayercraft.entity.TrainingBoulder::new, MobCategory.MISC).sized(2.3f, 2.2f).clientTrackingRange(8).updateInterval(10).fireImmune().build("training_boulder"));
@@ -179,7 +182,7 @@ public final class Reg {
             STANCE_BREAK = sound("stance_break"), NECK_CUT = sound("neck_cut"), DEMON_IDLE = sound("demon_idle"), DEMON_ATTACK = sound("demon_attack"),
             DEMON_HURT = sound("demon_hurt"), DEMON_WARN = sound("demon_warn"), DEMON_DEATH = sound("demon_death"), KATANA_DRAW = sound("katana_draw"),
             KATANA_SHEATHE = sound("katana_sheathe"), FORGE_STRIKE = sound("forge_strike"), FORGE_PERFECT = sound("forge_perfect"),
-            FORGE_QUENCH = sound("forge_quench"), LEARN = sound("learn"), CROW_CAW = sound("crow_caw"), CROW_WINGS = sound("crow_wings"), BLOOD_ART = sound("blood_art"), BLOOD_HAND = sound("blood_hand"), SIX_WAIL = sound("six_wail"), THREAD = sound("thread"), THREAD_CUT = sound("thread_cut"), TEMARI = sound("temari"), ARROW = sound("arrow"), DRUM = sound("drum"), CLAW_RIP = sound("claw_rip"), LULLABY = sound("lullaby"), SASH = sound("sash"), FIST = sound("fist"), ICE = sound("ice"), MOON_CUT = sound("moon_cut"), GALE = sound("gale"), WOOD = sound("wood"), BUBBLE = sound("bubble"),
+            FORGE_QUENCH = sound("forge_quench"), LEARN = sound("learn"), CROW_CAW = sound("crow_caw"), CROW_WINGS = sound("crow_wings"), BLOOD_ART = sound("blood_art"), BLOOD_HAND = sound("blood_hand"), SIX_WAIL = sound("six_wail"), THREAD = sound("thread"), THREAD_CUT = sound("thread_cut"), TEMARI = sound("temari"), ARROW = sound("arrow"), DRUM = sound("drum"), CLAW_RIP = sound("claw_rip"), LULLABY = sound("lullaby"), SASH = sound("sash"), ROLL = sound("roll"), FIST = sound("fist"), ICE = sound("ice"), MOON_CUT = sound("moon_cut"), GALE = sound("gale"), WOOD = sound("wood"), BUBBLE = sound("bubble"),
             THUNDER_CHARGE = sound("thunder_charge"), THUNDER_CLAP = sound("thunder_clap"), THUNDER_CUT = sound("thunder_cut"), THUNDER_JUMP = sound("thunder_jump"), THUNDER_FAR = sound("thunder_far"), THUNDER_RISE = sound("thunder_rise"), THUNDER_SKY = sound("thunder_sky"), RANK_UP = sound("rank_up"),
             INSECT_WINGS = sound("insect_wings"), INSECT_STING = sound("insect_sting"), INSECT_LUNGE = sound("insect_lunge"), INSECT_SWARM = sound("insect_swarm"), INSECT_LEGS = sound("insect_legs"), INSECT_WILT = sound("insect_wilt"),
             SERPENT_CUT = sound("serpent_cut"), SERPENT_HISS = sound("serpent_hiss"), SERPENT_DART = sound("serpent_dart"), SERPENT_COIL = sound("serpent_coil"), SERPENT_PULL = sound("serpent_pull"), SERPENT_TWIN = sound("serpent_twin"),
@@ -208,6 +211,7 @@ public final class Reg {
         COMPONENTS.register(bus);
         ATTACHMENTS.register(bus);
         SOUNDS.register(bus);
+        SKILLS.register(bus);
         TABS.register(bus);
         bus.addListener((EntityAttributeCreationEvent e) -> {
             e.put(DEMON.get(), StrayDemon.attributes().build());

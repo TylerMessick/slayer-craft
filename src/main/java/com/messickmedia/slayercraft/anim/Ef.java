@@ -48,6 +48,9 @@ public final class Ef {
         EpicFightEventHooks.Entity.TAKE_DAMAGE_INCOME.registerEvent(e -> {
             if (e.isParried() && e.getEntityPatch().getOriginal() instanceof ServerPlayer p && e.getDamageSource().getEntity() instanceof StrayDemon d) Duel.parried(p, d);
         }, "slayercraft_parry", -1000);
+        EpicFightEventHooks.Entity.ON_DODGE.registerEvent(e -> {
+            if (e.getEntityPatch().getOriginal() instanceof ServerPlayer p) SlayerRoll.slipped(p, e.getDamageSource().getEntity());
+        }, "slayercraft_roll");
     }
 
     /** The patch belongs to every kind of demon; Epic Fight's signature only knows the exact class. */
@@ -61,9 +64,11 @@ public final class Ef {
         patch.getPlayerSkills().addLearnedSkill(EpicFightSkills.GUARD.get());
         patch.getPlayerSkills().addLearnedSkill(EpicFightSkills.PARRYING.get());
         patch.getPlayerSkills().addLearnedSkill(EpicFightSkills.STEP.get());
-        EpicFightNetworkManager.sendToPlayer(new SPAddLearnedSkill(List.of(holder(EpicFightSkills.GUARD.get()), holder(EpicFightSkills.PARRYING.get()), holder(EpicFightSkills.STEP.get()))), p);
+        patch.getPlayerSkills().addLearnedSkill(Reg.SLAYER_ROLL.get());
+        EpicFightNetworkManager.sendToPlayer(new SPAddLearnedSkill(List.of(holder(EpicFightSkills.GUARD.get()), holder(EpicFightSkills.PARRYING.get()), holder(EpicFightSkills.STEP.get()), holder(Reg.SLAYER_ROLL.get()))), p);
         equip(p, patch, SkillSlots.GUARD, EpicFightSkills.PARRYING.get(), EpicFightSkills.GUARD.get());
-        equip(p, patch, SkillSlots.DODGE, EpicFightSkills.STEP.get(), null);
+        SkillContainer dodge = patch.getSkill(SkillSlots.DODGE);
+        equip(p, patch, SkillSlots.DODGE, Reg.SLAYER_ROLL.get(), dodge.getSkill() == EpicFightSkills.ROLL.get() ? EpicFightSkills.ROLL.get() : EpicFightSkills.STEP.get());
     }
 
     private static Holder<Skill> holder(Skill s) {
@@ -90,6 +95,7 @@ public final class Ef {
 
     /** A claw lands. Epic Fight decides whether it is guarded, deflected or dodged. */
     public static void demonHit(StrayDemon d, LivingEntity target, float dmg, boolean unblockable) {
+        if (SlayerRoll.past(target, d)) return;
         EpicFightDamageSource s = EpicFightDamageSources.mobAttack(d).setStunType(unblockable ? StunType.LONG : StunType.SHORT).setBaseImpact(unblockable ? 2.2f : 1.1f)
                 .setInitialPosition(d.position());
         if (unblockable) s.addRuntimeTag(EpicFightDamageTypeTags.UNBLOCKALBE);

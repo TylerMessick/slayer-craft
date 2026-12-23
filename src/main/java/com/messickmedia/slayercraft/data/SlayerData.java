@@ -74,6 +74,9 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
     /** Put to sleep until then, and not again before then. */
     public transient long asleep, wakeful;
     public transient boolean drowning;
+    /** When he last rolled, whether that roll has already paid, and until when his next cut answers it. */
+    public transient long rolled = -100, answerUntil;
+    public transient boolean slipped;
     public transient long busyUntil, clashUntil, lastHurt = -200, lastCombat = -200, veilUntil, guardUntil;
     /** The form in progress, or the last one. */
     public transient Form doing;

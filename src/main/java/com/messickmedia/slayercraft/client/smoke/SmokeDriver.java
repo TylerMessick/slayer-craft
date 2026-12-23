@@ -103,7 +103,7 @@ public final class SmokeDriver {
             log("SMOKE in world");
             if ("villages".equals(System.getProperty("slayercraft.scene"))) VillageTour.scene();
             else if ("perf".equals(System.getProperty("slayercraft.scene"))) PerfScene.scene();
-            else if (System.getProperty("slayercraft.scene", "").matches("moons|uppers")) MoonScene.scene();
+            else if (System.getProperty("slayercraft.scene", "").matches("moons|uppers|roll")) MoonScene.scene();
             else if ("fresh".equals(System.getProperty("slayercraft.scene"))) FreshScene.scene();
             else if (CoopScene.HOST) CoopScene.host();
             else if (!CoopScene.GUEST) scene();

@@ -134,9 +134,11 @@ public final class CombatEvents {
             e.setCanceled(true);
             Duel.clash(p, demon);
         } else {
+            float answer = com.messickmedia.slayercraft.anim.SlayerRoll.answer(p);
+            if (answer > 1) e.setAmount(e.getAmount() * answer);
             boolean unseen = Duel.ambush(p, demon);
             if (unseen) e.setAmount(e.getAmount() * Duel.AMBUSH);
-            demon.addPosture(p, unseen ? 14 : 9);
+            demon.addPosture(p, (unseen ? 14 : 9) * answer);
             SlayerData d = Reg.data(p);
             d.breath = Math.min(d.maxBreath(), d.breath + 4);
             d.dirty = true;

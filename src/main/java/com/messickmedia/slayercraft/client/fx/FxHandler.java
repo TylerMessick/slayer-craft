@@ -84,6 +84,8 @@ public final class FxHandler {
                 ClientState.asleep = f.power() != 0 ? ClientState.tick + (int) Math.abs(f.power()) : 0;
                 if (f.power() != 0) ClientState.asleepAt = ClientState.tick;
             }
+            case Net.FX_ROLL -> RollFx.start(e, f.power());
+            case Net.FX_SLIP -> RollFx.slip(e, at);
             case Net.FX_TRAIN -> train(at, e, f.power());
             case Net.FX_BIND -> SerpentFx.bind(e, (int) f.power());
             case Net.FX_WILT -> InsectFx.wilt(at, f.power());

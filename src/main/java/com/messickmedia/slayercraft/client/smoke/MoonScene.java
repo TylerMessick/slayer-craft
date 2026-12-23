@@ -52,6 +52,11 @@ final class MoonScene {
             d.dirty = true;
         }));
         add(10, () -> cmd("effect give @s minecraft:night_vision infinite 0 true", "effect give @s minecraft:resistance infinite 4 true", "effect give @s minecraft:regeneration infinite 4 true"));
+        if ("roll".equals(System.getProperty("slayercraft.scene"))) {
+            roll();
+            add(20, () -> { log("SMOKE OK"); MC.stop(); });
+            return;
+        }
         if (!UPPER) two();
         if (!UPPER) strength();
         for (DemonKind k : DemonKind.moons()) if (k != DemonKind.LOWER_SIX && k.upper() == UPPER) moon(k);
@@ -60,6 +65,73 @@ final class MoonScene {
         fallen();
         mission();
         add(20, () -> { log("SMOKE OK"); MC.stop(); });
+    }
+
+    // ---------------------------------------------------------------- the roll
+    private static net.minecraft.world.phys.Vec3 was;
+    private static float hp;
+
+    private static net.minecraft.client.KeyMapping key(String n) { return java.util.Arrays.stream(MC.options.keyMappings).filter(k -> k.getName().equals(n)).findFirst().orElseThrow(); }
+
+    /** The real key, held for two ticks. */
+    private static void alt() {
+        net.minecraft.client.KeyMapping k = key("key.epicfight.dodge");
+        net.minecraft.client.KeyMapping.set(k.getKey(), true);
+        net.minecraft.client.KeyMapping.click(k.getKey());
+    }
+
+    private static void unalt() { net.minecraft.client.KeyMapping.set(key("key.epicfight.dodge").getKey(), false); }
+
+    private static void one(String n, net.minecraft.client.KeyMapping way, double wx, double wz, CameraType cam) {
+        add(30, () -> { clearDemons(); unalt(); camera(cam); cmd("tp @s 0.5 -60 0.5 0 14"); look(0, 14); });
+        add(6, () -> { was = MC.player.position(); if (way != null) way.setDown(true); });
+        add(1, MoonScene::alt);
+        for (int i = 0; i < 7; i++) { int j = i; add(2, () -> { if (j == 1) { unalt(); if (way != null) way.setDown(false); } shot("r1_" + n + "_" + (char) ('a' + j)); }); }
+        add(8, () -> {
+            var v = MC.player.position().subtract(was);
+            double along = v.x * wx + v.z * wz;
+            check(along > 4 && along < 8 && Math.abs(v.x * wz - v.z * wx) < 1.2, String.format(java.util.Locale.ROOT, "rolled %s: %.1f that way, %.1f aside", n, along, v.x * wz - v.z * wx));
+        });
+    }
+
+    private static void roll() {
+        add(30, () -> server(p -> check(yesman.epicfight.world.capabilities.EpicFightCapabilities.getEntityPatch(p, yesman.epicfight.world.capabilities.entitypatch.player.ServerPlayerPatch.class).getSkill(yesman.epicfight.skill.SkillSlots.DODGE).getSkill() == Reg.SLAYER_ROLL.get(), "the roll is what he has")));
+        one("still", null, 0, 1, CameraType.THIRD_PERSON_BACK);
+        one("ahead", MC.options.keyUp, 0, 1, CameraType.THIRD_PERSON_BACK);
+        one("left", MC.options.keyLeft, 1, 0, CameraType.THIRD_PERSON_BACK);
+        one("right", MC.options.keyRight, -1, 0, CameraType.THIRD_PERSON_FRONT);
+        one("back", MC.options.keyDown, 0, -1, CameraType.THIRD_PERSON_BACK);
+        one("eye", MC.options.keyUp, 0, 1, CameraType.FIRST_PERSON);
+        one("eye_left", MC.options.keyLeft, 1, 0, CameraType.FIRST_PERSON);
+        // twice in a row
+        add(40, () -> { camera(CameraType.THIRD_PERSON_BACK); cmd("tp @s 0.5 -60 0.5 0 14"); });
+        add(6, () -> was = MC.player.position());
+        add(1, MoonScene::alt);
+        add(2, MoonScene::unalt);
+        add(11, MoonScene::alt);
+        add(2, MoonScene::unalt);
+        add(18, () -> check(MC.player.position().z - was.z > 8.5, "and again straight after: " + (MC.player.position().z - was.z)));
+        // through a blow: nothing lost, breath back, and the next cut is harder
+        for (boolean lull : new boolean[]{false, true}) {
+            add(40, () -> { clearDemons(); cmd("effect clear @s minecraft:resistance", "effect clear @s minecraft:regeneration", "tp @s 0.5 -60 0.5 0 14"); look(0, 14); });
+            add(10, () -> cmd("summon slayercraft:lower_five 0.5 -60 9.5 {Rotation:[180f,0f],NoAI:1b}"));
+            add(4, () -> server(p -> { p.setHealth(p.getMaxHealth()); hp = p.getHealth(); Reg.data(p).breath = 20; Reg.data(p).answerUntil = 0; }));
+            add(1, MoonScene::alt);
+            for (int i = 0; i < 4; i++) add(2, () -> server(p -> { Moon m = one(p); if (lull) Arts.shoveTest(m, p); else com.messickmedia.slayercraft.anim.Ef.demonHit(m, p, 12, true); }));
+            add(1, () -> { unalt(); shot("r2_through_" + lull); });
+            add(3, () -> shot("r2_through_" + lull + "_b"));
+            add(8, () -> server(p -> {
+                check(p.getHealth() >= hp - .01f, "nothing touched him: " + p.getHealth() + " of " + hp);
+                check(Reg.data(p).breath > 34, "breath back: " + Reg.data(p).breath);
+                check(p.level().getGameTime() < Reg.data(p).answerUntil, "and an answer ready");
+            }));
+        }
+        add(60, () -> server(p -> { p.setHealth(p.getMaxHealth()); com.messickmedia.slayercraft.anim.Ef.demonHit(one(p), p, 4, true); check(p.getHealth() < p.getMaxHealth(), "standing still it does touch him"); }));
+        // against one that fights
+        add(20, () -> { clearDemons(); cmd("effect give @s minecraft:resistance infinite 4 true", "tp @s 0.5 -60 0.5 0 14"); camera(CameraType.THIRD_PERSON_BACK); });
+        add(4, () -> cmd("summon slayercraft:lower_five 0.5 -60 7.5 {Rotation:[180f,0f]}"));
+        for (int i = 0; i < 6; i++) { int j = i; add(26, MoonScene::alt); add(3, MoonScene::unalt); add(2, () -> shot("r3_fight_" + j)); }
+        cost("roll");
     }
 
     // ---------------------------------------------------------------- no more than two

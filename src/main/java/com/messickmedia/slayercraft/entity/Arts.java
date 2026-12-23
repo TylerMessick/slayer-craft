@@ -1,6 +1,7 @@
 package com.messickmedia.slayercraft.entity;
 
 import com.messickmedia.slayercraft.anim.Ef;
+import com.messickmedia.slayercraft.anim.SlayerRoll;
 import com.messickmedia.slayercraft.breath.Forms;
 import com.messickmedia.slayercraft.breath.Timeline;
 import com.messickmedia.slayercraft.core.Net;
@@ -37,7 +38,11 @@ public final class Arts {
         return e.getHealth() + e.getAbsorptionAmount() < before;
     }
 
+    /** CI only. */
+    public static void shoveTest(Moon d, LivingEntity e) { throwBack(e, new Vec3(0, 1, -2)); }
+
     static void throwBack(LivingEntity e, Vec3 v) {
+        if (SlayerRoll.past(e, null)) return;
         e.setDeltaMovement(v);
         e.hurtMarked = true;
     }
@@ -171,7 +176,7 @@ public final class Arts {
         show(d, PRISON, e.getId(), e.position(), e.position(), 1.5f, 12, ticks);
         Vec3 was = e.position();
         Timeline.in(12, () -> {
-            if (gone(d) || e.position().distanceTo(was) > 2.2) return;                       // he moved in time
+            if (gone(d) || e.position().distanceTo(was) > 2.2 || SlayerRoll.past(e, d)) return;                       // he moved in time
             if (e instanceof ServerPlayer p) sleepless(p, ticks);
             for (int i = 0; i < ticks; i += 10) Timeline.in(1 + i, () -> { if (!gone(d) && e.isAlive() && (!(e instanceof ServerPlayer p) || p.level().getGameTime() < Reg.data(p).asleep)) hit(d, e, d.power() * .16f, true); });
         });
@@ -211,7 +216,7 @@ public final class Arts {
         for (int i = 14; i < life; i += 10) Timeline.in(i, () -> {
             if (d.isRemoved() || !d.isAlive()) return;
             for (LivingEntity e : near(d, new AABB(on, on).inflate(r, 3, r))) {
-                if (e.position().subtract(on).horizontalDistance() > r) continue;
+                if (e.position().subtract(on).horizontalDistance() > r || SlayerRoll.rolling(e)) continue;
                 e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 24, 1, false, false));
                 e.setTicksFrozen(Math.min(180, e.getTicksFrozen() + 40));
                 hit(d, e, d.power() * .12f, true);
@@ -254,7 +259,8 @@ public final class Arts {
                 for (LivingEntity e : near(d, new AABB(from, from.add(f.scale(len))).inflate(half, 4, half))) {
                     Vec3 v = e.position().subtract(from);
                     double along = v.x * f.x + v.z * f.z, off = Math.abs(v.x * f.z - v.z * f.x);
-                    if (Math.abs(along - at) > 1.4 || off > half * (.35 + .65 * at / len) || !heard.add(e.getId())) continue;
+                    if (Math.abs(along - at) > 1.4 || off > half * (.35 + .65 * at / len) || heard.contains(e.getId()) || SlayerRoll.past(e, d)) continue;
+                    heard.add(e.getId());
                     if (e instanceof ServerPlayer p) sleep(p, 70 + 12 * d.worse());
                 }
             });

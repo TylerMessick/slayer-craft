@@ -42,7 +42,7 @@ import java.util.Map;
  * same way is chosen and stretched over the attack, so the blade crosses the view when the hit lands. Every change of motion is a short blend from whatever was on screen.
  */
 public final class FirstPerson {
-    private enum Mode { IDLE, WALK, RUN, GUARD, DRAW, SHEATH, SHEATHE, SWING, FORM, CUT, POISED, STONE, GOURD }
+    private enum Mode { IDLE, WALK, RUN, GUARD, DRAW, SHEATH, SHEATHE, SWING, FORM, CUT, POISED, STONE, GOURD, ROLL }
 
     private static final String[] LEFT = {"Shoulder_L", "Arm_L", "Elbow_L", "Hand_L", "Tool_L"};
     private static Mode mode = Mode.IDLE;
@@ -118,6 +118,9 @@ public final class FirstPerson {
         } else if (f != null && t < ticks("fp_" + f.clip(ClientState.step))) {
             m = Mode.FORM;
             c = "fp_" + f.clip(ClientState.step);
+        } else if (com.messickmedia.slayercraft.client.fx.RollFx.rolling()) {
+            m = Mode.ROLL;
+            c = "fp_roll";
         } else if (patch.isEpicFightMode() && (cut = cut(patch)) != null) {
             m = Mode.CUT;
             c = cut;
@@ -153,7 +156,7 @@ public final class FirstPerson {
             from = pose(patch, 1);
             sayaWas = saya();
             was = cutNow = to;
-            int len = m == Mode.FORM || m == Mode.CUT || m == Mode.SWING || m == Mode.SHEATHE ? 2 : m == Mode.GUARD ? 3 : 6;
+            int len = m == Mode.FORM || m == Mode.CUT || m == Mode.SWING || m == Mode.SHEATHE || m == Mode.ROLL ? 2 : m == Mode.GUARD ? 3 : 6;
             mode = m;
             clip = c;
             age = m == Mode.FORM ? t : 0;

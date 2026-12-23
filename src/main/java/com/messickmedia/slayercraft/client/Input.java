@@ -52,7 +52,13 @@ public final class Input {
             if (!Minecraft.getInstance().isPaused()) Trails.tick();
         });
         bus.addListener(Input::scroll);
+        bus.addListener((ViewportEvent.ComputeFov e) -> { if (e.usedConfiguredFov()) e.setFOV(e.getFOV() * com.messickmedia.slayercraft.client.fx.RollFx.fov((float) e.getPartialTick())); });
         bus.addListener((ViewportEvent.ComputeCameraAngles e) -> {
+            float into = (float) e.getPartialTick();
+            if (com.messickmedia.slayercraft.client.fx.RollFx.rolling() && Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
+                e.setPitch(e.getPitch() + com.messickmedia.slayercraft.client.fx.RollFx.pitch(into));
+                e.setRoll(e.getRoll() + com.messickmedia.slayercraft.client.fx.RollFx.roll(into));
+            }
             float s = ClientState.trauma * ClientState.trauma;
             if (s < 0.001f) return;
             double t = (ClientState.tick + e.getPartialTick()) * 2.1;

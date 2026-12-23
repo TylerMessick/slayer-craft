@@ -218,6 +218,7 @@ public final class WaterFx {
         SerpentFx.clear();
         Tricks.clear();
         MoonFx.clear();
+        RollFx.clear();
     }
 
     public static int cubesAlive() { return alive; }
@@ -272,6 +273,7 @@ public final class WaterFx {
         InsectFx.tick();
         Tricks.tick();
         MoonFx.tick();
+        RollFx.tick();
         // the longer the fight, the hotter the breath: it shows
         float flow = ClientState.data.flow;
         if (mc.player != null && flow > .3f && time % (int) (30 - flow * 12) < 5 && !mc.player.isInvisible()) {

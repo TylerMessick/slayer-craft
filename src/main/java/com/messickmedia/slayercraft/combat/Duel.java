@@ -52,6 +52,9 @@ public final class Duel {
                 demon.interrupt();
                 posture += 10;
             }
+            float answer = com.messickmedia.slayercraft.anim.SlayerRoll.answer(p);
+            dmg *= answer;
+            posture *= answer;
             if (ambush(p, demon)) {
                 dmg *= AMBUSH;
                 posture *= AMBUSH;
