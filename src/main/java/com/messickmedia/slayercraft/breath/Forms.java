@@ -35,6 +35,7 @@ public final class Forms {
         if (!NichirinKatana.holding(p)) return NO_BLADE;
         if (!d.knows(f)) return UNKNOWN;
         if (f.style != d.style) return BUSY;                 // sent just before he changed breathing: it must not change him back
+        if (now < d.asleep) return BUSY;
         if (d.drill != com.messickmedia.slayercraft.data.Drill.NONE) return BUSY;
         int step = f == Form.THUNDERCLAP && now <= d.chainUntil && d.chain < d.chainMost() ? d.chain : 0;
         if (now < d.busyUntil || !p.isAlive() || p.isSpectator() || p.isPassenger() || p.isSleeping()) return BUSY;

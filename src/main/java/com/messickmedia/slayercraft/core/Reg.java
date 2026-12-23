@@ -88,6 +88,15 @@ public final class Reg {
     public static final DeferredHolder<EntityType<?>, EntityType<com.messickmedia.slayercraft.entity.LowerSix>> LOWER_SIX = ENTITIES.register("lower_six",
             () -> EntityType.Builder.of(com.messickmedia.slayercraft.entity.LowerSix::new, MobCategory.MONSTER).sized(0.75f, 1.95f).eyeHeight(1.65f).clientTrackingRange(10).fireImmune().build("lower_six"));
 
+    /** The Lower Moons above him. */
+    private static final java.util.Map<com.messickmedia.slayercraft.entity.DemonKind, DeferredHolder<EntityType<?>, EntityType<com.messickmedia.slayercraft.entity.Moon>>> MOONS = new java.util.EnumMap<>(com.messickmedia.slayercraft.entity.DemonKind.class);
+    static {
+        for (var k : com.messickmedia.slayercraft.entity.DemonKind.moons()) if (k != com.messickmedia.slayercraft.entity.DemonKind.LOWER_SIX) MOONS.put(k, ENTITIES.register(k.id(),
+                () -> EntityType.Builder.<com.messickmedia.slayercraft.entity.Moon>of((t, l) -> new com.messickmedia.slayercraft.entity.Moon(t, l, k), MobCategory.MONSTER).sized(0.75f, 1.95f).eyeHeight(1.65f).clientTrackingRange(10).fireImmune().build(k.id())));
+    }
+    public static java.util.List<EntityType<com.messickmedia.slayercraft.entity.Moon>> moons() { return MOONS.values().stream().map(DeferredHolder::get).toList(); }
+    public static EntityType<? extends com.messickmedia.slayercraft.entity.Moon> moon(com.messickmedia.slayercraft.entity.DemonKind k) { return MOONS.containsKey(k) ? MOONS.get(k).get() : LOWER_SIX.get(); }
+
     // ---------------------------------------------------------------- training
     public static final DeferredHolder<EntityType<?>, EntityType<com.messickmedia.slayercraft.entity.TrainingBoulder>> BOULDER = ENTITIES.register("training_boulder",
             () -> EntityType.Builder.<com.messickmedia.slayercraft.entity.TrainingBoulder>of(com.messickmedia.slayercraft.entity.TrainingBoulder::new, MobCategory.MISC).sized(2.3f, 2.2f).clientTrackingRange(8).updateInterval(10).fireImmune().build("training_boulder"));
@@ -122,6 +131,14 @@ public final class Reg {
     public static final DeferredItem<BlockItem> FORGE_ITEM = ITEMS.registerSimpleBlockItem(FORGE);
     public static final DeferredItem<Item> DEMON_EGG = ITEMS.register("stray_demon_spawn_egg", () -> new DeferredSpawnEggItem(DEMON, 0x9E96AC, 0x96223A, new Item.Properties()));
     public static final DeferredItem<Item> SIX_EGG = ITEMS.register("lower_six_spawn_egg", () -> new DeferredSpawnEggItem(LOWER_SIX, 0xBCB2BA, 0xB0742C, new Item.Properties()));
+    private static final java.util.List<DeferredItem<Item>> MOON_EGGS = new java.util.ArrayList<>();
+    static {
+        int[] shell = {0x2C1422, 0x22606E, 0x1E2E3A, 0x74465A, 0x24204E}, spots = {0xE8465C, 0xE46C2C, 0xC02A28, 0xE0A83C, 0xC4BCE8};
+        for (var e : MOONS.entrySet()) {
+            int i = MOON_EGGS.size();
+            MOON_EGGS.add(ITEMS.register(e.getKey().id() + "_spawn_egg", () -> new DeferredSpawnEggItem(e.getValue(), shell[i], spots[i], new Item.Properties())));
+        }
+    }
     public static final DeferredItem<Item> TEACHER_EGG = ITEMS.register("water_teacher_spawn_egg", () -> new DeferredSpawnEggItem(TEACHER, 0x223E70, 0xC9A35C, new Item.Properties()));
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
@@ -142,6 +159,7 @@ public final class Reg {
                 COMPASSES.values().forEach(c -> out.accept(c.get()));
                 out.accept(DEMON_EGG.get());
                 out.accept(SIX_EGG.get());
+                MOON_EGGS.forEach(m -> out.accept(m.get()));
                 out.accept(TEACHER_EGG.get());
             }).build());
 
@@ -161,7 +179,7 @@ public final class Reg {
             STANCE_BREAK = sound("stance_break"), NECK_CUT = sound("neck_cut"), DEMON_IDLE = sound("demon_idle"), DEMON_ATTACK = sound("demon_attack"),
             DEMON_HURT = sound("demon_hurt"), DEMON_WARN = sound("demon_warn"), DEMON_DEATH = sound("demon_death"), KATANA_DRAW = sound("katana_draw"),
             KATANA_SHEATHE = sound("katana_sheathe"), FORGE_STRIKE = sound("forge_strike"), FORGE_PERFECT = sound("forge_perfect"),
-            FORGE_QUENCH = sound("forge_quench"), LEARN = sound("learn"), CROW_CAW = sound("crow_caw"), CROW_WINGS = sound("crow_wings"), BLOOD_ART = sound("blood_art"), BLOOD_HAND = sound("blood_hand"), SIX_WAIL = sound("six_wail"),
+            FORGE_QUENCH = sound("forge_quench"), LEARN = sound("learn"), CROW_CAW = sound("crow_caw"), CROW_WINGS = sound("crow_wings"), BLOOD_ART = sound("blood_art"), BLOOD_HAND = sound("blood_hand"), SIX_WAIL = sound("six_wail"), THREAD = sound("thread"), THREAD_CUT = sound("thread_cut"), TEMARI = sound("temari"), ARROW = sound("arrow"), DRUM = sound("drum"), CLAW_RIP = sound("claw_rip"), LULLABY = sound("lullaby"),
             THUNDER_CHARGE = sound("thunder_charge"), THUNDER_CLAP = sound("thunder_clap"), THUNDER_CUT = sound("thunder_cut"), THUNDER_JUMP = sound("thunder_jump"), THUNDER_FAR = sound("thunder_far"), THUNDER_RISE = sound("thunder_rise"), THUNDER_SKY = sound("thunder_sky"), RANK_UP = sound("rank_up"),
             INSECT_WINGS = sound("insect_wings"), INSECT_STING = sound("insect_sting"), INSECT_LUNGE = sound("insect_lunge"), INSECT_SWARM = sound("insect_swarm"), INSECT_LEGS = sound("insect_legs"), INSECT_WILT = sound("insect_wilt"),
             SERPENT_CUT = sound("serpent_cut"), SERPENT_HISS = sound("serpent_hiss"), SERPENT_DART = sound("serpent_dart"), SERPENT_COIL = sound("serpent_coil"), SERPENT_PULL = sound("serpent_pull"), SERPENT_TWIN = sound("serpent_twin"),
@@ -194,6 +212,7 @@ public final class Reg {
         bus.addListener((EntityAttributeCreationEvent e) -> {
             e.put(DEMON.get(), StrayDemon.attributes().build());
             e.put(LOWER_SIX.get(), StrayDemon.attributes().build());
+            for (var m : moons()) e.put(m, StrayDemon.attributes().build());
             e.put(TEACHER.get(), BreathTeacher.attributes().build());
         });
         bus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(DEMON.get(), SpawnPlacementTypes.ON_GROUND,

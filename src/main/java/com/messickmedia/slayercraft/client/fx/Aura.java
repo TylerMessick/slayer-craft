@@ -30,6 +30,11 @@ final class Aura {
             case GNAWER -> 0xF0E0A8;
             case BLOATER -> 0xE04A6A;
             case BITER -> 0xE8C0A0;
+            case LOWER_FIVE -> 0xF04A68;
+            case LOWER_FOUR -> 0xF08A3A;
+            case LOWER_THREE -> 0xD8463C;
+            case LOWER_TWO -> 0xF0B040;
+            case LOWER_ONE -> 0xA88CFF;
         };
     }
 

@@ -7,7 +7,7 @@ import com.messickmedia.slayercraft.core.Reg;
 import com.messickmedia.slayercraft.data.Mission;
 import com.messickmedia.slayercraft.data.SlayerData;
 import com.messickmedia.slayercraft.entity.DemonKind;
-import com.messickmedia.slayercraft.entity.LowerSix;
+import com.messickmedia.slayercraft.entity.Moon;
 import com.messickmedia.slayercraft.entity.StrayDemon;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -37,7 +37,7 @@ public final class Missions {
     public static void accept(ServerPlayer p, Mission m) {
         SlayerData d = Reg.data(p);
         if (m == null || d.mission != null || d.searching || !d.breathes()) return;
-        if (m == Mission.LOWER_SIX && !d.mastered()) return;
+        if (m.moon != null && (!d.mastered() || m.moon != d.nextMoon())) return;
         if (p.level().dimension() != Level.OVERWORLD) {
             say(p, "not_here");
             return;
@@ -118,7 +118,7 @@ public final class Missions {
         }
         if (step != 2 || !p.isAlive() || p.isSpectator() || l.getGameTime() < d.nextFoes) return;
         if (d.mission == Mission.HUNT) hunt(l, p, d);
-        else six(l, p, d);
+        else moon(l, p, d);
     }
 
     private static <T extends StrayDemon> List<T> near(ServerLevel l, BlockPos at, Class<T> c) { return l.getEntitiesOfClass(c, new AABB(at).inflate(112, 64, 112), StrayDemon::isAlive); }
@@ -127,7 +127,7 @@ public final class Missions {
         int here = 0;
         for (StrayDemon f : near(l, d.missionAt, StrayDemon.class)) if (p.getUUID().equals(f.hunter)) here++;
         int owed = d.missionLeft - here;
-        if (owed <= 0) return;
+        if (owed <= 0 || StrayDemon.moonNear(l, d.missionAt.getX(), d.missionAt.getZ(), Moon.REALM + 40)) return;
         boolean first = d.nextFoes == 0;
         d.nextFoes = l.getGameTime() + 100;
         for (int i = 0; i < owed; i++) {
@@ -148,17 +148,17 @@ public final class Missions {
         }
     }
 
-    private static void six(ServerLevel l, ServerPlayer p, SlayerData d) {
+    private static void moon(ServerLevel l, ServerPlayer p, SlayerData d) {
         d.nextFoes = l.getGameTime() + 60;
-        if (!near(l, d.missionAt, LowerSix.class).isEmpty()) return;                      // yours, or the one a friend was sent for
-        LowerSix b = Reg.LOWER_SIX.get().create(l);
+        if (!near(l, d.missionAt, Moon.class).isEmpty()) return;                      // yours, or the one a friend was sent for
+        Moon b = Reg.moon(d.mission.moon).create(l);
         if (b == null || !place(l, b, d.missionAt, p, 4)) return;
         b.hunter = p.getUUID();
         b.against((int) l.players().stream().filter(o -> !o.isSpectator() && Reg.data(o).slayer() && o.distanceToSqr(b) < 64 * 64).count());
         l.addFreshEntity(b);
         Net.riseFx(b);
         l.playSound(null, b.blockPosition(), Reg.SIX_WAIL.get(), SoundSource.HOSTILE, 2f, 1f);
-        for (ServerPlayer o : l.players()) if (o.distanceToSqr(b) < 64 * 64) Path.title(o, "title.slayercraft.six", "title.slayercraft.six.sub", 0xD8483E);
+        for (ServerPlayer o : l.players()) if (o.distanceToSqr(b) < 64 * 64) Path.title(o, "title.slayercraft." + d.mission.id(), "title.slayercraft." + d.mission.id() + ".sub", 0xD8483E);
     }
 
     /** On solid ground near the marked place, not on top of anybody. */
@@ -180,22 +180,27 @@ public final class Missions {
     // ---------------------------------------------------------------- the end of one
     public static void slain(StrayDemon f) {
         if (!(f.level() instanceof ServerLevel l)) return;
-        if (f instanceof LowerSix) {
+        int rank = f.kind().moon();
+        if (rank > 0) {
             if (!f.severed()) return;                                                     // only a blade at the neck counts
+            Mission m = Mission.of(f.kind());
             for (ServerPlayer p : l.players()) {
                 SlayerData d = Reg.data(p);
-                boolean sent = d.mission == Mission.LOWER_SIX;
+                boolean sent = d.mission == m;
                 if (!d.slayer() || p.isSpectator() || p.distanceToSqr(f) > 64 * 64 && !(sent && p.getUUID().equals(f.hunter))) continue;
-                boolean first = d.lowerSix++ == 0;
-                com.messickmedia.slayercraft.combat.Ranks.merit(p, first ? com.messickmedia.slayercraft.combat.Ranks.SIX : com.messickmedia.slayercraft.combat.Ranks.SIX_AGAIN, 170);
+                boolean first = (d.moons >> rank - 1 & 1) == 0;
+                d.moons |= 1 << rank - 1;
+                if (rank == 1) d.lowerSix++;
+                com.messickmedia.slayercraft.combat.Ranks.merit(p, first ? com.messickmedia.slayercraft.combat.Ranks.SIX + (rank - 1) * com.messickmedia.slayercraft.combat.Ranks.MOON : com.messickmedia.slayercraft.combat.Ranks.SIX_AGAIN, 170);
                 if (sent) d.mission = null;
                 d.breath = d.maxBreath();
                 d.dirty = true;
                 Timeline.in(70, () -> {
                     if (p.hasDisconnected()) return;
-                    Path.title(p, "title.slayercraft.six_slain", first ? "title.slayercraft.six_slain.first" : "title.slayercraft.six_slain.sub", 0xF2D9A0);
+                    Path.title(p, "title.slayercraft." + m.id() + "_slain", first ? "title.slayercraft.six_slain.first" : "title.slayercraft.six_slain.sub", 0xF2D9A0);
                     p.playNotifySound(Reg.LEARN.get(), SoundSource.PLAYERS, 1f, .8f);
-                    reward(p, first ? 8 : 4, 220);
+                    reward(p, (first ? 8 : 4) + rank, 200 + 40 * rank);
+                    if (first && d.moons != (1 << DemonKind.moons().length) - 1) word(p);
                 });
             }
             return;

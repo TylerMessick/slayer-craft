@@ -79,6 +79,7 @@ public final class FxHandler {
                 Tricks.start(e, at, (int) f.power());
                 if (near && f.power() == 1) ClientState.shake(.5f);
             }
+            case Net.FX_ASLEEP -> { ClientState.asleep = f.power() > 0 ? ClientState.tick + (int) f.power() : 0; if (f.power() > 0) ClientState.asleepAt = ClientState.tick; }
             case Net.FX_TRAIN -> train(at, e, f.power());
             case Net.FX_BIND -> SerpentFx.bind(e, (int) f.power());
             case Net.FX_WILT -> InsectFx.wilt(at, f.power());

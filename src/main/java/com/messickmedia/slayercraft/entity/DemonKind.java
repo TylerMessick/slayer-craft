@@ -10,7 +10,7 @@ public enum DemonKind {
     STALKER("demon_stalker", 50, 4.5f, 0.315, 1.08, 1.25f, 24, "stalker_idle", "stalker_walk", "stalker_run"),
     HOWLER("demon_howler", 58, 5f, 0.27, 1.04, 1.0f, 20, "howler_idle", "howler_walk", "demon_run"),
     /** Rokuhara. Never met by chance: weight 0. Its own class (LowerSix) does the fighting. */
-    LOWER_SIX("lower_six", 240, 7f, 0.29, 1.45, 0.40f, 0, "six_idle", "six_walk", "six_run"),
+    LOWER_SIX("lower_six", 360, 9f, 0.29, 1.45, 0.40f, 0, "six_idle", "six_walk", "six_run"),
     /** Pulls you to it with its tongue. */
     LASHER("demon_lasher", 48, 4.5f, 0.275, 0.94, 1.1f, 18, "lasher_idle", "lasher_walk", "lasher_walk"),
     /** Sinks into a pool of its own making, and comes up where you stand. */
@@ -22,7 +22,23 @@ public enum DemonKind {
     /** Slower than the Spitter, tougher, and three at a time. */
     BLOATER("demon_bloater", 66, 5f, 0.21, 1.06, 0.9f, 12, "bloater_idle", "bloater_walk", "bloater_walk"),
     /** Knee-high, all teeth, in threes. */
-    BITER("demon_biter", 18, 2.5f, 0.345, 0.60, 1.6f, 14, "gnawer_idle", "gnawer_run", "gnawer_run");
+    BITER("demon_biter", 18, 2.5f, 0.345, 0.60, 1.6f, 14, "gnawer_idle", "gnawer_run", "gnawer_run"),
+    // the Lower Moons, each stronger than the one before. Moon and MoonFight do the rest
+    LOWER_FIVE("lower_five", 440, 10f, 0.30, 1.28, 0.36f, 0, "moon_idle", "moon_walk", "moon_run"),
+    LOWER_FOUR("lower_four", 520, 11f, 0.32, 1.22, 0.34f, 0, "moon_idle", "moon_walk", "moon_run"),
+    LOWER_THREE("lower_three", 600, 12f, 0.31, 1.32, 0.32f, 0, "moon_idle", "moon_walk", "moon_run"),
+    LOWER_TWO("lower_two", 720, 13.5f, 0.28, 1.62, 0.28f, 0, "drum_idle", "moon_walk", "moon_run"),
+    LOWER_ONE("lower_one", 840, 15f, 0.32, 1.38, 0.26f, 0, "moon_idle", "moon_walk", "moon_run");
+
+    private static final DemonKind[] MOONS = {LOWER_SIX, LOWER_FIVE, LOWER_FOUR, LOWER_THREE, LOWER_TWO, LOWER_ONE};
+    /** The Twelve known so far, weakest first. */
+    public static DemonKind[] moons() { return MOONS; }
+
+    /** 0 for a common demon, 1 for Lower Six, 2 for Lower Five and so on up. */
+    public int moon() {
+        for (int i = 0; i < MOONS.length; i++) if (MOONS[i] == this) return i + 1;
+        return 0;
+    }
 
     /** Goes for the ankles and is gone again; hunts with others of its kind. */
     public boolean pack() { return this == GNAWER || this == BITER; }

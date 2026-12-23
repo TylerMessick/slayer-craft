@@ -176,7 +176,7 @@ final class DemonFight extends Fight {
     private boolean turnFree(LivingEntity target) {
         int n = 0;
         for (StrayDemon o : d.level().getEntitiesOfClass(StrayDemon.class, target.getBoundingBox().inflate(9))) if (o != d && o.attacking() && o.getTarget() == target) n++;
-        return n < (d.kind().pack() ? 3 : 2);
+        return n < 2;
     }
 
     private void begin(Attack a) {

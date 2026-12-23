@@ -101,6 +101,7 @@ public final class Input {
                 cast(f);
             }
         }
+        if (mc.screen == null && mc.options.keyAttack.isDown() && !attackWas && ClientState.asleep > ClientState.tick) send(Net.CLASH, 0);
         boolean attack = mc.screen == null && mc.options.keyAttack.isDown();
         if (attack && !attackWas && ClientState.tick - ClientState.clashAt <= ClientState.clashLen + 2 && ClientState.clashLen > 0 && !ClientState.clashPressed) {
             ClientState.clashPressed = true;

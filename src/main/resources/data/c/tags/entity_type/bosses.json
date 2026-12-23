@@ -1,6 +1,11 @@
 {
   "values": [
     "slayercraft:stray_demon",
-    "slayercraft:lower_six"
+    "slayercraft:lower_six",
+    "slayercraft:lower_five",
+    "slayercraft:lower_four",
+    "slayercraft:lower_three",
+    "slayercraft:lower_two",
+    "slayercraft:lower_one"
   ]
 }

@@ -286,7 +286,7 @@ public final class Crow {
     /** It has something for us that we have not taken yet. */
     static boolean letter() {
         SlayerData d = ClientState.data;
-        return d.mission == null && (d.mastered() && d.lowerSix == 0 || d.breathes() && d.hunts == 0);
+        return d.mission == null && (d.mastered() && d.moons != (1 << com.messickmedia.slayercraft.entity.DemonKind.moons().length) - 1 || d.breathes() && d.hunts == 0);
     }
 
     private void draw(PoseStack ps, VertexConsumer vc, int light, float pt, boolean letter) {

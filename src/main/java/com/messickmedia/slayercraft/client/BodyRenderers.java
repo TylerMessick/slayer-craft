@@ -150,7 +150,7 @@ final class BodyRenderers {
         protected void renderLayer(T patch, E e, VanillaParts<E> v, PoseStack ps, MultiBufferSource b, int light, OpenMatrix4f[] poses, float bob, float y, float x, float pt) {
             float a = fade(e, pt);
             var vc = b.getBuffer(a < 1 ? RenderType.entityTranslucent(Parts.GRAIN) : RenderType.entityCutoutNoCull(Parts.GRAIN));
-            float least = e instanceof com.messickmedia.slayercraft.entity.LowerSix ? 0 : Parts.worth(far(e));
+            float least = e instanceof com.messickmedia.slayercraft.entity.Moon ? 0 : Parts.worth(far(e));
             boolean headless = e instanceof StrayDemon d && d.severed() && !d.wilted();
             int overlay = OverlayTexture.pack(OverlayTexture.u(0), OverlayTexture.v(e.hurtTime > 6 && e.isAlive()));
             for (var part : Parts.body(look(e, name)).entrySet()) {

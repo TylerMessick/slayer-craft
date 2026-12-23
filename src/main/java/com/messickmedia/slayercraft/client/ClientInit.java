@@ -54,6 +54,7 @@ public final class ClientInit implements Net.Client {
         bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(Reg.DEMON.get(), BodyRenderers.Demon::new);
             e.registerEntityRenderer(Reg.LOWER_SIX.get(), BodyRenderers.Demon::new);
+            for (var m : Reg.moons()) e.registerEntityRenderer(m, BodyRenderers.Demon::new);
             e.registerEntityRenderer(Reg.TEACHER.get(), BodyRenderers.Teacher::new);
             e.registerEntityRenderer(Reg.BOULDER.get(), BoulderRenderer::new);
             e.registerBlockEntityRenderer(Reg.FORGE_ENTITY.get(), ForgeRenderer::new);
@@ -64,6 +65,7 @@ public final class ClientInit implements Net.Client {
         EpicFightClientEventHooks.Registry.ADD_PATCHED_ENTITY.registerEvent(e -> {
             e.addPatchedEntityRenderer(Reg.DEMON.get(), t -> new BodyRenderers.PatchedDemon(e.getContext(), t).initLayerLast(e.getContext(), t));
             e.addPatchedEntityRenderer(Reg.LOWER_SIX.get(), t -> new BodyRenderers.PatchedDemon(e.getContext(), t).initLayerLast(e.getContext(), t));
+            for (var m : Reg.moons()) e.addPatchedEntityRenderer(m, t -> new BodyRenderers.PatchedDemon(e.getContext(), t).initLayerLast(e.getContext(), t));
             e.addPatchedEntityRenderer(Reg.TEACHER.get(), t -> new BodyRenderers.PatchedTeacher(e.getContext(), t).initLayerLast(e.getContext(), t));
         }, "slayercraft_bodies");
         EpicFightClientEventHooks.Registry.MODIFY_PATCHED_ENTITY.registerEvent(e -> {
@@ -137,6 +139,9 @@ public final class ClientInit implements Net.Client {
 
     @Override
     public void drill(Net.Drilling d) { Drills.hear(d.entity(), com.messickmedia.slayercraft.data.Drill.byId(d.kind()), d.count(), d.most()); }
+
+    @Override
+    public void art(Net.Art a) { com.messickmedia.slayercraft.client.fx.MoonFx.hear(a); }
 
     @Override
     public java.util.UUID foe() { return Band.foe; }

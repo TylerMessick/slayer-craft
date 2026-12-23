@@ -19,6 +19,8 @@ public final class ClientState {
     public static StrayDemon foe;
     public static int foeAt = -1000;
     public static float trauma;
+    /** Asleep on his feet until this tick, and since when. */
+    public static int asleep, asleepAt;
 
     /** How many times the form in progress has followed itself. */
     public static int step;
@@ -57,15 +59,15 @@ public final class ClientState {
         tick++;
         trauma = Math.max(0, trauma - 0.07f);
         if (foe != null && (foe.isRemoved() || tick - foeAt > 120)) foe = null;
-        // Lower Six is never out of mind while he is near
-        if (tick % 20 == 0 && !(foe instanceof com.messickmedia.slayercraft.entity.LowerSix) && Minecraft.getInstance().player != null && data.slayer())
-            for (var s : Minecraft.getInstance().level.getEntitiesOfClass(com.messickmedia.slayercraft.entity.LowerSix.class, Minecraft.getInstance().player.getBoundingBox().inflate(40, 20, 40))) if (s.isAlive()) watch(s);
-        if (foe instanceof com.messickmedia.slayercraft.entity.LowerSix s && s.isAlive() && s.distanceToSqr(Minecraft.getInstance().player) < 44 * 44) foeAt = tick;
+        // one of the Twelve is never out of mind while he is near
+        if (tick % 20 == 0 && !(foe instanceof com.messickmedia.slayercraft.entity.Moon) && Minecraft.getInstance().player != null && data.slayer())
+            for (var s : Minecraft.getInstance().level.getEntitiesOfClass(com.messickmedia.slayercraft.entity.Moon.class, Minecraft.getInstance().player.getBoundingBox().inflate(40, 20, 40))) if (s.isAlive()) watch(s);
+        if (foe instanceof com.messickmedia.slayercraft.entity.Moon s && s.isAlive() && s.distanceToSqr(Minecraft.getInstance().player) < 44 * 44) foeAt = tick;
         if (Minecraft.getInstance().crosshairPickEntity instanceof StrayDemon d) watch(d);
     }
 
     public static void watch(StrayDemon d) {
-        if (foe instanceof com.messickmedia.slayercraft.entity.LowerSix && foe.isAlive() && !(d instanceof com.messickmedia.slayercraft.entity.LowerSix)) return;
+        if (foe instanceof com.messickmedia.slayercraft.entity.Moon && foe.isAlive() && !(d instanceof com.messickmedia.slayercraft.entity.Moon)) return;
         foe = d;
         foeAt = tick;
     }

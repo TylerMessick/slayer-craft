@@ -86,9 +86,12 @@ public final class SlayerClips {
         CLIPS.put("six_palms", new Clip(Kind.ACTION, 0.12f, 44));
         CLIPS.put("six_call", new Clip(Kind.ACTION, 0.10f, 26));
         CLIPS.put("demon_rage", new Clip(Kind.ACTION, 0.10f, 28));
-        for (String s : new String[]{"brute_idle", "brute_walk", "stalker_idle", "stalker_walk", "stalker_run", "howler_idle", "howler_walk", "six_idle", "six_walk", "six_run", "lasher_idle", "lasher_walk", "sinker_idle", "sinker_walk", "spitter_idle", "spitter_walk", "gnawer_idle", "gnawer_run", "bloater_idle", "bloater_walk"}) CLIPS.put(s, new Clip(Kind.LOOP, 0.15f, 0));
+        for (String s : new String[]{"brute_idle", "brute_walk", "stalker_idle", "stalker_walk", "stalker_run", "howler_idle", "howler_walk", "six_idle", "six_walk", "six_run", "lasher_idle", "lasher_walk", "sinker_idle", "sinker_walk", "spitter_idle", "spitter_walk", "gnawer_idle", "gnawer_run", "bloater_idle", "bloater_walk", "moon_idle", "moon_walk", "moon_run", "drum_idle"}) CLIPS.put(s, new Clip(Kind.LOOP, 0.15f, 0));
         for (String s : new String[]{"fp_idle", "fp_walk", "fp_run", "fp_guard", "fp_free", "fp_sheath", "fp_boulder_ready", "fp_gourd_hold", "fp_gourd_blow"}) CLIPS.put(s, new Clip(Kind.LOOP, 0f, 0));
         for (String s : new String[]{"fp_draw", "fp_swing", "fp_cut_left", "fp_cut_right", "fp_cut_down", "fp_cut_up", "fp_cut_thrust", "fp_sheathe", "fp_iai", "fp_water_1", "fp_water_2", "fp_water_3", "fp_water_4", "fp_water_5", "fp_mist_1", "fp_mist_2", "fp_mist_3", "fp_mist_4", "fp_mist_5", "fp_mist_6", "fp_mist_7", "fp_flame_1", "fp_flame_2", "fp_flame_3", "fp_flame_4", "fp_flame_5", "fp_flame_6", "fp_thunder_1", "fp_thunder_1b", "fp_thunder_2", "fp_thunder_3", "fp_thunder_4", "fp_thunder_5", "fp_thunder_6", "fp_insect_1", "fp_insect_2", "fp_insect_3", "fp_insect_4", "fp_serpent_1", "fp_serpent_2", "fp_serpent_3", "fp_serpent_4", "fp_serpent_5", "fp_boulder_cut", "fp_boulder_split"}) CLIPS.put(s, new Clip(Kind.UPPER, 0f, 0));
+        String[] moon = {"moon_weave", "moon_pull", "moon_cage", "moon_throw", "moon_throws", "moon_kick", "moon_point", "moon_lift", "moon_hush", "drum_one", "drum_left", "drum_roll"};
+        int[] lock = {36, 34, 50, 28, 52, 40, 32, 34, 46, 26, 26, 64};
+        for (int i = 0; i < moon.length; i++) CLIPS.put(moon[i], new Clip(Kind.ACTION, 0.12f, lock[i]));
         CLIPS.put("lash", new Clip(Kind.ACTION, 0.10f, 34));
         CLIPS.put("sink_down", new Clip(Kind.ACTION, 0.08f, 20));
         CLIPS.put("sink_up", new Clip(Kind.ACTION, 0f, 26));

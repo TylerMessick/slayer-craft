@@ -66,6 +66,7 @@ public final class WorldEvents {
         if (e.loadedFromDisk() || l.random.nextInt(4) != 0) return;
         if (l.getEntitiesOfClass(StrayDemon.class, m.getBoundingBox().inflate(32, 16, 32)).size() >= 4) return;
         double x = m.getX(), y = m.getY(), z = m.getZ();
+        if (StrayDemon.moonNear(l, x, z, com.messickmedia.slayercraft.entity.Moon.REALM + 16)) return;
         l.getServer().tell(new net.minecraft.server.TickTask(l.getServer().getTickCount() + 1, () -> {
             StrayDemon d = Reg.DEMON.get().create(l);
             if (d == null) return;
@@ -115,6 +116,10 @@ public final class WorldEvents {
                     com.messickmedia.slayercraft.combat.Path.use(p, s);
                 }))
                 .then(Commands.literal("mission").then(Commands.literal("hunt").executes(c -> mission(c, com.messickmedia.slayercraft.data.Mission.HUNT)))
+                        .then(Commands.literal("moon").executes(c -> {
+                            SlayerData d = Reg.data(c.getSource().getPlayerOrException());
+                            return mission(c, com.messickmedia.slayercraft.data.Mission.of(d.nextMoon()));
+                        }))
                         .then(Commands.literal("lower_six").executes(c -> mission(c, com.messickmedia.slayercraft.data.Mission.LOWER_SIX))))
                 .then(Commands.literal("merit").then(Commands.argument("amount", IntegerArgumentType.integer(0, 9999)).executes(c -> {
                     com.messickmedia.slayercraft.combat.Ranks.merit(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "amount"));

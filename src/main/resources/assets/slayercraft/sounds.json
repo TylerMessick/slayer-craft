@@ -1,4 +1,46 @@
 {
+ "thread": {
+  "subtitle": "subtitles.slayercraft.thread",
+  "sounds": [
+   "slayercraft:thread"
+  ]
+ },
+ "thread_cut": {
+  "subtitle": "subtitles.slayercraft.thread_cut",
+  "sounds": [
+   "slayercraft:thread_cut"
+  ]
+ },
+ "temari": {
+  "subtitle": "subtitles.slayercraft.temari",
+  "sounds": [
+   "slayercraft:temari"
+  ]
+ },
+ "arrow": {
+  "subtitle": "subtitles.slayercraft.arrow",
+  "sounds": [
+   "slayercraft:arrow"
+  ]
+ },
+ "drum": {
+  "subtitle": "subtitles.slayercraft.drum",
+  "sounds": [
+   "slayercraft:drum"
+  ]
+ },
+ "claw_rip": {
+  "subtitle": "subtitles.slayercraft.claw_rip",
+  "sounds": [
+   "slayercraft:claw_rip"
+  ]
+ },
+ "lullaby": {
+  "subtitle": "subtitles.slayercraft.lullaby",
+  "sounds": [
+   "slayercraft:lullaby"
+  ]
+ },
  "demon_lash": {
   "subtitle": "subtitles.slayercraft.demon_lash",
   "sounds": [

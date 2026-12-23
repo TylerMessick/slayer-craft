@@ -36,6 +36,11 @@ public final class Duel {
             d.practice(Form.Task.FORM_HITS, 1);
             boolean sting = f.style == com.messickmedia.slayercraft.breath.Style.INSECT;
             if (sting) demon.envenom(p, com.messickmedia.slayercraft.breath.InsectForms.doses(f, posture));
+            if (d.rank().outclasses() && demon.kind().moon() == 0) {
+                if (sting) wilt(p, demon);
+                else neckCut(p, demon, f == Form.BLESSED_RAIN);
+                return;
+            }
             if (demon.broken()) {
                 // a point cannot take a head; into a demon that can no longer stand it only has to put in enough
                 if (!sting) neckCut(p, demon, f == Form.BLESSED_RAIN);
@@ -151,7 +156,7 @@ public final class Duel {
             d.breath = Math.min(d.maxBreath(), d.breath + (mercy ? 40 : 15));
             if (mercy) p.heal(4);
             d.dirty = true;
-            Path.demonSlain(p, demon instanceof com.messickmedia.slayercraft.entity.LowerSix ? null : demon.kind());
+            Path.demonSlain(p, demon.kind().moon() > 0 ? null : demon.kind());
         }
     }
 
@@ -170,7 +175,7 @@ public final class Duel {
         d.breath = Math.min(d.maxBreath(), d.breath + 20);
         d.dirty = true;
         d.practice(Form.Task.WILT, 1);
-        Path.demonSlain((ServerPlayer) by, demon instanceof com.messickmedia.slayercraft.entity.LowerSix ? null : demon.kind());
+        Path.demonSlain((ServerPlayer) by, demon.kind().moon() > 0 ? null : demon.kind());
     }
 
     public static void push(LivingEntity e, Vec3 v) {

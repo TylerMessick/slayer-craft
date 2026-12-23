@@ -36,6 +36,14 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
     public int trip;
     /** Night hunts finished, and times Lower Six has fallen. */
     public int hunts, lowerSix;
+    /** One bit for each of the Twelve he has cut down, Lower Six first. */
+    public int moons;
+    /** Whose turn it is: the weakest he has not beaten yet; once all have fallen, any of them. */
+    public com.messickmedia.slayercraft.entity.DemonKind nextMoon() {
+        var all = com.messickmedia.slayercraft.entity.DemonKind.moons();
+        for (int i = 0; i < all.length; i++) if ((moons >> i & 1) == 0) return all[i];
+        return all[(hunts + lowerSix) % all.length];
+    }
 
     /** What he has earned, and the rank he holds; -1 until it has been counted for the first time. */
     public int merit, rank = -1;
@@ -62,6 +70,8 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
     public transient long chainUntil, nextLeap;
     public transient float shownFlow;
     public transient boolean dirty = true;
+    /** Put to sleep until then, and not again before then. */
+    public transient long asleep, wakeful;
     public transient long busyUntil, clashUntil, lastHurt = -200, lastCombat = -200, veilUntil, guardUntil;
     /** The form in progress, or the last one. */
     public transient Form doing;
@@ -72,7 +82,7 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
     public transient int wornHash = Integer.MIN_VALUE;
 
     /** Killing a Lower Moon leaves deeper lungs behind. */
-    public float maxBreath() { return MAX_BREATH + (lowerSix > 0 ? 20 : 0) + focus() * 10; }
+    public float maxBreath() { return MAX_BREATH + (moons > 0 ? 14 + Integer.bitCount(moons) * 6 : 0) + focus() * 10; }
 
     /** Total Concentration, 0 to 5: ten more breath each, and it comes back faster while fighting. */
     public int focus() {
@@ -198,6 +208,7 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
         t.putString("goal_style", goalStyle.id());
         t.putInt("hunts", hunts);
         t.putInt("lower_six", lowerSix);
+        t.putInt("moons", moons);
         t.putInt("merit", merit);
         if (!companion.isEmpty()) t.putString("companion", companion);
         t.putInt("trip", trip);
@@ -239,6 +250,7 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
         goalStyle = Style.of(t.getString("goal_style"));
         hunts = t.getInt("hunts");
         lowerSix = t.getInt("lower_six");
+        moons = t.getInt("moons") | (lowerSix > 0 ? 1 : 0);
         if (t.contains("rank")) {
             merit = t.getInt("merit");
             rank = t.getInt("rank");

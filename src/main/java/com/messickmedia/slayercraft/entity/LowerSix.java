@@ -5,20 +5,14 @@ import com.messickmedia.slayercraft.breath.Forms;
 import com.messickmedia.slayercraft.core.Net;
 import com.messickmedia.slayercraft.core.Reg;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.SpawnGroupData;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -29,7 +23,7 @@ import java.util.ArrayList;
  * Rokuhara, Lower Six: a spider that learned to pray. Six arms, and a Blood Demon Art that pulls hands of hardened blood out of the ground.
  * A cut to the neck of its broken body takes a pair of arms instead, twice. The third time there is nothing left to put in the way.
  */
-public final class LowerSix extends StrayDemon {
+public final class LowerSix extends Moon {
     private static final EntityDataAccessor<Byte> PAIRS = SynchedEntityData.defineId(LowerSix.class, EntityDataSerializers.BYTE);
     /** The move in progress, and a count that changes each time one begins, so the same move twice is seen twice. */
     private static final EntityDataAccessor<Integer> ACT = SynchedEntityData.defineId(LowerSix.class, EntityDataSerializers.INT);
@@ -37,13 +31,10 @@ public final class LowerSix extends StrayDemon {
     private record Hand(Vec3 at, long due, float r, float damage) {}
 
     private final ArrayList<Hand> hands = new ArrayList<>();
-    private int alone;
     private int calls;
 
     public LowerSix(EntityType<? extends LowerSix> type, Level level) {
-        super(type, level);
-        xpReward = 120;
-        if (!level.isClientSide) setKind(DemonKind.LOWER_SIX);
+        super(type, level, DemonKind.LOWER_SIX);
     }
 
     @Override
@@ -54,21 +45,6 @@ public final class LowerSix extends StrayDemon {
         super.defineSynchedData(b);
         b.define(PAIRS, (byte) 2);
         b.define(ACT, 0);
-    }
-
-    @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance d, MobSpawnType why, SpawnGroupData g) {
-        SpawnGroupData out = super.finalizeSpawn(level, d, why, g);
-        setKind(DemonKind.LOWER_SIX);
-        return out;
-    }
-
-    @Override
-    public void setKind(DemonKind k) {
-        super.setKind(DemonKind.LOWER_SIX);
-        getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
-        getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(48);
-        getAttribute(Attributes.ARMOR).setBaseValue(6);
     }
 
     @Override
@@ -83,11 +59,8 @@ public final class LowerSix extends StrayDemon {
         if (t.contains("Pairs")) entityData.set(PAIRS, t.getByte("Pairs"));
     }
 
-    /** Stronger against more slayers: half as much health again for each one after the first. */
-    public void against(int slayers) {
-        getAttribute(Attributes.MAX_HEALTH).setBaseValue(DemonKind.LOWER_SIX.health * (1 + .5 * Math.max(0, slayers - 1)));
-        setHealth(getMaxHealth());
-    }
+    @Override
+    public int lives() { return pairs() + 1; }
 
     /** Pairs of back arms it still has: the high pair goes first. */
     public int pairs() { return entityData.get(PAIRS); }
@@ -103,12 +76,6 @@ public final class LowerSix extends StrayDemon {
         Vec3 f = Vec3.directionFromRotation(0, getYRot());
         if (m == SixFight.Move.PALMS) for (int i = 0; i < 6; i++) hand(getX() + f.x * (2.4 + i * 1.35), getY(), getZ() + f.z * (2.4 + i * 1.35), 20 + i * 2, 1, 0);
     }
-
-    @Override
-    public boolean steady() { return true; }
-
-    @Override
-    public void interrupt() {}
 
     @Override
     public void recoil() {
@@ -159,11 +126,8 @@ public final class LowerSix extends StrayDemon {
     protected void customServerAiStep() {
         ServerLevel level = (ServerLevel) level();
         long now = level.getGameTime();
-        if (level.isDay() && isAlive() && !severed()) {
-            leave();
-            return;
-        }
         super.customServerAiStep();
+        if (isRemoved()) return;
         if (calls > 0 && !broken()) {
             if (calls-- % 9 == 0 && getTarget() != null && getTarget().distanceToSqr(this) < 28 * 28) {
                 Vec3 t = getTarget().position();
@@ -190,30 +154,7 @@ public final class LowerSix extends StrayDemon {
                 }
             }
         }
-        // nobody left to fight: it goes back to wherever it prays
-        if (now % 20 == 0) {
-            alone = level.getNearestPlayer(this, 56) == null ? alone + 1 : 0;
-            if (hunter != null && alone > 15) discard();
-        }
     }
-
-    /** It will not wait for the sun. */
-    private void leave() {
-        Net.ashFx(this, 24);
-        Net.howlFx(this);
-        Forms.sound(this, Reg.DEMON_WARN, 1.4f, .6f);
-        for (ServerPlayer p : ((ServerLevel) level()).players()) if (p.distanceToSqr(this) < 64 * 64) p.displayClientMessage(Component.translatable("message.slayercraft.six_flees"), true);
-        discard();
-    }
-
-    @Override
-    public void checkDespawn() {
-        if (level().getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) discard();
-        else noActionTime = 0;
-    }
-
-    @Override
-    public int getAmbientSoundInterval() { return 220; }
 
     @Override
     public float getVoicePitch() { return .72f; }

@@ -24,11 +24,19 @@ public enum Rank {
     /** Paper, bronze, silver, gold, and red for the one at the top. */
     public int color() { return new int[]{0xB9B4A8, 0xB9B4A8, 0xC89464, 0xC89464, 0xC89464, 0xBFD0DE, 0xBFD0DE, 0xBFD0DE, 0xF0CC6C, 0xF0CC6C, 0xF06A54}[ordinal()]; }
 
-    /** One more heart for every second rank. */
-    public int hearts() { return ordinal() / 2; }
+    /** Hearts on top of the ten everyone has. A pillar has forty in all. */
+    private static final int[] HEARTS = {0, 2, 4, 6, 9, 12, 15, 18, 22, 26, 30};
+    public int hearts() { return HEARTS[ordinal()]; }
 
     /** How much harder his cuts land on demons. */
-    public float edge() { return 1 + ordinal() * .02f; }
+    public float edge() { return EDGE[ordinal()]; }
+    private static final float[] EDGE = {1, 1.12f, 1.26f, 1.42f, 1.6f, 1.8f, 2.05f, 2.35f, 2.7f, 3.1f, 3.6f};
+
+    /** How much faster their stance gives way to him. */
+    public float press() { return 1 + (edge() - 1) * .45f; }
+
+    /** From here on a common demon is one swing, wherever it lands. */
+    public boolean outclasses() { return ordinal() >= KINOTO.ordinal(); }
 
     /** A pillar has cut down a Lower Moon and knows a whole breathing: merit alone stops one step below. */
     public static Rank of(SlayerData d) {

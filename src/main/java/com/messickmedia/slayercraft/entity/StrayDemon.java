@@ -104,13 +104,53 @@ public class StrayDemon extends Monster {
         return n;
     }
 
+    /** One of the Twelve is within this many blocks. */
+    public static boolean moonNear(Level l, double x, double z, double r) {
+        if (ALL.get(l) instanceof java.util.Set<StrayDemon> s) for (StrayDemon d : s) if (d.kind().moon() > 0 && d.isAlive() && Math.abs(d.getX() - x) < r && Math.abs(d.getZ() - z) < r) return true;
+        return false;
+    }
+
+    /** Demons do not work together. Whatever lesser one is about when a Moon comes sinks away and is gone. */
+    static void clear(ServerLevel l, Moon m) {
+        if (!(ALL.get(l) instanceof java.util.Set<StrayDemon> s)) return;
+        for (StrayDemon d : java.util.List.copyOf(s)) {
+            if (d.kind().moon() > 0 || d.severed() || Math.abs(d.getX() - m.getX()) > Moon.REALM || Math.abs(d.getZ() - m.getZ()) > Moon.REALM) continue;
+            Net.riseFx(d);
+            Net.ashFx(d, 14);
+            d.discard();
+        }
+    }
+
+    /** Nobody is hunted by more than this many at once: the rest wait until there is room. */
+    private static final int HUNTERS = 2;
+
+    @Override
+    public void setTarget(LivingEntity t) {
+        if (t instanceof Player && t != getTarget() && kind().moon() == 0 && !level().isClientSide && ALL.get(level()) instanceof java.util.Set<StrayDemon> s) {
+            int n = 0;
+            StrayDemon far = null;
+            for (StrayDemon d : s) if (d != this && d.isAlive() && !d.severed() && d.getTarget() == t) {
+                n++;
+                if (!d.attacking() && !d.broken() && (far == null || d.distanceToSqr(t) > far.distanceToSqr(t))) far = d;
+            }
+            if (n >= HUNTERS) {
+                // whoever has just been cut has the better claim, and takes the place of the one farthest off
+                if (getLastHurtByMob() != t || far == null || level().getGameTime() < lostUntil) return;
+                far.setLastHurtByMob(null);
+                far.lostUntil = level().getGameTime() + 60;
+                far.setTarget(null);
+            }
+        }
+        super.setTarget(t);
+    }
+
     public static boolean canSpawn(EntityType<StrayDemon> type, ServerLevelAccessor level, MobSpawnType why, BlockPos pos, RandomSource rnd) {
         if (why != MobSpawnType.NATURAL && why != MobSpawnType.CHUNK_GENERATION) return Monster.checkMonsterSpawnRules(type, level, why, pos, rnd);
         // a quarter fewer than there used to be: one attempt in four comes to nothing, and the most there can be at once is two in most places, three in some
         if (rnd.nextInt(4) == 0) return false;
         long land = net.minecraft.util.Mth.getSeed(pos.getX() >> 7, (int) (level.getLevel().getDayTime() / 24000), pos.getZ() >> 7);
         // what costs least is asked first
-        return near(level.getLevel(), pos) < ((land & 3) == 0 ? 3 : 2) && Monster.checkMonsterSpawnRules(type, level, why, pos, rnd);
+        return near(level.getLevel(), pos) < ((land & 3) == 0 ? 3 : 2) && !moonNear(level.getLevel(), pos.getX(), pos.getZ(), Moon.REALM + 16) && Monster.checkMonsterSpawnRules(type, level, why, pos, rnd);
     }
 
     @Override
@@ -259,7 +299,7 @@ public class StrayDemon extends Monster {
         if (broken() || severed() || !isAlive()) return;
         lastWound = level().getGameTime();
         float tired = getHealth() < getMaxHealth() * 0.35f ? 1.4f : 1f;
-        float v = posture() + amount * tired * kind().shaken * (bound() ? 1.3f : 1);
+        float v = posture() + amount * tired * kind().shaken * (bound() ? 1.3f : 1) * (by instanceof ServerPlayer p ? Reg.data(p).rank().press() : 1);
         entityData.set(POSTURE, Math.min(100, v));
         if (v >= 100) breakStance(by, BROKEN);
     }

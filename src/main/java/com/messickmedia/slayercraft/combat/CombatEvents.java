@@ -114,6 +114,7 @@ public final class CombatEvents {
                 return;
             }
             if (src.getEntity() instanceof StrayDemon) d.lastCombat = now;
+            if (d.asleep > now && e.getAmount() > 0) com.messickmedia.slayercraft.entity.Arts.wake(p, d, now);
             // committed to a form: blows are half as heavy, and lighter still on someone who does not step back
             if (now < d.busyUntil && src.getEntity() instanceof StrayDemon) e.setAmount(e.getAmount() * (firm(d) ? 0.35f : 0.5f));
             return;
@@ -125,7 +126,8 @@ public final class CombatEvents {
         e.setAmount(e.getAmount() * NichirinKatana.spec(p.getMainHandItem()).bonus() * Reg.data(p).rank().edge());
         Reg.data(p).lastCombat = p.level().getGameTime();
         if (src.is(Reg.NICHIRIN)) return;                       // forms were judged before they got here
-        if (demon.broken()) {
+        boolean below = Reg.data(p).rank().outclasses() && demon.kind().moon() == 0;       // it never stood a chance
+        if (below || demon.broken()) {
             e.setCanceled(true);
             Duel.neckCut(p, demon, false);
         } else if (demon.striking() && facing(p, demon)) {
@@ -173,6 +175,7 @@ public final class CombatEvents {
         SlayerData d = Reg.data(p);
         long now = p.level().getGameTime();
         Training.tick(p, d, now);
+        com.messickmedia.slayercraft.entity.Arts.sleeping(p, d, now);
         Ranks.breathe(p, d, now);
         if (d.slayer()) body(p, d, now);
         if (now % 20 == 0) {

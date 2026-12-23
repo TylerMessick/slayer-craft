@@ -18,7 +18,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /** Merit, the ranks it buys, and what a slayer's lungs learn from a long fight. */
 public final class Ranks {
-    public static final int DEMON = 1, HARD_DEMON = 2, HUNT = 6, SIX = 25, SIX_AGAIN = 10, FORM = 3, STYLE = 10;
+    public static final int DEMON = 1, HARD_DEMON = 2, HUNT = 6, SIX = 25, SIX_AGAIN = 10, MOON = 15, FORM = 3, STYLE = 10;
     private static final ResourceLocation HEARTS = SlayerCraft.id("rank_hearts");
 
     static int worth(DemonKind k) { return k == DemonKind.BRUTE || k == DemonKind.STALKER || k == DemonKind.HOWLER ? HARD_DEMON : DEMON; }
@@ -47,10 +47,10 @@ public final class Ranks {
         Timeline.in(delay, () -> {
             if (p.hasDisconnected() || d.rank != r.ordinal()) return;
             p.connection.send(new ClientboundSetTitlesAnimationPacket(8, 60, 18));
-            p.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("title.slayercraft.rank" + (r == Rank.HASHIRA ? ".hashira" : r.ordinal() % 2 == 0 ? ".heart" : ""), d.style.title()).withStyle(net.minecraft.ChatFormatting.GRAY)));
+            p.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("title.slayercraft.rank" + (r == Rank.HASHIRA ? ".hashira" : r == Rank.KINOTO ? ".swing" : ".heart"), d.style.title()).withStyle(net.minecraft.ChatFormatting.GRAY)));
             p.connection.send(new ClientboundSetTitleTextPacket(Component.literal(r.sign + "  ").append(r.title()).withColor(r.color())));
             p.level().playSound(null, p.blockPosition(), Reg.RANK_UP.get(), SoundSource.PLAYERS, 1f, 1f);
-            p.heal(r.hearts() * 2);
+            p.heal(p.getMaxHealth());
             if (r == Rank.HASHIRA) p.server.getPlayerList().broadcastSystemMessage(Component.translatable("message.slayercraft.hashira", p.getDisplayName(), d.style.title()).withColor(r.color()), false);
         });
     }

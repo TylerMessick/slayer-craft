@@ -29,7 +29,7 @@ public final class CrowScreen extends Screen {
         if (d.mission != null) addRenderableWidget(new Choice(x + 12, top + H - 26, 110, Component.translatable("crow.slayercraft.drop"), false, () -> send(-1)));
         else if (d.breathes()) {
             addRenderableWidget(new Choice(x + W - 92, top + 58, 80, Component.translatable("crow.slayercraft.take"), true, () -> send(Mission.HUNT.ordinal())));
-            Choice six = new Choice(x + W - 92, top + 92, 80, Component.translatable(d.mastered() ? "crow.slayercraft.take" : "crow.slayercraft.sealed"), d.mastered(), () -> send(Mission.LOWER_SIX.ordinal()));
+            Choice six = new Choice(x + W - 92, top + 92, 80, Component.translatable(d.mastered() ? "crow.slayercraft.take" : "crow.slayercraft.sealed"), d.mastered(), () -> send(Mission.of(d.nextMoon()).ordinal()));
             six.active = d.mastered();
             addRenderableWidget(six);
         }
@@ -65,19 +65,19 @@ public final class CrowScreen extends Screen {
         Hud.frame(g, x, top, W, H, 0xFF2A4468);
         g.fill(x + 1, top + 1, x + 4, top + H - 1, 0xFF3A3F55);
         rank(g, d, x + 14, top + 8);
-        String line = d.mission != null ? "busy." + d.mission.id() : !d.breathes() ? "early" : d.mastered() && d.lowerSix == 0 ? "ready_six" : d.hunts == 0 ? "first" : "again";
+        String line = d.mission != null ? d.mission.moon != null && d.mission != Mission.LOWER_SIX ? "busy.moon" : "busy." + d.mission.id() : !d.breathes() ? "early" : d.mastered() && d.moons == 0 ? "ready_six" : d.hunts == 0 ? "first" : "again";
         String said = Component.translatable("crow.slayercraft.line." + line).getString();
         List<FormattedCharSequence> rows = font.split(FormattedText.of(said.substring(0, Math.min(said.length(), (int) ((age + pt) * 2.6f)))), W - 28);
         if (d.mission != null || !d.breathes()) {
             for (int i = 0; i < rows.size() && i < 4; i++) g.drawString(font, rows.get(i), x + 14, top + 41 + i * 11, TEXT, false);
             if (d.mission != null) {
-                g.drawString(font, Component.translatable("mission.slayercraft." + d.mission.id()), x + 14, top + 90, d.mission == Mission.LOWER_SIX ? RED : GOLD, false);
+                g.drawString(font, Component.translatable("mission.slayercraft." + d.mission.id()), x + 14, top + 90, d.mission.moon != null ? RED : GOLD, false);
                 g.drawString(font, Hud.missionLine(d), x + 14, top + 102, DIM, false);
             }
         } else {
             if (!rows.isEmpty()) g.drawString(font, rows.getFirst(), x + 14, top + 41, TEXT, false);
             card(g, x + 14, top + 56, Mission.HUNT, GOLD, Component.translatable("crow.slayercraft.hunt", Math.min(7, 3 + d.hunts / 2)));
-            card(g, x + 14, top + 90, Mission.LOWER_SIX, d.mastered() ? RED : 0xFF6E5560, d.mastered() ? Component.translatable("crow.slayercraft.six") : Component.translatable("crow.slayercraft.six.sealed"));
+            card(g, x + 14, top + 90, Mission.of(d.nextMoon()), d.mastered() ? RED : 0xFF6E5560, d.mastered() ? Component.translatable("crow.slayercraft." + (d.nextMoon().moon() == 1 ? "six" : d.nextMoon().id())) : Component.translatable("crow.slayercraft.six.sealed"));
         }
         super.render(g, mx, my, pt);
     }

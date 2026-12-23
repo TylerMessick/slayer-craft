@@ -50,6 +50,7 @@ final class Hud {
         mission(g, mc, d, objective(g, mc, d));
         g.pose().popPose();
         foe(g, mc);
+        asleep(g, mc, pt);
         Band.render(g, mc, pt);
         Drills.render(g, mc, pt, BREATH, PALE);
         clash(g, mc, pt);
@@ -182,7 +183,7 @@ final class Hud {
             g.drawString(mc.font, Component.translatable("hud.slayercraft.crow", key(Input.CROW)), 15, y, 0xFFC4CCDC, true);
             return;
         }
-        int color = d.mission == com.messickmedia.slayercraft.data.Mission.LOWER_SIX ? 0xFFE0564C : 0xFFE3C27C;
+        int color = d.mission.moon != null ? 0xFFE0564C : 0xFFE3C27C;
         if (d.missionStep == 0) arrow(g, 17, y + 14, (float) (Mth.atan2(d.missionAt.getZ() + .5 - mc.player.getZ(), d.missionAt.getX() + .5 - mc.player.getX()) * Mth.RAD_TO_DEG) - 90 - mc.player.getYRot(), color, 0xFFFFF1DC);
         else g.fill(16, y, 18, y + 20, color);
         g.drawString(mc.font, Component.translatable("mission.slayercraft." + d.mission.id()), 30, y, color, true);
@@ -211,7 +212,7 @@ final class Hud {
     // ---------------------------------------------------------------- top middle: the demon's stance
     private static void foe(GuiGraphics g, Minecraft mc) {
         StrayDemon f = ClientState.foe;
-        boolean six = f instanceof com.messickmedia.slayercraft.entity.LowerSix;
+        boolean six = f instanceof com.messickmedia.slayercraft.entity.Moon;
         if (f == null || f.distanceToSqr(mc.player) > (six ? 44 * 44 : 26 * 26)) return;
         int cx = g.guiWidth() / 2, y = 16, w = six ? Math.min(230, g.guiWidth() / 2) : 150;
         g.drawCenteredString(mc.font, f.getDisplayName(), cx, y - 1, 0xFFE8DCE4);
@@ -219,9 +220,9 @@ final class Hud {
         g.fill(cx - w / 2 - 1, y + 10, cx + w / 2 + 1, y + 13, INK);
         g.fill(cx - w / 2, y + 11, cx - w / 2 + (int) (w * hp), y + 12, 0xFFB3364A);
         // one mark for every time its neck must be reached
-        if (f instanceof com.messickmedia.slayercraft.entity.LowerSix s) for (int i = 0; i < 3; i++) {
+        if (f instanceof com.messickmedia.slayercraft.entity.Moon s) for (int i = 0; i < 3; i++) {
             int px = cx - 14 + i * 12;
-            boolean left = f.isAlive() && !f.severed() && i <= s.pairs();
+            boolean left = f.isAlive() && !f.severed() && i < s.lives();
             g.fill(px, y + 23, px + 5, y + 28, INK);
             g.fill(px + 1, y + 24, px + 4, y + 27, left ? 0xFFE0564C : 0xFF3A2A34);
         }
@@ -245,6 +246,24 @@ final class Hud {
         else if (f.bound() && f.isAlive()) g.drawCenteredString(mc.font, Component.translatable("hud.slayercraft.bound"), cx, y + (six ? 32 : 26), 0xFFC6E4A8);
         else if (f.glint()) g.drawCenteredString(mc.font, Component.translatable("hud.slayercraft.dodge"), cx, y + (six ? 32 : 26), 0xFFFF6470);
     }
+
+    /** Heavy lids: the world closes from above and below, and opens a little with every pull against it. */
+    private static void asleep(GuiGraphics g, Minecraft mc, float pt) {
+        lids = Mth.lerp(Math.min(1, mc.getTimer().getRealtimeDeltaTicks() * .16f), lids, ClientState.asleep > ClientState.tick ? .80f + .12f * Mth.sin((ClientState.tick + pt) * .13f) : 0);
+        if (lids < .01f) return;
+        int w = g.guiWidth(), h = g.guiHeight(), n = 24;
+        for (int i = 0; i < n; i++) {
+            float k = (i + .5f) / n * 2 - 1;
+            int down = (int) (h * .5f * lids * (.72f + .28f * k * k) + h * .02f), x0 = w * i / n, x1 = w * (i + 1) / n;
+            g.fillGradient(x0, 0, x1, down, 0xFA0A0818, 0xF0141030);
+            g.fillGradient(x0, down, x1, down + 26, 0xF0141030, 0x00141030);
+            g.fillGradient(x0, h - down - 26, x1, h - down, 0x00141030, 0xF0141030);
+            g.fillGradient(x0, h - down, x1, h, 0xF0141030, 0xFA0A0818);
+        }
+        if (ClientState.asleep > ClientState.tick) g.drawCenteredString(mc.font, Component.translatable("hud.slayercraft.asleep", mc.options.keyAttack.getTranslatedKeyMessage()), w / 2, h / 2 + 22, 0xFFDCD0FF);
+    }
+
+    private static float lids;
 
     private static boolean stings() { return ClientState.data.style == Style.INSECT; }
 

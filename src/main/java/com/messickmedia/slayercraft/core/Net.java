@@ -32,7 +32,7 @@ public final class Net {
     // client -> server actions
     public static final int CAST = 0, CARRY = 1, CLASH = 2, LEARN = 3, SHOW = 4, SELECT = 5, STYLE = 7, ASK = 8, MISSION = 9, TRAVEL = 10, TRAIN = 11;
     // one-shot effects
-    public static final int FX_HIT = 0, FX_CLASH = 1, FX_BREAK = 2, FX_NECK = 3, FX_ASH = 4, FX_BURN = 5, FX_LEARN = 6, FX_FORGE = 7, FX_SLAM = 8, FX_HOWL = 9, FX_LOST = 10, FX_AMBUSH = 11, FX_HAND = 12, FX_ARMS = 13, FX_RISE = 14, FX_LEAP = 15, FX_BOLT = 16, FX_WILT = 17, FX_BIND = 18, FX_TRAIN = 19, FX_TRICK = 20;
+    public static final int FX_HIT = 0, FX_CLASH = 1, FX_BREAK = 2, FX_NECK = 3, FX_ASH = 4, FX_BURN = 5, FX_LEARN = 6, FX_FORGE = 7, FX_SLAM = 8, FX_HOWL = 9, FX_LOST = 10, FX_AMBUSH = 11, FX_HAND = 12, FX_ARMS = 13, FX_RISE = 14, FX_LEAP = 15, FX_BOLT = 16, FX_WILT = 17, FX_BIND = 18, FX_TRAIN = 19, FX_TRICK = 20, FX_ASLEEP = 21;
 
     public record Act(int action, int arg) implements CustomPacketPayload {
         static final Type<Act> TYPE = new Type<>(SlayerCraft.id("act"));
@@ -93,6 +93,20 @@ public final class Net {
         @Override public Type<Mist> type() { return TYPE; }
     }
 
+    /** A piece of a Blood Demon Art: what it looks like, whose it is or whom it holds, from where to where, how big, how long until it bites and how long it lasts after. */
+    public record Art(int look, int entity, Vec3 a, Vec3 b, float size, int delay, int life) implements CustomPacketPayload {
+        static final Type<Art> TYPE = new Type<>(SlayerCraft.id("art"));
+        static final StreamCodec<ByteBuf, Art> CODEC = StreamCodec.of((b, m) -> {
+            b.writeByte(m.look);
+            b.writeInt(m.entity);
+            for (Vec3 v : new Vec3[]{m.a, m.b}) { b.writeFloat((float) v.x); b.writeFloat((float) v.y); b.writeFloat((float) v.z); }
+            b.writeFloat(m.size);
+            b.writeShort(m.delay);
+            b.writeShort(m.life);
+        }, b -> new Art(b.readByte(), b.readInt(), new Vec3(b.readFloat(), b.readFloat(), b.readFloat()), new Vec3(b.readFloat(), b.readFloat(), b.readFloat()), b.readFloat(), b.readShort(), b.readShort()));
+        @Override public Type<Art> type() { return TYPE; }
+    }
+
     /** Someone is training: what, how far along, out of how many. */
     public record Drilling(int entity, int kind, int count, int most) implements CustomPacketPayload {
         static final Type<Drilling> TYPE = new Type<>(SlayerCraft.id("drill"));
@@ -126,6 +140,7 @@ public final class Net {
         void mist(Mist m);
         void band(CompoundTag tag);
         void drill(Drilling d);
+        void art(Art a);
         /** Who this client's own player is dueling, or null. */
         java.util.UUID foe();
     }
@@ -134,7 +149,7 @@ public final class Net {
 
     public static void init(IEventBus bus) {
         bus.addListener((RegisterPayloadHandlersEvent e) -> {
-            var r = e.registrar("7");
+            var r = e.registrar("8");
             r.playToServer(Act.TYPE, Act.CODEC, (m, c) -> { if (c.player() instanceof ServerPlayer p) act(p, m); });
             r.playToClient(Sync.TYPE, Sync.CODEC, (m, c) -> client.sync(m.tag));
             r.playToClient(Began.TYPE, Began.CODEC, (m, c) -> client.form(m.entity, Form.byId(m.form), m.yaw, m.step));
@@ -145,6 +160,7 @@ public final class Net {
             r.playToClient(Refused.TYPE, Refused.CODEC, (m, c) -> client.refused(m.why, Form.byId(m.form)));
             r.playToServer(Social.TYPE, Social.CODEC, (m, c) -> { if (c.player() instanceof ServerPlayer p) com.messickmedia.slayercraft.world.Squads.act(p, m.what, m.who); });
             r.playToClient(Drilling.TYPE, Drilling.CODEC, (m, c) -> client.drill(m));
+            r.playToClient(Art.TYPE, Art.CODEC, (m, c) -> client.art(m));
             r.playToClient(Band.TYPE, Band.CODEC, (m, c) -> client.band(m.tag));
             r.playToClient(Mist.TYPE, Mist.CODEC, (m, c) -> client.mist(m));
         });
@@ -186,7 +202,10 @@ public final class Net {
                 Forms.sound(p, Reg.KATANA_SHEATHE, 0.6f, 1.1f);
                 wornIfChanged(p, d);
             }
-            case CLASH -> Duel.clashFollowUp(p);
+            case CLASH -> {
+                if (d.asleep > p.level().getGameTime()) com.messickmedia.slayercraft.entity.Arts.stir(p, 9);
+                else Duel.clashFollowUp(p);
+            }
             case MISSION -> {
                 if (m.arg < 0 || m.arg >= com.messickmedia.slayercraft.data.Mission.values().length) com.messickmedia.slayercraft.world.Missions.drop(p);
                 else com.messickmedia.slayercraft.world.Missions.accept(p, com.messickmedia.slayercraft.data.Mission.values()[m.arg]);
@@ -210,6 +229,13 @@ public final class Net {
     public static void form(LivingEntity e, Form f, int step) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(e, new Began(e.getId(), f.ordinal(), e.getYRot(), step));
     }
+
+    public static void art(ServerLevel l, int look, int who, Vec3 a, Vec3 b, float size, int delay, int life) {
+        PacketDistributor.sendToPlayersNear(l, null, a.x, a.y, a.z, 72, new Art(look, who, a, b, size, delay, life));
+    }
+
+    /** Asleep for this many ticks; 0: awake again. Only he needs to know. */
+    public static void asleep(ServerPlayer p, int ticks) { PacketDistributor.sendToPlayer(p, new Fx(FX_ASLEEP, p.getId(), 0, 0, 0, ticks)); }
 
     private static void fx(ServerLevel l, int kind, int entity, Vec3 at, float power) {
         PacketDistributor.sendToPlayersNear(l, null, at.x, at.y, at.z, 64, new Fx(kind, entity, (float) at.x, (float) at.y, (float) at.z, power));
