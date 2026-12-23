@@ -1,0 +1,779 @@
+[23Dec2026 17:16:08.018] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeclientdev, --version, 21.1.268, --assetIndex, 17, --assetsDir, /home/runner/.gradle/caches/neoformruntime/assets, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.268, --fml.neoFormVersion, 20240808.144430, --width, 1280, --height, 720, --username, Slayer]
+[23Dec2026 17:16:08.020] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[23Dec2026 17:16:08.021] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[23Dec2026 17:16:08.093] [main/INFO] [net.neoforged.fml.loading.ImmediateWindowHandler/]: Loading ImmediateWindowProvider fmlearlywindow
+[23Dec2026 17:16:08.194] [main/INFO] [EARLYDISPLAY/]: Trying GL version 4.6
+[23Dec2026 17:16:08.395] [main/INFO] [EARLYDISPLAY/]: Trying GL version 4.5
+[23Dec2026 17:16:08.481] [main/INFO] [EARLYDISPLAY/]: Requested GL version 4.5 got version 4.5
+[23Dec2026 17:16:08.526] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%23126!/ Service=ModLauncher Env=CLIENT
+[23Dec2026 17:16:08.612] [pool-2-thread-1/INFO] [EARLYDISPLAY/]: GL info: llvmpipe (LLVM 22.1.2, 256 bits) GL version 4.5 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1, Mesa
+[23Dec2026 17:16:08.788] [main/INFO] [net.neoforged.fml.loading.moddiscovery.locators.JarInJarDependencyLocator/]: Found 3 dependencies adding them to mods collection
+[23Dec2026 17:16:08.790] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Epic Fight 21.17.3.1 (epicfight)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.268 (neoforge)
+		Slayer Craft 2.11.0 (slayercraft)
+		Xaero's Minimap 26.6.0 (xaerominimap)
+		Xaero's World Map 1.47.0 (xaeroworldmap)
+		XaeroLib 1.7.3 (xaerolib)
+[23Dec2026 17:16:08.946] [main/INFO] [net.neoforged.fml.loading.FMLServiceProvider/CORE]: Loading coremod script-engine for [xaerominimap, xaeroworldmap]
+[23Dec2026 17:16:09.824] [main/INFO] [mixin/]: Compatibility level set to JAVA_17
+[23Dec2026 17:16:09.830] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[23Dec2026 17:16:09.845] [main/INFO] [cpw.mods.modlauncher.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeclientdev' with arguments [--version, 21.1.268, --gameDir, ., --assetsDir, /home/runner/.gradle/caches/neoformruntime/assets, --assetIndex, 17, --width, 1280, --height, 720, --username, Slayer]
+[23Dec2026 17:16:09.869] [main/WARN] [mixin/]: Reference map 'xaerolib.refmap.json' for xaerolib.mixins.json could not be read. If this is a development environment you can ignore this message
+[23Dec2026 17:16:09.870] [main/WARN] [mixin/]: Reference map 'xaerominimap.refmap.json' for xaerohud.mixins.json could not be read. If this is a development environment you can ignore this message
+[23Dec2026 17:16:09.871] [main/WARN] [mixin/]: Reference map 'xaerominimap.refmap.json' for xaerominimap.mixins.json could not be read. If this is a development environment you can ignore this message
+[23Dec2026 17:16:09.872] [main/WARN] [mixin/]: Reference map 'epicfight.mixins.refmap.json' for epicfight.mixins.json could not be read. If this is a development environment you can ignore this message
+[23Dec2026 17:16:09.879] [main/WARN] [mixin/]: Reference map 'xaeroworldmap.refmap.json' for xaeroworldmap.mixins.json could not be read. If this is a development environment you can ignore this message
+[23Dec2026 17:16:10.262] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[23Dec2026 17:16:11.245] [Datafixer Bootstrap/INFO] [com.mojang.datafixers.DataFixerBuilder/]: 229 Datafixer optimizations took 302 milliseconds
+[23Dec2026 17:16:14.579] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[23Dec2026 17:16:14.581] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[23Dec2026 17:16:14.583] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[23Dec2026 17:16:14.585] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[23Dec2026 17:16:14.586] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[23Dec2026 17:16:14.703] [Render thread/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/home/runner/work/slayer-craft/slayer-craft/build/moddev/artifacts/neoforge-21.1.268.jar%23177!/assets/.mcassetsroot' uses unexpected schema
+[23Dec2026 17:16:14.704] [Render thread/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/home/runner/work/slayer-craft/slayer-craft/build/moddev/artifacts/neoforge-21.1.268.jar%23177!/data/.mcassetsroot' uses unexpected schema
+[23Dec2026 17:16:14.721] [Render thread/INFO] [com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService/]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[23Dec2026 17:16:14.728] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Setting user: Slayer
+[23Dec2026 17:16:14.824] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Backend library: LWJGL version 3.3.3+5
+[23Dec2026 17:16:15.204] [modloading-worker-0/INFO] [xaero.lib.XaeroLib/]: Registering common data for channel xaerolib:main!
+[23Dec2026 17:16:15.208] [modloading-worker-0/INFO] [xaero.lib.XaeroLib/]: Registering client data for channel xaerolib:main!
+[23Dec2026 17:16:15.211] [modloading-worker-0/INFO] [xaero.hud.minimap.MinimapLogs/]: Xaero's Minimap: World Map found!
+[23Dec2026 17:16:15.212] [modloading-worker-0/INFO] [xaero.hud.minimap.MinimapLogs/]: No Optifine!
+[23Dec2026 17:16:15.212] [modloading-worker-0/INFO] [xaero.hud.minimap.MinimapLogs/]: Xaero's Minimap: No Vivecraft!
+[23Dec2026 17:16:15.216] [modloading-worker-0/INFO] [xaero.lib.XaeroLib/]: Loading primary common config for channel xaerolib:main!
+[23Dec2026 17:16:15.217] [modloading-worker-0/INFO] [xaero.lib.XaeroLib/]: Loading server config profiles for channel xaerolib:main!
+[23Dec2026 17:16:15.218] [modloading-worker-0/INFO] [xaero.lib.XaeroLib/]: Loading primary client config for channel xaerolib:main!
+[23Dec2026 17:16:15.219] [modloading-worker-0/INFO] [xaero.lib.XaeroLib/]: Loading client config profiles for channel xaerolib:main!
+[23Dec2026 17:16:15.220] [modloading-worker-0/INFO] [xaero.map.WorldMap/]: Registering common data for channel xaeroworldmap:main!
+[23Dec2026 17:16:15.232] [modloading-worker-0/INFO] [xaero.map.WorldMap/]: Registering client data for channel xaeroworldmap:main!
+[23Dec2026 17:16:15.245] [modloading-worker-0/INFO] [xaero.map.WorldMap/]: Loading primary common config for channel xaeroworldmap:main!
+[23Dec2026 17:16:15.250] [modloading-worker-0/INFO] [xaero.map.WorldMap/]: Loading server config profiles for channel xaeroworldmap:main!
+[23Dec2026 17:16:15.251] [modloading-worker-0/INFO] [xaero.map.WorldMap/]: Loading primary client config for channel xaeroworldmap:main!
+[23Dec2026 17:16:15.251] [modloading-worker-0/INFO] [xaero.map.WorldMap/]: Loading client config profiles for channel xaeroworldmap:main!
+[23Dec2026 17:16:15.253] [modloading-worker-0/INFO] [net.neoforged.neoforge.common.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.268, for MC 1.21.1
+[23Dec2026 17:16:15.255] [modloading-worker-0/INFO] [xaero.common.HudMod/]: Registering common data for channel xaerominimap:main!
+[23Dec2026 17:16:15.276] [modloading-worker-0/INFO] [xaero.common.HudMod/]: Registering client data for channel xaerominimap:main!
+[23Dec2026 17:16:15.299] [modloading-worker-0/INFO] [xaero.common.HudMod/]: Loading primary common config for channel xaerominimap:main!
+[23Dec2026 17:16:15.300] [modloading-worker-0/INFO] [xaero.common.HudMod/]: Loading server config profiles for channel xaerominimap:main!
+[23Dec2026 17:16:15.301] [modloading-worker-0/INFO] [xaero.common.HudMod/]: Loading primary client config for channel xaerominimap:main!
+[23Dec2026 17:16:15.302] [modloading-worker-0/INFO] [xaero.common.HudMod/]: Loading client config profiles for channel xaerominimap:main!
+[23Dec2026 17:16:15.847] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:combo_counter] for epicfight:combo_attacks
+[23Dec2026 17:16:15.847] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:penalty_restore_counter, epicfight:penalty] for epicfight:guard
+[23Dec2026 17:16:15.847] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:penalty_restore_counter, epicfight:penalty] for epicfight:impact_guard
+[23Dec2026 17:16:15.847] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:parry_motion_counter, epicfight:penalty_restore_counter, epicfight:last_active, epicfight:penalty] for epicfight:parrying
+[23Dec2026 17:16:15.848] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:tick_record, epicfight:stacks, epicfight:resisting_damage_type] for epicfight:adaptive_skin
+[23Dec2026 17:16:15.848] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:tick_record] for epicfight:adrenaline_fiend
+[23Dec2026 17:16:15.848] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:entity_id, epicfight:stacks] for epicfight:bonebreaker
+[23Dec2026 17:16:15.848] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:tick_record, epicfight:entity_id] for epicfight:vengeance
+[23Dec2026 17:16:15.848] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:fall_distance, epicfight:slam_protect_next_fall] for epicfight:meteor_slam
+[23Dec2026 17:16:15.848] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:stacks] for epicfight:revelation
+[23Dec2026 17:16:15.848] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:slam_protect_next_fall] for epicfight:demolition_leap
+[23Dec2026 17:16:15.848] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:jump_count, epicfight:jump_key_pressed_last_tick, epicfight:slam_protect_next_fall] for epicfight:phantom_ascent
+[23Dec2026 17:16:15.849] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:last_hit_count] for epicfight:grasping_spire
+[23Dec2026 17:16:15.849] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:sheath] for epicfight:battojutsu
+[23Dec2026 17:16:15.849] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:combo_counter] for epicfight:blade_rush
+[23Dec2026 17:16:15.849] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:thrown_trident_entity_id] for epicfight:everlasting_allegiance
+[23Dec2026 17:16:15.849] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:sheath] for epicfight:battojutsu_passive
+[23Dec2026 17:16:15.865] [modloading-sync-worker/WARN] [net.neoforged.neoforge.common.ModConfigSpec/CORE]: Configuration LoadedConfig[config=SynchronizedConfig{DataHolder:{access_token=, refresh_token=, provider=NULL, ingame=SynchronizedConfig{DataHolder:{show_target_indicator=true, health_bar_show_option=HURT, show_epicfight_attributes=true, target_outline_color=0.0, mine_block_guide_option=CROSSHAIR, enable_target_entity_guide=true, blood_effects=true, use_compute_shader=false, use_persistent_buffer=false, ground_slams=true, max_hit_projectiles=30, first_person_model=true, enable_player_vanilla_model=true, enable_cosmetics=true, enable_pov_action=true, long_press_count=2, camera_auto_switch=false, key_conflict_resolve_scope=INTERACTION, preference_work=ADAPTIVE, camera_perspective_toggle_mode=VANILLA, combat_preferred_items=[], mining_preferred_items=[], camera=SynchronizedConfig{DataHolder:{camera_mode=ON_AIMING, horizontal_location=-5, vertical_location=0, zoom=3, lock_on_quick_shift=true, lock_on_range=20}}, ui=SynchronizedConfig{DataHolder:{stamina_bar_x=120, stamina_bar_y=10, stamina_bar_x_base=RIGHT, stamina_bar_y_base=BOTTOM, weapon_innate_x=42, weapon_innate_y=48, weapon_innate_x_base=RIGHT, weapon_innate_y_base=BOTTOM, passives_x=70, passives_y=36, passives_x_base=RIGHT, passives_y_base=BOTTOM, passives_align_direction=HORIZONTAL, charging_bar_x=-119, charging_bar_y=60, charging_bar_x_base=CENTER, charging_bar_y_base=CENTER}}}}}}, path=/home/runner/work/slayer-craft/slayer-craft/run-smoke/config/epicfight-client.toml, modConfig=net.neoforged.fml.config.ModConfig@17a3102] is not correct. Correcting
+[23Dec2026 17:16:15.866] [modloading-sync-worker/WARN] [net.neoforged.neoforge.common.ModConfigSpec/CORE]: Incorrect key ingame.camera.zoom was corrected from 3 to its default, 6. 
+[23Dec2026 17:16:15.869] [modloading-sync-worker/INFO] [epicfight/]: Epic Fight web server connection helper: Initialize
+[23Dec2026 17:16:15.888] [modloading-sync-worker/INFO] [epicfight/]: Created temporary lib configNativeFile at: /home/runner/work/slayer-craft/slayer-craft/run-smoke/config/epicfight/native/ServerCommunicationHelper.so
+[23Dec2026 17:16:15.889] [modloading-sync-worker/INFO] [epicfight/]: Epic Fight web server connection helper: supported
+[23Dec2026 17:16:16.171] [Render thread/INFO] [net.neoforged.neoforge.gametest.GameTestHooks/]: Enabled Gametest Namespaces: []
+[23Dec2026 17:16:16.386] [Render thread/ERROR] [com.mojang.text2speech.Narrator/]: Error while loading the narrator
+com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:69) ~[text2speech-1.17.9.jar%23110!/:?]
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?]
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.268.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.268.jar%23177!/:?]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0]
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0]
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0]
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?]
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?]
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?]
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+libflite.so: cannot open shared object file: No such file or directory
+libflite.so: cannot open shared object file: No such file or directory
+Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/slayer-craft/slayer-craft/build/classes/java/main:/home/runner/work/slayer-craft/slayer-craft/build/resources/main:/home/runner/work/slayer-craft/slayer-craft/build/moddev/artifacts/neoforge-21.1.268.jar:/home/runner/work/slayer-craft/slayer-craft/build/moddev/artifacts/neoforge-21.1.268-client-extra-aka-minecraft-resources.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/DevLaunch/1.0.2/2e0e9a67793d5bfdedee4f9ea00934dbf3f2e22d/DevLaunch-1.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/epic-fight/21.17.3.1-mc1.21.1-neoforge/fb199b7bbea2fc402da28ab586e73f47e32f8fc0/epic-fight-21.17.3.1-mc1.21.1-neoforge.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/xaeros-minimap/neoforge-1.21.1-26.6.0/551e8e2aa3498b506cc949a74606cdc0380e5e00/xaeros-minimap-neoforge-1.21.1-26.6.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/xaeros-world-map/neoforge-1.21.1-1.47.0/2936c9cb9dfbdab145fe6f1e8ae2c68915246a5f/xaeros-world-map-neoforge-1.21.1-1.47.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/earlydisplay/4.0.45/dc7a8b1370054dd0e2d70c1db4ddf4092793c115/earlydisplay-4.0.45.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/loader/4.0.45/4a0968c2ec6234d58e0a9ed97acafc08cc8f33b5/loader-4.0.45.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.accesstransformers/at-modlauncher/10.0.1/5aba50202aceead086bc09fbc2751c9f05cb4890/at-modlauncher-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/accesstransformers/10.0.1/fd83b5725f76eae9115e9355fa1c456a6a441400/accesstransformers-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/bus/8.0.5/5b2d33285ab5d1554e9798ad98c40d6ea3868bd5/bus-8.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/coremods/7.0.3/9147e6f638b4272b3bd5fc8f92ad37802512c6c/coremods-7.0.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/modlauncher/11.0.5/b8f0d49294f733fdb6173931b263553e943dc950/modlauncher-11.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/mergetool/2.0.0/52fe1949be64e3303aabaaa21e315f551db9c9f4/mergetool-2.0.0-api.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/toml/3.8.3/90b2fd6efcb4a7d5b9810cf78f9d824994d717f2/toml-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/core/3.8.3/b442a95f09e349927f5a945ecb594455870fcf4f/core-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarSelector/0.4.1/fb3cc7a58af22ad2880adb98af6d518128c47dae/JarJarSelector-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarMetadata/0.4.1/f8da03683dc81694556dc3e177c5e3bb77ae6fcb/JarJarMetadata-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.maven/maven-artifact/3.8.5/4433f50c07debefaed0553bd0068f4f48d449313/maven-artifact-3.8.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.jodah/typetools/0.6.3/a01aaa6ddaea9ec07ec4f209487b7a46a526283a/typetools-0.6.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecrell/terminalconsoleappender/1.3.0/b562e9bb61235c9520e26282cdee71f8f802d1fc/terminalconsoleappender-1.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.openjdk.nashorn/nashorn-core/15.4/f67f5ffaa5f5130cf6fb9b133da00c7df3b532a5/nashorn-core-15.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.14.0/1ed471194b02f2c6cb734a0cd6f6f107c673afae/commons-lang3-3.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/bootstraplauncher/2.0.2/1a2d076cbc33b0520cbacd591224427b2a20047d/bootstraplauncher-2.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/securejarhandler/3.0.8/c0ef95cecd8699a0449053ac7d9c160748d902cd/securejarhandler-3.0.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-commons/9.10.1/4229e4c55fd8e01c23f9fe9884075cc628aacc50/asm-commons-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-util/9.10.1/7bb9d450e8d4cbf9f9e04096c44bbfe7fba80b15/asm-util-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-analysis/9.10.1/8d49f14d51f632cb1d87c88d1ceaf50db0d8af1b/asm-analysis-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-tree/9.10.1/e244332a17564c1d1572449399a842de35881be2/asm-tree-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.10.1/ada2141c0cc52ee8f5c48cd5fa4ce0e794f22236/asm-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarFileSystems/0.4.1/78f59f89defcd032ed788b151ca6a0d40ace796a/JarJarFileSystems-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.sf.jopt-simple/jopt-simple/5.0.4/4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c/jopt-simple-5.0.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-io/commons-io/2.15.1/f11560da189ab563a5c8e351941415430e9304ea/commons-io-2.15.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/logging/1.2.7/24cb95ffb0e3433fd6e844c04e68009e504ca1c0/logging-1.2.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-slf4j2-impl/2.22.1/d7e6693c2606cb7e7335047d7bb96dec52db5665/log4j-slf4j2-impl-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-core/2.22.1/7183a25510a02ad00cc6a95d3b3d2a7d3c5a8dc4/log4j-core-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-api/2.22.1/bea6fede6328fabafd7e68363161a7ea6605abd1/log4j-api-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/guava/32.1.2-jre/5e64ec7e056456bef3a4bc4c6fdaef71e8ab6318/guava-32.1.2-jre.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson/2.10.1/b3add478d4382b78ea20b1671390a858002feb6c/gson-2.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.9/7cf2726fdcfbc8610f9a71fb3ed639871f315340/slf4j-api-2.0.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.antlr/antlr4-runtime/4.13.1/17125bae1d965624e265ef49552f6465a2bfa307/antlr4-runtime-4.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecraftforge/srgutils/0.4.15/ca408b131759478f164e010fae0d73997e125fb5/srgutils-0.4.15.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.codehaus.plexus/plexus-utils/3.3.0/cf43b5391de623b36fe066a21127baef82c64022/plexus-utils-3.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-reader/3.20.0/8f15415b022a25b473e8e16c28ae913186ffb9c4/jline-reader-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.machinezoo.noexception/noexception/1.7.1/b65330c98e38a1f915fa54a6e5eca496505e3f0a/noexception-1.7.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.github.oshi/oshi-core/6.4.10/b1d8ab82d11d92fd639b56d639f8f46f739dd5fa/oshi-core-6.4.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.1/1dcf1de382a0bf95a3d8b0849546c88bac1292c9/failureaccess-1.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.ibm.icu/icu4j/73.2/61ad4ef7f9131fcf6d25c34b817f90d6da06c9e9/icu4j-73.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/authlib/6.0.54/de8bc95660e1b2fe8793fd427a7a10dcec5b3ea7/authlib-6.0.54.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/blocklist/1.0.10/5c685c5ffa94c4cd39496c7184c1d122e515ecef/blocklist-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/brigadier/1.3.10/d15b53a14cf20fdcaa98f731af5dda654452c010/brigadier-1.3.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/datafixerupper/8.0.16/67d4de6d7f95d89bcf5862995fb854ebaec02a34/datafixerupper-8.0.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/patchy/2.2.10/da05971b07cbb379d002cf7eaec6a2048211fefc/patchy-2.2.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/text2speech/1.17.9/3cad216e3a7f0c19b4b394388bc9ffc446f13b14/text2speech-1.17.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.16.0/4e3eb3d79888d76b54e28b350915b5dc3919c9de/commons-codec-1.16.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-logging/commons-logging/1.2/4bfc12adfe4842bf07b657f0369c4cb522955686/commons-logging-1.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-buffer/4.1.97.Final/f8f3d8644afa5e6e1a40a3a6aeb9d9aa970ecb4f/netty-buffer-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec/4.1.97.Final/384ba4d75670befbedb45c4d3b497a93639c206d/netty-codec-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-common/4.1.97.Final/7cceacaf11df8dc63f23d0fb58e9d4640fc88404/netty-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-handler/4.1.97.Final/abb86c6906bf512bf2b797a41cd7d2e8d3cd7c36/netty-handler-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-resolver/4.1.97.Final/cec8348108dc76c47cf87c669d514be52c922144/netty-resolver-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-epoll/4.1.97.Final/795da37ded759e862457a82d9d92c4d39ce8ecee/netty-transport-classes-epoll-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-unix-common/4.1.97.Final/d469d84265ab70095b01b40886cabdd433b6e664/netty-transport-native-unix-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport/4.1.97.Final/f37380d23c9bb079bc702910833b2fd532c9abd0/netty-transport-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/it.unimi.dsi/fastutil/8.5.12/c24946d46824bd528054bface3231d2ecb7e95e8/fastutil-8.5.12.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna-platform/5.14.0/28934d48aed814f11e4c584da55c49fa7032b31b/jna-platform-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.14.0/67bf3eaea4f0718cb376a181a629e5f88fa1c9dd/jna-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.26.0/659feffdd12280201c8aacb8f7be94f9a883c824/commons-compress-1.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpclient/4.5.13/e5f6cae5ca7ecaac1ec2827a9e2d65ae2869cada/httpclient-4.5.13.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpcore/4.4.16/51cf043c87253c9f58b539c9f7e44c8894223850/httpcore-4.4.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jcraft/jorbis/0.0.17/8872d22b293e8f5d7d56ff92be966e6dc28ebdc6/jorbis-0.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.5/22566d58af70ad3d72308bab63b8339906deb649/joml-1.10.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/a0db6c84a8becc8ca05f9dbfa985edc348a824c7/lwjgl-freetype-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/149070a5480900347071b7074779531f25a6e3dc/lwjgl-freetype-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/efa1eb78c5ccd840e9f329717109b5e892d72f8e/lwjgl-glfw-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/a03684c5e4b1b1dbbe0d29dbbdc27b985b6840f2/lwjgl-glfw-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/b543467b7ff3c6920539a88ee602d34098628be5/lwjgl-jemalloc-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/4f86728bf449b1dd61251c4e0ac01df1389cb51e/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/daada81ceb5fc0c291fbfdd4433cb8d9423577f2/lwjgl-openal-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/3037360cc4595079bea240af250b6d1a527e0905/lwjgl-openal-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/2f6b0147078396a58979125a4c947664e98293a/lwjgl-opengl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/62c70a4b00ca5391882b0f4b787c1588d24f1c86/lwjgl-opengl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/25dd6161988d7e65f71d5065c99902402ee32746/lwjgl-stb-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/fd1271ccd9d85eff2fa31f3fd543e02ccfaf5041/lwjgl-stb-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/82d755ca94b102e9ca77283b9e2dc46d1b15fbe5/lwjgl-tinyfd-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/d8d58daa0c3e5fd906fee96f5fddbcbc07cc308b/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/29589b5f87ed335a6c7e7ee6a5775f81f97ecb84/lwjgl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/1713758e3660ba66e1e954396fd18126038b33c0/lwjgl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lz4/lz4-java/1.8.0/4b986a99445e49ea5fbf5d149c4b63f6ed6c6780/lz4-java-1.8.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-terminal/3.20.0/d0ddcc708ddf527a3454c941b7b9225cc83a15ff/jline-terminal-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/5514744c588190ffda076b35a9b8c9f24946a960/netty-transport-native-epoll-4.1.97.Final-linux-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/54188f271e388e7f313aea995e82f58ce2cdb809/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/b421526c5f297295adef1c886e5246c39d4ac629/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.findbugs/jsr305/3.0.2/25ea2e8b0c338a877313bd4672d3fe056ea78f0d/jsr305-3.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.checkerframework/checker-qual/3.33.0/de2b60b62da487644fc11f734e73c8b0b431238f/checker-qual-3.33.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.errorprone/error_prone_annotations/2.18.0/89b684257096f548fa39a7df9fdaa409d4d4df91/error_prone_annotations-2.18.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.j2objc/j2objc-annotations/2.8/c85270e307e7b822f1086b93689124b89768e273/j2objc-annotations-2.8.jar)
+	at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:325) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+	at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+	at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?]
+	... 23 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.Native.open(Native Method) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:213) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?]
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?]
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?]
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.268.jar%23177!/:?]
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23177!/:?]
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.268.jar%23177!/:?]
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0]
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0]
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0]
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?]
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?]
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?]
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+		at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?]
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.Native.open(Native Method) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:226) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?]
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?]
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?]
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.268.jar%23177!/:?]
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23177!/:?]
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.268.jar%23177!/:?]
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0]
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0]
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0]
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?]
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?]
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?]
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+		at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?]
+	Suppressed: java.io.IOException: Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/slayer-craft/slayer-craft/build/classes/java/main:/home/runner/work/slayer-craft/slayer-craft/build/resources/main:/home/runner/work/slayer-craft/slayer-craft/build/moddev/artifacts/neoforge-21.1.268.jar:/home/runner/work/slayer-craft/slayer-craft/build/moddev/artifacts/neoforge-21.1.268-client-extra-aka-minecraft-resources.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/DevLaunch/1.0.2/2e0e9a67793d5bfdedee4f9ea00934dbf3f2e22d/DevLaunch-1.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/epic-fight/21.17.3.1-mc1.21.1-neoforge/fb199b7bbea2fc402da28ab586e73f47e32f8fc0/epic-fight-21.17.3.1-mc1.21.1-neoforge.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/xaeros-minimap/neoforge-1.21.1-26.6.0/551e8e2aa3498b506cc949a74606cdc0380e5e00/xaeros-minimap-neoforge-1.21.1-26.6.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/xaeros-world-map/neoforge-1.21.1-1.47.0/2936c9cb9dfbdab145fe6f1e8ae2c68915246a5f/xaeros-world-map-neoforge-1.21.1-1.47.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/earlydisplay/4.0.45/dc7a8b1370054dd0e2d70c1db4ddf4092793c115/earlydisplay-4.0.45.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/loader/4.0.45/4a0968c2ec6234d58e0a9ed97acafc08cc8f33b5/loader-4.0.45.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.accesstransformers/at-modlauncher/10.0.1/5aba50202aceead086bc09fbc2751c9f05cb4890/at-modlauncher-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/accesstransformers/10.0.1/fd83b5725f76eae9115e9355fa1c456a6a441400/accesstransformers-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/bus/8.0.5/5b2d33285ab5d1554e9798ad98c40d6ea3868bd5/bus-8.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/coremods/7.0.3/9147e6f638b4272b3bd5fc8f92ad37802512c6c/coremods-7.0.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/modlauncher/11.0.5/b8f0d49294f733fdb6173931b263553e943dc950/modlauncher-11.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/mergetool/2.0.0/52fe1949be64e3303aabaaa21e315f551db9c9f4/mergetool-2.0.0-api.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/toml/3.8.3/90b2fd6efcb4a7d5b9810cf78f9d824994d717f2/toml-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/core/3.8.3/b442a95f09e349927f5a945ecb594455870fcf4f/core-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarSelector/0.4.1/fb3cc7a58af22ad2880adb98af6d518128c47dae/JarJarSelector-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarMetadata/0.4.1/f8da03683dc81694556dc3e177c5e3bb77ae6fcb/JarJarMetadata-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.maven/maven-artifact/3.8.5/4433f50c07debefaed0553bd0068f4f48d449313/maven-artifact-3.8.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.jodah/typetools/0.6.3/a01aaa6ddaea9ec07ec4f209487b7a46a526283a/typetools-0.6.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecrell/terminalconsoleappender/1.3.0/b562e9bb61235c9520e26282cdee71f8f802d1fc/terminalconsoleappender-1.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.openjdk.nashorn/nashorn-core/15.4/f67f5ffaa5f5130cf6fb9b133da00c7df3b532a5/nashorn-core-15.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.14.0/1ed471194b02f2c6cb734a0cd6f6f107c673afae/commons-lang3-3.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/bootstraplauncher/2.0.2/1a2d076cbc33b0520cbacd591224427b2a20047d/bootstraplauncher-2.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/securejarhandler/3.0.8/c0ef95cecd8699a0449053ac7d9c160748d902cd/securejarhandler-3.0.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-commons/9.10.1/4229e4c55fd8e01c23f9fe9884075cc628aacc50/asm-commons-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-util/9.10.1/7bb9d450e8d4cbf9f9e04096c44bbfe7fba80b15/asm-util-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-analysis/9.10.1/8d49f14d51f632cb1d87c88d1ceaf50db0d8af1b/asm-analysis-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-tree/9.10.1/e244332a17564c1d1572449399a842de35881be2/asm-tree-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.10.1/ada2141c0cc52ee8f5c48cd5fa4ce0e794f22236/asm-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarFileSystems/0.4.1/78f59f89defcd032ed788b151ca6a0d40ace796a/JarJarFileSystems-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.sf.jopt-simple/jopt-simple/5.0.4/4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c/jopt-simple-5.0.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-io/commons-io/2.15.1/f11560da189ab563a5c8e351941415430e9304ea/commons-io-2.15.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/logging/1.2.7/24cb95ffb0e3433fd6e844c04e68009e504ca1c0/logging-1.2.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-slf4j2-impl/2.22.1/d7e6693c2606cb7e7335047d7bb96dec52db5665/log4j-slf4j2-impl-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-core/2.22.1/7183a25510a02ad00cc6a95d3b3d2a7d3c5a8dc4/log4j-core-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-api/2.22.1/bea6fede6328fabafd7e68363161a7ea6605abd1/log4j-api-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/guava/32.1.2-jre/5e64ec7e056456bef3a4bc4c6fdaef71e8ab6318/guava-32.1.2-jre.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson/2.10.1/b3add478d4382b78ea20b1671390a858002feb6c/gson-2.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.9/7cf2726fdcfbc8610f9a71fb3ed639871f315340/slf4j-api-2.0.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.antlr/antlr4-runtime/4.13.1/17125bae1d965624e265ef49552f6465a2bfa307/antlr4-runtime-4.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecraftforge/srgutils/0.4.15/ca408b131759478f164e010fae0d73997e125fb5/srgutils-0.4.15.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.codehaus.plexus/plexus-utils/3.3.0/cf43b5391de623b36fe066a21127baef82c64022/plexus-utils-3.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-reader/3.20.0/8f15415b022a25b473e8e16c28ae913186ffb9c4/jline-reader-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.machinezoo.noexception/noexception/1.7.1/b65330c98e38a1f915fa54a6e5eca496505e3f0a/noexception-1.7.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.github.oshi/oshi-core/6.4.10/b1d8ab82d11d92fd639b56d639f8f46f739dd5fa/oshi-core-6.4.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.1/1dcf1de382a0bf95a3d8b0849546c88bac1292c9/failureaccess-1.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.ibm.icu/icu4j/73.2/61ad4ef7f9131fcf6d25c34b817f90d6da06c9e9/icu4j-73.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/authlib/6.0.54/de8bc95660e1b2fe8793fd427a7a10dcec5b3ea7/authlib-6.0.54.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/blocklist/1.0.10/5c685c5ffa94c4cd39496c7184c1d122e515ecef/blocklist-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/brigadier/1.3.10/d15b53a14cf20fdcaa98f731af5dda654452c010/brigadier-1.3.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/datafixerupper/8.0.16/67d4de6d7f95d89bcf5862995fb854ebaec02a34/datafixerupper-8.0.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/patchy/2.2.10/da05971b07cbb379d002cf7eaec6a2048211fefc/patchy-2.2.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/text2speech/1.17.9/3cad216e3a7f0c19b4b394388bc9ffc446f13b14/text2speech-1.17.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.16.0/4e3eb3d79888d76b54e28b350915b5dc3919c9de/commons-codec-1.16.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-logging/commons-logging/1.2/4bfc12adfe4842bf07b657f0369c4cb522955686/commons-logging-1.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-buffer/4.1.97.Final/f8f3d8644afa5e6e1a40a3a6aeb9d9aa970ecb4f/netty-buffer-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec/4.1.97.Final/384ba4d75670befbedb45c4d3b497a93639c206d/netty-codec-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-common/4.1.97.Final/7cceacaf11df8dc63f23d0fb58e9d4640fc88404/netty-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-handler/4.1.97.Final/abb86c6906bf512bf2b797a41cd7d2e8d3cd7c36/netty-handler-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-resolver/4.1.97.Final/cec8348108dc76c47cf87c669d514be52c922144/netty-resolver-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-epoll/4.1.97.Final/795da37ded759e862457a82d9d92c4d39ce8ecee/netty-transport-classes-epoll-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-unix-common/4.1.97.Final/d469d84265ab70095b01b40886cabdd433b6e664/netty-transport-native-unix-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport/4.1.97.Final/f37380d23c9bb079bc702910833b2fd532c9abd0/netty-transport-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/it.unimi.dsi/fastutil/8.5.12/c24946d46824bd528054bface3231d2ecb7e95e8/fastutil-8.5.12.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna-platform/5.14.0/28934d48aed814f11e4c584da55c49fa7032b31b/jna-platform-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.14.0/67bf3eaea4f0718cb376a181a629e5f88fa1c9dd/jna-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.26.0/659feffdd12280201c8aacb8f7be94f9a883c824/commons-compress-1.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpclient/4.5.13/e5f6cae5ca7ecaac1ec2827a9e2d65ae2869cada/httpclient-4.5.13.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpcore/4.4.16/51cf043c87253c9f58b539c9f7e44c8894223850/httpcore-4.4.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jcraft/jorbis/0.0.17/8872d22b293e8f5d7d56ff92be966e6dc28ebdc6/jorbis-0.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.5/22566d58af70ad3d72308bab63b8339906deb649/joml-1.10.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/a0db6c84a8becc8ca05f9dbfa985edc348a824c7/lwjgl-freetype-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/149070a5480900347071b7074779531f25a6e3dc/lwjgl-freetype-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/efa1eb78c5ccd840e9f329717109b5e892d72f8e/lwjgl-glfw-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/a03684c5e4b1b1dbbe0d29dbbdc27b985b6840f2/lwjgl-glfw-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/b543467b7ff3c6920539a88ee602d34098628be5/lwjgl-jemalloc-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/4f86728bf449b1dd61251c4e0ac01df1389cb51e/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/daada81ceb5fc0c291fbfdd4433cb8d9423577f2/lwjgl-openal-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/3037360cc4595079bea240af250b6d1a527e0905/lwjgl-openal-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/2f6b0147078396a58979125a4c947664e98293a/lwjgl-opengl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/62c70a4b00ca5391882b0f4b787c1588d24f1c86/lwjgl-opengl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/25dd6161988d7e65f71d5065c99902402ee32746/lwjgl-stb-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/fd1271ccd9d85eff2fa31f3fd543e02ccfaf5041/lwjgl-stb-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/82d755ca94b102e9ca77283b9e2dc46d1b15fbe5/lwjgl-tinyfd-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/d8d58daa0c3e5fd906fee96f5fddbcbc07cc308b/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/29589b5f87ed335a6c7e7ee6a5775f81f97ecb84/lwjgl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/1713758e3660ba66e1e954396fd18126038b33c0/lwjgl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lz4/lz4-java/1.8.0/4b986a99445e49ea5fbf5d149c4b63f6ed6c6780/lz4-java-1.8.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-terminal/3.20.0/d0ddcc708ddf527a3454c941b7b9225cc83a15ff/jline-terminal-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/5514744c588190ffda076b35a9b8c9f24946a960/netty-transport-native-epoll-4.1.97.Final-linux-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/54188f271e388e7f313aea995e82f58ce2cdb809/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/b421526c5f297295adef1c886e5246c39d4ac629/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.findbugs/jsr305/3.0.2/25ea2e8b0c338a877313bd4672d3fe056ea78f0d/jsr305-3.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.checkerframework/checker-qual/3.33.0/de2b60b62da487644fc11f734e73c8b0b431238f/checker-qual-3.33.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.errorprone/error_prone_annotations/2.18.0/89b684257096f548fa39a7df9fdaa409d4d4df91/error_prone_annotations-2.18.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.j2objc/j2objc-annotations/2.8/c85270e307e7b822f1086b93689124b89768e273/j2objc-annotations-2.8.jar)
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.Native.extractFromResourcePath(Native.java:1141) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?]
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?]
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?]
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.268.jar%23177!/:?]
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23177!/:?]
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.268.jar%23177!/:?]
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0]
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0]
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0]
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?]
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?]
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?]
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+		at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?]
+[23Dec2026 17:16:16.417] [Render thread/INFO] [net.minecraft.server.packs.resources.ReloadableResourceManager/]: Reloading ResourceManager: vanilla, mod_resources, mod/xaerolib, mod/xaerominimap, mod/epicfight, mod/slayercraft, mod/xaeroworldmap, mod/neoforge
+[23Dec2026 17:16:16.431] [Worker-Main-1/INFO] [xaero.lib.XaeroLib/]: Loading XaeroLib common 1/2!
+[23Dec2026 17:16:16.580] [Worker-Main-3/INFO] [net.minecraft.client.gui.font.providers.UnihexProvider/]: Found unifont_all_no_pua-15.1.05.hex, loading
+[23Dec2026 17:16:16.918] [Worker-Main-3/INFO] [net.minecraft.client.gui.font.providers.UnihexProvider/]: Found unifont_jp_patch-15.1.05.hex, loading
+[23Dec2026 17:16:16.983] [Worker-Main-1/WARN] [net.minecraft.client.renderer.texture.SpriteLoader/]: Texture epicfight:item/wooden_tachi with size 30x30 limits mip level from 4 to 1
+[23Dec2026 17:16:17.305] [Worker-Main-1/INFO] [xaero.lib.XaeroLib/]: Loading XaeroLib client 1/2!
+[23Dec2026 17:16:17.310] [Worker-Main-3/INFO] [xaero.minimap.XaeroMinimap/]: Loading Xaero's Minimap - Stage 1/2
+[23Dec2026 17:16:17.375] [Worker-Main-3/INFO] [xaero.map.WorldMap/]: Loading Xaero's World Map - Stage 1/2
+[23Dec2026 17:16:18.612] [Worker-Main-1/WARN] [xaero.lib.XaeroLib/]: io exception while checking patreon: Online mod data expired! Date: Sun Dec 20 09:35:27 UTC 2026
+[23Dec2026 17:16:18.615] [Render thread/INFO] [xaero.minimap.XaeroMinimap/]: Loading Xaero's Minimap - Stage 2/2
+[23Dec2026 17:16:19.886] [Render thread/WARN] [xaero.hud.minimap.MinimapLogs/]: io exception while checking versions: Online mod data expired! Date: Sun Dec 20 09:35:27 UTC 2026
+[23Dec2026 17:16:19.887] [Render thread/INFO] [xaero.hud.minimap.MinimapLogs/]: Registered player tracker system: minimap_synced
+[23Dec2026 17:16:19.888] [Render thread/WARN] [net.neoforged.fml.DeferredWorkQueue/LOADING]: Mod 'xaerominimap' took 1.273 s to run a deferred task.
+[23Dec2026 17:16:19.890] [Render thread/WARN] [epicfight/]: [Computer Shader Acceleration] OpenGL Version: 4.5 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+[23Dec2026 17:16:19.890] [Render thread/WARN] [epicfight/]: [Computer Shader Acceleration] Compute Shader: Supported
+[23Dec2026 17:16:19.902] [Render thread/INFO] [xaero.map.WorldMap/]: Loading Xaero's World Map - Stage 2/2
+[23Dec2026 17:16:19.905] [Render thread/INFO] [xaero.map.WorldMap/]: New world map region cache hash code: 114814065
+[23Dec2026 17:16:21.298] [Render thread/ERROR] [xaero.map.WorldMap/]: io exception while checking versions: Online mod data expired! Date: Sun Dec 20 09:35:27 UTC 2026
+[23Dec2026 17:16:21.299] [Render thread/INFO] [xaero.map.WorldMap/]: Registered player tracker system: map_synced
+[23Dec2026 17:16:21.302] [Render thread/INFO] [xaero.map.WorldMap/]: Xaero's WorldMap Mod: Xaero's minimap found!
+[23Dec2026 17:16:21.303] [Render thread/INFO] [xaero.map.WorldMap/]: Registered player tracker system: minimap_synced
+[23Dec2026 17:16:21.303] [Render thread/INFO] [xaero.map.WorldMap/]: No Optifine!
+[23Dec2026 17:16:21.304] [Render thread/INFO] [xaero.map.WorldMap/]: Xaero's World Map: No Vivecraft!
+[23Dec2026 17:16:21.321] [Render thread/WARN] [net.neoforged.fml.DeferredWorkQueue/LOADING]: Mod 'xaeroworldmap' took 1.419 s to run a deferred task.
+[23Dec2026 17:16:21.322] [Render thread/INFO] [xaero.lib.XaeroLib/]: Loading XaeroLib common 2/2!
+[23Dec2026 17:16:21.322] [Render thread/INFO] [xaero.lib.XaeroLib/]: Loading XaeroLib client 2/2!
+[23Dec2026 17:16:21.511] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='sfx.slam_light', args=[]} for sound event: epicfight:sfx.slam_light
+[23Dec2026 17:16:21.512] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='skill.adrenaline', args=[]} for sound event: epicfight:skill.adrenaline
+[23Dec2026 17:16:21.512] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='skill.endurance', args=[]} for sound event: epicfight:skill.endurance
+[23Dec2026 17:16:21.512] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='skill.adaptive_skin_increase', args=[]} for sound event: epicfight:skill.adaptive_skin_increase
+[23Dec2026 17:16:21.512] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='skill.stamina_pillager_death', args=[]} for sound event: epicfight:skill.stamina_pillager_death
+[23Dec2026 17:16:21.513] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='ui.hover', args=[]} for sound event: epicfight:ui.hover
+[23Dec2026 17:16:21.513] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='skill.swordmaster', args=[]} for sound event: epicfight:skill.swordmaster
+[23Dec2026 17:16:21.513] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='skill.vengeance', args=[]} for sound event: epicfight:skill.vengeance
+[23Dec2026 17:16:21.513] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='skill.emergency_escape', args=[]} for sound event: epicfight:skill.emergency_escape
+[23Dec2026 17:16:21.514] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='skill.technician', args=[]} for sound event: epicfight:skill.technician
+[23Dec2026 17:16:21.514] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='skill.catharsis', args=[]} for sound event: epicfight:skill.catharsis
+[23Dec2026 17:16:21.514] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='entity.hit.old_fall', args=[]} for sound event: epicfight:entity.hit.old_fall
+[23Dec2026 17:16:21.514] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='sfx.slam_heavy', args=[]} for sound event: epicfight:sfx.slam_heavy
+[23Dec2026 17:16:21.514] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='skill.adaptive_skin_decrease', args=[]} for sound event: epicfight:skill.adaptive_skin_decrease
+[23Dec2026 17:16:21.517] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='entity.wither.wither_spell_armor', args=[]} for sound event: epicfight:entity.wither.wither_spell_armor
+[23Dec2026 17:16:21.517] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='skill.hypervitality', args=[]} for sound event: epicfight:skill.hypervitality
+[23Dec2026 17:16:21.518] [Render thread/WARN] [net.minecraft.client.sounds.SoundEngine/]: Missing sound for event: minecraft:item.goat_horn.play
+[23Dec2026 17:16:21.518] [Render thread/WARN] [net.minecraft.client.sounds.SoundEngine/]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[23Dec2026 17:16:21.518] [Render thread/WARN] [net.minecraft.client.sounds.SoundEngine/]: Missing sound for event: epicfight:sfx.no_sound
+[23Dec2026 17:16:21.526] [Render thread/ERROR] [net.minecraft.client.sounds.SoundEngine/SOUNDS]: Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at TRANSFORMER/minecraft@1.21.1/com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:302) ~[neoforge-21.1.268.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/com.mojang.blaze3d.audio.Library.init(Library.java:154) ~[neoforge-21.1.268.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:107) ~[neoforge-21.1.268.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundEngine.reload(SoundEngine.java:99) ~[neoforge-21.1.268.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:128) ~[neoforge-21.1.268.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:42) ~[neoforge-21.1.268.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:19) ~[neoforge-21.1.268.jar%23177!/:?]
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:718) ~[?:?]
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482) ~[?:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$new$3(SimpleReloadInstance.java:69) ~[neoforge-21.1.268.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:148) ~[neoforge-21.1.268.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23) ~[neoforge-21.1.268.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:122) ~[neoforge-21.1.268.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:111) ~[neoforge-21.1.268.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.runTick(Minecraft.java:1155) ~[neoforge-21.1.268.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.run(Minecraft.java:807) ~[neoforge-21.1.268.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:230) ~[neoforge-21.1.268.jar%23177!/:?]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0]
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0]
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0]
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?]
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?]
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?]
+[23Dec2026 17:16:21.643] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x1024x4 minecraft:textures/atlas/blocks.png-atlas
+[23Dec2026 17:16:21.655] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[23Dec2026 17:16:21.655] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[23Dec2026 17:16:21.656] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[23Dec2026 17:16:21.657] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[23Dec2026 17:16:21.662] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[23Dec2026 17:16:21.662] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[23Dec2026 17:16:21.662] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[23Dec2026 17:16:21.663] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[23Dec2026 17:16:21.710] [Render thread/ERROR] [epicfight/]: Can't load layer file minecraft:animated_layers/player/waveycapes.json for entity.minecraft.player: dev.tr7zw.waveycapes.renderlayers.CustomCapeRenderLayer (This is develop-only message and neglectable if the resource is not belong to you)
+[23Dec2026 17:16:21.711] [Render thread/ERROR] [epicfight/]: Can't load layer file minecraft:animated_layers/player/waveycapes.json for entity.minecraft.player: dev.tr7zw.waveycapes.renderlayers.CustomCapeRenderLayer (This is develop-only message and neglectable if the resource is not belong to you)
+[23Dec2026 17:16:21.716] [Render thread/ERROR] [epicfight/]: Can't load layer file minecraft:animated_layers/player/waveycapes.json for entity.minecraft.player: dev.tr7zw.waveycapes.renderlayers.CustomCapeRenderLayer (This is develop-only message and neglectable if the resource is not belong to you)
+[23Dec2026 17:16:21.723] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 2048x1024x0 minecraft:textures/atlas/particles.png-atlas
+[23Dec2026 17:16:21.728] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[23Dec2026 17:16:21.729] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[23Dec2026 17:16:21.729] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[23Dec2026 17:16:21.729] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
+[23Dec2026 17:16:21.766] [Render thread/WARN] [net.minecraft.client.renderer.ShaderInstance/]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[23Dec2026 17:16:21.920] [Render thread/INFO] [xaero.lib.XaeroLib/]: Successfully reloaded the XaeroLib shaders!
+[23Dec2026 17:16:22.463] [Render thread/INFO] [net.neoforged.neoforge.client.entity.animation.json.AnimationLoader/]: Loaded 0 entity animations
+[23Dec2026 17:16:23.042] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE begin
+[23Dec2026 17:16:23.602] [Worker-Main-1/INFO] [epicfight/]: Generated conditional modifier: epicfight:bokken/generated/modifier/ochs
+[23Dec2026 17:16:23.603] [Worker-Main-1/INFO] [epicfight/]: Generated moveset modifier: epicfight:bokken/generated/modifier/ochs
+[23Dec2026 17:16:23.653] [Render thread/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Loaded 1339 recipes
+[23Dec2026 17:16:23.755] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 1440 advancements
+[23Dec2026 17:16:23.762] [Render thread/WARN] [epicfight/]: Skill epicfight:air_slash doesn't exist in the registry.
+[23Dec2026 17:16:23.763] [Render thread/INFO] [epicfight/]: Pulling epicfight:bokken from register
+[23Dec2026 17:16:23.764] [Render thread/INFO] [epicfight/]: Pulling epicfight:armor from register
+[23Dec2026 17:16:23.765] [Render thread/INFO] [epicfight/]: Pulling epicfight:shield from register
+[23Dec2026 17:16:23.765] [Render thread/INFO] [epicfight/]: Pulling epicfight:fist from register
+[23Dec2026 17:16:23.765] [Render thread/INFO] [epicfight/]: Pulling epicfight:hoe from register
+[23Dec2026 17:16:23.765] [Render thread/INFO] [epicfight/]: Pulling epicfight:crossbow from register
+[23Dec2026 17:16:23.766] [Render thread/INFO] [epicfight/]: Pulling epicfight:bow from register
+[23Dec2026 17:16:23.766] [Render thread/INFO] [epicfight/]: Pulling epicfight:tachi from register
+[23Dec2026 17:16:23.766] [Render thread/INFO] [epicfight/]: Pulling epicfight:pickaxe from register
+[23Dec2026 17:16:23.766] [Render thread/INFO] [epicfight/]: Pulling epicfight:trident from register
+[23Dec2026 17:16:23.766] [Render thread/INFO] [epicfight/]: Pulling epicfight:greatsword from register
+[23Dec2026 17:16:23.766] [Render thread/INFO] [epicfight/]: Pulling epicfight:axe from register
+[23Dec2026 17:16:23.766] [Render thread/INFO] [epicfight/]: Pulling epicfight:longsword from register
+[23Dec2026 17:16:23.766] [Render thread/INFO] [epicfight/]: Pulling epicfight:shovel from register
+[23Dec2026 17:16:23.766] [Render thread/INFO] [epicfight/]: Pulling epicfight:uchigatana from register
+[23Dec2026 17:16:23.766] [Render thread/INFO] [epicfight/]: Pulling epicfight:map from register
+[23Dec2026 17:16:23.766] [Render thread/INFO] [epicfight/]: Pulling epicfight:dagger from register
+[23Dec2026 17:16:23.766] [Render thread/INFO] [epicfight/]: Pulling epicfight:spear from register
+[23Dec2026 17:16:23.766] [Render thread/INFO] [epicfight/]: Pulling epicfight:sword from register
+[23Dec2026 17:16:23.776] [Render thread/WARN] [epicfight/]: Error while deserializing datapack for minecraft:wooden_sword: No value present
+[23Dec2026 17:16:24.334] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Starting integrated minecraft server version 1.21.1
+[23Dec2026 17:16:24.335] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Generating keypair
+[23Dec2026 17:16:25.123] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Preparing start region for dimension minecraft:overworld
+[23Dec2026 17:16:25.201] [progressListener/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 2%
+[23Dec2026 17:16:25.378] [Server thread/INFO] [net.neoforged.neoforge.server.permission.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[23Dec2026 17:16:25.379] [progressListener/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Time elapsed: 179 ms
+[23Dec2026 17:16:25.421] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Changing view distance to 6, from 10
+[23Dec2026 17:16:25.421] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Changing simulation distance to 6, from 0
+[23Dec2026 17:16:26.239] [Server thread/INFO] [net.minecraft.server.players.PlayerList/]: Slayer[local:E:969caa96] logged in with entity id 1 at (-9.5, -60.0, -0.5)
+[23Dec2026 17:16:26.276] [Render thread/INFO] [xaero.hud.minimap.MinimapLogs/]: Minimap required item set to nothing.
+[23Dec2026 17:16:26.277] [Render thread/INFO] [xaero.hud.minimap.MinimapLogs/]: New Xaero hud session initialized!
+[23Dec2026 17:16:26.300] [Render thread/INFO] [xaero.map.WorldMap/]: Fullscreen map required item set to nothing.
+[23Dec2026 17:16:26.304] [Render thread/INFO] [xaero.map.WorldMap/]: New world map session initialized!
+[23Dec2026 17:16:26.318] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Slayer joined the game
+[23Dec2026 17:16:26.643] [Render thread/INFO] [xaero.hud.minimap.MinimapLogs/]: Minimap updated server level id: 280840164 for world ResourceKey[minecraft:dimension / minecraft:overworld]
+[23Dec2026 17:16:26.649] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 2 advancements
+[23Dec2026 17:16:27.147] [Render thread/INFO] [xaero.hud.minimap.MinimapLogs/]: Reloading radar icon resources...
+[23Dec2026 17:16:27.163] [Render thread/INFO] [xaero.hud.minimap.MinimapLogs/]: Reloaded radar icon resources!
+[23Dec2026 17:16:28.087] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE in world
+[23Dec2026 17:16:28.116] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Gamerule doDaylightCycle is now set to: false]
+[23Dec2026 17:16:28.116] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Gamerule doMobSpawning is now set to: false]
+[23Dec2026 17:16:28.116] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Gamerule doWeatherCycle is now set to: false]
+[23Dec2026 17:16:28.117] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Gamerule sendCommandFeedback is now set to: false]
+[23Dec2026 17:16:28.117] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Gamerule keepInventory is now set to: true]
+[23Dec2026 17:16:28.117] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Set the time to 13400]
+[23Dec2026 17:16:28.117] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Set the weather to clear]
+[23Dec2026 17:16:28.119] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[23Dec2026 17:16:28.136] [Server thread/INFO] [net.minecraft.world.entity.npc.Villager/]: Villager Villager['Villager'/7, l='ServerLevel[smoke]', x=-92.50, y=-59.00, z=46.50] died, message: 'Villager was killed'
+[23Dec2026 17:16:28.150] [Server thread/INFO] [net.minecraft.world.entity.npc.Villager/]: Villager Villager['Villager'/8, l='ServerLevel[smoke]', x=-68.57, y=-59.00, z=75.43] died, message: 'Villager was killed'
+[23Dec2026 17:16:28.153] [Server thread/INFO] [net.minecraft.world.entity.npc.Villager/]: Villager Villager['Villager'/9, l='ServerLevel[smoke]', x=-68.98, y=-59.00, z=72.89] died, message: 'Villager was killed'
+[23Dec2026 17:16:28.153] [Server thread/INFO] [net.minecraft.world.entity.npc.Villager/]: Villager Villager['Villager'/10, l='ServerLevel[smoke]', x=-92.50, y=-59.00, z=72.50] died, message: 'Villager was killed'
+[23Dec2026 17:16:28.156] [Server thread/INFO] [net.minecraft.world.entity.npc.Villager/]: Villager Villager['Villager'/13, l='ServerLevel[smoke]', x=-124.50, y=-58.00, z=44.50] died, message: 'Villager was killed'
+[23Dec2026 17:16:28.156] [Server thread/INFO] [net.minecraft.world.entity.npc.Villager/]: Villager Villager['Villager'/16, l='ServerLevel[smoke]', x=-118.50, y=-58.00, z=72.50] died, message: 'Villager was killed'
+[23Dec2026 17:16:28.158] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Killed 6 entities]
+[23Dec2026 17:16:28.529] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Gamerule doDaylightCycle is now set to: false
+[23Dec2026 17:16:28.532] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Gamerule doMobSpawning is now set to: false
+[23Dec2026 17:16:28.532] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Gamerule doWeatherCycle is now set to: false
+[23Dec2026 17:16:28.532] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] The difficulty did not change; it is already set to normal
+[23Dec2026 17:16:28.535] [Render thread/INFO] [net.minecraft.world.entity.npc.Villager/]: Villager Villager['Villager'/7, l='ClientLevel', x=-92.50, y=-59.00, z=46.50] died, message: 'Villager died'
+[23Dec2026 17:16:28.535] [Render thread/INFO] [net.minecraft.world.entity.npc.Villager/]: Villager Villager['Villager'/9, l='ClientLevel', x=-68.80, y=-59.00, z=72.70] died, message: 'Villager died'
+[23Dec2026 17:16:32.429] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Applied effect Night Vision to Slayer]
+[23Dec2026 17:16:32.430] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Applied effect Resistance to Slayer]
+[23Dec2026 17:16:32.430] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Applied effect Regeneration to Slayer]
+[23Dec2026 17:16:33.165] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok he is a Hashira
+[23Dec2026 17:16:33.235] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s1_comes_a
+[23Dec2026 17:16:33.526] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s1_comes_b
+[23Dec2026 17:16:33.814] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s1_comes_c
+[23Dec2026 17:16:34.130] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s1_comes_d
+[23Dec2026 17:16:34.418] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok and has the mark
+[23Dec2026 17:16:34.468] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Cleared titles for Slayer]
+[23Dec2026 17:16:35.285] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Slayer has become a Hashira of Water Breathing.
+[23Dec2026 17:16:35.309] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Slayer has become a Hashira of Water Breathing.
+[23Dec2026 17:16:36.646] [ForkJoinPool.commonPool-worker-2/ERROR] [epicfight/]: Failed at connecting Epic Fight web server: java.net.ConnectException
+[23Dec2026 17:16:46.020] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok asleep while nothing happens
+[23Dec2026 17:16:46.925] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s2_sleeps_water
+[23Dec2026 17:16:48.465] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s2_sleeps_flame
+[23Dec2026 17:16:52.418] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s3_wakes_water
+[23Dec2026 17:16:54.273] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s3_wakes_mist
+[23Dec2026 17:16:56.118] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s3_wakes_flame
+[23Dec2026 17:16:57.968] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s3_wakes_thunder
+[23Dec2026 17:16:58.585] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s3_wakes_back
+[23Dec2026 17:16:59.168] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s3_wakes_eye
+[23Dec2026 17:17:01.019] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s3_wakes_insect
+[23Dec2026 17:17:02.862] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s3_wakes_serpent
+[23Dec2026 17:17:03.023] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok awake in a fight
+[23Dec2026 17:17:03.075] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok and he hits harder: 3.6 then 4.5
+[23Dec2026 17:17:03.470] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[23Dec2026 17:17:03.474] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Slayer Okabe]
+[23Dec2026 17:17:03.476] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Slayer Nomura]
+[23Dec2026 17:17:03.477] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Slayer Hatano]
+[23Dec2026 17:17:03.477] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Slayer Tachiki]
+[23Dec2026 17:17:03.478] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Slayer Hirose]
+[23Dec2026 17:17:03.478] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Morinaga]
+[23Dec2026 17:17:03.478] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Senior Slayer Shirase]
+[23Dec2026 17:17:03.479] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Senior Slayer Kuze]
+[23Dec2026 17:17:03.480] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Senior Slayer Minagawa]
+[23Dec2026 17:17:03.481] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Senior Slayer Sonoda]
+[23Dec2026 17:17:03.482] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Senior Slayer Kitami]
+[23Dec2026 17:17:03.482] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Asakura]
+[23Dec2026 17:17:05.566] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s4_corps
+[23Dec2026 17:17:05.978] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Slayer Nomura]
+[23Dec2026 17:17:05.979] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Senior Slayer Minagawa]
+[23Dec2026 17:17:05.980] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Hirose]
+[23Dec2026 17:17:06.267] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok three of them
+[23Dec2026 17:17:07.295] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s4_hit
+[23Dec2026 17:17:07.541] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok PILLAR takes no harm from a slayer and does not turn on him
+[23Dec2026 17:17:07.541] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok CORPS takes no harm from a slayer and does not turn on him
+[23Dec2026 17:17:07.541] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok SENIOR takes no harm from a slayer and does not turn on him
+[23Dec2026 17:17:09.582] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Stray Demon]
+[23Dec2026 17:17:09.861] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok they draw on a demon
+[23Dec2026 17:17:09.921] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s4_fight_a
+[23Dec2026 17:17:10.315] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s4_fight_b
+[23Dec2026 17:17:10.782] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s4_fight_c
+[23Dec2026 17:17:11.223] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s4_fight_d
+[23Dec2026 17:17:11.699] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s4_fight_e
+[23Dec2026 17:17:12.120] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok and kill it without his help
+[23Dec2026 17:17:14.236] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[23Dec2026 17:17:14.236] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Cleared titles for Slayer]
+[23Dec2026 17:17:15.471] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s5_vial
+[23Dec2026 17:17:18.771] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok he drinks it, and it takes hold
+[23Dec2026 17:17:18.918] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s5_turn_a
+[23Dec2026 17:17:19.271] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s5_turn_b
+[23Dec2026 17:17:19.619] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s5_turn_c
+[23Dec2026 17:17:19.971] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s5_turn_d
+[23Dec2026 17:17:20.323] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s5_turn_e
+[23Dec2026 17:17:20.662] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s5_turn_f
+[23Dec2026 17:17:21.017] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s5_turn_g
+[23Dec2026 17:17:21.362] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s5_turn_h
+[23Dec2026 17:17:21.724] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s5_turn_i
+[23Dec2026 17:17:22.274] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok it asks what he wants to be
+[23Dec2026 17:17:23.673] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s5_choose
+[23Dec2026 17:17:24.023] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s5_choose_sure
+[23Dec2026 17:17:24.246] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] You heal fast, see in the dark and never go hungry. The sun kills. Demons leave you alone. Your cuts drink blood. Kill slayers to grow, and to take the breathings they know.
+[23Dec2026 17:17:24.416] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok a demon with dark Water
+[23Dec2026 17:17:24.827] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s5_chosen
+[23Dec2026 17:17:25.022] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Cleared titles for Slayer]
+[23Dec2026 17:17:27.074] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s5_body_dark
+[23Dec2026 17:17:27.312] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok he has 80.0 health
+[23Dec2026 17:17:27.570] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok and no mark any more
+[23Dec2026 17:17:29.117] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s5_body_thorn
+[23Dec2026 17:17:29.875] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s5_back_thorn
+[23Dec2026 17:17:31.624] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s5_body_shadow
+[23Dec2026 17:17:32.382] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s5_back_shadow
+[23Dec2026 17:17:35.176] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s5_crow
+[23Dec2026 17:17:35.578] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Removed effect Resistance from Slayer]
+[23Dec2026 17:17:35.579] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Removed effect Regeneration from Slayer]
+[23Dec2026 17:17:35.579] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[23Dec2026 17:17:36.125] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Brute]
+[23Dec2026 17:17:36.125] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Brute]
+[23Dec2026 17:17:36.126] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Stray Demon]
+[23Dec2026 17:17:36.128] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Howler]
+[23Dec2026 17:17:36.371] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok a demon lets him be
+[23Dec2026 17:17:36.371] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok a demon lets him be
+[23Dec2026 17:17:36.371] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok a demon lets him be
+[23Dec2026 17:17:36.371] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok a demon lets him be
+[23Dec2026 17:17:36.407] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 38 advancements
+[23Dec2026 17:17:39.929] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s6_kin
+[23Dec2026 17:17:40.067] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok and he is not hurt
+[23Dec2026 17:17:44.122] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Senior Slayer Kuze]
+[23Dec2026 17:17:44.123] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Slayer Hatano]
+[23Dec2026 17:17:44.719] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok a slayer draws on him
+[23Dec2026 17:17:45.783] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s6_slayer_0
+[23Dec2026 17:17:48.093] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s6_slayer_1
+[23Dec2026 17:17:50.376] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s6_slayer_2
+[23Dec2026 17:17:52.674] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s6_slayer_3
+[23Dec2026 17:17:52.786] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE worn down after 130 ticks of standing still
+[23Dec2026 17:17:54.986] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s6_slayer_4
+[23Dec2026 17:17:57.275] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s6_slayer_5
+[23Dec2026 17:17:57.926] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE worn down after 220 ticks of standing still
+[23Dec2026 17:17:58.587] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok and cuts him: down to 0.32176918
+[23Dec2026 17:17:58.669] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok without it being over at once
+[23Dec2026 17:17:59.042] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s6_feed
+[23Dec2026 17:17:59.381] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok their blood is his: 12
+[23Dec2026 17:17:59.382] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok and so is the first form of Flame
+[23Dec2026 17:18:00.429] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Cleared titles for Slayer]
+[23Dec2026 17:18:02.462] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok all four of thorn at 65 blood
+[23Dec2026 17:18:03.177] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Cleared titles for Slayer]
+[23Dec2026 17:18:11.721] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Cleared titles for Slayer]
+[23Dec2026 17:18:11.721] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[23Dec2026 17:18:11.722] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Applied effect Resistance to Slayer]
+[23Dec2026 17:18:13.177] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Kuze]
+[23Dec2026 17:18:13.179] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Hatano]
+[23Dec2026 17:18:13.180] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Minagawa]
+[23Dec2026 17:18:14.027] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_thorn_1 is let loose
+[23Dec2026 17:18:14.521] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_1_a
+[23Dec2026 17:18:14.724] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_1_b
+[23Dec2026 17:18:14.964] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_1_c
+[23Dec2026 17:18:15.277] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_1_d
+[23Dec2026 17:18:16.684] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE u_thorn_1 took 129
+[23Dec2026 17:18:16.685] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_thorn_1 cuts
+[23Dec2026 17:18:16.840] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Cleared titles for Slayer]
+[23Dec2026 17:18:16.841] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[23Dec2026 17:18:16.870] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[23Dec2026 17:18:18.262] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Kuze]
+[23Dec2026 17:18:18.263] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Hatano]
+[23Dec2026 17:18:18.264] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Minagawa]
+[23Dec2026 17:18:19.135] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_thorn_2 is let loose
+[23Dec2026 17:18:19.627] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_2_a
+[23Dec2026 17:18:19.879] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_2_b
+[23Dec2026 17:18:20.194] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_2_c
+[23Dec2026 17:18:20.540] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_2_d
+[23Dec2026 17:18:21.016] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_2_e
+[23Dec2026 17:18:22.063] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE u_thorn_2 took 144
+[23Dec2026 17:18:22.063] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_thorn_2 cuts
+[23Dec2026 17:18:22.221] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Cleared titles for Slayer]
+[23Dec2026 17:18:22.221] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[23Dec2026 17:18:22.259] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[23Dec2026 17:18:23.664] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Kuze]
+[23Dec2026 17:18:23.665] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Hatano]
+[23Dec2026 17:18:23.666] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Minagawa]
+[23Dec2026 17:18:24.545] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_thorn_3 is let loose
+[23Dec2026 17:18:24.916] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_3_a
+[23Dec2026 17:18:25.320] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_3_b
+[23Dec2026 17:18:25.727] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_3_c
+[23Dec2026 17:18:26.016] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_3_d
+[23Dec2026 17:18:26.316] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_3_e
+[23Dec2026 17:18:26.732] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_3_f
+[23Dec2026 17:18:27.668] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE u_thorn_3 took 243
+[23Dec2026 17:18:27.669] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_thorn_3 cuts
+[23Dec2026 17:18:27.826] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Cleared titles for Slayer]
+[23Dec2026 17:18:27.827] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[23Dec2026 17:18:27.857] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[23Dec2026 17:18:29.270] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Kuze]
+[23Dec2026 17:18:29.271] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Hatano]
+[23Dec2026 17:18:29.271] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Minagawa]
+[23Dec2026 17:18:30.120] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_thorn_4 is let loose
+[23Dec2026 17:18:30.829] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_4_a
+[23Dec2026 17:18:31.221] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_4_b
+[23Dec2026 17:18:31.641] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_4_c
+[23Dec2026 17:18:32.142] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_4_d
+[23Dec2026 17:18:33.034] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_4_e
+[23Dec2026 17:18:34.326] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_4_f
+[23Dec2026 17:18:35.714] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_4_g
+[23Dec2026 17:18:36.062] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE u_thorn_4 took 668
+[23Dec2026 17:18:36.063] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_thorn_4 cuts
+[23Dec2026 17:18:36.230] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Cleared titles for Slayer]
+[23Dec2026 17:18:36.231] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[23Dec2026 17:18:36.262] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[23Dec2026 17:18:37.672] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Kuze]
+[23Dec2026 17:18:37.674] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Hatano]
+[23Dec2026 17:18:37.674] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Minagawa]
+[23Dec2026 17:18:38.515] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_thorn_1_eye is let loose
+[23Dec2026 17:18:39.112] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_1_eye_a
+[23Dec2026 17:18:39.577] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_1_eye_b
+[23Dec2026 17:18:40.971] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE u_thorn_1_eye took 129
+[23Dec2026 17:18:40.971] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_thorn_1_eye cuts
+[23Dec2026 17:18:41.128] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Cleared titles for Slayer]
+[23Dec2026 17:18:41.129] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[23Dec2026 17:18:41.160] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[23Dec2026 17:18:42.567] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Kuze]
+[23Dec2026 17:18:42.568] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Hatano]
+[23Dec2026 17:18:42.568] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Minagawa]
+[23Dec2026 17:18:43.414] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_thorn_2_eye is let loose
+[23Dec2026 17:18:44.065] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_2_eye_a
+[23Dec2026 17:18:44.630] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_2_eye_b
+[23Dec2026 17:18:46.078] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE u_thorn_2_eye took 144
+[23Dec2026 17:18:46.079] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_thorn_2_eye cuts
+[23Dec2026 17:18:46.215] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Cleared titles for Slayer]
+[23Dec2026 17:18:46.216] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[23Dec2026 17:18:46.256] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[23Dec2026 17:18:47.675] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Kuze]
+[23Dec2026 17:18:47.675] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Hatano]
+[23Dec2026 17:18:47.677] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Minagawa]
+[23Dec2026 17:18:48.527] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_thorn_3_eye is let loose
+[23Dec2026 17:18:49.229] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_3_eye_a
+[23Dec2026 17:18:49.815] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_3_eye_b
+[23Dec2026 17:18:51.284] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE u_thorn_3_eye took 243
+[23Dec2026 17:18:51.284] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_thorn_3_eye cuts
+[23Dec2026 17:18:51.412] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Cleared titles for Slayer]
+[23Dec2026 17:18:51.412] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[23Dec2026 17:18:51.442] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[23Dec2026 17:18:52.873] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Kuze]
+[23Dec2026 17:18:52.874] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Hatano]
+[23Dec2026 17:18:52.876] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Minagawa]
+[23Dec2026 17:18:53.726] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_thorn_4_eye is let loose
+[23Dec2026 17:18:54.735] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_4_eye_a
+[23Dec2026 17:18:55.535] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_thorn_4_eye_b
+[23Dec2026 17:18:57.275] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE u_thorn_4_eye took 425
+[23Dec2026 17:18:57.275] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_thorn_4_eye cuts
+[23Dec2026 17:18:57.427] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE cost thorn: 0.246 ms average, 41.47 ms worst, over 5147 frames
+[23Dec2026 17:18:57.468] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok all four of shadow at 65 blood
+[23Dec2026 17:18:58.170] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Cleared titles for Slayer]
+[23Dec2026 17:19:06.713] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Cleared titles for Slayer]
+[23Dec2026 17:19:06.714] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[23Dec2026 17:19:06.748] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[23Dec2026 17:19:08.172] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Kuze]
+[23Dec2026 17:19:08.173] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Hatano]
+[23Dec2026 17:19:08.175] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Minagawa]
+[23Dec2026 17:19:09.041] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_shadow_1 is let loose
+[23Dec2026 17:19:09.439] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_1_a
+[23Dec2026 17:19:09.720] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_1_b
+[23Dec2026 17:19:10.031] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_1_c
+[23Dec2026 17:19:10.380] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_1_d
+[23Dec2026 17:19:11.672] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE u_shadow_1 took 159
+[23Dec2026 17:19:11.672] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_shadow_1 cuts
+[23Dec2026 17:19:11.816] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Cleared titles for Slayer]
+[23Dec2026 17:19:11.817] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[23Dec2026 17:19:11.850] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[23Dec2026 17:19:13.262] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Kuze]
+[23Dec2026 17:19:13.263] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Hatano]
+[23Dec2026 17:19:13.263] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Minagawa]
+[23Dec2026 17:19:14.139] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_shadow_2 is let loose
+[23Dec2026 17:19:14.576] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_2_a
+[23Dec2026 17:19:14.891] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_2_b
+[23Dec2026 17:19:15.229] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_2_c
+[23Dec2026 17:19:15.641] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_2_d
+[23Dec2026 17:19:16.024] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_2_e
+[23Dec2026 17:19:17.075] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE u_shadow_2 took 213
+[23Dec2026 17:19:17.238] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Cleared titles for Slayer]
+[23Dec2026 17:19:17.240] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[23Dec2026 17:19:17.275] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[23Dec2026 17:19:18.669] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Kuze]
+[23Dec2026 17:19:18.670] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Hatano]
+[23Dec2026 17:19:18.670] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Minagawa]
+[23Dec2026 17:19:19.524] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_shadow_3 is let loose
+[23Dec2026 17:19:20.023] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_3_a
+[23Dec2026 17:19:20.332] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_3_b
+[23Dec2026 17:19:20.726] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_3_c
+[23Dec2026 17:19:21.064] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_3_d
+[23Dec2026 17:19:21.520] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_3_e
+[23Dec2026 17:19:21.869] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_3_f
+[23Dec2026 17:19:23.272] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE u_shadow_3 took 551
+[23Dec2026 17:19:23.272] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_shadow_3 cuts
+[23Dec2026 17:19:23.432] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Cleared titles for Slayer]
+[23Dec2026 17:19:23.434] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[23Dec2026 17:19:23.463] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[23Dec2026 17:19:24.863] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Kuze]
+[23Dec2026 17:19:24.864] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Hatano]
+[23Dec2026 17:19:24.865] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Minagawa]
+[23Dec2026 17:19:25.732] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_shadow_4 is let loose
+[23Dec2026 17:19:26.318] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_4_a
+[23Dec2026 17:19:26.740] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_4_b
+[23Dec2026 17:19:27.214] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_4_c
+[23Dec2026 17:19:27.926] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_4_d
+[23Dec2026 17:19:29.138] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_4_e
+[23Dec2026 17:19:30.631] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_4_f
+[23Dec2026 17:19:30.974] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE u_shadow_4 took 649
+[23Dec2026 17:19:30.975] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_shadow_4 cuts
+[23Dec2026 17:19:31.118] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Cleared titles for Slayer]
+[23Dec2026 17:19:31.119] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[23Dec2026 17:19:31.152] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[23Dec2026 17:19:32.565] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Kuze]
+[23Dec2026 17:19:32.565] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Hatano]
+[23Dec2026 17:19:32.566] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Minagawa]
+[23Dec2026 17:19:33.425] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_shadow_1_eye is let loose
+[23Dec2026 17:19:34.012] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_1_eye_a
+[23Dec2026 17:19:34.592] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_1_eye_b
+[23Dec2026 17:19:35.881] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE u_shadow_1_eye took 159
+[23Dec2026 17:19:35.881] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_shadow_1_eye cuts
+[23Dec2026 17:19:36.040] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Cleared titles for Slayer]
+[23Dec2026 17:19:36.041] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[23Dec2026 17:19:36.071] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[23Dec2026 17:19:37.466] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Kuze]
+[23Dec2026 17:19:37.466] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Hatano]
+[23Dec2026 17:19:37.468] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Minagawa]
+[23Dec2026 17:19:38.313] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_shadow_2_eye is let loose
+[23Dec2026 17:19:38.985] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_2_eye_a
+[23Dec2026 17:19:39.638] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_2_eye_b
+[23Dec2026 17:19:40.980] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE u_shadow_2_eye took 213
+[23Dec2026 17:19:41.114] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Cleared titles for Slayer]
+[23Dec2026 17:19:41.116] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[23Dec2026 17:19:41.139] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[23Dec2026 17:19:42.577] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Kuze]
+[23Dec2026 17:19:42.578] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Hatano]
+[23Dec2026 17:19:42.578] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Minagawa]
+[23Dec2026 17:19:43.412] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_shadow_3_eye is let loose
+[23Dec2026 17:19:44.122] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_3_eye_a
+[23Dec2026 17:19:44.776] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_3_eye_b
+[23Dec2026 17:19:46.768] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE u_shadow_3_eye took 551
+[23Dec2026 17:19:46.768] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_shadow_3_eye cuts
+[23Dec2026 17:19:46.927] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Cleared titles for Slayer]
+[23Dec2026 17:19:46.927] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[23Dec2026 17:19:46.958] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Unable to apply this effect (target is either immune to effects, or has something stronger)
+[23Dec2026 17:19:48.376] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Kuze]
+[23Dec2026 17:19:48.377] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Hatano]
+[23Dec2026 17:19:48.378] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Hashira Minagawa]
+[23Dec2026 17:19:49.234] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_shadow_4_eye is let loose
+[23Dec2026 17:19:50.142] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_4_eye_a
+[23Dec2026 17:19:51.220] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot u_shadow_4_eye_b
+[23Dec2026 17:19:52.762] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE u_shadow_4_eye took 361
+[23Dec2026 17:19:52.762] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok u_shadow_4_eye cuts
+[23Dec2026 17:19:52.943] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE cost shadow: 0.395 ms average, 10.64 ms worst, over 1919 frames
+[23Dec2026 17:19:52.980] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Cleared titles for Slayer]
+[23Dec2026 17:19:53.523] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Removed every effect from Slayer]
+[23Dec2026 17:19:53.524] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Set the time to 1000]
+[23Dec2026 17:19:53.524] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[23Dec2026 17:19:57.174] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s7_sun
+[23Dec2026 17:19:57.272] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok the sun burns him: 59.116665 of 82.0
+[23Dec2026 17:19:57.431] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Successfully filled 36 block(s)]
+[23Dec2026 17:19:58.716] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok not under a roof
+[23Dec2026 17:20:00.767] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok twelve seats make him Upper One
+[23Dec2026 17:20:01.122] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Successfully filled 36 block(s)]
+[23Dec2026 17:20:01.926] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok and then the sun cannot touch him
+[23Dec2026 17:20:05.824] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Set the time to 13400]
+[23Dec2026 17:20:05.825] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Cleared titles for Slayer]
+[23Dec2026 17:20:05.825] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Applied effect Night Vision to Slayer]
+[23Dec2026 17:20:05.826] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Applied effect Resistance to Slayer]
+[23Dec2026 17:20:12.061] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok the crow knows of a patrol
+[23Dec2026 17:20:12.119] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 12.500000]
+[23Dec2026 17:20:13.172] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok and there they are
+[23Dec2026 17:20:14.267] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s8_patrol_a
+[23Dec2026 17:20:14.845] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s8_patrol_b
+[23Dec2026 17:20:15.374] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s8_patrol_c
+[23Dec2026 17:20:15.919] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s8_patrol_d
+[23Dec2026 17:20:20.524] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok the patrol is dead and the hunt is over
+[23Dec2026 17:20:20.572] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok it paid in blood: 65.0 to 95
+[23Dec2026 17:20:21.115] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s8_done
+[23Dec2026 17:20:24.179] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok Chosen of the King
+[23Dec2026 17:20:24.179] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok the first seat is Lower Six
+[23Dec2026 17:20:30.768] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Cleared titles for Slayer]
+[23Dec2026 17:20:31.117] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok he goes for a seat
+[23Dec2026 17:20:31.176] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Teleported Slayer to 1.500000, -60.000000, 31.500000]
+[23Dec2026 17:20:32.215] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok Lower Six is there
+[23Dec2026 17:20:32.263] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok and fights him for it
+[23Dec2026 17:20:32.323] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s9_seat
+[23Dec2026 17:20:58.173] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok the seat is his
+[23Dec2026 17:20:58.227] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok and so is the name
+[23Dec2026 17:20:59.263] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s9_taken
+[23Dec2026 17:21:03.564] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Cleared titles for Slayer]
+[23Dec2026 17:21:03.565] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[23Dec2026 17:21:04.115] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok human again
+[23Dec2026 17:21:04.172] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Slayer: Summoned new Obigiri, Upper Six]
+[23Dec2026 17:21:15.387] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] It left a vial behind. The Demon King's Blood.
+[23Dec2026 17:21:30.576] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE shot s9_vial
+[23Dec2026 17:21:36.622] [Server thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE ok an Upper Moon leaves the king's blood
+[23Dec2026 17:21:37.164] [Render thread/INFO] [com.messickmedia.slayercraft.SlayerCraft/]: SMOKE OK
+[23Dec2026 17:21:37.187] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Stopping!
+[23Dec2026 17:21:37.188] [Render thread/INFO] [xaero.hud.minimap.MinimapLogs/]: Xaero hud session finalized.
+[23Dec2026 17:21:37.189] [Render thread/INFO] [xaero.map.WorldMap/]: Finalizing world map session...
+[23Dec2026 17:21:37.230] [Thread-5/INFO] [xaero.map.WorldMap/]: World map cleaned normally!
+[23Dec2026 17:21:37.234] [Server thread/INFO] [net.minecraft.server.network.ServerGamePacketListenerImpl/]: Slayer lost connection: Disconnected
+[23Dec2026 17:21:37.234] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Slayer left the game
+[23Dec2026 17:21:37.239] [Server thread/INFO] [net.minecraft.server.network.ServerCommonPacketListenerImpl/]: Stopping singleplayer server as player logged out
+[23Dec2026 17:21:37.284] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Stopping server
+[23Dec2026 17:21:37.285] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving players
+[23Dec2026 17:21:37.285] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving worlds
+[23Dec2026 17:21:37.291] [Render thread/INFO] [xaero.map.WorldMap/]: World map session finalized.
+[23Dec2026 17:21:37.298] [Render thread/ERROR] [epicfight/]: Can't load layer file minecraft:animated_layers/player/waveycapes.json for entity.minecraft.player: dev.tr7zw.waveycapes.renderlayers.CustomCapeRenderLayer (This is develop-only message and neglectable if the resource is not belong to you)
+[23Dec2026 17:21:37.585] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[smoke]'/minecraft:overworld
+[23Dec2026 17:21:37.616] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[smoke]'/minecraft:the_nether
+[23Dec2026 17:21:37.622] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[smoke]'/minecraft:the_end
+[23Dec2026 17:21:37.630] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (smoke): All chunks are saved
+[23Dec2026 17:21:37.630] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[23Dec2026 17:21:37.630] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[23Dec2026 17:21:37.630] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage: All dimensions are saved
+[23Dec2026 17:21:37.766] [Render thread/INFO] [epicfight/]: Data keys [epicfight:combo_counter] for epicfight:combo_attacks
+[23Dec2026 17:21:37.766] [Render thread/INFO] [epicfight/]: Data keys [epicfight:penalty_restore_counter, epicfight:penalty] for epicfight:guard
+[23Dec2026 17:21:37.766] [Render thread/INFO] [epicfight/]: Data keys [epicfight:penalty_restore_counter, epicfight:penalty] for epicfight:impact_guard
+[23Dec2026 17:21:37.766] [Render thread/INFO] [epicfight/]: Data keys [epicfight:parry_motion_counter, epicfight:penalty_restore_counter, epicfight:last_active, epicfight:penalty] for epicfight:parrying
+[23Dec2026 17:21:37.766] [Render thread/INFO] [epicfight/]: Data keys [epicfight:tick_record, epicfight:stacks, epicfight:resisting_damage_type] for epicfight:adaptive_skin
+[23Dec2026 17:21:37.766] [Render thread/INFO] [epicfight/]: Data keys [epicfight:tick_record] for epicfight:adrenaline_fiend
+[23Dec2026 17:21:37.766] [Render thread/INFO] [epicfight/]: Data keys [epicfight:entity_id, epicfight:stacks] for epicfight:bonebreaker
+[23Dec2026 17:21:37.766] [Render thread/INFO] [epicfight/]: Data keys [epicfight:tick_record, epicfight:entity_id] for epicfight:vengeance
+[23Dec2026 17:21:37.766] [Render thread/INFO] [epicfight/]: Data keys [epicfight:fall_distance, epicfight:slam_protect_next_fall] for epicfight:meteor_slam
+[23Dec2026 17:21:37.766] [Render thread/INFO] [epicfight/]: Data keys [epicfight:stacks] for epicfight:revelation
+[23Dec2026 17:21:37.766] [Render thread/INFO] [epicfight/]: Data keys [epicfight:slam_protect_next_fall] for epicfight:demolition_leap
+[23Dec2026 17:21:37.766] [Render thread/INFO] [epicfight/]: Data keys [epicfight:jump_count, epicfight:jump_key_pressed_last_tick, epicfight:slam_protect_next_fall] for epicfight:phantom_ascent
+[23Dec2026 17:21:37.766] [Render thread/INFO] [epicfight/]: Data keys [epicfight:last_hit_count] for epicfight:grasping_spire
+[23Dec2026 17:21:37.766] [Render thread/INFO] [epicfight/]: Data keys [epicfight:sheath] for epicfight:battojutsu
+[23Dec2026 17:21:37.766] [Render thread/INFO] [epicfight/]: Data keys [epicfight:combo_counter] for epicfight:blade_rush
+[23Dec2026 17:21:37.766] [Render thread/INFO] [epicfight/]: Data keys [epicfight:thrown_trident_entity_id] for epicfight:everlasting_allegiance
+[23Dec2026 17:21:37.766] [Render thread/INFO] [epicfight/]: Data keys [epicfight:sheath] for epicfight:battojutsu_passive

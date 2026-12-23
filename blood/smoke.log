@@ -1,0 +1,214 @@
+SMOKE begin
+SMOKE in world
+SMOKE ok he is a Hashira
+SMOKE shot s1_comes_a
+SMOKE shot s1_comes_b
+SMOKE shot s1_comes_c
+SMOKE shot s1_comes_d
+SMOKE ok and has the mark
+SMOKE ok asleep while nothing happens
+SMOKE shot s2_sleeps_water
+SMOKE shot s2_sleeps_flame
+SMOKE shot s3_wakes_water
+SMOKE shot s3_wakes_mist
+SMOKE shot s3_wakes_flame
+SMOKE shot s3_wakes_thunder
+SMOKE shot s3_wakes_back
+SMOKE shot s3_wakes_eye
+SMOKE shot s3_wakes_insect
+SMOKE shot s3_wakes_serpent
+SMOKE ok awake in a fight
+SMOKE ok and he hits harder: 3.6 then 4.5
+SMOKE shot s4_corps
+SMOKE ok three of them
+SMOKE shot s4_hit
+SMOKE ok PILLAR takes no harm from a slayer and does not turn on him
+SMOKE ok CORPS takes no harm from a slayer and does not turn on him
+SMOKE ok SENIOR takes no harm from a slayer and does not turn on him
+SMOKE ok they draw on a demon
+SMOKE shot s4_fight_a
+SMOKE shot s4_fight_b
+SMOKE shot s4_fight_c
+SMOKE shot s4_fight_d
+SMOKE shot s4_fight_e
+SMOKE ok and kill it without his help
+SMOKE shot s5_vial
+SMOKE ok he drinks it, and it takes hold
+SMOKE shot s5_turn_a
+SMOKE shot s5_turn_b
+SMOKE shot s5_turn_c
+SMOKE shot s5_turn_d
+SMOKE shot s5_turn_e
+SMOKE shot s5_turn_f
+SMOKE shot s5_turn_g
+SMOKE shot s5_turn_h
+SMOKE shot s5_turn_i
+SMOKE ok it asks what he wants to be
+SMOKE shot s5_choose
+SMOKE shot s5_choose_sure
+SMOKE ok a demon with dark Water
+SMOKE shot s5_chosen
+SMOKE shot s5_body_dark
+SMOKE ok he has 80.0 health
+SMOKE ok and no mark any more
+SMOKE shot s5_body_thorn
+SMOKE shot s5_back_thorn
+SMOKE shot s5_body_shadow
+SMOKE shot s5_back_shadow
+SMOKE shot s5_crow
+SMOKE ok a demon lets him be
+SMOKE ok a demon lets him be
+SMOKE ok a demon lets him be
+SMOKE ok a demon lets him be
+SMOKE shot s6_kin
+SMOKE ok and he is not hurt
+SMOKE ok a slayer draws on him
+SMOKE shot s6_slayer_0
+SMOKE shot s6_slayer_1
+SMOKE shot s6_slayer_2
+SMOKE shot s6_slayer_3
+SMOKE worn down after 130 ticks of standing still
+SMOKE shot s6_slayer_4
+SMOKE shot s6_slayer_5
+SMOKE worn down after 220 ticks of standing still
+SMOKE ok and cuts him: down to 0.32176918
+SMOKE ok without it being over at once
+SMOKE shot s6_feed
+SMOKE ok their blood is his: 12
+SMOKE ok and so is the first form of Flame
+SMOKE ok all four of thorn at 65 blood
+SMOKE ok u_thorn_1 is let loose
+SMOKE shot u_thorn_1_a
+SMOKE shot u_thorn_1_b
+SMOKE shot u_thorn_1_c
+SMOKE shot u_thorn_1_d
+SMOKE u_thorn_1 took 129
+SMOKE ok u_thorn_1 cuts
+SMOKE ok u_thorn_2 is let loose
+SMOKE shot u_thorn_2_a
+SMOKE shot u_thorn_2_b
+SMOKE shot u_thorn_2_c
+SMOKE shot u_thorn_2_d
+SMOKE shot u_thorn_2_e
+SMOKE u_thorn_2 took 144
+SMOKE ok u_thorn_2 cuts
+SMOKE ok u_thorn_3 is let loose
+SMOKE shot u_thorn_3_a
+SMOKE shot u_thorn_3_b
+SMOKE shot u_thorn_3_c
+SMOKE shot u_thorn_3_d
+SMOKE shot u_thorn_3_e
+SMOKE shot u_thorn_3_f
+SMOKE u_thorn_3 took 243
+SMOKE ok u_thorn_3 cuts
+SMOKE ok u_thorn_4 is let loose
+SMOKE shot u_thorn_4_a
+SMOKE shot u_thorn_4_b
+SMOKE shot u_thorn_4_c
+SMOKE shot u_thorn_4_d
+SMOKE shot u_thorn_4_e
+SMOKE shot u_thorn_4_f
+SMOKE shot u_thorn_4_g
+SMOKE u_thorn_4 took 668
+SMOKE ok u_thorn_4 cuts
+SMOKE ok u_thorn_1_eye is let loose
+SMOKE shot u_thorn_1_eye_a
+SMOKE shot u_thorn_1_eye_b
+SMOKE u_thorn_1_eye took 129
+SMOKE ok u_thorn_1_eye cuts
+SMOKE ok u_thorn_2_eye is let loose
+SMOKE shot u_thorn_2_eye_a
+SMOKE shot u_thorn_2_eye_b
+SMOKE u_thorn_2_eye took 144
+SMOKE ok u_thorn_2_eye cuts
+SMOKE ok u_thorn_3_eye is let loose
+SMOKE shot u_thorn_3_eye_a
+SMOKE shot u_thorn_3_eye_b
+SMOKE u_thorn_3_eye took 243
+SMOKE ok u_thorn_3_eye cuts
+SMOKE ok u_thorn_4_eye is let loose
+SMOKE shot u_thorn_4_eye_a
+SMOKE shot u_thorn_4_eye_b
+SMOKE u_thorn_4_eye took 425
+SMOKE ok u_thorn_4_eye cuts
+SMOKE cost thorn: 0.246 ms average, 41.47 ms worst, over 5147 frames
+SMOKE ok all four of shadow at 65 blood
+SMOKE ok u_shadow_1 is let loose
+SMOKE shot u_shadow_1_a
+SMOKE shot u_shadow_1_b
+SMOKE shot u_shadow_1_c
+SMOKE shot u_shadow_1_d
+SMOKE u_shadow_1 took 159
+SMOKE ok u_shadow_1 cuts
+SMOKE ok u_shadow_2 is let loose
+SMOKE shot u_shadow_2_a
+SMOKE shot u_shadow_2_b
+SMOKE shot u_shadow_2_c
+SMOKE shot u_shadow_2_d
+SMOKE shot u_shadow_2_e
+SMOKE u_shadow_2 took 213
+SMOKE ok u_shadow_3 is let loose
+SMOKE shot u_shadow_3_a
+SMOKE shot u_shadow_3_b
+SMOKE shot u_shadow_3_c
+SMOKE shot u_shadow_3_d
+SMOKE shot u_shadow_3_e
+SMOKE shot u_shadow_3_f
+SMOKE u_shadow_3 took 551
+SMOKE ok u_shadow_3 cuts
+SMOKE ok u_shadow_4 is let loose
+SMOKE shot u_shadow_4_a
+SMOKE shot u_shadow_4_b
+SMOKE shot u_shadow_4_c
+SMOKE shot u_shadow_4_d
+SMOKE shot u_shadow_4_e
+SMOKE shot u_shadow_4_f
+SMOKE u_shadow_4 took 649
+SMOKE ok u_shadow_4 cuts
+SMOKE ok u_shadow_1_eye is let loose
+SMOKE shot u_shadow_1_eye_a
+SMOKE shot u_shadow_1_eye_b
+SMOKE u_shadow_1_eye took 159
+SMOKE ok u_shadow_1_eye cuts
+SMOKE ok u_shadow_2_eye is let loose
+SMOKE shot u_shadow_2_eye_a
+SMOKE shot u_shadow_2_eye_b
+SMOKE u_shadow_2_eye took 213
+SMOKE ok u_shadow_3_eye is let loose
+SMOKE shot u_shadow_3_eye_a
+SMOKE shot u_shadow_3_eye_b
+SMOKE u_shadow_3_eye took 551
+SMOKE ok u_shadow_3_eye cuts
+SMOKE ok u_shadow_4_eye is let loose
+SMOKE shot u_shadow_4_eye_a
+SMOKE shot u_shadow_4_eye_b
+SMOKE u_shadow_4_eye took 361
+SMOKE ok u_shadow_4_eye cuts
+SMOKE cost shadow: 0.395 ms average, 10.64 ms worst, over 1919 frames
+SMOKE shot s7_sun
+SMOKE ok the sun burns him: 59.116665 of 82.0
+SMOKE ok not under a roof
+SMOKE ok twelve seats make him Upper One
+SMOKE ok and then the sun cannot touch him
+SMOKE ok the crow knows of a patrol
+SMOKE ok and there they are
+SMOKE shot s8_patrol_a
+SMOKE shot s8_patrol_b
+SMOKE shot s8_patrol_c
+SMOKE shot s8_patrol_d
+SMOKE ok the patrol is dead and the hunt is over
+SMOKE ok it paid in blood: 65.0 to 95
+SMOKE shot s8_done
+SMOKE ok Chosen of the King
+SMOKE ok the first seat is Lower Six
+SMOKE ok he goes for a seat
+SMOKE ok Lower Six is there
+SMOKE ok and fights him for it
+SMOKE shot s9_seat
+SMOKE ok the seat is his
+SMOKE ok and so is the name
+SMOKE shot s9_taken
+SMOKE ok human again
+SMOKE shot s9_vial
+SMOKE ok an Upper Moon leaves the king's blood
+SMOKE OK
