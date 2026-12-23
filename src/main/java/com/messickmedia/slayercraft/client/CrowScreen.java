@@ -18,7 +18,7 @@ public final class CrowScreen extends Screen {
     private static final int W = 320, H = 148, GOLD = 0xFFE3C27C, RED = 0xFFE0564C, TEXT = 0xFFE9EEF5, DIM = 0xFF8FA0B6;
     private int top, age;
 
-    CrowScreen() { super(Component.translatable("crow.slayercraft.name")); }
+    public CrowScreen() { super(Component.translatable("crow.slayercraft.name")); }
 
     @Override
     protected void init() {
