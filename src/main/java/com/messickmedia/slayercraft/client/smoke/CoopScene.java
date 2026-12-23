@@ -43,7 +43,7 @@ final class CoopScene {
         add(20, () -> cmd("gamerule doDaylightCycle false", "gamerule doMobSpawning false", "gamerule sendCommandFeedback false", "time set 6000", "weather clear", "difficulty normal", "kill @e[type=!player]",
                 "clear @a", "item replace entity @a hotbar.0 with slayercraft:nichirin_katana", "effect give @a minecraft:regeneration infinite 3 true"));
         add(10, () -> cmd("tp @a 0.5 -60 0.5", "fill -14 -60 -6 14 -42 20 minecraft:air"));
-        add(10, () -> { for (String who : new String[]{"@s", "Guest"}) for (Style s : Style.values()) cmd("execute as " + who + " run slayer style " + s.id(), "execute as " + who + " run slayer forms " + s.count()); });
+        add(10, () -> { for (String who : new String[]{"@s", "Guest"}) for (Style s : Style.breathings()) cmd("execute as " + who + " run slayer style " + s.id(), "execute as " + who + " run slayer forms " + s.count()); });
         add(40, () -> { MC.player.getInventory().selected = 0; cmd("tp Guest 0.5 -60 6.5 90 0", "tp @s 0.5 -60 0.5 0 6"); look(0, 6); });
         later("synced from the server", () -> ClientState.data.style == Style.SERPENT && ClientState.data.forms() == 5 && NichirinKatana.holding(MC.player));
         later("sees what the other one wears", () -> ClientState.WORN.get(other().getId()) != null && ClientState.WORN.get(other().getId()).wrap() == Style.SERPENT.wrap && NichirinKatana.holding(other()));

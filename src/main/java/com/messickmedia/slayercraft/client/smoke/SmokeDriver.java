@@ -1022,7 +1022,7 @@ public final class SmokeDriver {
             var start = p.serverLevel().structureManager().getStructureWithPieceAt(p.blockPosition(), net.minecraft.tags.StructureTags.VILLAGE);
             check(here.size() == 1 && (!start.isValid() || here.getFirst().style() == com.messickmedia.slayercraft.world.Teachers.taught(p.serverLevel(), start.getChunkPos())), "one teacher here, and he teaches " + here.getFirst().style().id());
             long t0 = System.nanoTime();
-            for (Style s : Style.values()) {
+            for (Style s : Style.breathings()) {
                 BlockPos g = com.messickmedia.slayercraft.world.Teachers.nearest(p, s);
                 check(g != null && com.messickmedia.slayercraft.world.Teachers.taught(p.serverLevel(), new net.minecraft.world.level.ChunkPos(g)) == s, "a village that teaches " + s.id() + " is at " + g);
             }

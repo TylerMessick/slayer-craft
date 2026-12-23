@@ -85,7 +85,7 @@ public final class TurnScreen extends Screen {
         g.fill(x, top, x + 1, top + ch, edge);
         g.fill(x + cw - 1, top, x + cw, top + ch, edge);
         g.fillGradient(x + 1, top + 1, x + cw - 1, top + ch - 28, 0xB0120409, 0x90200810);
-        Component name = n == SlayerData.DARK ? s == null ? Component.translatable("turn.slayercraft.dark") : Component.translatable("style.slayercraft.dark." + s.id()) : s.title();
+        Component name = n == SlayerData.DARK ? s == null ? Component.translatable("turn.slayercraft.dark") : Component.translatable("style.slayercraft.dark." + s.id()) : Component.translatable("turn.slayercraft." + s.id());
         g.drawString(font, name, x + 8, top + 8, can ? light : 0xFF6E5560, false);
         small(g, Component.translatable(n == SlayerData.DARK ? "turn.slayercraft.dark" : "form.slayercraft.art"), x + 8, top + 19, 0xFFA08890, 1);
         int y = top + 32;

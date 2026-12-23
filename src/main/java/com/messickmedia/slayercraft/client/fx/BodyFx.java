@@ -78,6 +78,12 @@ public final class BodyFx {
 
     private static final java.util.ArrayList<Turn> TURNS = new java.util.ArrayList<>();
 
+    /** The blood is in him, and has not broken out yet. */
+    public static boolean early(LivingEntity e) {
+        for (int i = 0; i < TURNS.size(); i++) if (TURNS.get(i).e == e && TURNS.get(i).t < 43) return true;
+        return false;
+    }
+
     static void turning() {
         for (int i = TURNS.size() - 1; i >= 0; i--) {
             Turn u = TURNS.get(i);

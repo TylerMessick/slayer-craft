@@ -214,7 +214,7 @@ final class MoonScene {
 
     private static void asleep() {
         add(20, () -> { clearDemons(); cmd("tp @s 0.5 -60 0.5 0 4"); });
-        add(12, () -> server(p -> Arts.sleep(p, 100)));
+        add(12, () -> server(p -> { Reg.data(p).asleep = Reg.data(p).wakeful = 0; Arts.sleep(p, 100); }));
         add(1, () -> shot("p5_asleep"));
         later("asleep", () -> ClientState.asleep > ClientState.tick);
         add(3, () -> server(p -> check(com.messickmedia.slayercraft.breath.Forms.cast(p, com.messickmedia.slayercraft.breath.Form.byId(0)) != 0, "and cannot breathe a form")));

@@ -36,7 +36,7 @@ final class NatureLayer<E extends LivingEntity, T extends LivingEntityPatch<E>, 
     /** Which picture he wears, or null. */
     static String look(LivingEntity e) {
         if (e.isInvisible() || !(ClientState.WORN.get(e.getId()) instanceof Net.Worn w)) return null;
-        if (w.demon()) return w.nature() == 2 ? "turned_thorn" : w.nature() == 3 ? "turned_shadow" : "turned_dark";
+        if (w.demon()) return com.messickmedia.slayercraft.client.fx.BodyFx.early(e) ? null : w.nature() == 2 ? "turned_thorn" : w.nature() == 3 ? "turned_shadow" : "turned_dark";
         return w.marked() && !w.style().art() ? "mark_" + w.style().id() : null;
     }
 

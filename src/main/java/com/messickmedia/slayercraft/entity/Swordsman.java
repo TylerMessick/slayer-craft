@@ -278,7 +278,7 @@ public class Swordsman extends PathfinderMob {
         long now = level().getGameTime();
         if (getTarget() == null && !(t instanceof StrayDemon) || lastCut.getOrDefault(t, -100L) + Math.max(3, once) > now) return;
         lastCut.put(t, now);
-        strike(t, dmg * .85f, posture * .8f);
+        strike(t, dmg * (t instanceof StrayDemon ? .85f : .45f), posture * .8f);
     }
 
     private void strike(LivingEntity t, float dmg, float posture) {

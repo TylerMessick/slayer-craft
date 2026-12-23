@@ -260,7 +260,7 @@ final class FreshScene {
 
     // ---------------------------------------------------------------- compasses, and a teacher who comes along
     private static void road() {
-        add(20, () -> { cmd("time set 6000", "tp @s 0.5 -60 100.5 0 5", "effect clear @s"); look(0, 5); server(p -> { for (Style s : Style.values()) p.getInventory().setItem(1 + s.ordinal(), new ItemStack(Reg.COMPASSES.get(s).get())); }); });
+        add(20, () -> { cmd("time set 6000", "tp @s 0.5 -60 100.5 0 5", "effect clear @s"); look(0, 5); server(p -> { for (Style s : Style.breathings()) p.getInventory().setItem(1 + s.ordinal(), new ItemStack(Reg.COMPASSES.get(s).get())); }); });
         for (Style s : Style.values()) {
             add(6, () -> MC.player.getInventory().selected = 1 + s.ordinal());
             add(75, () -> MC.gameMode.useItem(MC.player, InteractionHand.MAIN_HAND));

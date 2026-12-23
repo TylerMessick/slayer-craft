@@ -86,7 +86,7 @@ public final class FxHandler {
             case Net.FX_HOLD -> BodyFx.hold(e, (int) f.power());
             case Net.FX_MARK -> BodyFx.mark(e);
             case Net.FX_BOLT -> {
-                ThunderFx.strike(e, at, (int) f.power());
+                Dusk.in(Dusk.of(e, com.messickmedia.slayercraft.breath.Style.THUNDER), () -> ThunderFx.strike(e, at, (int) f.power()));
                 if (Minecraft.getInstance().player != null && Minecraft.getInstance().player.distanceToSqr(at) < 200) ClientState.shake(.26f);
             }
             case Net.FX_HAND -> Hands.rise(at, (int) f.power(), (f.power() - (int) f.power()) / .4f);

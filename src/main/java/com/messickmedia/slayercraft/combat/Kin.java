@@ -72,7 +72,7 @@ public final class Kin {
         Net.turnFx(p, 0);
         Forms.sound(p, Reg.BLOOD_TURN, 1.4f, 1f);
         p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, TURNING, 6, true, false, false));
-        Path.title(p, "title.slayercraft.turn", "title.slayercraft.turn.sub", 0xE0344C);
+        p.displayClientMessage(Component.translatable("title.slayercraft.turn").withColor(0xE0344C), true);
         Timeline.in(TURNING - 10, () -> { if (!p.hasDisconnected() && p.isAlive()) { Ranks.body(p, d); p.setHealth(p.getMaxHealth()); } });
     }
 

@@ -68,7 +68,13 @@ final class Hud {
         g.fill(x + w - 1, y, x + w, y + h, border);
     }
 
-    static void icon(GuiGraphics g, Form f, boolean known, int x, int y) { g.blit(known ? ICONS[f.ordinal()] : LOCK, x, y, 0, 0, 24, 24, 24, 24); }
+    static void icon(GuiGraphics g, Form f, boolean known, int x, int y) {
+        // the dark side of a breathing has the same picture with the light gone out of it
+        boolean dark = known && ClientState.data.dark() && !f.style.art();
+        if (dark) { int c = DARKS[f.style.ordinal()]; g.setColor(.35f + .65f * (c >> 16 & 255) / 255f, .30f + .5f * (c >> 8 & 255) / 255f, .30f + .5f * (c & 255) / 255f, 1); }
+        g.blit(known ? ICONS[f.ordinal()] : LOCK, x, y, 0, 0, 24, 24, 24, 24);
+        if (dark) g.setColor(1, 1, 1, 1);
+    }
 
     private static void small(GuiGraphics g, Font f, Component c, int x, int y, int color) {
         g.pose().pushPose();

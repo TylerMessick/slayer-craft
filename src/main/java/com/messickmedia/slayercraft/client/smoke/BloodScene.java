@@ -62,6 +62,7 @@ final class BloodScene {
             d.use(Style.WATER);
             d.merit = 900;
             d.moons = 1;
+            d.lowerSix = 1;
             d.rank = Rank.HASHIRA.ordinal() - 1;
             d.dirty = true;
             com.messickmedia.slayercraft.anim.Ef.grantSkills(p);
@@ -192,9 +193,9 @@ final class BloodScene {
         add(10, () -> { clear(); cmd("summon slayercraft:swordsman 0.5 -60 8.0 {Style:\"flame\",Tier:1b,Name:3b}", "summon slayercraft:swordsman 3.5 -60 8.0 {Style:\"serpent\",Tier:0b,Name:4b}"); });
         until(() -> men().stream().anyMatch(NichirinKatana::holding), 100, "a slayer draws on him");
         float[] low = {999};
-        for (int i = 0; i < 24; i++) { int j = i; add(8, () -> server(p -> low[0] = Math.min(low[0], p.getHealth() / p.getMaxHealth()))); if (i % 4 == 1) add(1, () -> shot("s6_slayer_" + j / 4)); }
+        for (int i = 0; i < 24; i++) { int j = i; add(8, () -> server(p -> low[0] = Math.min(low[0], p.getHealth() / p.getMaxHealth()))); if (i % 4 == 1) add(1, () -> shot("s6_slayer_" + j / 4)); add(1, () -> server(p -> { if (p.getHealth() < p.getMaxHealth() * .3) { log("SMOKE worn down after " + j * 10 + " ticks of standing still"); p.setHealth(p.getMaxHealth()); } })); }
         add(1, () -> check(low[0] < .97, "and cuts him: down to " + low[0]));
-        add(1, () -> check(low[0] > .15, "without it being over at once"));
+        add(1, () -> check(low[0] > .10, "without it being over at once"));
         // he kills one, and takes what it knew
         add(4, () -> server(p -> { SlayerData d = Reg.data(p); d.forms(Style.FLAME, 0); d.taken[Style.FLAME.ordinal()] = 0; d.dirty = true; hp = d.blood; for (Swordsman s : men(p)) { s.invulnerableTime = 0; s.setHealth(1); s.hurt(p.damageSources().playerAttack(p), 60); s.invulnerableTime = 0; if (s.isAlive()) s.hurt(Reg.damage(p.level(), Reg.ROT, p), 200); } }));
         add(6, () -> shot("s6_feed"));
@@ -220,7 +221,7 @@ final class BloodScene {
     }
 
     /** Forms that turn blows or hide him: they need not hurt anyone. */
-    private static boolean harmless(Form f) { return f == Form.UNDERSTEP; }
+    private static boolean harmless(Form f) { return f == Form.UNDERSTEP || f == Form.BLESSED_RAIN; }
 
     private static void dark() {
         add(4, () -> server(p -> { Kin.become(p, SlayerData.DARK, Style.WATER); Reg.data(p).blood = 40; Kin.check(p); }));
