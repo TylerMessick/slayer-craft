@@ -147,7 +147,11 @@ public class BreathTeacher extends PathfinderMob {
             return;
         }
         double d = distanceTo(p);
-        if (d > 18) {
+        if (d > 44) {
+            // too far to be carried over: the student's game would go on looking for him at the old place. He arrives anew instead.
+            his.alone = Math.max(his.alone, 3);
+            discard();
+        } else if (d > 18) {
             if (p.onGround() && beside(p)) getNavigation().stop();
         } else if (d > 5) {
             if (tickCount % 8 == 0) getNavigation().moveTo(p, d > 9 ? 1.7 : 1.25);
