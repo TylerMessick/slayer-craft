@@ -70,7 +70,7 @@ jobs:
         run: |
           O=out; mkdir -p $O; [ "${{ matrix.scene }}" = path ] && cp build/libs/*.jar build.log $O/ 2>/dev/null || true
           cp client-gradle-*.log server.log $O/ 2>/dev/null || true
-          for S in uppers villages path fresh moons perf host guest; do
+          for S in roll uppers villages path fresh moons perf host guest; do
             [ -d run-smoke-$S ] || continue
             mkdir -p $O/$S/shots; cp run-smoke-$S/smoke.log run-smoke-$S/smoke-check.txt $O/$S/ 2>/dev/null || true
             cp run-smoke-$S/logs/latest.log $O/$S/client.log 2>/dev/null || true; cp -r run-smoke-$S/crash-reports $O/$S/ 2>/dev/null || true
