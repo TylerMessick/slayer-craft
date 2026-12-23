@@ -198,11 +198,13 @@ public final class Teachers extends SavedData {
     public static void pointToVillage(ServerPlayer p) {
         SlayerData d = Reg.data(p);
         if (p.level().dimension() != Level.OVERWORLD || d.stage != Stage.SEEK) return;
-        BlockPos at = p.serverLevel().findNearestMapStructure(StructureTags.VILLAGE, p.blockPosition(), 60, false);
-        d.goal = at;
-        d.dirty = true;
-        p.sendSystemMessage(Component.translatable(at == null ? "message.slayercraft.no_village" : "message.slayercraft.village",
-                at == null ? 0 : away(p, at), at == null ? "" : taught(p.serverLevel(), new ChunkPos(at)).title()).withStyle(ChatFormatting.AQUA));
+        find(p, null, at -> {
+            if (d.stage != Stage.SEEK) return;
+            d.goal = at;
+            d.dirty = true;
+            p.sendSystemMessage(Component.translatable(at == null ? "message.slayercraft.no_village" : "message.slayercraft.village",
+                    at == null ? 0 : away(p, at), at == null ? "" : taught(p.serverLevel(), new ChunkPos(at)).title()).withStyle(ChatFormatting.AQUA));
+        });
     }
 
     private static int away(ServerPlayer p, BlockPos at) { return (int) Math.sqrt(at.distSqr(new BlockPos(p.getBlockX(), at.getY(), p.getBlockZ()))); }
@@ -223,8 +225,8 @@ public final class Teachers extends SavedData {
             int n = ring == 0 ? 1 : ring < 4 ? 6 : 8;
             double a = Math.PI * 2 * i / n + ring;
             BlockPos from = p.blockPosition().offset((int) (Math.cos(a) * ring * 560), 0, (int) (Math.sin(a) * ring * 560));
-            BlockPos at = p.serverLevel().findNearestMapStructure(StructureTags.VILLAGE, from, 30, false);
-            if (at != null && taught(p.serverLevel(), new ChunkPos(at)) == want && (best == null || at.distSqr(p.blockPosition()) < best.distSqr(p.blockPosition()))) best = at;
+            BlockPos at = p.serverLevel().findNearestMapStructure(StructureTags.VILLAGE, from, 2, false);        // near by only: the next look covers the rest
+            if (at != null && (want == null || taught(p.serverLevel(), new ChunkPos(at)) == want) && (best == null || at.distSqr(p.blockPosition()) < best.distSqr(p.blockPosition()))) best = at;
             if (++i < n) return false;
             i = 0;
             return best != null || ++ring > 7;
@@ -233,9 +235,11 @@ public final class Teachers extends SavedData {
 
     private static final java.util.ArrayDeque<Search> SEARCHES = new java.util.ArrayDeque<>();
 
+    private static int pace;
+
     static void tick() {
         Search s = SEARCHES.peek();
-        if (s == null) return;
+        if (s == null || ++pace % 3 != 0) return;
         if (s.p.hasDisconnected() || s.p.level().dimension() != Level.OVERWORLD) SEARCHES.poll();
         else if (s.step()) {
             SEARCHES.poll();

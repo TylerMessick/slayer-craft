@@ -211,8 +211,8 @@ final class FreshScene {
         add(2, () -> server(p -> check(!one(p).bound(), "and then it is free")));
         add(10, () -> { clearDemons(); cmd("tp @s 60.5 -60 60.5 0 10"); look(0, 10); });
         add(6, () -> MC.options.keyAttack.setDown(true));
-        add(3, () -> MC.options.keyAttack.setDown(false));
-        for (int i = 0; i < 6; i++) { int k = i; add(1, () -> shot("n7_swing_" + (char) ('a' + k))); }
+        for (int i = 0; i < 14; i++) { int k = i; add(2, () -> shot("n7_swing_" + (char) ('a' + k))); }
+        add(2, () -> MC.options.keyAttack.setDown(false));
         add(20, () -> {});
     }
 
@@ -305,11 +305,12 @@ final class FreshScene {
         add(20, () -> MC.gameMode.useItemOn(MC.player, InteractionHand.MAIN_HAND, new BlockHitResult(new Vec3(.5, -59.5, 242.5), Direction.UP, new BlockPos(0, -60, 242), false)));
         later("lies down in broad daylight", () -> MC.player.isSleeping());
         until(() -> !MC.player.isSleeping(), 300, "and gets up again");
-        add(10, () -> {});
+        add(40, () -> {});
         add(2, () -> { long t = MC.level.getDayTime(); check(t >= 13000 && t < 13400, "at nightfall of the same day: " + t); shot("na_nightfall"); });
         add(10, () -> MC.gameMode.useItemOn(MC.player, InteractionHand.MAIN_HAND, new BlockHitResult(new Vec3(.5, -59.5, 242.5), Direction.UP, new BlockPos(0, -60, 242), false)));
-        until(() -> !MC.player.isSleeping(), 300, "a night's sleep as well");
         add(10, () -> {});
+        until(() -> !MC.player.isSleeping(), 300, "a night's sleep as well");
+        add(40, () -> {});
         add(2, () -> { long t = MC.level.getDayTime(); check(t >= 24000 && t < 24400, "still ends in the morning: " + t); });
     }
 

@@ -184,7 +184,7 @@ public final class Drills {
                 say = Component.translatable("hud.slayercraft.drill.cut", mc.options.keyAttack.getTranslatedKeyMessage());
             }
         }
-        g.drawCenteredString(mc.font, say, cx, cy + 42, 0xFFEAF4FC);
+        g.drawCenteredString(mc.font, say, cx, cy + (kind == Drill.GOURD ? -10 : 42), 0xFFEAF4FC);
         // one mark for each beat still to go
         int n = Math.max(1, most), x = cx - n * 4;
         if (kind != Drill.GOURD) for (int i = 0; i < n; i++) {
