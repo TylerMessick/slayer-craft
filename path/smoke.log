@@ -1,0 +1,902 @@
+SMOKE begin
+SMOKE in world
+SMOKE shot 01_forge_empty
+SMOKE shot 02_forge_heating
+SMOKE ok ingots heated
+SMOKE ok marker reached the bright mark for blow 1
+SMOKE ok marker reached the bright mark for blow 2
+SMOKE shot 03_forge_blow2
+SMOKE ok marker reached the bright mark for blow 3
+SMOKE ok marker reached the bright mark for blow 4
+SMOKE shot 03_forge_blow4
+SMOKE ok marker reached the bright mark for blow 5
+SMOKE ok blade quenched
+SMOKE shot 04_forge_wrap
+SMOKE ok katana received
+SMOKE katana quality 88
+SMOKE shot 05_katana_made
+SMOKE ok stage is HUNT after forging
+SMOKE shot 06_carry_hip
+SMOKE shot 07_carry_back
+SMOKE shot 08_held
+SMOKE shot 09_first_person
+SMOKE shot 09_walk
+SMOKE shot 09_run
+SMOKE shot 09_sneak
+SMOKE ok walked, ran, jumped, sneaked and guarded with the blade out
+SMOKE shot 09_fp_walk
+SMOKE shot 09_fp_run
+SMOKE shot 09_fp_sneak
+SMOKE ok walked, ran, jumped, sneaked and guarded with the blade out
+SMOKE shot 10_demon_front
+SMOKE shot 11_demon_broken
+SMOKE shot 12_neck_cut
+SMOKE shot 13_head_falls
+SMOKE shot 14_ash
+SMOKE ok became a slayer
+SMOKE ok demon turned to ash
+SMOKE ok nearest village found
+SMOKE shot 15_seek_objective
+SMOKE shot 16_sun_burns
+SMOKE ok sunlight killed a demon
+SMOKE shot 20_teacher
+SMOKE shot 21_teacher_talk
+SMOKE ok stage is LEARN after meeting
+SMOKE shot 23_teacher_shows
+SMOKE ok learned form 1
+SMOKE shot 24_learned
+SMOKE ok learned form 2
+SMOKE shot 22_teacher_lesson3
+SMOKE ok learned form 3
+SMOKE ok learned form 4
+SMOKE ok learned form 5
+SMOKE ok stage is MASTER
+SMOKE ok blade turned blue
+SMOKE shot 25_form_strip
+SMOKE shot 31_side_a
+SMOKE shot 31_side_b
+SMOKE shot 31_side_c
+SMOKE shot 32_side_a
+SMOKE shot 32_side_b
+SMOKE shot 32_side_c
+SMOKE shot 32_side_d
+SMOKE shot 33_side_a
+SMOKE shot 33_side_b
+SMOKE shot 33_side_c
+SMOKE shot 33_side_d
+SMOKE shot 34_side_a
+SMOKE shot 34_side_b
+SMOKE shot 34_side_c
+SMOKE shot 34_side_d
+SMOKE shot 35_side_a
+SMOKE shot 35_side_b
+SMOKE shot 35_side_c
+SMOKE shot 35_side_d
+SMOKE shot 41_cast_a
+SMOKE shot 41_cast_b
+SMOKE ok form 1 hurt demons, spent breath
+SMOKE shot 42_cast_a
+SMOKE shot 42_cast_b
+SMOKE ok form 2 hurt demons, spent breath
+SMOKE shot 43_cast_a
+SMOKE shot 43_cast_b
+SMOKE ok form 3 hurt demons, spent breath
+SMOKE shot 44_cast_a
+SMOKE shot 44_cast_b
+SMOKE ok form 4 hurt demons, spent breath
+SMOKE shot 45_cast_a
+SMOKE shot 45_cast_b
+SMOKE ok form 5 hurt demons, spent breath
+SMOKE shot 49_no_breath
+SMOKE ok refused without breath
+SMOKE shot 50_mercy_a
+SMOKE shot 51_mercy_b
+SMOKE ok mercy ended the demon
+SMOKE ok demon hunted the player
+SMOKE shot 60_demon_comes
+SMOKE ok demon landed an attack
+SMOKE shot 61_demon_hits
+SMOKE shot 62_clash
+SMOKE shot 63_clash_press
+SMOKE demon posture 32.392998 broken=false
+SMOKE shot 64_combo_1
+SMOKE shot 64_combo_2
+SMOKE shot 64_combo_3
+SMOKE shot 64_combo_4
+SMOKE ok ordinary cuts wound and shake its stance: health 64.0 to 28.47139, stance 40.211998
+SMOKE shot 65_neck_by_blade
+SMOKE ok an ordinary cut takes the head of a broken demon
+SMOKE shot 80_fp_idle
+SMOKE ok first person draws the katana
+SMOKE shot 80_fp_walk_a
+SMOKE shot 80_fp_walk_b
+SMOKE shot 80_fp_run_a
+SMOKE shot 80_fp_run_b
+SMOKE shot 80_fp_guard
+SMOKE ok guard raises the blade in view
+SMOKE shot 80_fp_draw
+SMOKE shot 80_fp_torch
+SMOKE shot 81_fp_combo_1a
+SMOKE view fp_cut_left#epicfight:biped/combat/uchigatana_auto1#0
+SMOKE shot 81_fp_combo_1b
+SMOKE shot 81_fp_combo_2a
+SMOKE view fp_cut_right#epicfight:biped/combat/uchigatana_auto2#0
+SMOKE shot 81_fp_combo_2b
+SMOKE shot 81_fp_combo_3a
+SMOKE view fp_cut_left#epicfight:biped/combat/uchigatana_auto3#0
+SMOKE shot 81_fp_combo_3b
+SMOKE shot 81_fp_combo_4a
+SMOKE view fp_cut_left#epicfight:biped/combat/uchigatana_auto1#0
+SMOKE shot 81_fp_combo_4b
+SMOKE shot 81_fp_combo_5a
+SMOKE view fp_cut_right#epicfight:biped/combat/uchigatana_auto2#0
+SMOKE shot 81_fp_combo_5b
+SMOKE distance after combo 1.5500000000000016
+SMOKE ok a combo stops at sword's length
+SMOKE shot 82_fp_form1a
+SMOKE shot 82_fp_form1b
+SMOKE shot 82_fp_form1c
+SMOKE shot 82_fp_form2a
+SMOKE shot 82_fp_form2b
+SMOKE shot 82_fp_form2c
+SMOKE shot 82_fp_form3a
+SMOKE shot 82_fp_form3b
+SMOKE shot 82_fp_form3c
+SMOKE shot 82_fp_form4a
+SMOKE shot 82_fp_form4b
+SMOKE shot 82_fp_form4c
+SMOKE shot 82_fp_form5a
+SMOKE shot 82_fp_form5b
+SMOKE shot 82_fp_form5c
+SMOKE shot 99_sheath_0_out
+SMOKE ok stands still, blade goes back
+SMOKE shot 99_sheath_1_going_in_0
+SMOKE shot 99_sheath_1_going_in_1
+SMOKE shot 99_sheath_1_going_in
+SMOKE shot 99_sheath_1_going_in_b
+SMOKE shot 99_sheath_2_home
+SMOKE ok sheathed stance: blade is 4.2670433E-7 blocks and 0.0 degrees from home
+SMOKE shot 99_sheath_2_home_back
+SMOKE ok sheathed stance, a second later: blade is 4.5154454E-7 blocks and 0.0 degrees from home
+SMOKE shot 99_sheath_2_walking
+SMOKE ok walking in the stance: blade is 1.0880909E-6 blocks and 0.0 degrees from home
+SMOKE shot 99_sheath_2_running
+SMOKE shot 99_sheath_3_draw_a
+SMOKE shot 99_sheath_3_draw_b
+SMOKE shot 99_sheath_3_draw_c
+SMOKE shot 99_sheath_3_draw_d
+SMOKE shot 99_sheath_4_back_on_hip
+SMOKE shot 99_sheath_5_skill_a
+SMOKE shot 99_sheath_5_skill_b
+SMOKE ok sheath attack, before the draw: blade is 0.0064707696 blocks and 0.4414621 degrees from home
+SMOKE shot 99_sheath_5_skill_c
+SMOKE shot 99_sheath_5_skill_d
+SMOKE shot 99_sheath_5_skill_e
+SMOKE shot 99_sheath_5_skill_f
+SMOKE shot 99_sheath_5_skill_g
+SMOKE shot 99_fp_sheath_0_out
+SMOKE ok stands still, blade goes back
+SMOKE shot 99_fp_sheath_1_going_in_0
+SMOKE shot 99_fp_sheath_1_going_in_1
+SMOKE shot 99_fp_sheath_1_going_in
+SMOKE shot 99_fp_sheath_1_going_in_b
+SMOKE shot 99_fp_sheath_2_home
+SMOKE ok sheathed stance: blade is 0.0013817184 blocks and 0.0 degrees from home
+SMOKE ok first person shows the sheathed stance
+SMOKE shot 99_fp_sheath_3_draw_a
+SMOKE shot 99_fp_sheath_3_draw_b
+SMOKE shot 99_fp_sheath_3_draw_c
+SMOKE shot 99_fp_sheath_3_draw_d
+SMOKE shot 99_fp_sheath_4_back_on_hip
+SMOKE shot 99_fp_sheath_5_skill_a
+SMOKE shot 99_fp_sheath_5_skill_b
+SMOKE ok sheath attack, before the draw: blade is 0.01586894 blocks and 0.0 degrees from home
+SMOKE shot 99_fp_sheath_5_skill_c
+SMOKE shot 99_fp_sheath_5_skill_d
+SMOKE shot 99_fp_sheath_5_skill_e
+SMOKE shot 99_fp_sheath_5_skill_f
+SMOKE shot 99_fp_sheath_5_skill_g
+SMOKE shot 83_kinds
+SMOKE ok four kinds in the world
+SMOKE shot 83_brute
+SMOKE shot 83_stalker
+SMOKE shot 83_howler
+SMOKE ok brute uses SLAM
+SMOKE shot 84_brute_a
+SMOKE shot 84_brute_b
+SMOKE shot 84_brute_c
+SMOKE shot 84_brute_d
+SMOKE ok stalker uses LEAPBACK
+SMOKE shot 84_stalker_a
+SMOKE shot 84_stalker_b
+SMOKE shot 84_stalker_c
+SMOKE ok howler uses HOWL
+SMOKE shot 84_howler_a
+SMOKE shot 84_howler_b
+SMOKE shot 84_howler_c
+SMOKE ok a nearly beaten demon rages
+SMOKE shot 85_rage_a
+SMOKE shot 85_rage_b
+SMOKE ok random kinds: {biter 18hp=1, bloater 66hp=2, brute 92hp=7, howler 58hp=8, lasher 48hp=11, sinker 58hp=7, spitter 42hp=9, stalker 50hp=14, stray 64hp=21}
+SMOKE shot 90_mist_teacher
+SMOKE ok the teacher has a style of his own
+SMOKE shot 90_mist_talk1
+SMOKE ok learned mist form 1
+SMOKE ok learned mist form 2
+SMOKE ok learned mist form 3
+SMOKE ok learned mist form 4
+SMOKE ok learned mist form 5
+SMOKE ok learned mist form 6
+SMOKE shot 90_mist_talk7
+SMOKE ok learned mist form 7
+SMOKE ok mist is mastered, water is kept
+SMOKE ok blade turned pale
+SMOKE shot 91_mist_strip
+SMOKE shot 92_side_1_side_a
+SMOKE shot 92_side_1_side_b
+SMOKE shot 92_side_1_side_c
+SMOKE shot 92_side_2_side_a
+SMOKE shot 92_side_2_side_b
+SMOKE shot 92_side_2_side_c
+SMOKE shot 92_side_2_side_d
+SMOKE shot 92_side_3_side_a
+SMOKE shot 92_side_3_side_b
+SMOKE shot 92_side_3_side_c
+SMOKE shot 92_side_4_side_a
+SMOKE shot 92_side_4_side_b
+SMOKE shot 92_side_4_side_c
+SMOKE shot 92_side_5_side_a
+SMOKE shot 92_side_5_side_b
+SMOKE shot 92_side_5_side_c
+SMOKE shot 92_side_5_side_d
+SMOKE shot 92_side_5_side_e
+SMOKE shot 92_side_6_side_a
+SMOKE shot 92_side_6_side_b
+SMOKE shot 92_side_6_side_c
+SMOKE shot 92_side_6_side_d
+SMOKE shot 92_side_7_side_a
+SMOKE shot 92_side_7_side_b
+SMOKE shot 92_side_7_side_c
+SMOKE shot 92_side_7_side_d
+SMOKE shot 92_side_7_side_e
+SMOKE shot 93_mist1a
+SMOKE shot 93_mist1b
+SMOKE shot 93_mist1c
+SMOKE ok mist form 1 hurt demons, spent breath
+SMOKE shot 94_fp_mist1a
+SMOKE shot 94_fp_mist1b
+SMOKE shot 94_fp_mist1c
+SMOKE ok mist form 1 ends clear of the demon: 1.8253364271482895
+SMOKE shot 93_mist2a
+SMOKE shot 93_mist2b
+SMOKE shot 93_mist2c
+SMOKE shot 93_mist2d
+SMOKE ok mist form 2 hurt demons, spent breath
+SMOKE shot 94_fp_mist2a
+SMOKE shot 94_fp_mist2b
+SMOKE shot 94_fp_mist2c
+SMOKE shot 94_fp_mist2d
+SMOKE ok mist form 2 ends clear of the demon: 1.9024848380229884
+SMOKE shot 93_mist3a
+SMOKE shot 93_mist3b
+SMOKE shot 93_mist3c
+SMOKE ok mist form 3 hurt demons, spent breath
+SMOKE shot 94_fp_mist3a
+SMOKE shot 94_fp_mist3b
+SMOKE shot 94_fp_mist3c
+SMOKE ok mist form 3 ends clear of the demon: 2.2033173774501065
+SMOKE shot 93_mist4a
+SMOKE shot 93_mist4b
+SMOKE shot 93_mist4c
+SMOKE ok mist form 4 hurt demons, spent breath
+SMOKE shot 94_fp_mist4a
+SMOKE shot 94_fp_mist4b
+SMOKE shot 94_fp_mist4c
+SMOKE shot 93_mist5a
+SMOKE shot 93_mist5b
+SMOKE shot 93_mist5c
+SMOKE shot 93_mist5d
+SMOKE shot 93_mist5e
+SMOKE ok mist form 5 hurt demons, spent breath
+SMOKE shot 94_fp_mist5a
+SMOKE shot 94_fp_mist5b
+SMOKE shot 94_fp_mist5c
+SMOKE shot 94_fp_mist5d
+SMOKE shot 94_fp_mist5e
+SMOKE ok mist form 5 ends clear of the demon: 1.8933365165043798
+SMOKE shot 93_mist6a
+SMOKE shot 93_mist6b
+SMOKE shot 93_mist6c
+SMOKE shot 93_mist6d
+SMOKE ok mist form 6 hurt demons, spent breath
+SMOKE shot 94_fp_mist6a
+SMOKE shot 94_fp_mist6b
+SMOKE shot 94_fp_mist6c
+SMOKE shot 94_fp_mist6d
+SMOKE ok mist form 6 ends clear of the demon: 1.5799477344442312
+SMOKE shot 93_mist7a
+SMOKE shot 93_mist7b
+SMOKE shot 93_mist7c
+SMOKE shot 93_mist7d
+SMOKE shot 93_mist7e
+SMOKE ok mist form 7 hurt demons, spent breath
+SMOKE shot 94_fp_mist7a
+SMOKE shot 94_fp_mist7b
+SMOKE shot 94_fp_mist7c
+SMOKE shot 94_fp_mist7d
+SMOKE shot 94_fp_mist7e
+SMOKE ok mist form 7 ends clear of the demon: 2.042471929560781
+SMOKE ok a form leaves mist to step into
+SMOKE ok the server hides him too
+SMOKE ok faster inside mist
+SMOKE ok a demon loses him in the mist
+SMOKE ok and the lesson counts it: 1
+SMOKE shot 96_lost
+SMOKE shot 96_ambush
+SMOKE ok a cut out of the mist is heavier: 9.22205 against 6.148033
+SMOKE ok changed to water
+SMOKE shot 97_two_styles
+SMOKE ok and back to mist
+SMOKE ok arrows are blown back
+SMOKE shot a0_flame_teacher
+SMOKE ok a teacher of flame
+SMOKE shot a0_flame_talk1
+SMOKE ok learned flame form 1
+SMOKE ok learned flame form 2
+SMOKE ok learned flame form 3
+SMOKE ok learned flame form 4
+SMOKE ok learned flame form 5
+SMOKE shot a0_flame_talk6
+SMOKE ok learned flame form 6
+SMOKE shot a0_ninth_title
+SMOKE ok flame is mastered, the others are kept
+SMOKE ok blade turned red
+SMOKE shot a1_flame_strip
+SMOKE ok changes to water
+SMOKE ok changes to mist
+SMOKE ok changes to flame
+SMOKE cost before: 0.676 ms average, 131.74 ms worst, over 5195 frames
+SMOKE shot a2_side_1_side_a
+SMOKE shot a2_side_1_side_b
+SMOKE shot a2_side_1_side_c
+SMOKE shot a2_side_1_side_d
+SMOKE shot a2_side_2_side_a
+SMOKE shot a2_side_2_side_b
+SMOKE shot a2_side_2_side_c
+SMOKE shot a2_side_2_side_d
+SMOKE shot a2_side_3_side_a
+SMOKE shot a2_side_3_side_b
+SMOKE shot a2_side_3_side_c
+SMOKE shot a2_side_3_side_d
+SMOKE shot a2_side_4_side_a
+SMOKE shot a2_side_4_side_b
+SMOKE shot a2_side_4_side_c
+SMOKE shot a2_side_4_side_d
+SMOKE shot a2_side_5_side_a
+SMOKE shot a2_side_5_side_b
+SMOKE shot a2_side_5_side_c
+SMOKE shot a2_side_5_side_d
+SMOKE shot a2_side_5_side_e
+SMOKE shot a2_side_5_side_f
+SMOKE shot a2_side_6_side_a
+SMOKE shot a2_side_6_side_b
+SMOKE shot a2_side_6_side_c
+SMOKE shot a2_side_6_side_d
+SMOKE shot a2_side_6_side_e
+SMOKE shot a2_side_6_side_f
+SMOKE cost flame forms: 1.403 ms average, 9.64 ms worst, over 584 frames
+SMOKE shot a3_flame1a
+SMOKE shot a3_flame1b
+SMOKE shot a3_flame1c
+SMOKE shot a3_flame1d
+SMOKE ok flame form 1 hurt demons and set them alight
+SMOKE shot a4_fp_flame1a
+SMOKE shot a4_fp_flame1b
+SMOKE shot a4_fp_flame1c
+SMOKE shot a4_fp_flame1d
+SMOKE shot a3_flame2a
+SMOKE shot a3_flame2b
+SMOKE shot a3_flame2c
+SMOKE shot a3_flame2d
+SMOKE ok flame form 2 hurt demons and set them alight
+SMOKE shot a4_fp_flame2a
+SMOKE shot a4_fp_flame2b
+SMOKE shot a4_fp_flame2c
+SMOKE shot a4_fp_flame2d
+SMOKE shot a3_flame3a
+SMOKE shot a3_flame3b
+SMOKE shot a3_flame3c
+SMOKE shot a3_flame3d
+SMOKE ok flame form 3 hurt demons and set them alight
+SMOKE shot a4_fp_flame3a
+SMOKE shot a4_fp_flame3b
+SMOKE shot a4_fp_flame3c
+SMOKE shot a4_fp_flame3d
+SMOKE shot a3_flame4a
+SMOKE shot a3_flame4b
+SMOKE shot a3_flame4c
+SMOKE shot a3_flame4d
+SMOKE ok flame form 4 hurt demons and set them alight
+SMOKE shot a4_fp_flame4a
+SMOKE shot a4_fp_flame4b
+SMOKE shot a4_fp_flame4c
+SMOKE shot a4_fp_flame4d
+SMOKE shot a3_flame5a
+SMOKE shot a3_flame5b
+SMOKE shot a3_flame5c
+SMOKE shot a3_flame5d
+SMOKE shot a3_flame5e
+SMOKE shot a3_flame5f
+SMOKE ok flame form 5 hurt demons and set them alight
+SMOKE shot a4_fp_flame5a
+SMOKE shot a4_fp_flame5b
+SMOKE shot a4_fp_flame5c
+SMOKE shot a4_fp_flame5d
+SMOKE shot a4_fp_flame5e
+SMOKE shot a4_fp_flame5f
+SMOKE shot a3_flame6a
+SMOKE shot a3_flame6b
+SMOKE shot a3_flame6c
+SMOKE shot a3_flame6d
+SMOKE shot a3_flame6e
+SMOKE shot a3_flame6f
+SMOKE ok flame form 6 hurt demons and set them alight
+SMOKE shot a3_line
+SMOKE shot a4_fp_flame6a
+SMOKE shot a4_fp_flame6b
+SMOKE shot a4_fp_flame6c
+SMOKE shot a4_fp_flame6d
+SMOKE shot a4_fp_flame6e
+SMOKE shot a4_fp_flame6f
+SMOKE shot a4_fp_line
+SMOKE ok the Fourth Form swallows a blow and shakes the demon: health 38.0 of 38.0, stance 0.0 to 20.32
+SMOKE ok he is not pushed back
+SMOKE shot a5_guard
+SMOKE ok arrows burn up in it
+SMOKE shot a5_alight
+SMOKE ok a burning demon neither steadies nor heals: stance 71.119995 to 71.119995, health 55.382755 to 47.382755
+SMOKE ok the fire goes out, and it steadies again
+SMOKE ok one cut each, however close together: 92.0, 83.3408, 83.3408, 78.1748
+SMOKE cost before: 0.322 ms average, 5.39 ms worst, over 1477 frames
+SMOKE shot a7_worst_case
+SMOKE cost worst case: 2.013 ms average, 7.13 ms worst, over 16 frames
+SMOKE cost clearing: 0.641 ms average, 6.84 ms worst, over 111 frames
+SMOKE ok nothing is drawn once nothing is left: 0 frames
+SMOKE shot a6_ask
+SMOKE shot b0_thunder_teacher
+SMOKE shot b0_thunder_talk1
+SMOKE ok learned thunder form 1
+SMOKE ok learned thunder form 2
+SMOKE ok learned thunder form 3
+SMOKE ok learned thunder form 4
+SMOKE ok learned thunder form 5
+SMOKE shot b0_thunder_talk6
+SMOKE ok learned thunder form 6
+SMOKE ok thunder is mastered, the others are kept
+SMOKE ok the wrap is gold
+SMOKE shot b1_thunder_strip
+SMOKE cost before: 0.695 ms average, 11.31 ms worst, over 430 frames
+SMOKE shot b2_side_1_side_a
+SMOKE shot b2_side_1_side_b
+SMOKE shot b2_side_1_side_c
+SMOKE shot b2_side_1_side_d
+SMOKE shot b2_side_1_side_e
+SMOKE shot b2_side_1_side_f
+SMOKE shot b2_side_2_side_a
+SMOKE shot b2_side_2_side_b
+SMOKE shot b2_side_2_side_c
+SMOKE shot b2_side_2_side_d
+SMOKE shot b2_side_3_side_a
+SMOKE shot b2_side_3_side_b
+SMOKE shot b2_side_3_side_c
+SMOKE shot b2_side_3_side_d
+SMOKE shot b2_side_4_side_a
+SMOKE shot b2_side_4_side_b
+SMOKE shot b2_side_4_side_c
+SMOKE shot b2_side_4_side_d
+SMOKE shot b2_side_5_side_a
+SMOKE shot b2_side_5_side_b
+SMOKE shot b2_side_5_side_c
+SMOKE shot b2_side_5_side_d
+SMOKE shot b2_side_6_side_a
+SMOKE shot b2_side_6_side_b
+SMOKE shot b2_side_6_side_c
+SMOKE shot b2_side_6_side_d
+SMOKE shot b2_side_6_side_e
+SMOKE shot b2_side_6_side_f
+SMOKE shot b2_side_6_side_g
+SMOKE shot b3_thunder1a
+SMOKE shot b3_thunder1b
+SMOKE shot b3_thunder1c
+SMOKE shot b3_thunder1d
+SMOKE shot b3_thunder1e
+SMOKE shot b3_thunder1f
+SMOKE ok thunder form 1 hurt demons: 128.0 to 55.97937
+SMOKE ok he is 8.561444388556747 blocks from where he was, behind it
+SMOKE shot b4_fp_thunder1a
+SMOKE shot b4_fp_thunder1b
+SMOKE shot b4_fp_thunder1c
+SMOKE shot b4_fp_thunder1d
+SMOKE shot b4_fp_thunder1e
+SMOKE shot b4_fp_thunder1f
+SMOKE ok he is 8.561444388556742 blocks from where he was, behind it
+SMOKE shot b3_thunder2a
+SMOKE shot b3_thunder2b
+SMOKE shot b3_thunder2c
+SMOKE shot b3_thunder2d
+SMOKE ok thunder form 2 hurt demons: 128.0 to 81.80043
+SMOKE shot b4_fp_thunder2a
+SMOKE shot b4_fp_thunder2b
+SMOKE shot b4_fp_thunder2c
+SMOKE shot b4_fp_thunder2d
+SMOKE shot b3_thunder3a
+SMOKE shot b3_thunder3b
+SMOKE shot b3_thunder3c
+SMOKE shot b3_thunder3d
+SMOKE ok thunder form 3 hurt demons: 128.0 to 12.076933
+SMOKE shot b4_fp_thunder3a
+SMOKE shot b4_fp_thunder3b
+SMOKE shot b4_fp_thunder3c
+SMOKE shot b4_fp_thunder3d
+SMOKE shot b3_thunder4a
+SMOKE shot b3_thunder4b
+SMOKE shot b3_thunder4c
+SMOKE shot b3_thunder4d
+SMOKE ok thunder form 4 hurt demons: 128.0 to 86.208534
+SMOKE shot b4_fp_thunder4a
+SMOKE shot b4_fp_thunder4b
+SMOKE shot b4_fp_thunder4c
+SMOKE shot b4_fp_thunder4d
+SMOKE shot b3_thunder5a
+SMOKE shot b3_thunder5b
+SMOKE shot b3_thunder5c
+SMOKE shot b3_thunder5d
+SMOKE ok thunder form 5 hurt demons: 128.0 to 77.223366
+SMOKE shot b4_fp_thunder5a
+SMOKE shot b4_fp_thunder5b
+SMOKE shot b4_fp_thunder5c
+SMOKE shot b4_fp_thunder5d
+SMOKE shot b3_thunder6a
+SMOKE shot b3_thunder6b
+SMOKE shot b3_thunder6c
+SMOKE shot b3_thunder6d
+SMOKE shot b3_thunder6e
+SMOKE shot b3_thunder6f
+SMOKE shot b3_thunder6g
+SMOKE ok thunder form 6 hurt demons: 128.0 to 60.915745
+SMOKE shot b4_fp_thunder6a
+SMOKE shot b4_fp_thunder6b
+SMOKE shot b4_fp_thunder6c
+SMOKE shot b4_fp_thunder6d
+SMOKE shot b4_fp_thunder6e
+SMOKE shot b4_fp_thunder6f
+SMOKE shot b4_fp_thunder6g
+SMOKE cost thunder forms: 0.838 ms average, 19.11 ms worst, over 1550 frames
+SMOKE shot b5_chain_c
+SMOKE shot b5_chain_d
+SMOKE shot b5_chain_e
+SMOKE shot b5_chain_f
+SMOKE shot b5_chain_g
+SMOKE shot b5_chain_h
+SMOKE shot b5_chain_i
+SMOKE shot b5_chain_j
+SMOKE shot b5_chain_k
+SMOKE shot b5_chain_l
+SMOKE shot b5_chain_m
+SMOKE shot b5_chain_n
+SMOKE shot b5_chain_o
+SMOKE shot b5_chain_p
+SMOKE shot b5_chain_q
+SMOKE shot b5_chain_r
+SMOKE shot b5_chain_s
+SMOKE shot b5_chain_t
+SMOKE shot b5_chain_u
+SMOKE shot b5_chain_v
+SMOKE shot b5_chain_w
+SMOKE shot b5_chain_x
+SMOKE chain got to 8, breath left 68.84274
+SMOKE ok held down it goes on by itself
+SMOKE shot b5_fp_chain_c
+SMOKE shot b5_fp_chain_d
+SMOKE shot b5_fp_chain_e
+SMOKE shot b5_fp_chain_f
+SMOKE shot b5_fp_chain_g
+SMOKE shot b5_fp_chain_h
+SMOKE shot b5_fp_chain_i
+SMOKE shot b5_fp_chain_j
+SMOKE shot b5_fp_chain_k
+SMOKE shot b5_fp_chain_l
+SMOKE shot b5_fp_chain_m
+SMOKE shot b5_fp_chain_n
+SMOKE shot b5_fp_chain_o
+SMOKE shot b5_fp_chain_p
+SMOKE shot b5_fp_chain_q
+SMOKE shot b5_fp_chain_r
+SMOKE shot b5_fp_chain_s
+SMOKE shot b5_fp_chain_t
+SMOKE shot b5_fp_chain_u
+SMOKE shot b5_fp_chain_v
+SMOKE shot b5_fp_chain_w
+SMOKE shot b5_fp_chain_x
+SMOKE chain got to 8, breath left 51.546
+SMOKE ok held down it goes on by itself
+SMOKE ok it leaps to the next one: 64.0 to 57.180878
+SMOKE shot b6_leap
+SMOKE cost before: 1.045 ms average, 22.47 ms worst, over 212 frames
+SMOKE shot b7_worst_a
+SMOKE shot b7_worst_b
+SMOKE shot b7_worst_c
+SMOKE shot b7_worst_d
+SMOKE shot b7_worst_e
+SMOKE cost ten of them and the Sixth: 2.835 ms average, 41.18 ms worst, over 41 frames
+SMOKE shot bb_run_0_still
+SMOKE shot bb_run_fp_a
+SMOKE ok a slayer runs 0.35515538312656536 blocks a tick (others .28), warp 0.85
+SMOKE shot bb_run_fp_b
+SMOKE shot bb_run_fp_c
+SMOKE ok standing still it is gone
+SMOKE shot bb_run_a
+SMOKE ok a slayer runs 0.35515538312656536 blocks a tick (others .28), warp 0.85
+SMOKE shot bb_run_b
+SMOKE shot bb_run_c
+SMOKE ok standing still it is gone
+SMOKE ok seven merit is not enough
+SMOKE shot b8_rank_title
+SMOKE ok thirty-nine make a Kanoe
+SMOKE ok and more hearts: 32.0
+SMOKE ok without a Lower Moon nobody becomes a pillar: KINOE
+SMOKE shot b8_crow_gate
+SMOKE shot b8_hashira
+SMOKE ok then he is one
+SMOKE ok forty hearts at the top: 80.0
+SMOKE ok a slayer from before the ranks is given what he has earned: 179
+SMOKE shot b9_breath_0
+SMOKE shot b9_breath_1
+SMOKE ok breath a second in a fight: 8.547 for a beginner, 24.192007 at the end of the road
+SMOKE ok and more of it
+SMOKE shot b9_level_up
+SMOKE ok one level deeper after ninety seconds of fighting
+SMOKE shot b9_crow_screen
+SMOKE shot e0_insect_teacher
+SMOKE shot e0_insect_talk1
+SMOKE ok learned insect dance 1
+SMOKE ok learned insect dance 2
+SMOKE ok learned insect dance 3
+SMOKE shot e0_insect_talk4
+SMOKE ok learned insect dance 4
+SMOKE shot e0_dance_title
+SMOKE ok insect is mastered
+SMOKE shot e1_insect_strip
+SMOKE cost before: 0.270 ms average, 6.21 ms worst, over 725 frames
+SMOKE shot e2_side_1_side_a
+SMOKE shot e2_side_1_side_b
+SMOKE shot e2_side_1_side_c
+SMOKE shot e2_side_1_side_d
+SMOKE shot e2_side_2_side_a
+SMOKE shot e2_side_2_side_b
+SMOKE shot e2_side_2_side_c
+SMOKE shot e2_side_2_side_d
+SMOKE shot e2_side_3_side_a
+SMOKE shot e2_side_3_side_b
+SMOKE shot e2_side_3_side_c
+SMOKE shot e2_side_3_side_d
+SMOKE shot e2_side_4_side_a
+SMOKE shot e2_side_4_side_b
+SMOKE shot e2_side_4_side_c
+SMOKE shot e2_side_4_side_d
+SMOKE shot e2_side_4_side_e
+SMOKE shot e3_insect1a
+SMOKE shot e3_insect1b
+SMOKE shot e3_insect1c
+SMOKE shot e3_insect1d
+SMOKE ok insect dance 1 hurt demons: 128.0 to 99.33107, doses 5
+SMOKE shot e4_fp_insect1a
+SMOKE shot e4_fp_insect1b
+SMOKE shot e4_fp_insect1c
+SMOKE shot e4_fp_insect1d
+SMOKE shot e3_insect2a
+SMOKE shot e3_insect2b
+SMOKE shot e3_insect2c
+SMOKE shot e3_insect2d
+SMOKE ok insect dance 2 hurt demons: 128.0 to 96.7957, doses 4
+SMOKE shot e4_fp_insect2a
+SMOKE shot e4_fp_insect2b
+SMOKE shot e4_fp_insect2c
+SMOKE shot e4_fp_insect2d
+SMOKE shot e3_insect3a
+SMOKE shot e3_insect3b
+SMOKE shot e3_insect3c
+SMOKE shot e3_insect3d
+SMOKE ok insect dance 3 hurt demons: 128.0 to 80.803505, doses 7
+SMOKE shot e4_fp_insect3a
+SMOKE shot e4_fp_insect3b
+SMOKE shot e4_fp_insect3c
+SMOKE shot e4_fp_insect3d
+SMOKE shot e3_insect4a
+SMOKE shot e3_insect4b
+SMOKE shot e3_insect4c
+SMOKE shot e3_insect4d
+SMOKE shot e3_insect4e
+SMOKE ok insect dance 4 hurt demons: 128.0 to 102.15894, doses 6
+SMOKE shot e4_fp_insect4a
+SMOKE shot e4_fp_insect4b
+SMOKE shot e4_fp_insect4c
+SMOKE shot e4_fp_insect4d
+SMOKE shot e4_fp_insect4e
+SMOKE cost insect dances: 0.580 ms average, 8.70 ms worst, over 993 frames
+SMOKE shot e5_poisoned
+SMOKE ok ten doses: health 92.0 to 76.70003, speed 0.235 to 0.15275
+SMOKE shot e5_wilt_a
+SMOKE shot e5_wilt_b
+SMOKE shot e5_wilt_c
+SMOKE shot e5_wilt_d
+SMOKE shot e5_wilt_e
+SMOKE shot e5_wilt_f
+SMOKE ok the poison finishes it, and it counts as his
+SMOKE ok two doses do not kill
+SMOKE ok and they wear off: 0
+SMOKE ok poison costs Lower Six a pair of arms, not his life: 1 left, health 286.64
+SMOKE shot 98_energy_night
+SMOKE shot 98_energy_mist
+SMOKE shot 98_energy_not_a_slayer
+SMOKE shot 98_energy_slayer
+SMOKE ok no crow before you are a slayer
+SMOKE ok the crow has come
+SMOKE shot b1_crow_flies
+SMOKE shot b2_crow_walking
+SMOKE shot b2_crow_running
+SMOKE ok it keeps up
+SMOKE ok it lands when you stand still
+SMOKE shot b3_crow_sits
+SMOKE ok it sits on your shoulder
+SMOKE shot b4_crow_shoulder
+SMOKE shot b5_crow_talks
+SMOKE ok the crow's screen is open
+SMOKE ok Lower Six is sealed until a breathing is mastered
+SMOKE shot b6_crow_talks_six
+SMOKE ok a hunt is given
+SMOKE the hunt is 144 blocks off, 3 demons
+SMOKE minimap: {mission=xaero.common.minimap.waypoints.Waypoint@25bfc73}
+SMOKE ok the hunt is marked on Xaero's minimap
+SMOKE shot b7_crow_leads
+SMOKE ok it waits for night
+SMOKE shot b8_wait_for_night
+SMOKE shot b8_large_map
+SMOKE ok the hunt is on Xaero's large map
+SMOKE ok the demons come
+SMOKE shot b9_hunt
+SMOKE ok one is gone without a fight
+SMOKE ok and is put back
+SMOKE ok the hunt is over
+SMOKE shot b10_hunt_done
+SMOKE ok the crow pays
+SMOKE ok the mark is gone from the minimap
+SMOKE ok still in the world
+SMOKE ok the crow is out of the way or in the picture, and he is here
+SMOKE shot d1_six_front
+SMOKE shot d1_six_near
+SMOKE shot d1_six_back
+SMOKE shot d2_fold_08
+SMOKE shot d2_fold_11
+SMOKE shot d2_fold_17
+SMOKE shot d2_fold_23
+SMOKE shot d2_fold_30
+SMOKE shot d2_fold_34
+SMOKE shot d2_grasp_12
+SMOKE shot d2_grasp_17
+SMOKE shot d2_grasp_20
+SMOKE shot d2_palms_12
+SMOKE shot d2_palms_17
+SMOKE shot d2_palms_26
+SMOKE shot d2_palms_hands0
+SMOKE shot d2_palms_hands1
+SMOKE shot d2_palms_hands2
+SMOKE shot d2_palms_hands3
+SMOKE shot d2_call_06
+SMOKE shot d2_call_12
+SMOKE shot d2_pounce_11
+SMOKE shot d2_pounce_16
+SMOKE shot d2_pounce_20
+SMOKE shot d2_wail_08
+SMOKE shot d2_wail_14
+SMOKE ok sent for Lower Six
+SMOKE ok he is marked on the minimap
+SMOKE shot d3_six_marked
+SMOKE shot d3_large_map
+SMOKE large map: xaero.map.gui.GuiMap@75abea6: Lower Six at -52 -302; 
+SMOKE ok he is marked on Xaero's large map
+SMOKE ok he is there
+SMOKE shot d4_six_meets_you
+SMOKE shot d5_fight_00
+SMOKE shot d5_fight_01
+SMOKE shot d5_fight_02
+SMOKE shot d5_fight_03
+SMOKE shot d5_fight_04
+SMOKE shot d5_fight_05
+SMOKE shot d5_fight_06
+SMOKE shot d5_fight_07
+SMOKE shot d5_fight_08
+SMOKE shot d5_fight_09
+SMOKE shot d5_fight_10
+SMOKE shot d5_fight_11
+SMOKE shot d5_fight_12
+SMOKE shot d5_fight_13
+SMOKE shot d5_fight_14
+SMOKE shot d5_fight_15
+SMOKE shot d5_fight_16
+SMOKE shot d5_fight_17
+SMOKE shot d5_fight_18
+SMOKE shot d5_fight_19
+SMOKE shot d5_fight_20
+SMOKE shot d5_fight_21
+SMOKE shot d5_fight_22
+SMOKE shot d5_fight_23
+SMOKE shot d5_fight_24
+SMOKE shot d5_fight_25
+SMOKE cost fighting Lower Six: 0.377 ms average, 19.59 ms worst, over 1471 frames
+SMOKE ok he fights, and he is seen
+SMOKE shot d6_broken_0
+SMOKE shot d6_cut_0a
+SMOKE shot d6_cut_0b
+SMOKE ok cut 1 takes a pair of arms
+SMOKE shot d7_phase2_0
+SMOKE shot d7_phase2_1
+SMOKE shot d7_phase2_2
+SMOKE shot d7_phase2_3
+SMOKE shot d7_phase2_4
+SMOKE shot d7_phase2_5
+SMOKE shot d7_phase2_6
+SMOKE shot d7_phase2_7
+SMOKE shot d7_phase2_8
+SMOKE shot d6_broken_1
+SMOKE shot d6_cut_1a
+SMOKE shot d6_cut_1b
+SMOKE ok cut 2 takes a pair of arms
+SMOKE shot d7_phase3_0
+SMOKE shot d7_phase3_1
+SMOKE shot d7_phase3_2
+SMOKE shot d7_phase3_3
+SMOKE shot d7_phase3_4
+SMOKE shot d7_phase3_5
+SMOKE shot d7_phase3_6
+SMOKE shot d7_phase3_7
+SMOKE shot d7_phase3_8
+SMOKE shot d6_broken_2
+SMOKE shot d6_cut_2a
+SMOKE shot d6_cut_2b
+SMOKE ok the third takes his head
+SMOKE ok Lower Six has fallen, and breath is deeper
+SMOKE shot d8_six_fallen
+SMOKE ok back again
+SMOKE ok he leaves before the sun, and the mission stands
+SMOKE ok he returns at night
+SMOKE ok given up: he is gone
+SMOKE cost before the sense: 0.877 ms average, 10.10 ms worst, over 358 frames
+SMOKE ok the sense opens
+SMOKE shot e1_sense_day
+SMOKE shot e2_sense_night
+SMOKE shot e3_sense_outside
+SMOKE shot e4_sense_no_hud
+SMOKE shot e5_sense_screen
+SMOKE cost sense: 0.012 ms average, 0.10 ms worst, over 69 frames
+SMOKE ok and closes
+SMOKE shot e6_sense_off
+SMOKE ok vanilla zombies do not spawn (0)
+SMOKE ok biomes: 53 overworld, demon spawns 53, vanilla hostiles left 0, ore features 106
+SMOKE demons within 40 blocks: 4
+SMOKE ok natural night spawns: {slayercraft:stray_demon=22}
+SMOKE nearest natural demon at BlockPos{x=-10, y=-60, z=40}
+SMOKE shot 70_night
+SMOKE ok village located
+SMOKE ok a water teacher lives in the village
+SMOKE ok one teacher here, and he teaches water
+SMOKE ok a village that teaches water is at BlockPos{x=-528, y=0, z=-432}
+SMOKE ok a village that teaches mist is at BlockPos{x=-432, y=0, z=-960}
+SMOKE ok a village that teaches flame is at BlockPos{x=-1056, y=0, z=288}
+SMOKE ok a village that teaches thunder is at BlockPos{x=-816, y=0, z=-848}
+SMOKE ok a village that teaches insect is at BlockPos{x=-784, y=0, z=-528}
+SMOKE ok a village that teaches serpent is at BlockPos{x=-160, y=0, z=48}
+SMOKE looking for all of them took 207 ms
+SMOKE shot 71_village_teacher
+SMOKE max cubes 573
+SMOKE OK

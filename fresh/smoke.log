@@ -1,0 +1,277 @@
+SMOKE begin
+SMOKE in world
+SMOKE shot n0_serpent_teacher
+SMOKE shot n0_learn_or_switch
+SMOKE ok talking changes nothing
+SMOKE demons spawn check 22
+SMOKE ok learned the first serpent form
+SMOKE ok and still breathes water, with its lesson where it was
+SMOKE ok a form of another breathing does not change him
+SMOKE ok the key only asks
+SMOKE shot n0_switch
+SMOKE ok picking one is not yet yes
+SMOKE ok yes is yes
+SMOKE shot n0_lesson_needs_training
+SMOKE ok a gourd to train with
+SMOKE shot n1_gourd_held
+SMOKE ok blows into the gourd
+SMOKE shot n1_gourd_a
+SMOKE ok and it bursts
+SMOKE shot n1_gourd_burst
+SMOKE ok one gourd more: 1
+SMOKE shot n1_fp_gourd_held
+SMOKE ok blows into the gourd, a giant one
+SMOKE shot n1_fp_gourd_a
+SMOKE ok and it bursts
+SMOKE shot n1_fp_gourd_burst
+SMOKE ok one gourd more: 7
+SMOKE ok the lesson's training is counted
+SMOKE shot n2_boulder
+SMOKE shot n2_poised
+SMOKE shot n2_cut
+SMOKE ok three clean cuts
+SMOKE shot n2_cracked
+SMOKE ok the last one goes through
+SMOKE shot n2_split_a
+SMOKE shot n2_split_b
+SMOKE shot n2_split_c
+SMOKE ok it lies in two
+SMOKE shot n2_fp_boulder
+SMOKE shot n2_fp_poised
+SMOKE shot n2_fp_cut
+SMOKE ok three clean cuts
+SMOKE shot n2_fp_cracked
+SMOKE ok the last one goes through
+SMOKE shot n2_fp_split_a
+SMOKE shot n2_fp_split_b
+SMOKE shot n2_fp_split_c
+SMOKE ok it lies in two
+SMOKE shot n3_mat
+SMOKE ok sits, and is seen from outside
+SMOKE ok breathing
+SMOKE shot n3_meditate_a
+SMOKE ok breathing
+SMOKE shot n3_meditate_b
+SMOKE ok breathing
+SMOKE shot n3_meditate_c
+SMOKE ok two good breaths
+SMOKE shot n3_meditate_ring
+SMOKE ok his concentration deepens: 3600.0 to 3800
+SMOKE ok five breaths, and he gets up
+SMOKE ok learned serpent form 2
+SMOKE ok learned serpent form 3
+SMOKE ok learned serpent form 4
+SMOKE shot n4_talk5
+SMOKE ok learned serpent form 5
+SMOKE ok serpent is mastered
+SMOKE shot n4_master
+SMOKE shot n4_strip
+SMOKE cost before: 0.654 ms average, 126.50 ms worst, over 786 frames
+SMOKE shot n4_side_1_side_a
+SMOKE shot n4_side_1_side_b
+SMOKE shot n4_side_1_side_c
+SMOKE shot n4_side_1_side_d
+SMOKE shot n4_side_1_side_e
+SMOKE shot n4_side_1_side_f
+SMOKE shot n4_side_2_side_a
+SMOKE shot n4_side_2_side_b
+SMOKE shot n4_side_2_side_c
+SMOKE shot n4_side_2_side_d
+SMOKE shot n4_side_2_side_e
+SMOKE shot n4_side_3_side_a
+SMOKE shot n4_side_3_side_b
+SMOKE shot n4_side_3_side_c
+SMOKE shot n4_side_3_side_d
+SMOKE shot n4_side_3_side_e
+SMOKE shot n4_side_3_side_f
+SMOKE shot n4_side_4_side_a
+SMOKE shot n4_side_4_side_b
+SMOKE shot n4_side_4_side_c
+SMOKE shot n4_side_4_side_d
+SMOKE shot n4_side_4_side_e
+SMOKE shot n4_side_5_side_a
+SMOKE shot n4_side_5_side_b
+SMOKE shot n4_side_5_side_c
+SMOKE shot n4_side_5_side_d
+SMOKE shot n4_side_5_side_e
+SMOKE shot n4_side_5_side_f
+SMOKE shot n4_side_5_side_g
+SMOKE shot n4_side_5_side_h
+SMOKE shot n5_serpent1a
+SMOKE shot n5_serpent1b
+SMOKE shot n5_serpent1c
+SMOKE shot n5_serpent1d
+SMOKE shot n5_serpent1e
+SMOKE shot n5_serpent1f
+SMOKE ok serpent form 1 hurt demons: 128.0 to 84.118965
+SMOKE ends 1.84 from the nearest
+SMOKE shot n6_fp_serpent1a
+SMOKE shot n6_fp_serpent1b
+SMOKE shot n6_fp_serpent1c
+SMOKE shot n6_fp_serpent1d
+SMOKE shot n6_fp_serpent1e
+SMOKE shot n6_fp_serpent1f
+SMOKE ok serpent form 1 from the eye hurt demons: 128.0 to 84.118965
+SMOKE ends 1.80 from the nearest
+SMOKE shot n5_serpent2a
+SMOKE shot n5_serpent2b
+SMOKE shot n5_serpent2c
+SMOKE shot n5_serpent2d
+SMOKE shot n5_serpent2e
+SMOKE ok serpent form 2 hurt demons: 128.0 to 83.14383
+SMOKE ends 1.02 from the nearest
+SMOKE shot n6_fp_serpent2a
+SMOKE shot n6_fp_serpent2b
+SMOKE shot n6_fp_serpent2c
+SMOKE shot n6_fp_serpent2d
+SMOKE shot n6_fp_serpent2e
+SMOKE ok serpent form 2 from the eye hurt demons: 128.0 to 83.14383
+SMOKE ends 1.06 from the nearest
+SMOKE shot n5_serpent3a
+SMOKE shot n5_serpent3b
+SMOKE shot n5_serpent3c
+SMOKE shot n5_serpent3d
+SMOKE shot n5_serpent3e
+SMOKE shot n5_serpent3f
+SMOKE ok serpent form 3 hurt demons: 128.0 to 44.13845
+SMOKE ok and coils one up
+SMOKE ends 1.82 from the nearest
+SMOKE shot n6_fp_serpent3a
+SMOKE shot n6_fp_serpent3b
+SMOKE shot n6_fp_serpent3c
+SMOKE shot n6_fp_serpent3d
+SMOKE shot n6_fp_serpent3e
+SMOKE shot n6_fp_serpent3f
+SMOKE ok serpent form 3 from the eye hurt demons: 128.0 to 44.13845
+SMOKE ok and coils one up
+SMOKE ends 1.82 from the nearest
+SMOKE shot n5_serpent4a
+SMOKE shot n5_serpent4b
+SMOKE shot n5_serpent4c
+SMOKE shot n5_serpent4d
+SMOKE shot n5_serpent4e
+SMOKE ok serpent form 4 hurt demons: 128.0 to 72.41734
+SMOKE ends 1.90 from the nearest
+SMOKE shot n6_fp_serpent4a
+SMOKE shot n6_fp_serpent4b
+SMOKE shot n6_fp_serpent4c
+SMOKE shot n6_fp_serpent4d
+SMOKE shot n6_fp_serpent4e
+SMOKE ok serpent form 4 from the eye hurt demons: 128.0 to 72.41734
+SMOKE ends 1.90 from the nearest
+SMOKE shot n5_serpent5a
+SMOKE shot n5_serpent5b
+SMOKE shot n5_serpent5c
+SMOKE shot n5_serpent5d
+SMOKE shot n5_serpent5e
+SMOKE shot n5_serpent5f
+SMOKE shot n5_serpent5g
+SMOKE shot n5_serpent5h
+SMOKE ok serpent form 5 hurt demons: 192.0 to 74.3988
+SMOKE ends 1.61 from the nearest
+SMOKE shot n6_fp_serpent5a
+SMOKE shot n6_fp_serpent5b
+SMOKE shot n6_fp_serpent5c
+SMOKE shot n6_fp_serpent5d
+SMOKE shot n6_fp_serpent5e
+SMOKE shot n6_fp_serpent5f
+SMOKE shot n6_fp_serpent5g
+SMOKE shot n6_fp_serpent5h
+SMOKE ok serpent form 5 from the eye hurt demons: 192.0 to 74.3988
+SMOKE ends 1.59 from the nearest
+SMOKE cost serpent forms: 1.171 ms average, 24.48 ms worst, over 1057 frames
+SMOKE ok four turns hold it
+SMOKE shot n7_bound
+SMOKE ok it cannot move or strike
+SMOKE ok and then it is free
+SMOKE shot n7_swing_a
+SMOKE shot n7_swing_b
+SMOKE shot n7_swing_c
+SMOKE shot n7_swing_d
+SMOKE shot n7_swing_e
+SMOKE shot n7_swing_f
+SMOKE shot n7_swing_g
+SMOKE shot n7_swing_h
+SMOKE shot n7_swing_i
+SMOKE shot n7_swing_j
+SMOKE shot n7_swing_k
+SMOKE shot n7_swing_l
+SMOKE shot n7_swing_m
+SMOKE shot n7_swing_n
+SMOKE shot n7_swing_o
+SMOKE shot n7_swing_p
+SMOKE shot n8_four
+SMOKE ok lasher uses LASH
+SMOKE shot 84_lasher_a
+SMOKE shot 84_lasher_b
+SMOKE shot 84_lasher_c
+SMOKE shot 84_lasher_d
+SMOKE shot 84_lasher_e
+SMOKE ok sinker uses DIG
+SMOKE shot 84_sinker_a
+SMOKE shot 84_sinker_b
+SMOKE shot 84_sinker_c
+SMOKE ok it is under the ground
+SMOKE ok where nothing reaches it
+SMOKE shot n8_under
+SMOKE ok it comes up
+SMOKE shot n8_rise_a
+SMOKE shot n8_rise_b
+SMOKE ok spitter uses SPIT
+SMOKE shot 84_spitter_a
+SMOKE shot 84_spitter_b
+SMOKE shot 84_spitter_c
+SMOKE shot 84_spitter_d
+SMOKE shot 84_spitter_e
+SMOKE ok gnawer uses GNAW
+SMOKE shot 84_gnawer_a
+SMOKE shot 84_gnawer_b
+SMOKE shot 84_gnawer_c
+SMOKE ok bloater uses BLOAT
+SMOKE shot 84_bloater_a
+SMOKE shot 84_bloater_b
+SMOKE shot 84_bloater_c
+SMOKE shot 84_bloater_d
+SMOKE ok biter uses GNAW
+SMOKE shot 84_biter_a
+SMOKE cost small demons: 0.326 ms average, 6.13 ms worst, over 575 frames
+SMOKE shot n8_heads
+SMOKE ok the needle of water settles
+SMOKE shot n9_compass_water
+SMOKE ok the water compass points to 288, 0, 96
+SMOKE ok the needle of mist settles
+SMOKE ok the mist compass points to 160, 0, 560
+SMOKE ok the needle of flame settles
+SMOKE ok the flame compass points to -1056, 0, 288
+SMOKE ok the needle of thunder settles
+SMOKE shot n9_compass_thunder
+SMOKE ok the thunder compass points to -432, 0, 1248
+SMOKE ok the needle of insect settles
+SMOKE ok the insect compass points to 704, 0, 288
+SMOKE ok the needle of serpent settles
+SMOKE ok the serpent compass points to -1344, 0, 1136
+SMOKE shot n9_travel_buttons
+SMOKE ok he comes along
+SMOKE ok he keeps up
+SMOKE ok left behind, he catches up
+SMOKE shot n9_teacher_follows
+SMOKE ok even a long way off he turns up again
+SMOKE ok and again
+SMOKE ok there, time 2
+SMOKE ok and back, time 2
+SMOKE ok there, time 3
+SMOKE ok and back, time 3
+SMOKE ok there, time 4
+SMOKE ok and back, time 4
+SMOKE ok and there is only one of him
+SMOKE shot n9_stay_or_home
+SMOKE ok he stays when asked
+SMOKE shot n9_squad_alone
+SMOKE ok the squad opens
+SMOKE ok lies down in broad daylight
+SMOKE ok and gets up again
+SMOKE ok at nightfall of the same day: 13043
+SMOKE shot na_nightfall
+SMOKE ok a night's sleep as well
+SMOKE ok still ends in the morning: 24043
+SMOKE OK

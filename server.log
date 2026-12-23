@@ -1,0 +1,233 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Creating Minecraft artifacts without recompilation.
+
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :generateModMetadata UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+
+> Task :downloadAssets
+Loaded 131 artifacts from /home/runner/work/slayer-craft/slayer-craft/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 17
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/c1feca4b523888876f22164a64feb377e463085f/17.json
+100/3890 downloads
+200/3890 downloads
+300/3890 downloads
+400/3890 downloads
+500/3890 downloads
+600/3890 downloads
+700/3890 downloads
+800/3890 downloads
+900/3890 downloads
+1000/3890 downloads
+1100/3890 downloads
+1200/3890 downloads
+1300/3890 downloads
+1400/3890 downloads
+1500/3890 downloads
+1600/3890 downloads
+1700/3890 downloads
+1800/3890 downloads
+1900/3890 downloads
+2000/3890 downloads
+2100/3890 downloads
+2200/3890 downloads
+2300/3890 downloads
+2400/3890 downloads
+2500/3890 downloads
+2600/3890 downloads
+2700/3890 downloads
+2800/3890 downloads
+2900/3890 downloads
+3000/3890 downloads
+3100/3890 downloads
+3200/3890 downloads
+3300/3890 downloads
+3400/3890 downloads
+3500/3890 downloads
+3600/3890 downloads
+3700/3890 downloads
+3800/3890 downloads
+Downloaded 3890 files with a total size of 790 MiB
+
+> Task :writeSmokeServerLegacyClasspath
+> Task :prepareSmokeServerRun
+
+> Task :runSmokeServer
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[08:00:30] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserverdev, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.268, --fml.neoFormVersion, 20240808.144430, --nogui]
+[08:00:30] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[08:00:30] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[08:00:30] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserverdev
+[08:00:30] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%2394!/ Service=ModLauncher Env=SERVER
+[08:00:31] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
+[08:00:31] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Epic Fight 21.17.3.1 (epicfight)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.268 (neoforge)
+		Slayer Craft 2.10.0 (slayercraft)
+[08:00:31] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[08:00:31] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserverdev' with arguments [--gameDir, ., --nogui]
+[08:00:31] [main/WARN] [mixin/]: Reference map 'epicfight.mixins.refmap.json' for epicfight.mixins.json could not be read. If this is a development environment you can ignore this message
+[08:00:33] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[08:00:38] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[08:00:38] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[08:00:38] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[08:00:38] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[08:00:38] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[08:00:39] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.268, for MC 1.21.1
+[08:00:39] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:combo_counter] for epicfight:combo_attacks
+[08:00:39] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:penalty, epicfight:penalty_restore_counter] for epicfight:guard
+[08:00:39] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:penalty, epicfight:penalty_restore_counter] for epicfight:impact_guard
+[08:00:39] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:penalty, epicfight:parry_motion_counter, epicfight:penalty_restore_counter, epicfight:last_active] for epicfight:parrying
+[08:00:39] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:tick_record, epicfight:stacks, epicfight:resisting_damage_type] for epicfight:adaptive_skin
+[08:00:39] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:tick_record] for epicfight:adrenaline_fiend
+[08:00:39] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:entity_id, epicfight:stacks] for epicfight:bonebreaker
+[08:00:39] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:entity_id, epicfight:tick_record] for epicfight:vengeance
+[08:00:39] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:slam_protect_next_fall, epicfight:fall_distance] for epicfight:meteor_slam
+[08:00:39] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:stacks] for epicfight:revelation
+[08:00:39] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:slam_protect_next_fall] for epicfight:demolition_leap
+[08:00:39] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:jump_key_pressed_last_tick, epicfight:slam_protect_next_fall, epicfight:jump_count] for epicfight:phantom_ascent
+[08:00:39] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:last_hit_count] for epicfight:grasping_spire
+[08:00:39] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:sheath] for epicfight:battojutsu
+[08:00:39] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:combo_counter] for epicfight:blade_rush
+[08:00:39] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:thrown_trident_entity_id] for epicfight:everlasting_allegiance
+[08:00:39] [modloading-sync-worker/INFO] [epicfight/]: Data keys [epicfight:sheath] for epicfight:battojutsu_passive
+[08:00:39] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[08:00:40] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/slayer-craft/slayer-craft/build/moddev/artifacts/neoforge-21.1.268.jar%23125!/assets/.mcassetsroot' uses unexpected schema
+[08:00:40] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/slayer-craft/slayer-craft/build/moddev/artifacts/neoforge-21.1.268.jar%23125!/data/.mcassetsroot' uses unexpected schema
+[08:00:40] [main/INFO] [minecraft/Main]: No existing world data, creating new world
+[08:00:40] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
+[08:00:41] [Worker-Main-1/INFO] [epicfight/]: Generated conditional modifier: epicfight:bokken/generated/modifier/ochs
+[08:00:41] [Worker-Main-1/INFO] [epicfight/]: Generated moveset modifier: epicfight:bokken/generated/modifier/ochs
+[08:00:41] [main/INFO] [minecraft/RecipeManager]: Loaded 1339 recipes
+[08:00:41] [main/INFO] [minecraft/AdvancementTree]: Loaded 1440 advancements
+[08:00:42] [main/WARN] [epicfight/]: Skill epicfight:air_slash doesn't exist in the registry.
+[08:00:42] [main/INFO] [epicfight/]: Pulling epicfight:crossbow from register
+[08:00:42] [main/INFO] [epicfight/]: Pulling epicfight:tachi from register
+[08:00:42] [main/INFO] [epicfight/]: Pulling epicfight:fist from register
+[08:00:42] [main/INFO] [epicfight/]: Pulling epicfight:hoe from register
+[08:00:42] [main/INFO] [epicfight/]: Pulling epicfight:trident from register
+[08:00:42] [main/INFO] [epicfight/]: Pulling epicfight:map from register
+[08:00:42] [main/INFO] [epicfight/]: Pulling epicfight:greatsword from register
+[08:00:42] [main/INFO] [epicfight/]: Pulling epicfight:pickaxe from register
+[08:00:42] [main/INFO] [epicfight/]: Pulling epicfight:armor from register
+[08:00:42] [main/INFO] [epicfight/]: Pulling epicfight:longsword from register
+[08:00:42] [main/INFO] [epicfight/]: Pulling epicfight:spear from register
+[08:00:42] [main/INFO] [epicfight/]: Pulling epicfight:shovel from register
+[08:00:42] [main/INFO] [epicfight/]: Pulling epicfight:shield from register
+[08:00:42] [main/INFO] [epicfight/]: Pulling epicfight:bokken from register
+[08:00:42] [main/INFO] [epicfight/]: Pulling epicfight:bow from register
+[08:00:42] [main/INFO] [epicfight/]: Pulling epicfight:dagger from register
+[08:00:42] [main/INFO] [epicfight/]: Pulling epicfight:sword from register
+[08:00:42] [main/INFO] [epicfight/]: Pulling epicfight:uchigatana from register
+[08:00:42] [main/INFO] [epicfight/]: Pulling epicfight:axe from register
+[08:00:42] [main/WARN] [epicfight/]: Error while deserializing datapack for minecraft:wooden_sword: No value present
+[08:00:42] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.21.1
+[08:00:42] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[08:00:42] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[08:00:42] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[08:00:42] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[08:00:43] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[08:00:43] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[08:00:43] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[08:00:43] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[08:00:43] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[08:00:43] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[08:00:43] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[08:00:43] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[08:00:44] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 364 ms
+[08:00:44] [Server thread/INFO] [minecraft/DedicatedServer]: Done (1.085s)! For help, type "help"
+[08:00:44] [Server thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[08:00:44] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[08:01:13] [Server thread/INFO] [minecraft/PlayerList]: Guest[/[::1]:59080] logged in with entity id 1 at (-3.5, -60.0, 8.5)
+[08:01:13] [Server thread/INFO] [minecraft/MinecraftServer]: Guest joined the game
+[08:02:11] [Server thread/INFO] [minecraft/PlayerList]: Slayer[/[::1]:42568] logged in with entity id 31 at (10.5, -60.0, 4.5)
+[08:02:11] [Server thread/INFO] [minecraft/MinecraftServer]: Slayer joined the game
+[08:02:15] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Gamerule doDaylightCycle is now set to: false]
+[08:02:15] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Gamerule doMobSpawning is now set to: false]
+[08:02:15] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Gamerule sendCommandFeedback is now set to: false]
+[08:02:15] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the time to 6000]
+[08:02:15] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Set the weather to clear]
+[08:02:15] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: The difficulty has been set to Normal]
+[08:02:15] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Villager'/4, l='ServerLevel[world]', x=73.50, y=-59.00, z=90.70] died, message: 'Villager was killed'
+[08:02:15] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Cartographer'/5, l='ServerLevel[world]', x=75.66, y=-59.00, z=90.50] died, message: 'Cartographer was killed'
+[08:02:15] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Villager'/11, l='ServerLevel[world]', x=103.12, y=-59.00, z=89.12] died, message: 'Villager was killed'
+[08:02:15] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Villager'/12, l='ServerLevel[world]', x=73.50, y=-58.00, z=115.50] died, message: 'Villager was killed'
+[08:02:15] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Villager'/13, l='ServerLevel[world]', x=77.50, y=-58.00, z=117.50] died, message: 'Villager was killed'
+[08:02:15] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Villager'/14, l='ServerLevel[world]', x=102.50, y=-58.00, z=115.50] died, message: 'Villager was killed'
+[08:02:15] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Villager'/15, l='ServerLevel[world]', x=106.50, y=-58.00, z=117.50] died, message: 'Villager was killed'
+[08:02:15] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Villager'/32, l='ServerLevel[world]', x=133.50, y=-58.00, z=63.50] died, message: 'Villager was killed'
+[08:02:15] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Villager'/34, l='ServerLevel[world]', x=129.50, y=-59.00, z=101.50] died, message: 'Villager was killed'
+[08:02:15] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Killed 22 entities]
+[08:02:15] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Replaced a slot on 2 entities with [Nichirin Katana]]
+[08:02:15] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Applied effect Regeneration to 2 targets]
+[08:02:16] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported 2 entities to 0.500000, -60.000000, 0.500000]
+[08:02:17] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Guest to 0.500000, -60.000000, 6.500000]
+[08:02:17] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[08:02:30] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Guest to -4.500000, -60.000000, 7.500000]
+[08:02:30] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[08:02:30] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[08:02:34] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Killed Stray Demon]
+[08:02:34] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Guest to -4.500000, -60.000000, 7.500000]
+[08:02:34] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[08:02:34] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[08:02:39] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Killed Stray Demon]
+[08:02:39] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Guest to -4.500000, -60.000000, 7.500000]
+[08:02:39] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[08:02:39] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Stray Demon]
+[08:02:44] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Killed Stray Demon]
+[08:02:44] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Guest to 2.800000, -60.000000, 6.500000]
+[08:02:44] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 4.000000]
+[08:02:44] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Brute]
+[08:02:51] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Killed Brute]
+[08:02:51] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Removed every effect from 2 targets]
+[08:02:51] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Guest to 0.500000, -60.000000, 3.400000]
+[08:02:51] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[08:02:59] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Guest to 6.500000, -60.000000, 40.500000]
+[08:02:59] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Successfully filled 114 block(s)]
+[08:03:02] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Successfully filled 114 block(s)]
+[08:03:02] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Guest to 0.500000, -60.000000, 3.000000]
+[08:03:02] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Guest moved too quickly! -6.0,0.0,-37.5
+[08:03:04] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Summoned new Serpent Teacher]
+[08:03:13] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Guest to 0.500000, -60.000000, 3.000000]
+[08:03:13] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[08:03:15] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Applied 200.0 damage to Guest]
+[08:03:20] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Killed Serpent Teacher]
+[08:03:20] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Cleared titles for 2 players]
+[08:03:20] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Applied effect Regeneration to 2 targets]
+[08:03:21] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Removed every effect from 2 targets]
+[08:03:21] [Server thread/INFO] [minecraft/MinecraftServer]: Guest was killed
+[08:03:21] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Killed Guest]
+[08:03:22] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Replaced a slot on Guest with [Nichirin Katana]]
+[08:03:22] [Server thread/INFO] [minecraft/MinecraftServer]: Slayer has made the advancement [We Need to Go Deeper]
+[08:03:22] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 0.500000, 100.000000, 0.500000]
+[08:03:28] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 5764ms or 115 ticks behind
+[08:03:30] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Slayer to 0.500000, -60.000000, 0.500000]
+[08:03:33] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Teleported Guest to 0.500000, -60.000000, 6.500000]
+[08:03:37] [Server thread/INFO] [minecraft/MinecraftServer]: [Slayer: Stopping the server]
+[08:03:37] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[08:03:37] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[08:03:37] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Slayer lost connection: Server closed
+[08:03:37] [Server thread/INFO] [minecraft/MinecraftServer]: Slayer left the game
+[08:03:37] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[08:03:38] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[08:03:38] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[08:03:38] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[08:03:38] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[08:03:38] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[08:03:38] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[08:03:38] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798012818219.json
+
+BUILD SUCCESSFUL in 3m 24s
+8 actionable tasks: 4 executed, 4 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.2.1/userguide/configuration_cache_enabling.html
