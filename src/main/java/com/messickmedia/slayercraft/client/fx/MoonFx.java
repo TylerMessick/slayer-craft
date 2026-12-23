@@ -358,14 +358,14 @@ public final class MoonFx {
                     float run = Mth.clamp(after / 3f, 0, 1), out = Mth.clamp(1 - (after - 2) / 8f, 0, 1);
                     int c0 = ice ? 0xF4FCFF : 0xFFFBE4, c1 = ice ? 0x8CD0F4 : 0xFFD66E, c2 = ice ? 0x3E88C8 : 0x6C58B8;
                     // the great one goes ahead
-                    crescent(vc, l.at(run, 0, 1.05).subtract(cam), l.side, l.dir, m.size() * 1.5f, .42f, (l.seed % 5 - 2) * .22f, c0, c1, c2, out);
+                    crescent(vc, l.at(run, 0, 1.05).subtract(cam), l.side, l.dir, m.size() * 1.5f, .55f, (l.seed % 5 - 2) * .22f, c0, c1, c2, out);
                     // and leaves the small ones hanging where it has been
                     for (int i = 0; i < 9; i++) {
                         float k = (i + .6f) / 9f;
                         if (k > run) break;
                         float a0 = (l.seed * 7 + i * 137) % 360 * Mth.DEG_TO_RAD, live = Mth.clamp(out * 1.5f - i * .03f, 0, 1);
                         Vec3 at = l.at(k, Mth.sin(a0) * m.size() * .8, .5 + ((l.seed + i * 5) % 7) * .24).subtract(cam);
-                        crescent(vc, at, l.side, l.dir, .36f + (i * 3 + l.seed) % 4 * .09f, .13f, a0 + after * .10f, c0, c1, c2, live);
+                        crescent(vc, at, l.side, l.dir, .40f + (i * 3 + l.seed) % 4 * .11f, .24f, a0 + after * .10f, c0, c1, c2, live);
                     }
                     groove(vc, l, cam, 0, .07f, run, c1, out * .8f);
                 }
@@ -411,7 +411,7 @@ public final class MoonFx {
                 case Arts.FISH -> {
                     float k = Mth.clamp(t / Math.max(1, m.life()), 0, 1);
                     Vec3 p = m.a().lerp(m.b(), k).add(0, Mth.sin(t * .8f + l.seed) * .10, 0).subtract(cam);
-                    if (p.length() < .7) continue;
+                    if (p.length() < 1.3) continue;
                     float w = m.size(), wag = Mth.sin(t * 2.2f + l.seed) * .4f;
                     boolean gold = l.seed % 3 == 0;
                     float cr = gold ? .92f : .40f, cg = gold ? .50f : .74f, cb = gold ? .34f : .78f;
@@ -439,7 +439,7 @@ public final class MoonFx {
                 case Arts.BOLT -> {
                     disc(vc, l, cam, Math.min(1, t / d), after < 0 ? 1 : Mth.clamp(1 - after / 5f, 0, 1));
                     if (after < 0 || after > 7) continue;
-                    float out = 1 - after / 7f;
+                    float out = (1 - after / 7f) * (inside(l, cam) < 1 ? .4f : 1);
                     java.util.Random z = new java.util.Random(l.seed * 31L + (int) (after / 2));
                     for (int b = 0; b < 2; b++) {
                         Vec3 p = m.a().subtract(cam);
@@ -449,7 +449,7 @@ public final class MoonFx {
                 case Arts.LOTUS -> {
                     disc(vc, l, cam, Math.min(1, t / d), after < 0 ? 1 : Mth.clamp(1 - after / m.life(), 0, 1));
                     if (after < 0) continue;
-                    float open = after < 4 ? after / 4f : 1, out = Mth.clamp((m.life() - after) / 5f, 0, 1), s = m.size();
+                    float open = after < 4 ? after / 4f : 1, out = Mth.clamp((m.life() - after) / 5f, 0, 1) * inside(l, cam), s = m.size();
                     Vec3 c = m.a().subtract(cam);
                     for (int ring = 0; ring < 3; ring++) {
                         int n = 6 + ring * 3;
@@ -485,7 +485,7 @@ public final class MoonFx {
                     for (int i = 0; i < n; i++) {
                         double a = i * Math.PI * 2 / n + after * .16 + l.seed;
                         Vec3 u = new Vec3(Math.cos(a), .25 + .3 * (i % 2), Math.sin(a)), v = new Vec3(-Math.sin(a), 0, Math.cos(a));
-                        crescent(vc, c.add(u.x * m.size() * .62 * grow, .5 + (i * 3 + l.seed) % 5 * .36, u.z * m.size() * .62 * grow), v, u, m.size() * (.34f + .08f * (i % 3)), .17f, (i % 3 - 1) * .5f, 0xFFFBE4, 0xFFD66E, 0x6C58B8, out);
+                        crescent(vc, c.add(u.x * m.size() * .62 * grow, .5 + (i * 3 + l.seed) % 5 * .36, u.z * m.size() * .62 * grow), v, u, m.size() * (.34f + .08f * (i % 3)), .30f, (i % 3 - 1) * .5f, 0xFFFBE4, 0xFFD66E, 0x6C58B8, out);
                     }
                 }
                 case Arts.TIDE -> {
@@ -497,7 +497,7 @@ public final class MoonFx {
                         double a = i * Math.PI / 7 + h * .3 + after * .12, a2 = a + Math.PI / 7, q0 = m.size() * (.45 + h * .14), q1 = m.size() * (.45 + (h + 1) * .14), y0 = up * h * .62, y1 = up * (h + 1) * .62;
                         float s = .80f + .06f * h;
                         WaterFx.quad(vc, (float) (c.x + Math.cos(a) * q0), (float) (c.y + y0), (float) (c.z + Math.sin(a) * q0), (float) (c.x + Math.cos(a2) * q0), (float) (c.y + y0), (float) (c.z + Math.sin(a2) * q0), (float) (c.x + Math.cos(a2 + .1) * q1), (float) (c.y + y1), (float) (c.z + Math.sin(a2 + .1) * q1), (float) (c.x + Math.cos(a + .1) * q1), (float) (c.y + y1), (float) (c.z + Math.sin(a + .1) * q1),
-                                h == 3 ? .92f : .24f * s, h == 3 ? .98f : .62f * s, h == 3 ? 1 : .74f * s, .78f * Math.min(1, up * 2));
+                                h == 3 ? .92f : .24f * s, h == 3 ? .98f : .62f * s, h == 3 ? 1 : .74f * s, .78f * Math.min(1, up * 2) * inside(l, cam));
                     }
                 }
                 default -> { }
@@ -548,6 +548,9 @@ public final class MoonFx {
     }
 
     // ---- shapes
+    /** Whoever stands in the middle of it must still see out. */
+    private static float inside(Live l, Vec3 cam) { return l.m.a().subtract(cam).horizontalDistance() < l.m.size() * 1.1 + .6 ? .26f : 1; }
+
     private static Vec3 ball(Vec3 c, double r, double p, double q) { return c.add(Math.sin(p) * Math.cos(q) * r, Math.cos(p) * r, Math.sin(p) * Math.sin(q) * r); }
 
     /** A blade of moonlight: thick in the middle, nothing at the horns; pale inside, dark at the back. ahead: the way it bulges. */

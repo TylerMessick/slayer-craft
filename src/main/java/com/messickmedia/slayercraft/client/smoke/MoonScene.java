@@ -112,6 +112,7 @@ final class MoonScene {
             for (int i = 0; i < when.length; i++) {
                 int j = i;
                 add(when[i] - was, () -> {});
+                add(0, () -> server(p -> { Moon m = one(p); if (m != null) log(String.format(java.util.Locale.ROOT, "SMOKE where %s %s %d: %.1f ahead, %.1f aside, %.1f up", n, a, j, m.getZ() - p.getZ(), m.getX() - p.getX(), m.getY() - p.getY())); }));
                 add(0, () -> { look(0, 4); shot("p3_" + n + "_" + a.name().toLowerCase(java.util.Locale.ROOT) + "_" + (char) ('a' + j)); });
                 was = when[i];
             }
