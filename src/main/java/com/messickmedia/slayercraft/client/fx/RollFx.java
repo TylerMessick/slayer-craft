@@ -73,7 +73,7 @@ public final class RollFx {
                 Vec3 m = p.getDeltaMovement();
                 p.setDeltaMovement(r.dir.x * PUSH[r.t], Math.min(m.y, .05), r.dir.z * PUSH[r.t]);
             }
-            if (r.t == 1 || r.t == 3 || r.t == 5 || r.t == 7) Ghosts.leave(r.e, 9, .55f);
+            if (r.t == 1 || r.t == 3 || r.t == 5 || r.t == 7) Ghosts.leave(r.e, 8, .34f);
             // his colour, torn along the ground
             for (int k = 0; k < 3; k++) {
                 double o = WaterFx.g(.22);
