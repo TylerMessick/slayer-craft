@@ -183,15 +183,15 @@ public final class MoonFx {
                         groove(vc, l, cam, off, .11f, run, c % 2 == 0 ? 0x2A1210 : 0x3A1A14, out);
                         groove(vc, l, cam, off, .045f, run, 0xFFB03C, out);
                         // five blades of air standing in the grooves, tallest at the front
-                        for (int s = 0; s < 7; s++) {
-                            float k0 = run - s * .075f, k1 = k0 - .075f;
+                        for (int s = 0; s < 14; s++) {
+                            float k0 = run - s * .034f, k1 = k0 - .034f;
                             if (k1 < 0) break;
-                            float h0 = (1.9f - Math.abs(c) * .25f) * (1 - s / 7f) * Math.min(1, out * 1.6f), h1 = (1.9f - Math.abs(c) * .25f) * (1 - (s + 1) / 7f) * Math.min(1, out * 1.6f);
+                            float tall = (2.2f - Math.abs(c) * .3f) * Math.min(1, out * 1.6f), h0 = tall * bow(s / 14f), h1 = tall * bow((s + 1) / 14f);
                             Vec3 a = l.at(k0, off, 0).subtract(cam), b = l.at(k1, off, 0).subtract(cam);
                             double lean = c * .10;
-                            float g = .98f - s * .07f;
-                            WaterFx.quad(vc, (float) a.x, (float) a.y, (float) a.z, (float) (a.x + l.side.x * lean * h0 - l.dir.x * h0 * .35), (float) a.y + h0, (float) (a.z + l.side.z * lean * h0 - l.dir.z * h0 * .35),
-                                    (float) (b.x + l.side.x * lean * h1 - l.dir.x * h1 * .35), (float) b.y + h1, (float) (b.z + l.side.z * lean * h1 - l.dir.z * h1 * .35), (float) b.x, (float) b.y, (float) b.z, g, g * .78f, g * .42f, .82f * (1 - s / 8f));
+                            float g = 1 - s * .035f, red = 1 - s / 14f;
+                            WaterFx.quad(vc, (float) a.x, (float) a.y, (float) a.z, (float) (a.x + l.side.x * lean * h0 - l.dir.x * h0 * .8), (float) a.y + h0, (float) (a.z + l.side.z * lean * h0 - l.dir.z * h0 * .8),
+                                    (float) (b.x + l.side.x * lean * h1 - l.dir.x * h1 * .8), (float) b.y + h1, (float) (b.z + l.side.z * lean * h1 - l.dir.z * h1 * .8), (float) b.x, (float) b.y, (float) b.z, g, g * (.30f + .62f * red), g * (.12f + .60f * red * red), .72f * (1 - s / 15f));
                         }
                     }
                 }
@@ -212,6 +212,7 @@ public final class MoonFx {
                 }
                 case Arts.BALL -> {
                     Vec3 p = m.a().lerp(m.b(), Mth.clamp(t / Math.max(1, m.life()), 0, 1)).subtract(cam);
+                    if (p.length() < m.size() + .55) continue;                  // never the whole picture
                     ball(vc, p, m.size(), t * 1.3f + l.seed, BALLS[l.seed % 3], bright);
                     Vec3 tail = p.subtract(l.dir.scale(Math.min(l.len, t * 1.0)).scale(.55));
                     beam(vc, tail, p, m.size() * .5f, BALLS[l.seed % 3][0], .35f);
@@ -270,6 +271,8 @@ public final class MoonFx {
                     LivingEntity e = body(m.entity());
                     if (e == null) continue;
                     Vec3 v = m.b().normalize(), c = e.getPosition(pt).add(0, e.getBbHeight() * .5, 0).subtract(cam), w = Math.abs(v.y) > .8 ? new Vec3(1, 0, 0) : new Vec3(-v.z, 0, v.x).normalize();
+                    var mc = Minecraft.getInstance();
+                    if (e == mc.player && mc.options.getCameraType().isFirstPerson()) c = Vec3.directionFromRotation(0, e.getViewYRot(pt)).scale(2.9).subtract(0, .55, 0);      // where he can see it
                     float in = Mth.clamp(t / 5f, 0, 1), out = Mth.clamp((d + m.life() - t) / 4f, 0, 1), push = Mth.sin(t * .8f) * .12f + (after > 0 ? .3f : 0);
                     arrow(vc, c.add(v.scale(-1.3 + push)), c.add(v.scale(-1.3 + push + 2.9 * in)), w, .20f, out);
                     for (int i = 1; i <= 2; i++) arrow(vc, c.add(v.scale(-1.9 - i * .5 + push)).add(w.scale(i == 1 ? .75 : -.75)), c.add(v.scale(-1.9 - i * .5 + push + 1.6 * in)).add(w.scale(i == 1 ? .75 : -.75)), w, .10f, out * .7f);
@@ -285,6 +288,9 @@ public final class MoonFx {
             }
         }
     }
+
+    /** A claw from the side: steep in front, drawn out behind. */
+    private static float bow(float k) { return k < .12f ? .55f + k * 3.75f : (1 - k) * (1 - k) * 1.29f; }
 
     // ---- telegraphs
     /** A strip of ground that is about to be a bad place. */

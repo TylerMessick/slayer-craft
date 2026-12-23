@@ -197,7 +197,7 @@ public final class Missions {
                 d.dirty = true;
                 Timeline.in(70, () -> {
                     if (p.hasDisconnected()) return;
-                    Path.title(p, "title.slayercraft." + m.id() + "_slain", first ? "title.slayercraft.six_slain.first" : "title.slayercraft.six_slain.sub", 0xF2D9A0);
+                    Path.title(p, "title.slayercraft." + m.id(), "title.slayercraft." + m.id() + "_slain", 0xF2D9A0);
                     p.playNotifySound(Reg.LEARN.get(), SoundSource.PLAYERS, 1f, .8f);
                     reward(p, (first ? 8 : 4) + rank, 200 + 40 * rank);
                     if (first && d.moons != (1 << DemonKind.moons().length) - 1) word(p);

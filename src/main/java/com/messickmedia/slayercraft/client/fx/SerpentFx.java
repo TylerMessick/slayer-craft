@@ -226,10 +226,10 @@ public final class SerpentFx {
         Snake s = null;
         for (Snake o : SNAKES) if (o.owner == p && o.form == null && o.age <= o.run) s = o;
         if (!cutting(p) || Trails.busy(p)) {
-            if (s != null) s.run = s.age - 1;
+            if (s != null && s.age > s.run + 4) s.run = s.age - 1;
             return;
         }
-        if (s == null) s = add(p, null, 0, 40, .085f, 2.6f, 1);
+        if (s == null) s = add(p, null, 0, 40, .135f, 3.9f, 1);
         s.run = s.age + 2;
         Vec3[] ab = new Vec3[2];
         for (int k = 1; k <= STEPS; k++) if (Trails.blade(p, k / (float) STEPS, ab)) s.way.add(ab[1].add(ab[1].subtract(ab[0]).normalize().scale(.32)));

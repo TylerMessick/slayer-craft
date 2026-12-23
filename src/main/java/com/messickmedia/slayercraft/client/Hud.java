@@ -78,7 +78,12 @@ final class Hud {
     // ---------------------------------------------------------------- bottom left: chosen form and breath
     private static void breath(GuiGraphics g, Minecraft mc, SlayerData d, float pt) {
         // clear of the hotbar: beside it when there is room, above its height when there is not
-        int x = 10, y = g.guiHeight() - (g.guiWidth() / 2 - 91 < 150 ? 88 : 42);
+        int x = 10, y = g.guiHeight() - 42;
+        if (g.guiWidth() / 2 - 91 < 150) {
+            // a slayer of rank has more hearts than one row holds
+            int rows = Mth.ceil((mc.player.getMaxHealth() + mc.player.getAbsorptionAmount()) / 20f), high = 39 + 10 + (rows - 1) * Math.max(10 - (rows - 2), 3) + (mc.player.getArmorValue() > 0 ? 10 : 0);
+            y = g.guiHeight() - Math.max(88, high + 40);
+        }
         Form f = d.chosen();
         int since = ClientState.tick - ClientState.refusedAt;
         boolean no = since < 12 && since / 3 % 2 == 0;
