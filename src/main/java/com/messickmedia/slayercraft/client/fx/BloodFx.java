@@ -216,7 +216,7 @@ final class BloodFx {
                     tube(vc, from, mid, fat * .75f, fat, 0x2A1C54, 1, al);
                     tube(vc, mid, tip, fat, fat * .85f, 0x3E2C7C, 1, al);
                     fist(vc, tip, l.dir, l.side, fat * 1.75f, al);
-                    WaterFx.box(vc, (float) from.x, (float) from.y, (float) from.z, fat * 1.5f, fat * 1.5f, .05f, .03f, .10f, see(from) * .9f);
+                    hole(vc, from.subtract(l.dir.scale(.03)), l.side, fat * 2.6f * Math.min(1, a), l.seed + i, see(from));
                 }
             }
             case Arts.NIGHT -> {
@@ -313,6 +313,17 @@ final class BloodFx {
             double a = i * Math.PI / 3 + ring * .5 + turn * .01;
             Vec3 o = new Vec3(Math.cos(a), .35 + ring * .5, Math.sin(a)).normalize().scale(r * (1 - ring * .3)), s = new Vec3(-Math.sin(a), 0, Math.cos(a)).scale(r * .42);
             quad(vc, c, c.add(o.scale(.6)).add(s), c.add(o), c.add(o.scale(.6)).subtract(s), ring == 0 ? PETAL : HEART, 1, al);
+        }
+    }
+
+    /** A tear in the air that a hand comes out of: black, thin as paper, violet at the rim. */
+    private static void hole(VertexConsumer vc, Vec3 c, Vec3 s, float r, int seed, float al) {
+        for (int i = 0; i < 9; i++) {
+            double a = i * Math.PI * 2 / 9, b = (i + 1) * Math.PI * 2 / 9;
+            float q = r * (1 + .28f * hash(seed + i)), w = r * (1 + .28f * hash(seed + (i + 1) % 9));
+            Vec3 p = s.scale(Math.cos(a) * .72).add(0, Math.sin(a), 0), o = s.scale(Math.cos(b) * .72).add(0, Math.sin(b), 0);
+            quad(vc, c, c.add(p.scale(q)), c.add(o.scale(w)), c, 0x05030C, 1, al * .92f);
+            quad(vc, c.add(p.scale(q)), c.add(o.scale(w)), c.add(o.scale(w * 1.22)), c.add(p.scale(q * 1.22)), 0x8468D8, 1, al * .85f);
         }
     }
 

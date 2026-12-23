@@ -75,7 +75,7 @@ final class CoopScene {
         squadAndDuel();
         // death, and another dimension and back
         add(30, () -> cmd("effect clear @a", "kill Guest"));
-        add(60, () -> cmd("item replace entity Guest hotbar.0 with slayercraft:nichirin_katana", "execute in minecraft:the_nether run tp @s 0.5 100 0.5"));
+        add(60, () -> cmd("item replace entity Guest hotbar.0 with slayercraft:nichirin_katana", "execute in minecraft:the_nether run forceload add 0 0", "execute in minecraft:the_nether run fill -3 99 -3 3 104 3 minecraft:air", "execute in minecraft:the_nether run fill -3 98 -3 3 99 3 minecraft:stone", "execute in minecraft:the_nether run tp @s 0.5 100 0.5"));
         add(80, () -> check(MistFx.banks() == 0, "nothing of the overworld's effects follows into the nether"));
         add(60, () -> cmd("execute in minecraft:overworld run tp @s 0.5 -60 0.5 0 6"));
         until(() -> MC.level.dimension() == net.minecraft.world.level.Level.OVERWORLD && MC.player.getY() < -50, 1200, "back in the overworld");
