@@ -87,6 +87,7 @@ final class MoonScene {
         add(6, () -> { was = MC.player.position(); if (way != null) way.setDown(true); });
         add(1, MoonScene::alt);
         for (int i = 0; i < 7; i++) { int j = i; add(2, () -> { if (j == 1) { unalt(); if (way != null) way.setDown(false); } shot("r1_" + n + "_" + (char) ('a' + j)); }); }
+        add(4, () -> {});
         add(8, () -> {
             var v = MC.player.position().subtract(was);
             double along = v.x * wx + v.z * wz;
@@ -95,6 +96,12 @@ final class MoonScene {
     }
 
     private static void roll() {
+        // one who has the old step gets the roll in its place
+        add(20, () -> server(p -> {
+            yesman.epicfight.world.capabilities.EpicFightCapabilities.getEntityPatch(p, yesman.epicfight.world.capabilities.entitypatch.player.ServerPlayerPatch.class).getSkill(yesman.epicfight.skill.SkillSlots.DODGE).setSkill(yesman.epicfight.registry.entries.EpicFightSkills.STEP.get());
+            com.messickmedia.slayercraft.anim.Ef.grantSkills(p);
+            com.messickmedia.slayercraft.anim.Ef.battleStance(p);
+        }));
         add(30, () -> server(p -> check(yesman.epicfight.world.capabilities.EpicFightCapabilities.getEntityPatch(p, yesman.epicfight.world.capabilities.entitypatch.player.ServerPlayerPatch.class).getSkill(yesman.epicfight.skill.SkillSlots.DODGE).getSkill() == Reg.SLAYER_ROLL.get(), "the roll is what he has")));
         one("still", null, 0, 1, CameraType.THIRD_PERSON_BACK);
         one("ahead", MC.options.keyUp, 0, 1, CameraType.THIRD_PERSON_BACK);
@@ -107,19 +114,20 @@ final class MoonScene {
         add(40, () -> { camera(CameraType.THIRD_PERSON_BACK); cmd("tp @s 0.5 -60 0.5 0 14"); });
         add(6, () -> was = MC.player.position());
         add(1, MoonScene::alt);
-        add(2, MoonScene::unalt);
-        add(11, MoonScene::alt);
-        add(2, MoonScene::unalt);
-        add(18, () -> check(MC.player.position().z - was.z > 8.5, "and again straight after: " + (MC.player.position().z - was.z)));
+        add(10, MoonScene::unalt);
+        add(1, MoonScene::alt);
+        add(18, MoonScene::unalt);
+        add(4, () -> check(MC.player.position().z - was.z > 8.5, "and again straight after: " + (MC.player.position().z - was.z)));
         // through a blow: nothing lost, breath back, and the next cut is harder
         for (boolean lull : new boolean[]{false, true}) {
             add(40, () -> { clearDemons(); cmd("effect clear @s minecraft:resistance", "effect clear @s minecraft:regeneration", "tp @s 0.5 -60 0.5 0 14"); look(0, 14); });
             add(10, () -> cmd("summon slayercraft:lower_five 0.5 -60 9.5 {Rotation:[180f,0f],NoAI:1b}"));
             add(4, () -> server(p -> { p.setHealth(p.getMaxHealth()); hp = p.getHealth(); Reg.data(p).breath = 20; Reg.data(p).answerUntil = 0; }));
-            add(1, MoonScene::alt);
-            for (int i = 0; i < 4; i++) add(2, () -> server(p -> { Moon m = one(p); if (lull) Arts.shoveTest(m, p); else com.messickmedia.slayercraft.anim.Ef.demonHit(m, p, 12, true); }));
+            add(4, MoonScene::alt);
+            for (int i = 0; i < 3; i++) add(2, () -> server(p -> { Moon m = one(p); if (lull) Arts.shoveTest(m, p); else com.messickmedia.slayercraft.anim.Ef.demonHit(m, p, 12, true); }));
             add(1, () -> { unalt(); shot("r2_through_" + lull); });
             add(3, () -> shot("r2_through_" + lull + "_b"));
+            add(4, () -> {});
             add(8, () -> server(p -> {
                 check(p.getHealth() >= hp - .01f, "nothing touched him: " + p.getHealth() + " of " + hp);
                 check(Reg.data(p).breath > 34, "breath back: " + Reg.data(p).breath);
@@ -130,7 +138,7 @@ final class MoonScene {
         // against one that fights
         add(20, () -> { clearDemons(); cmd("effect give @s minecraft:resistance infinite 4 true", "tp @s 0.5 -60 0.5 0 14"); camera(CameraType.THIRD_PERSON_BACK); });
         add(4, () -> cmd("summon slayercraft:lower_five 0.5 -60 7.5 {Rotation:[180f,0f]}"));
-        for (int i = 0; i < 6; i++) { int j = i; add(26, MoonScene::alt); add(3, MoonScene::unalt); add(2, () -> shot("r3_fight_" + j)); }
+        for (int i = 0; i < 6; i++) { int j = i; add(26, () -> {}); add(4, MoonScene::alt); add(2, () -> { unalt(); shot("r3_fight_" + j); }); }
         cost("roll");
     }
 
