@@ -1,0 +1,193 @@
+SMOKE begin
+SMOKE in world
+SMOKE perf a night, standing still: last 100 ticks 49.4 ms average, 63 ms worst; busy 20% of the time
+SMOKE perf    0% OURS CombatEvents.playerTick
+SMOKE perf    0% OURS Net.wornOf
+SMOKE perf    0% OURS Net.wornIfChanged
+SMOKE perf    0% OURS CombatEvents.stride
+SMOKE perf    0% OURS Squads.tell
+SMOKE perf    0% OURS Rank.byId
+SMOKE perf    0% OURS CombatEvents.body
+SMOKE perf    0% OURS SlayerData.rank
+SMOKE perf    0% OURS WorldEvents.lambda$init$2
+SMOKE perf    0% OURS Squads.tick
+SMOKE perf    0% OURS Rank.values
+SMOKE perf    0% OURS CombatEvents.set
+SMOKE perf    0% OURS Reg.data
+SMOKE perf       93% ChunkMap.tick
+SMOKE perf       93% ChunkMap.processUnloads
+SMOKE perf       71% CompletableFuture$Completion.run
+SMOKE perf       71% CompletableFuture$UniRun.tryFire
+SMOKE perf       46% ChunkMap.lambda$scheduleUnload$12
+SMOKE perf       30% ChunkMap.scheduleUnload
+SMOKE perf       27% CompletableFuture.thenRunAsync
+SMOKE perf       27% CompletableFuture.uniRunNow
+SMOKE perf       27% CompletableFuture.uniRunStage
+SMOKE perf       24% CompletableFuture.postFire
+SMOKE perf       24% CompletableFuture.postComplete
+SMOKE perf       20% MinecraftServer.haveTime
+SMOKE perf       20% Util.getNanos
+SMOKE perf       19% GLX.lambda$_initGlfw$2
+SMOKE perf       19% GLFW.glfwGetTime
+SMOKE perf       19% JNI.invokeD
+SMOKE perf       10% ChunkMap.save
+SMOKE perf       10% ChunkSerializer.write
+SMOKE perf       9% ConcurrentLinkedQueue.offer
+SMOKE perf       9% ConcurrentLinkedQueue.add
+SMOKE perf       7% Encoder.encodeStart
+SMOKE perf       7% Codec$2.encode
+SMOKE perf       7% Encoder$1.encode
+SMOKE perf       4% PalettedContainer.pack
+SMOKE perf       4% PalettedContainer.lambda$codec$5
+SMOKE perf       3% MapCodec$MapCodecCodec.encode
+SMOKE perf       3% DirectMethodHandle.allocateInstance
+SMOKE perf       3% RecordCodecBuilder$2.encode
+SMOKE perf       3% Unsafe.allocateInstance
+SMOKE perf       2% RecordCodecBuilder$Instance$4.encode
+SMOKE perf       2% FieldEncoder.encode
+SMOKE perf       2% MapCodec$2.encode
+SMOKE perf       2% ListCodec.encode
+SMOKE perf       2% ServerConnectionListener.tick
+SMOKE perf demons about: 0
+SMOKE perf ten of them, hunting: last 100 ticks 9.1 ms average, 23 ms worst; busy 14% of the time
+SMOKE perf    23% OURS StrayDemon.aiStep
+SMOKE perf    8% OURS DemonFight.tick
+SMOKE perf    2% OURS DemonFight.begin
+SMOKE perf    2% OURS SlayerClips.play
+SMOKE perf    2% OURS DemonFight.strike
+SMOKE perf    1% OURS DemonFight.claw
+SMOKE perf    1% OURS Ef.demonHit
+SMOKE perf    0% OURS CombatEvents.playerTick
+SMOKE perf    0% OURS StrayDemon.playStepSound
+SMOKE perf    0% OURS StrayDemon.canAttack
+SMOKE perf    0% OURS StrayDemon.customServerAiStep
+SMOKE perf    0% OURS Ranks.breathe
+SMOKE perf    0% OURS StrayDemon.setTarget
+SMOKE perf    0% OURS MistField.hides
+SMOKE perf       42% ServerLevel.lambda$tick$2
+SMOKE perf       41% ServerLevel.tickNonPassenger
+SMOKE perf       41% Level.guardEntityTick
+SMOKE perf       35% LivingEntity.tick
+SMOKE perf       32% Mob.tick
+SMOKE perf       32% ServerChunkCache.tick
+SMOKE perf       29% LivingEntity.aiStep
+SMOKE perf       27% Mob.aiStep
+SMOKE perf       23% Monster.aiStep
+SMOKE perf       19% SingleThreadEventExecutor.execute0
+SMOKE perf       19% SingleThreadEventExecutor.execute
+SMOKE perf       19% NioEventLoop.wakeup
+SMOKE perf       19% SelectedSelectionKeySetSelector.wakeup
+SMOKE perf       17% Mob.serverAiStep
+SMOKE perf       17% EPollSelectorImpl.wakeup
+SMOKE perf       17% ChunkMap.tick
+SMOKE perf       17% EventFD.set0
+SMOKE perf       17% EventFD.set
+SMOKE perf       14% ServerCommonPacketListenerImpl.send
+SMOKE perf       14% ServerChunkCache.tickChunks
+SMOKE perf       14% Connection.sendPacket
+SMOKE perf       14% Connection.send
+SMOKE perf       12% ChunkMap.processUnloads
+SMOKE perf       11% ServerConnectionListener.tick
+SMOKE perf       11% GoalSelector.tick
+SMOKE perf       11% Connection.tick
+SMOKE perf       10% EventBus.post
+SMOKE perf       10% GoalSelector.tickRunningGoals
+SMOKE perf       10% LivingEntity.travel
+SMOKE perf       9% WrappedGoal.tick
+SMOKE perf       9% Entity.move
+SMOKE perf       8% Optional.ifPresent
+SMOKE perf       8% ChunkMap.saveChunkIfNeeded
+SMOKE perf       7% EventHooks.fireEntityTickPre
+SMOKE perf ten of them, who cannot get up to him: last 100 ticks 9.2 ms average, 58 ms worst; busy 14% of the time
+SMOKE perf    16% OURS StrayDemon.aiStep
+SMOKE perf    5% OURS DemonFight.tick
+SMOKE perf    0% OURS StrayDemon.playStepSound
+SMOKE perf    0% OURS StrayDemon.customServerAiStep
+SMOKE perf    0% OURS StrayDemon.setTarget
+SMOKE perf    0% OURS Squads.tick
+SMOKE perf    0% OURS Squads.tell
+SMOKE perf    0% OURS CombatEvents.playerTick
+SMOKE perf    0% OURS WorldEvents.lambda$init$2
+SMOKE perf    0% OURS StrayDemon.flag
+SMOKE perf    0% OURS Squads.asked
+SMOKE perf    0% OURS MistField.hides
+SMOKE perf    0% OURS Net.wornIfChanged
+SMOKE perf    0% OURS StrayDemon.kind
+SMOKE perf       32% ServerLevel.lambda$tick$2
+SMOKE perf       32% EntityTickList.forEach
+SMOKE perf       32% ServerLevel.tickNonPassenger
+SMOKE perf       32% Level.guardEntityTick
+SMOKE perf       28% ChunkMap.tick
+SMOKE perf       28% LivingEntity.tick
+SMOKE perf       27% Mob.tick
+SMOKE perf       25% ChunkMap.processUnloads
+SMOKE perf       22% LivingEntity.aiStep
+SMOKE perf       22% Mob.aiStep
+SMOKE perf       21% ChunkMap.saveChunkIfNeeded
+SMOKE perf       20% ChunkMap.save
+SMOKE perf       19% ChunkSerializer.write
+SMOKE perf       16% Monster.aiStep
+SMOKE perf       15% Encoder.encodeStart
+SMOKE perf       14% Encoder$1.encode
+SMOKE perf       14% Codec$2.encode
+SMOKE perf       14% ServerChunkCache.tickChunks
+SMOKE perf       12% SingleThreadEventExecutor.execute0
+SMOKE perf       12% NioEventLoop.wakeup
+SMOKE perf       12% SelectedSelectionKeySetSelector.wakeup
+SMOKE perf       12% SingleThreadEventExecutor.execute
+SMOKE perf       12% Mob.serverAiStep
+SMOKE perf       10% PalettedContainer.pack
+SMOKE perf       10% PalettedContainer.lambda$codec$5
+SMOKE perf       10% EPollSelectorImpl.wakeup
+SMOKE perf       10% EventFD.set0
+SMOKE perf       10% EventFD.set
+SMOKE perf       9% LivingEntity.travel
+SMOKE perf       8% Entity.move
+SMOKE perf       8% ServerConnectionListener.tick
+SMOKE perf       8% Connection.tick
+SMOKE perf       8% ServerCommonPacketListenerImpl.send
+SMOKE perf       8% Connection.sendPacket
+SMOKE perf going through new country: last 100 ticks 7.1 ms average, 57 ms worst; busy 2% of the time
+SMOKE perf    3% OURS StrayDemon.aiStep
+SMOKE perf    2% OURS DemonFight.tick
+SMOKE perf    1% OURS Rank.byId
+SMOKE perf    1% OURS Ranks.body
+SMOKE perf    1% OURS CombatEvents.playerTick
+SMOKE perf    1% OURS Rank.values
+SMOKE perf    0% OURS CombatEvents.lambda$init$1
+SMOKE perf    0% OURS StrayDemon.finalizeSpawn
+SMOKE perf       31% ServerChunkCache.tickChunks
+SMOKE perf       24% ChunkMap.tick
+SMOKE perf       20% ChunkMap.processUnloads
+SMOKE perf       19% NaturalSpawner.spawnForChunk
+SMOKE perf       18% NaturalSpawner.spawnCategoryForChunk
+SMOKE perf       18% LivingEntity.tick
+SMOKE perf       17% ServerLevel.lambda$tick$2
+SMOKE perf       17% EntityTickList.forEach
+SMOKE perf       16% ServerLevel.tickNonPassenger
+SMOKE perf       16% Level.guardEntityTick
+SMOKE perf       14% ServerConnectionListener.tick
+SMOKE perf       14% LivingEntity.aiStep
+SMOKE perf       14% Connection.tick
+SMOKE perf       14% Mob.tick
+SMOKE perf       13% ChunkMap.save
+SMOKE perf       12% SingleThreadEventExecutor.execute0
+SMOKE perf       12% NioEventLoop.wakeup
+SMOKE perf       12% SelectedSelectionKeySetSelector.wakeup
+SMOKE perf       12% SingleThreadEventExecutor.execute
+SMOKE perf       12% Mob.aiStep
+SMOKE perf       12% ChunkSerializer.write
+SMOKE perf       11% EPollSelectorImpl.wakeup
+SMOKE perf       11% EventFD.set0
+SMOKE perf       11% EventFD.set
+SMOKE perf       9% CompletableFuture$UniRun.tryFire
+SMOKE perf       9% CompletableFuture$Completion.run
+SMOKE perf       9% ChunkMap.lambda$scheduleUnload$12
+SMOKE perf       9% Encoder.encodeStart
+SMOKE perf       9% Encoder$1.encode
+SMOKE perf       9% Codec$2.encode
+SMOKE perf       8% NaturalSpawner.spawnCategoryForPosition
+SMOKE perf       7% ServerPlayer.doTick
+SMOKE perf       7% AbstractChannelHandlerContext.safeExecute
+SMOKE perf       7% DefaultChannelPipeline.flush
+SMOKE OK

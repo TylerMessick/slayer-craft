@@ -1,0 +1,2 @@
+SMOKE FAIL and one more heart: 32.0
+SMOKE FAIL five more hearts at the top: 80.0

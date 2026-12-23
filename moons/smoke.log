@@ -1,0 +1,155 @@
+SMOKE begin
+SMOKE in world
+SMOKE ok 6 about, and 2 of them after him
+SMOKE ok 6 about, and 2 of them after him
+SMOKE ok 6 about, and 2 of them after him
+SMOKE ok 6 about, and 2 of them after him
+SMOKE ok 6 about, and 2 of them after him
+SMOKE ok 6 about, and 2 of them after him
+SMOKE shot p0_two_of_six
+SMOKE ok nothing stays near one of the Twelve
+SMOKE ok and nothing will come
+SMOKE ok ten hearts to begin with
+SMOKE ok Kinoto
+SMOKE ok health of a Kinoto: 64.0
+SMOKE shot p1_hearts
+SMOKE ok one swing for a stray
+SMOKE ok one swing for a brute
+SMOKE shot p1_one_swing
+SMOKE ok one swing for a bloater
+SMOKE shot p2_five_near
+SMOKE shot p3_five_fold_a
+SMOKE shot p3_five_fold_b
+SMOKE shot p3_five_fold_c
+SMOKE shot p3_five_fan_a
+SMOKE shot p3_five_fan_b
+SMOKE shot p3_five_fan_c
+SMOKE shot p3_five_reel_a
+SMOKE shot p3_five_reel_b
+SMOKE shot p3_five_reel_c
+SMOKE shot p3_five_cage_a
+SMOKE shot p3_five_cage_b
+SMOKE shot p3_five_cage_c
+SMOKE shot p3_five_cross_a
+SMOKE shot p3_five_cross_b
+SMOKE shot p3_five_cross_c
+SMOKE cost five: 1.141 ms average, 117.22 ms worst, over 441 frames
+SMOKE shot p4_five_0
+SMOKE shot p4_five_1
+SMOKE shot p4_five_2
+SMOKE shot p4_five_3
+SMOKE ok five chose for itself: [FOLD, FAN, REEL]
+SMOKE shot p2_four_near
+SMOKE shot p3_four_fold_a
+SMOKE shot p3_four_fold_b
+SMOKE shot p3_four_fold_c
+SMOKE shot p3_four_back_a
+SMOKE shot p3_four_back_b
+SMOKE shot p3_four_back_c
+SMOKE shot p3_four_throw_a
+SMOKE shot p3_four_throw_b
+SMOKE shot p3_four_throw_c
+SMOKE shot p3_four_juggle_a
+SMOKE shot p3_four_juggle_b
+SMOKE shot p3_four_juggle_c
+SMOKE shot p3_four_kick_a
+SMOKE shot p3_four_kick_b
+SMOKE shot p3_four_kick_c
+SMOKE shot p3_four_shower_a
+SMOKE shot p3_four_shower_b
+SMOKE shot p3_four_shower_c
+SMOKE cost four: 0.401 ms average, 4.37 ms worst, over 516 frames
+SMOKE shot p4_four_0
+SMOKE shot p4_four_1
+SMOKE shot p4_four_2
+SMOKE shot p4_four_3
+SMOKE ok four chose for itself: [JUGGLE, THROW]
+SMOKE shot p2_three_near
+SMOKE shot p3_three_fold_a
+SMOKE shot p3_three_fold_b
+SMOKE shot p3_three_fold_c
+SMOKE shot p3_three_back_a
+SMOKE shot p3_three_back_b
+SMOKE shot p3_three_back_c
+SMOKE shot p3_three_point_a
+SMOKE shot p3_three_point_b
+SMOKE shot p3_three_point_c
+SMOKE shot p3_three_volley_a
+SMOKE shot p3_three_volley_b
+SMOKE shot p3_three_volley_c
+SMOKE shot p3_three_lift_a
+SMOKE shot p3_three_lift_b
+SMOKE shot p3_three_lift_c
+SMOKE shot p3_three_herd_a
+SMOKE shot p3_three_herd_b
+SMOKE shot p3_three_herd_c
+SMOKE cost three: 0.518 ms average, 6.54 ms worst, over 554 frames
+SMOKE shot p4_three_0
+SMOKE shot p4_three_1
+SMOKE shot p4_three_2
+SMOKE shot p4_three_3
+SMOKE ok three chose for itself: [VOLLEY, POINT]
+SMOKE shot p2_two_near
+SMOKE shot p3_two_slam_a
+SMOKE shot p3_two_slam_b
+SMOKE shot p3_two_slam_c
+SMOKE shot p3_two_claws_a
+SMOKE shot p3_two_claws_b
+SMOKE shot p3_two_claws_c
+SMOKE shot p3_two_turn_a
+SMOKE shot p3_two_turn_b
+SMOKE shot p3_two_turn_c
+SMOKE shot p3_two_roll_a
+SMOKE shot p3_two_roll_b
+SMOKE shot p3_two_roll_c
+SMOKE shot p3_two_stamp_a
+SMOKE shot p3_two_stamp_b
+SMOKE shot p3_two_stamp_c
+SMOKE cost two: 0.497 ms average, 11.86 ms worst, over 623 frames
+SMOKE shot p4_two_0
+SMOKE shot p4_two_1
+SMOKE shot p4_two_2
+SMOKE shot p4_two_3
+SMOKE ok two chose for itself: [CLAWS, TURN]
+SMOKE shot p2_one_near
+SMOKE shot p3_one_fold_a
+SMOKE shot p3_one_fold_b
+SMOKE shot p3_one_fold_c
+SMOKE shot p3_one_hush_a
+SMOKE shot p3_one_hush_b
+SMOKE shot p3_one_hush_c
+SMOKE shot p3_one_flesh_a
+SMOKE shot p3_one_flesh_b
+SMOKE shot p3_one_flesh_c
+SMOKE shot p3_one_bloom_a
+SMOKE shot p3_one_bloom_b
+SMOKE shot p3_one_bloom_c
+SMOKE shot p3_one_cradle_a
+SMOKE shot p3_one_cradle_b
+SMOKE shot p3_one_cradle_c
+SMOKE cost one: 0.580 ms average, 12.24 ms worst, over 600 frames
+SMOKE shot p4_one_0
+SMOKE shot p4_one_1
+SMOKE shot p4_one_2
+SMOKE shot p4_one_3
+SMOKE ok one chose for itself: [HUSH, BLOOM, FLESH]
+SMOKE shot p5_asleep
+SMOKE ok asleep
+SMOKE ok and cannot breathe a form
+SMOKE ok he fought it off
+SMOKE ok its neck must be reached 3 more
+SMOKE shot p6_neck_0
+SMOKE ok its neck must be reached 2 more
+SMOKE shot p6_neck_1
+SMOKE ok its neck must be reached 1 more
+SMOKE shot p6_neck_2
+SMOKE ok Lower Five has fallen, and it is remembered
+SMOKE shot p6_fallen
+SMOKE ok the crow names the weakest he has not beaten
+SMOKE ok and then the next
+SMOKE shot p7_crow
+SMOKE ok he is sent after her
+SMOKE ok Lower Five it is
+SMOKE ok and there she is
+SMOKE shot p7_meets_you
+SMOKE OK

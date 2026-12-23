@@ -1,0 +1,4 @@
+SMOKE FAIL and there is only one of him
+SMOKE FAIL step threw java.lang.NullPointerException: Cannot invoke "net.minecraft.world.entity.Entity.getId()" because "p_179609_" is null
+SMOKE FAIL he stays when asked
+[23Dec2026 05:39:15.314] [Render thread/ERROR] [com.messickmedia.slayercraft.SlayerCraft/]: smoke step failed
