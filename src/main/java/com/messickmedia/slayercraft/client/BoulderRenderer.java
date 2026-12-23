@@ -53,5 +53,8 @@ final class BoulderRenderer extends EntityRenderer<TrainingBoulder> {
         super.render(b, yaw, pt, ps, buf, light);
     }
 
-    private static void draw(TrainingBoulder b, String part, PoseStack ps, VertexConsumer vc, int light) { Parts.draw(ps.last(), vc, Parts.body("boulder").getOrDefault(part, java.util.List.of()), light, OverlayTexture.NO_OVERLAY, 1); }
+    @Override
+    public boolean shouldRender(TrainingBoulder b, net.minecraft.client.renderer.culling.Frustum f, double x, double y, double z) { return b.distanceToSqr(x, y, z) < 56 * 56 && super.shouldRender(b, f, x, y, z); }
+
+    private static void draw(TrainingBoulder b, String part, PoseStack ps, VertexConsumer vc, int light) { Parts.draw(ps.last(), vc, Parts.body("boulder").getOrDefault(part, java.util.List.of()), light, OverlayTexture.NO_OVERLAY, 1, 0); }
 }

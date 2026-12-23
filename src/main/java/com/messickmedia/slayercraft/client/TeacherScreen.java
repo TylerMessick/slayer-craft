@@ -42,7 +42,7 @@ final class TeacherScreen extends Screen {
         if (ready) {
             // someone who breathes another way keeps doing so, unless he says otherwise
             boolean other = d.style != style && d.forms() > 0;
-            addRenderableWidget(new Choice(x + 12, y, 212, Component.translatable("teacher.slayercraft.learn", lesson.title()), true, () -> act(Net.LEARN, other ? 0 : 1)));
+            addRenderableWidget(new Choice(x + 12, y, 212, other ? Component.translatable("teacher.slayercraft.learn_keep", d.style.title()) : Component.translatable("teacher.slayercraft.learn", lesson.title()), true, () -> act(Net.LEARN, other ? 0 : 1)));
             if (other) addRenderableWidget(new Choice(x + 12, y - 23, 212, Component.translatable("teacher.slayercraft.learn_switch", style.title()), false, () -> act(Net.LEARN, 1)));
         } else if (known > 0) {
             // every known form can be watched again

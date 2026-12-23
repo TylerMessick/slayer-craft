@@ -524,55 +524,113 @@ out('teacher_serpent', [
         # a spare coil at the hip, a splicing spike and a small knife
         *loop('t', .315, -.08, .02, .115, .125, 10, HEMP, 0), box([-.016, -.18, -.016], [.016, .06, .016], [-.29, .02, -.06], [10, 0, -6], '#e4dcc4'), box([-.024, .05, -.024], [.024, .09, .024], [-.29, .02, -.06], [10, 0, -6], '#6a4c2c'),
         box([-.288, .035, -.160], [.288, .115, .160], [0, 0, 0], [0, 0, 0], HEMP2), box([-.05, -.13, -.022], [.05, .10, .010], [.0, .06, -.165], [0, 0, 0], HEMP), box([-.018, -.24, -.016], [.018, -.12, .008], [-.022, .06, -.165], [0, 0, 5], HEMP2), box([-.018, -.22, -.016], [.018, -.12, .008], [.026, .06, -.165], [0, 0, -7], HEMP2)]}])
-# ============================================================ four small fry of the night, each with one trick
-# ---- the Lasher: a toad that used to be a man, wet and wide, with far too much tongue
-SLICK, SLICKD, POND = (62, 116, 120), (34, 66, 82), (168, 196, 150); q_ = base(SLICK, SLICKD, (30, 46, 58), (58, 62, 48), (112, 124, 76), 8)
-for f in SIDES + ('top',):
-    for _ in range(9):
-        _, _, w_, h__ = face('head', f); q_.dot('head', f, random.randrange(w_), random.randrange(h__), SLICKD if random.random() < .6 else (92, 150, 140))
-for x in range(8):
-    for y in (5, 6, 7): q_.dot('head', 'front', x, y, POND if y == 7 else (30, 14, 26) if y == 5 else mix(POND, SLICK, .25))
-for f in ('right', 'left'):
-    for x in range(8): q_.dot('head', f, x, 5, (30, 14, 26) if (x > 3 if f == 'right' else x < 4) else SLICK); q_.dot('head', f, x, 7, POND)
-for x in (3, 4): q_.dot('head', 'front', x, 3, SLICKD)
-for y in range(1, 9):
-    for x in range(2, 6): q_.dot('body', 'front', x, y, mix(POND, SLICK, .15 * (x in (2, 5)) + .1 * (y % 2)))
-for p in ('arm_r', 'arm_l', 'leg_r', 'leg_l'):
+# ============================================================ four small fry of the night, each with one trick. All of them were people, and still dress like it
+def person(skin, dark, nail, eye, white, mark, hair, marks, mouth='line'):
+    """A face that could be anyone's until it looks at you: cat's eyes, painted-looking marks, fangs."""
+    k = Skin()
+    for p in ('head', 'body', 'arm_r', 'arm_l', 'leg_r', 'leg_l'): k.fill(p, shade(skin, 4, .16))
+    for f in ('back', 'right', 'left', 'top'):
+        _, _, w_, h__ = face('head', f)
+        for x in range(w_):
+            ln = h__ if f == 'top' else 7 if f == 'back' else (6 if (x < 5 if f == 'right' else x > 2) else 3)
+            for y in range(ln): n = .84 + .2 * random.random(); k.dot('head', f, x, y, tuple(v * n for v in hair))
+    for x in range(8): n = .85 + .2 * random.random(); k.dot('head', 'front', x, 0, tuple(v * n for v in hair))
+    for x in (0, 7): k.dot('head', 'front', x, 1, hair); k.dot('head', 'front', x, 2, tuple(v * .9 for v in hair))
+    for x in (1, 2, 5, 6): k.dot('head', 'front', x, 2, tuple(v * .8 for v in dark))                       # brows, drawn down
+    for x in (1, 6): k.glow('head', 'front', x, 3, white)
+    for x in (2, 5): k.glow('head', 'front', x, 3, eye)
+    for x in (0, 7): k.dot('head', 'front', x, 3, tuple(v * .5 for v in dark))
+    for x in (1, 2, 5, 6): k.dot('head', 'front', x, 4, mix(skin, dark, .3))
+    for x, y in marks: k.dot('head', 'front', x, y, mark); k.dot('head', 'front', 7 - x, y, mark)
+    if mouth == 'line':
+        for x in range(2, 6): k.dot('head', 'front', x, 6, mix(skin, (70, 20, 34), .8))
+        for x in (2, 5): k.dot('head', 'front', x, 7, (250, 248, 240))
+    else:
+        for x in range(1, 7): k.dot('head', 'front', x, 6, (248, 244, 234) if x % 2 else (232, 224, 208))
+        for x in (1, 6): k.dot('head', 'front', x, 5, (70, 14, 28))
+        for x in range(2, 6): k.dot('head', 'front', x, 7, (70, 14, 28))
+    for p in ('arm_r', 'arm_l'):
+        for f in SIDES:
+            for x in range(4):
+                for y in range(8, 12): k.dot(p, f, x, y, mix(skin, nail, (y - 7) / 4.5))
+        for x in range(4):
+            for y in range(4): k.dot(p, 'bottom', x, y, nail)
+        for x, y in ((0, 3), (1, 4), (2, 4), (3, 3), (0, 6), (1, 7), (2, 7), (3, 6)): k.dot(p, 'front', x, y, mark); k.dot(p, 'right' if p == 'arm_r' else 'left', x, y, mark)
+    for x, y in ((2, 1), (3, 2), (4, 2), (5, 1), (1, 4), (2, 5), (5, 5), (6, 4)): k.dot('body', 'front', x, y, mark)
+    return k
+def dress(k, robe, trim, hak, sash, hem=12, sleeve=8, openf=2, pat=None, torn_=2):
+    """Robe on the outer layer, wide trousers under it, a sash. openf: how far the front falls open."""
+    def fn(edge, body=False):
+        def g(f, x, y, w_, h__):
+            if f in ('bottom', 'top') and not body and f == 'bottom': return None
+            if f not in ('top', 'bottom') and y > edge - (x * 7 + len(f) * 3) % (torn_ + 1): return None
+            if body and f == 'front' and y < 9 and 4 - openf <= x < 4 + openf: return None
+            if body and f == 'front' and y < 9 and x in (3 - openf, 4 + openf): return trim
+            c = pat(x, y) if pat and pat(x, y) else robe
+            return shade(c, 4, .22)(f, x, y, w_, h__)
+        return g
+    k.fill('jacket', fn(hem, True)); [k.fill(p, fn(sleeve)) for p in ('sleeve_r', 'sleeve_l')]
+    for p in ('leg_r', 'leg_l'): k.fill(p, lambda f, x, y, w_, h__: None if f == 'bottom' or y > 10 - (x * 5 + len(f)) % 3 else shade(tuple(v * (.86 if x % 2 else 1.06) for v in hak), 4, .22)(f, x, y, w_, h__))
     for f in SIDES:
-        for y in (1, 4, 7): q_.dot(p, f, (y + len(f)) % 4, y, SLICKD)
+        for x in range(face('body', f)[2]):
+            for y in (9, 10): k.dot('jacket', f, x, y, tuple(v * (1.08 if y == 9 else .86) for v in sash))
+def spikes(c1, c2, rows): return [box([-w_, 0, -.05], [w_, l, .05], [x, y, z], [rx, 0, rz], c1 if i % 2 else c2) for i, (x, y, z, w_, l, rx, rz) in enumerate(rows)]
+def nails(c, l=.13): return [box([-.018, 0, -.022], [.018, l, .022], [x, .32, z], [rx, 0, x * 50], c) for x, z, rx in ((-.085, .05, 8), (-.03, .08, 12), (.03, .08, 12), (.085, .05, 8))]
+def ears(c): return [box([-.02, -.05, -.02], [.02, .06, .15], [s * .262, .22, .0], [34, s * 22, 0], c) for s in (-1, 1)]
+def collar(c): return [box([-.05, -.02, -.02], [.05, .36, .02], [s * .13, .02, -.145], [0, 0, -s * 16], c) for s in (-1, 1)]
+
+# ---- the Lasher: a street performer once. Ash-blue, grinning, a scarf of its own tongue
+q_ = person((168, 188, 206), (92, 104, 138), (40, 44, 78), (255, 196, 40), (255, 240, 190), (58, 84, 168), (226, 226, 236), [(0, 5), (3, 1), (2, 4)], 'grin')
+dress(q_, (44, 46, 82), (196, 62, 74), (34, 34, 48), (196, 62, 74), hem=12, sleeve=9, openf=2, pat=lambda x, y: (86, 92, 146) if (x + y) % 5 == 0 else None)
 q_.save('demon_lasher')
 out('demon_lasher', [
-    {'joint': 'Head', 'boxes': [*[b_ for s in (-1, 1) for b_ in (
-            box([-.105, -.09, -.105], [.105, .11, .105], [s * .17, .50, -.10], [0, -s * 14, s * 8], '#4d9088'), box([-.075, -.055, -.03], [.075, .075, .02], [s * .185, .50, -.20], [0, -s * 14, s * 8], '#f2c23c', glow=.7), box([-.018, -.055, -.02], [.018, .075, .012], [s * .188, .50, -.225], [0, -s * 14, s * 8], '#17120e'),
-            box([-.11, .085, -.115], [.11, .125, .105], [s * .17, .50, -.10], [-8, -s * 14, s * 8], '#2f6068'),
-            *[box([-.012, -.05, 0], [.012, .05, l], [s * .25, y, .06], [0, s * r, 0], c) for y, l, r, c in ((.33, .20, 46, '#a4545e'), (.22, .24, 52, '#b8626a'), (.11, .19, 46, '#a4545e'))])],
-        box([-.27, .035, -.31], [.27, .14, -.18], [0, 0, 0], [0, 0, 0], '#56998e'), box([-.28, -.075, -.30], [.28, .03, .02], [0, 0, 0], [4, 0, 0], '#a9c497'), box([-.20, -.20, -.20], [.20, -.05, .05], [0, 0, 0], [0, 0, 0], '#c2d8ac'),
-        *[box([-.012, 0, -.012], [.012, .05, .012], [x, .025, -.292], [0, 0, 0], '#efe9cf') for x in (-.22, -.14, .14, .22)]]},
-    *[{'joint': 'Hand_' + S, 'boxes': [box([-.020, 0, -.030], [.020, .17, .030], [x, .30, z], [rx, 0, x * 170], '#2b5560') for x, z, rx in ((-.09, .06, 26), (0, .09, 30), (.09, .06, 26))] + [box([-.036, -.02, -.036], [.036, .04, .036], [x * 1.62, .45, z + .065], [0, 0, 0], '#7fb79e') for x, z in ((-.09, .06), (0, .09), (.09, .06))]} for S in 'RL'],
-    {'joint': 'Chest', 'boxes': [*[box([-.05, -.03, -.03], [.05, .05, .04], [x, y, .14], [0, 0, 0], c) for x, y, c in ((-.14, .30, '#2f6068'), (.10, .33, '#3c7a7c'), (.02, .18, '#2f6068'), (-.08, .08, '#3c7a7c'), (.16, .10, '#2f6068'))]]},
-    {'joint': 'Torso', 'boxes': [box([-.27, .0, -.16], [.27, .07, .15], [0, 0, 0], [0, 0, 3], '#6d7a45'), *[box([-.03, -l, -.012], [.03, 0, .012], [x, .02, -.165], [-6, 0, r], '#7f8d4e') for x, l, r in ((-.15, .30, 4), (-.02, .22, -3), (.12, .34, 2))]]}])
-# ---- the Burrower: a mole that never needed a face, plates down its back and spades for hands
-EARTH, EARTHD, PLATE = (122, 88, 62), (78, 54, 40), (92, 84, 78); u_ = base(EARTH, EARTHD, (60, 48, 42), (70, 58, 44), (150, 122, 84), 5)
-crop(u_, (58, 42, 32), 8, 6)
-for x in range(8):
-    for y in range(8): u_.dot('head', 'front', x, y, tuple(v * (.9 + .2 * random.random()) for v in (EARTH if y > 2 else (74, 54, 40))))
-for x in (1, 6): u_.dot('head', 'front', x, 3, (40, 28, 24)); u_.dot('head', 'front', x + (1 if x == 1 else -1), 3, mix(EARTH, (190, 150, 120), .4))
-for x in range(2, 6): u_.dot('head', 'front', x, 6, (44, 14, 16) if x % 2 else (226, 214, 186)); u_.dot('head', 'front', x, 7, (226, 214, 186) if x % 2 else (44, 14, 16))
-for p in ('body', 'arm_r', 'arm_l'):
-    for f in SIDES:
-        _, _, w_, h__ = face(p, f)
-        for _ in range(w_ * 2): x, y = random.randrange(w_), random.randrange(9 if p == 'body' else 6); u_.dot(p, f, x, y, tuple(v * .8 for v in EARTH))
-u_.save('demon_burrower')
-out('demon_burrower', [
-    {'joint': 'Head', 'boxes': [box([-.13, -.02, -.20], [.13, .20, .02], [0, .04, -.24], [6, 0, 0], '#8a6446'), box([-.085, .03, -.07], [.085, .16, .02], [0, .04, -.44], [6, 0, 0], '#c07a72'),
-        *[box([-.014, .05, -.016], [.014, .19, .016], [0, .135, -.50], [-14, 0, a], '#e29a90', glow=.25) for a in range(0, 360, 40)],
-        *[box([-.018, -.10, -.018], [.018, .02, .018], [x, .04, -.40], [-8, 0, 0], '#efe4c4') for x in (-.09, .09)],
-        *[box([-.23 + i * .03, -.02, -.10], [.23 - i * .03, .05, .12], [0, .50 + i * .035, -.10 + i * .11], [-10 + i * 12, 0, 0], ['#6a605a', '#5c534e', '#4f4743'][i]) for i in range(3)]]},
-    *[{'joint': 'Hand_' + S, 'boxes': [box([-.19, .16, -.09], [.19, .36, .09], [0, 0, 0], [0, 0, 0], '#6e5442'), *[box([-.034, 0, -.045], [.034, .26, .045], [x, .33, 0], [0, 0, x * 60], '#d9c8a2' if i % 2 else '#c9b68e') for i, x in enumerate((-.15, -.075, 0, .075, .15))], *[box([-.022, 0, -.028], [.022, .10, .028], [x * 1.45, .57, 0], [0, 0, x * 60], '#f0e6c8') for x in (-.15, -.075, 0, .075, .15)]]} for S in 'RL'],
-    *[{'joint': 'Arm_' + S, 'boxes': [box([-.16, -.08, -.16], [.16, .10, .16], [0, 0, 0], [0, 0, 0], '#5c534e'), box([-.12, -.13, -.12], [.12, -.06, .12], [0, 0, 0], [0, 45, 0], '#6a605a')]} for S in 'RL'],
-    {'joint': 'Chest', 'boxes': [*[box([-.25 + i * .02, -.06, -.02], [.25 - i * .02, .09, .06], [0, .33 - i * .115, .15], [-22, 0, 0], ['#6a605a', '#5c534e', '#655b55'][i]) for i in range(3)], *[box([-.03, 0, -.03], [.03, .13, .03], [0, .34 - i * .115, .19], [70, 0, 0], '#cdbd98') for i in range(3)]]},
-    {'joint': 'Torso', 'boxes': [box([-.25, .10, .10], [.25, .24, .18], [0, 0, 0], [-18, 0, 0], '#5c534e'), box([-.27, .0, -.15], [.27, .06, .15], [0, 0, 0], [0, 0, 0], '#96794e')]}])
-# ---- the Spitter: a sack of something it cannot keep down
+    {'joint': 'Head', 'boxes': [*ears('#a8bcce'), *spikes('#e2e2ec', '#c4c6d8', [(-.20, .44, .05, .07, .20, 34, 34), (-.10, .49, .02, .08, .24, 26, 16), (.02, .50, .04, .08, .27, 30, -2), (.13, .48, .02, .08, .23, 26, -18), (.21, .43, .06, .07, .19, 36, -36), (-.12, .40, .22, .08, .24, 76, 14), (.10, .42, .23, .09, .26, 80, -10), (-.02, .30, .25, .09, .24, 104, 4), (-.17, .24, .24, .06, .20, 118, 16), (.17, .25, .24, .06, .21, 116, -14), (-.18, .46, -.20, .05, .12, -36, 26), (-.04, .48, -.23, .05, .13, -42, 8), (.12, .48, -.22, .06, .15, -38, -14)]),
+        *[box([-.026, 0, -.026], [.026, .13, .026], [s * .13, .46, -.20], [-24, 0, -s * 14], '#4a4e86') for s in (-1, 1)], *[box([-.017, 0, -.017], [.017, .10, .017], [s * .16, .575, -.255], [6, 0, -s * 10], '#c43e4a') for s in (-1, 1)],
+        # what everyone looks at
+        box([-.045, -.16, -.016], [.045, .02, .016], [0, .07, -.268], [-10, 0, 0], '#e05a6e'), box([-.040, -.16, -.015], [.040, .01, .015], [.008, -.08, -.245], [10, 0, 8], '#d04a60'), box([-.03, -.09, -.013], [.03, .01, .013], [.03, -.23, -.262], [-14, 0, 22], '#e88090')]},
+    {'joint': 'Chest', 'boxes': collar('#c43e4a')},
+    *[{'joint': 'Hand_' + S, 'boxes': nails('#2a2e56') + [box([-.17, -.04, -.17], [.17, .10, .17], [0, 0, 0], [0, 0, 0], '#2c2e52'), box([-.174, .075, -.174], [.174, .105, .174], [0, 0, 0], [0, 0, 0], '#c43e4a')]} for S in 'RL'],
+    {'joint': 'Torso', 'boxes': [box([-.28, .02, -.155], [.28, .13, .155], [0, 0, 0], [0, 0, 0], '#c43e4a'), box([-.07, -.02, 0], [.07, .16, .07], [0, 0, .15], [0, 0, 0], '#a63040'), *[box([-.045, -.40, -.012], [.045, 0, .012], [x, .02, .185], [9, 0, r], '#c43e4a') for x, r in ((-.06, 5), (.06, -6))]]}])
+# ---- the Sinker: one broken horn, arms folded, and no footprints. It goes into the ground as if the ground were water
+u_ = person((214, 214, 222), (120, 118, 140), (24, 22, 32), (236, 30, 56), (250, 214, 220), (60, 54, 84), (30, 28, 40), [(1, 4), (1, 5)])
+dress(u_, (26, 26, 34), (112, 116, 142), (56, 58, 78), (150, 152, 170), hem=11, sleeve=10, openf=3, torn_=3)
+u_.save('demon_sinker')
+out('demon_sinker', [
+    {'joint': 'Head', 'boxes': [*ears('#d2d2dc'), box([-.262, .40, -.20], [.262, .53, .262], [0, 0, 0], [0, 0, 0], '#1e1c2a'), *spikes('#1e1c2a', '#2c2a3c', [(-.215, .50, -.215, .05, .30, 178, 5), (.215, .50, -.215, .05, .30, 178, -5), (-.262, .48, -.08, .03, .40, 178, 3), (.262, .48, -.08, .03, .40, 178, -3), (-.15, .48, .265, .09, .62, 173, 3), (.03, .48, .27, .09, .74, 172, 0), (.17, .48, .265, .08, .58, 173, -3), (-.03, .50, -.262, .045, .15, 184, 10)]),
+        # the whole horn and the broken one
+        box([-.055, 0, -.055], [.055, .13, .055], [.13, .49, -.15], [-16, 0, -18], '#3a3644'), box([-.042, 0, -.042], [.042, .14, .042], [.17, .605, -.185], [6, 0, -12], '#5a5468'), box([-.026, 0, -.026], [.026, .14, .026], [.198, .735, -.172], [26, 0, 4], '#a89cb4'), box([-.055, 0, -.055], [.055, .07, .055], [-.13, .49, -.15], [-16, 0, 18], '#3a3644'), box([-.030, 0, -.040], [.040, .04, .030], [-.15, .555, -.165], [-10, 30, 26], '#a89cb4')]},
+    {'joint': 'Chest', 'boxes': collar('#70748e')},
+    *[{'joint': 'Hand_' + S, 'boxes': nails('#16141e', .17) + [box([-.18, -.06, -.18], [.18, .14, .18], [0, 0, 0], [0, 0, 0], '#1a1a24'), box([-.184, .115, -.184], [.184, .145, .184], [0, 0, 0], [0, 0, 0], '#70748e')]} for S in 'RL'],
+    {'joint': 'Torso', 'boxes': [box([-.275, .02, -.15], [.275, .10, .15], [0, 0, 0], [0, 0, 0], '#9698aa'), box([-.05, -.05, -.03], [.05, .10, .02], [.14, 0, -.165], [0, 0, 6], '#b6b8c8'), *[box([-.026, -.26, -.012], [.026, 0, .012], [x, .0, -.175], [-4, 0, r], '#9698aa') for x, r in ((.11, 5), (.17, -4))]]}])
+# ---- the Spitter: a sake brewer. The marks on it light up when it draws breath
+g_ = person((190, 156, 184), (112, 70, 116), (66, 24, 56), (240, 60, 110), (255, 222, 232), (190, 44, 88), (92, 40, 74), [(3, 1), (0, 5), (1, 5)])
+dress(g_, (120, 74, 60), (224, 206, 170), (62, 50, 56), (224, 206, 170), hem=9, sleeve=5, openf=3, pat=lambda x, y: (150, 98, 74) if x % 4 == 1 else None)
+for x, y in ((3, 4), (4, 4), (3, 5), (4, 5), (3, 6), (4, 6), (2, 7), (5, 7), (3, 8), (4, 8)): g_.glow('body', 'front', x, y, (226, 60, 98))
+g_.save('demon_spitter')
+out('demon_spitter', [
+    {'joint': 'Head', 'boxes': [*ears('#be9cb8'), *spikes('#5c284a', '#74345c', [(-.21, .40, .02, .06, .20, 40, 52), (-.13, .47, .0, .07, .20, 22, 26), (.0, .49, .06, .09, .18, 34, 0), (.13, .47, .0, .07, .20, 22, -26), (.21, .40, .02, .06, .20, 40, -52), (-.12, .38, .23, .08, .20, 86, 12), (.08, .36, .24, .09, .22, 92, -8), (-.02, .22, .25, .10, .18, 116, 0)]),
+        box([-.06, .0, -.06], [.06, .09, .06], [0, .51, .10], [20, 0, 0], '#74345c'), box([-.10, .07, -.04], [.10, .13, .04], [0, .52, .12], [20, 0, 0], '#5c284a'), box([-.014, .06, -.17], [.014, .09, .20], [.02, .53, .12], [12, 26, 0], '#e0ceaa'),
+        # cheeks it can fill
+        *[box([-.055, -.07, -.075], [.055, .07, .075], [s * .245, .11, -.12], [0, s * 10, 0], '#c79ab8') for s in (-1, 1)], *[box([-.012, -.035, -.035], [.012, .035, .035], [s * .302, .11, -.13], [0, s * 10, 45], '#e23c62', glow=.6) for s in (-1, 1)],
+        *[box([-.024, 0, -.024], [.024, .09, .024], [s * .09, .47, -.22], [-30, 0, -s * 6], '#42182e') for s in (-1, 1)]]},
+    {'joint': 'Chest', 'boxes': collar('#e0ceaa')},
+    *[{'joint': 'Hand_' + S, 'boxes': nails('#42182e')} for S in 'RL'],
+    *[{'joint': 'Arm_' + S, 'boxes': [box([-.165, .06, -.165], [.165, .22, .165], [0, 0, 0], [0, 0, 0], '#784a3c'), box([-.17, .20, -.17], [.17, .235, .17], [0, 0, 0], [0, 0, 0], '#e0ceaa')]} for S in 'RL'],
+    # a gourd of its own at the belt
+    {'joint': 'Torso', 'boxes': [box([-.28, .0, -.155], [.28, .10, .155], [0, 0, 0], [0, 0, 0], '#e0ceaa'), box([-.07, -.22, -.07], [.07, -.08, .07], [-.30, .04, .03], [0, 0, -8], '#a8743a'), box([-.05, -.09, -.05], [.05, .0, .05], [-.30, .04, .03], [0, 0, -8], '#b98448'), box([-.02, .0, -.02], [.02, .04, .02], [-.30, .04, .03], [0, 0, -8], '#5b3a1e')]}])
+# ---- the Gnawer: starved out of its mind. Goes on all fours, and never alone
+w_k = person((226, 206, 190), (150, 104, 96), (110, 28, 36), (232, 48, 30), (255, 232, 130), (176, 44, 46), (150, 60, 36), [(0, 4), (0, 5), (3, 1)], 'grin')
+dress(w_k, (118, 108, 92), (84, 74, 62), (88, 78, 66), (70, 58, 46), hem=8, sleeve=4, openf=2, torn_=4)
+w_k.save('demon_gnawer')
+out('demon_gnawer', [
+    {'joint': 'Head', 'boxes': [*ears('#dcc4b4'), *spikes('#963c24', '#7a2e1c', [(-.22, .42, .04, .07, .26, 48, 42), (-.12, .49, .02, .08, .30, 40, 18), (.0, .50, .0, .09, .34, 44, 0), (.12, .49, .02, .08, .30, 40, -18), (.22, .42, .04, .07, .26, 48, -42), (-.18, .32, .22, .08, .32, 84, 20), (-.06, .36, .25, .09, .38, 82, 6), (.08, .34, .25, .09, .36, 86, -8), (.19, .30, .22, .07, .30, 90, -22), (-.10, .18, .25, .08, .28, 112, 8), (.08, .17, .25, .08, .30, 114, -6), (-.16, .47, -.22, .05, .14, 200, 14), (.04, .48, -.24, .05, .16, 196, -6), (.18, .46, -.21, .05, .13, 200, -18)]),
+        box([-.03, 0, -.03], [.03, .12, .03], [0, .47, -.20], [-30, 0, 0], '#6e1c24'), box([-.019, 0, -.019], [.019, .10, .019], [0, .572, -.262], [2, 0, 0], '#e0483c'),
+        *[box([-.020, -.09, -.014], [.020, .0, .014], [x, .125, -.262], [0, 0, 0], '#fbf8ee') for x in (-.155, .155)]]},
+    {'joint': 'Chest', 'boxes': [box([-.024, 0, -.024], [.024, .10, .024], [0, y, .125], [96, 0, 0], '#cbb0a0') for y in (.30, .20, .10, .0)]},
+    *[{'joint': 'Hand_' + S, 'boxes': nails('#6e1c24', .19) + [box([-.145, -.02, -.145], [.145, .03, .145], [0, 0, 0], [0, 0, 6], '#e8dcc4'), box([-.145, .06, -.145], [.145, .10, .145], [0, 0, 0], [0, 0, -5], '#d4c6ac')]} for S in 'RL'],
+    {'joint': 'Torso', 'boxes': [box([-.275, .02, -.15], [.275, .09, .15], [0, 0, 0], [0, 0, 2], '#5a4a3a')]}])
+
+# ---- the Bloater: a sack of something it cannot keep down
 PUTR, PUTRD, BILE = (146, 122, 150), (92, 66, 98), (214, 74, 84); g_ = base(PUTR, PUTRD, (58, 38, 60), (84, 70, 60), (120, 92, 58), 8)
 for x in range(8):
     g_.dot('head', 'front', x, 1, PUTRD)
@@ -587,8 +645,8 @@ for y in range(1, 9):
 for x, y in ((2, 3), (5, 4), (3, 6), (4, 2), (6, 7), (1, 6)): g_.glow('body', 'front', x, y, (190, 62, 80))
 vein_ = [(3, 1), (3, 3), (2, 4), (4, 5), (5, 6), (4, 7), (2, 7)]
 for x, y in vein_: g_.dot('body', 'front', x, y, (150, 48, 78))
-g_.save('demon_spitter')
-out('demon_spitter', [
+g_.save('demon_bloater')
+out('demon_bloater', [
     {'joint': 'Head', 'boxes': [box([-.15, -.10, -.10], [.15, .02, .04], [0, .02, -.24], [14, 0, 0], '#7c5c82'), box([-.11, .02, -.09], [.11, .10, .02], [0, .16, -.26], [-10, 0, 0], '#8c6c92'), *[box([-.014, 0, -.014], [.014, .06, .014], [x, .0, -.33], [0, 0, 0], '#efe2c8') for x in (-.12, -.06, .06, .12)],
         *[box([-.075, -.075, -.06], [.075, .075, .06], [s * .27, .12, -.05], [0, 0, 0], '#c98096') for s in (-1, 1)], *[box([-.045, -.045, -.05], [.045, .045, .05], [s * .335, .12, -.05], [0, 0, 0], '#e0526a', glow=.5) for s in (-1, 1)],
         *[box([-.03, 0, -.03], [.03, h, .03], [x, .48, z], [r, 0, x * 40], '#6b4a70') for x, z, h, r in ((-.16, -.04, .10, -10), (.14, -.10, .13, -16), (.02, .10, .09, 14), (-.08, .16, .12, 20))]]},
@@ -596,7 +654,7 @@ out('demon_spitter', [
     {'joint': 'Torso', 'boxes': [box([-.28, .04, -.33], [.28, .34, 0], [0, 0, 0], [0, 0, 0], '#b890a4'), box([-.22, .09, -.42], [.22, .29, -.28], [0, 0, 0], [0, 0, 0], '#c49caf'), box([-.12, .14, -.455], [.12, .25, -.40], [0, 0, 0], [0, 0, 0], '#d6647c', glow=.35),
         *[box([-.05, -.05, -.03], [.05, .05, .03], [x, y, z], [0, 0, 30], '#e0526a', glow=.55) for x, y, z in ((-.17, .13, -.41), (.16, .24, -.41), (.27, .12, -.24))], box([-.29, -.03, -.30], [.29, .05, .16], [0, 0, 0], [4, 0, 0], '#7a6448')]},
     *[{'joint': 'Hand_' + S, 'boxes': [box([-.018, 0, -.022], [.018, .11, .022], [x, .32, z], [rx, 0, x * 70], '#4a3050') for x, z, rx in ((-.08, .06, 14), (0, .08, 18), (.08, .06, 14))]} for S in 'RL']])
-# ---- the Gnawer: knee-high, all teeth, and never alone
+# ---- the Biter: knee-high, all teeth, and never alone
 RAT, RATD = (196, 178, 160), (132, 104, 96); w_k = base(RAT, RATD, (80, 40, 44), (96, 38, 42), (190, 156, 92), 7)
 for x in range(8):
     for y in range(4, 8): w_k.dot('head', 'front', x, y, (56, 10, 18))
@@ -609,8 +667,8 @@ for f in ('right', 'left'):
 for y in range(9):
     for x in range(8):
         if (x + y) % 5 == 0: w_k.dot('body', 'front', x, y, RATD)
-w_k.save('demon_gnawer')
-out('demon_gnawer', [
+w_k.save('demon_biter')
+out('demon_biter', [
     {'joint': 'Head', 'boxes': [*[b_ for s in (-1, 1) for b_ in (box([-.025, 0, -.10], [.025, .26, .10], [s * .24, .34, .02], [-12, 0, -s * 52], '#b8a08e'), box([-.012, .03, -.07], [.012, .21, .07], [s * .255, .34, .005], [-12, 0, -s * 52], '#d98a80'), box([-.022, 0, -.022], [.022, .10, .022], [s * .10, .49, -.14], [-18, 0, -s * 10], '#6b3038'))],
         *[box([-.020, -l, -.018], [.020, .01, .018], [x, .245, -.262], [0, 0, 0], '#f2ead0') for x, l in ((-.20, .08), (-.12, .13), (-.04, .09), (.04, .09), (.12, .13), (.20, .08))], *[box([-.020, 0, -.018], [.020, l, .018], [x, .0, -.262], [0, 0, 0], '#e6dcbc') for x, l in ((-.16, .10), (-.08, .07), (.0, .11), (.08, .07), (.16, .10))],
         box([-.26, -.06, -.265], [.26, .02, .0], [0, 0, 0], [0, 0, 0], '#a88e80')]},

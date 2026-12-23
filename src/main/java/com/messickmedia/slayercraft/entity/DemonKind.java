@@ -13,12 +13,20 @@ public enum DemonKind {
     LOWER_SIX("lower_six", 240, 7f, 0.29, 1.45, 0.40f, 0, "six_idle", "six_walk", "six_run"),
     /** Pulls you to it with its tongue. */
     LASHER("demon_lasher", 48, 4.5f, 0.275, 0.94, 1.1f, 18, "lasher_idle", "lasher_walk", "lasher_walk"),
-    /** Goes under, and comes up where you stand. */
-    BURROWER("demon_burrower", 58, 5.5f, 0.245, 1.0, 0.85f, 16, "burrower_idle", "burrower_walk", "burrower_walk"),
+    /** Sinks into a pool of its own making, and comes up where you stand. */
+    SINKER("demon_sinker", 58, 5.5f, 0.245, 1.0, 0.85f, 16, "sinker_idle", "sinker_walk", "sinker_walk"),
     /** Keeps its distance and spits. */
     SPITTER("demon_spitter", 42, 4f, 0.25, 0.98, 1.25f, 16, "spitter_idle", "spitter_walk", "spitter_walk"),
     /** Small, quick, and three of them. */
-    GNAWER("demon_gnawer", 22, 2.5f, 0.335, 0.60, 1.5f, 18, "gnawer_idle", "gnawer_run", "gnawer_run");
+    GNAWER("demon_gnawer", 22, 2.5f, 0.335, 0.74, 1.5f, 18, "gnawer_idle", "gnawer_run", "gnawer_run"),
+    /** Slower than the Spitter, tougher, and three at a time. */
+    BLOATER("demon_bloater", 66, 5f, 0.21, 1.06, 0.9f, 12, "bloater_idle", "bloater_walk", "bloater_walk"),
+    /** Knee-high, all teeth, in threes. */
+    BITER("demon_biter", 18, 2.5f, 0.345, 0.60, 1.6f, 14, "gnawer_idle", "gnawer_run", "gnawer_run");
+
+    /** Goes for the ankles and is gone again; hunts with others of its kind. */
+    public boolean pack() { return this == GNAWER || this == BITER; }
+    public boolean spits() { return this == SPITTER || this == BLOATER; }
 
     /** Texture and body-part name. */
     public final String look;

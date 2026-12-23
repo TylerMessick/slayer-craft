@@ -207,32 +207,66 @@ public final class Teachers extends SavedData {
 
     private static int away(ServerPlayer p, BlockPos at) { return (int) Math.sqrt(at.distSqr(new BlockPos(p.getBlockX(), at.getY(), p.getBlockZ()))); }
 
-    /** "Where is another teacher?": looks outward, village by village, for one that teaches this. */
-    public static void pointTo(ServerPlayer p, Style want) {
-        if (p.level().dimension() != Level.OVERWORLD) return;
-        BlockPos best = nearest(p, want);
-        SlayerData d = Reg.data(p);
-        d.goal = best;
-        d.goalStyle = want;
-        d.dirty = true;
-        p.sendSystemMessage(Component.translatable(best == null ? "message.slayercraft.no_teacher" : "message.slayercraft.village", best == null ? want.title() : away(p, best), want.title()).withStyle(ChatFormatting.AQUA));
+    // ---------------------------------------------------------------- "Where is another teacher?"
+    /** Looks outward, ring by ring, for a village that teaches this. One look a tick: each can take the game a while in country nobody has been to. */
+    private static final class Search {
+        final ServerPlayer p;
+        final Style want;
+        final java.util.function.Consumer<BlockPos> then;
+        BlockPos best;
+        int ring, i;
+
+        Search(ServerPlayer p, Style want, java.util.function.Consumer<BlockPos> then) { this.p = p; this.want = want; this.then = then; }
+
+        /** True when it is over. */
+        boolean step() {
+            int n = ring == 0 ? 1 : ring < 4 ? 6 : 8;
+            double a = Math.PI * 2 * i / n + ring;
+            BlockPos from = p.blockPosition().offset((int) (Math.cos(a) * ring * 560), 0, (int) (Math.sin(a) * ring * 560));
+            BlockPos at = p.serverLevel().findNearestMapStructure(StructureTags.VILLAGE, from, 30, false);
+            if (at != null && taught(p.serverLevel(), new ChunkPos(at)) == want && (best == null || at.distSqr(p.blockPosition()) < best.distSqr(p.blockPosition()))) best = at;
+            if (++i < n) return false;
+            i = 0;
+            return best != null || ++ring > 7;
+        }
     }
 
-    /** The nearest village that teaches this, or null. */
-    public static BlockPos nearest(ServerPlayer p, Style want) {
-        ServerLevel l = p.serverLevel();
-        BlockPos best = null;
-        for (int ring = 0; ring < 4 && best == null; ring++) {
-            int n = ring == 0 ? 1 : 6;
-            for (int i = 0; i < n; i++) {
-                double a = Math.PI * 2 * i / n + ring;
-                BlockPos from = p.blockPosition().offset((int) (Math.cos(a) * ring * 560), 0, (int) (Math.sin(a) * ring * 560));
-                BlockPos at = l.findNearestMapStructure(StructureTags.VILLAGE, from, 30, false);
-                if (at == null || taught(l, new ChunkPos(at)) != want || best != null && at.distSqr(p.blockPosition()) >= best.distSqr(p.blockPosition())) continue;
-                best = at;
-            }
+    private static final java.util.ArrayDeque<Search> SEARCHES = new java.util.ArrayDeque<>();
+
+    static void tick() {
+        Search s = SEARCHES.peek();
+        if (s == null) return;
+        if (s.p.hasDisconnected() || s.p.level().dimension() != Level.OVERWORLD) SEARCHES.poll();
+        else if (s.step()) {
+            SEARCHES.poll();
+            s.then.accept(s.best);
         }
-        return best;
+    }
+
+    static void clear() { SEARCHES.clear(); }
+
+    /** Finds the nearest village that teaches this, over the next second or two, and says where, or null. */
+    public static void find(ServerPlayer p, Style want, java.util.function.Consumer<BlockPos> then) {
+        if (p.level().dimension() != Level.OVERWORLD) return;
+        for (Search s : SEARCHES) if (s.p == p && s.want == want) return;
+        SEARCHES.add(new Search(p, want, then));
+    }
+
+    /** The same at once, for the test client. */
+    public static BlockPos nearest(ServerPlayer p, Style want) {
+        Search s = new Search(p, want, b -> { });
+        while (!s.step()) { }
+        return s.best;
+    }
+
+    public static void pointTo(ServerPlayer p, Style want) {
+        find(p, want, best -> {
+            SlayerData d = Reg.data(p);
+            d.goal = best;
+            d.goalStyle = want;
+            d.dirty = true;
+            p.sendSystemMessage(Component.translatable(best == null ? "message.slayercraft.no_teacher" : "message.slayercraft.village", best == null ? want.title() : away(p, best), want.title()).withStyle(ChatFormatting.AQUA));
+        });
     }
 
     private Teachers() {}

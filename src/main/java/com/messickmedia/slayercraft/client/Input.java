@@ -17,10 +17,11 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
-/** V breathes the chosen form. Hold X to see them all: a number casts one at once, the wheel changes the choice. H moves the scabbard, B offers another breathing, U shows the squad, J calls the crow, N opens the sense for demons. */
+/** V breathes the chosen form. Hold X to see them all: a number casts one at once, the wheel changes the choice. H moves the scabbard, I offers another breathing, O shows the squad, J calls the crow, N opens the sense for demons. */
 public final class Input {
+    // B, U, Y and M belong to Xaero's maps: whoever made a waypoint with B used to change his breathing as well
     private static final String CAT = "key.categories.slayercraft";
-    public static final KeyMapping CAST = key("cast", GLFW.GLFW_KEY_V), STANCE = key("stance", GLFW.GLFW_KEY_X), CARRY = key("carry", GLFW.GLFW_KEY_H), STYLE = key("style", GLFW.GLFW_KEY_B), CROW = key("crow", GLFW.GLFW_KEY_J), SENSE = key("sense", GLFW.GLFW_KEY_N), SQUAD = key("squad", GLFW.GLFW_KEY_U);
+    public static final KeyMapping CAST = key("cast", GLFW.GLFW_KEY_V), STANCE = key("stance", GLFW.GLFW_KEY_X), CARRY = key("carry", GLFW.GLFW_KEY_H), STYLE = key("breathing", GLFW.GLFW_KEY_I), CROW = key("crow", GLFW.GLFW_KEY_J), SENSE = key("sense", GLFW.GLFW_KEY_N), SQUAD = key("squad", GLFW.GLFW_KEY_O);
     /** A form pressed a moment too early waits here, so fast inputs are never swallowed. */
     private static Form queued;
     private static int queuedAt, chainedAt;

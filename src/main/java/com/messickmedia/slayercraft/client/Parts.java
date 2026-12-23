@@ -24,7 +24,7 @@ public final class Parts {
     public static final ResourceLocation GRAIN = SlayerCraft.id("textures/fx/grain.png");
 
     /** quads: per vertex x y z u v, then per face normal; rgb and glow per box. */
-    record Quad(float[] v, float nx, float ny, float nz, int rgb, float glow) {}
+    record Quad(float[] v, float nx, float ny, float nz, int rgb, float glow, float area) {}
 
     /** Where the scabbard hangs: a joint, and a transform in that joint's space. */
     record Mount(String joint, Matrix4f at) {}
@@ -35,7 +35,7 @@ public final class Parts {
     static final ResourceManagerReloadListener LOADER = rm -> {
         BODIES.clear();
         CARRY.clear();
-        for (String body : new String[]{"demon", "demon_brute", "demon_stalker", "demon_howler", "demon_lasher", "demon_burrower", "demon_spitter", "demon_gnawer", "lower_six", "blood_hand", "crow", "teacher", "teacher_mist", "teacher_flame", "teacher_thunder", "teacher_insect", "teacher_serpent", "boulder", "gourd"}) {
+        for (String body : new String[]{"demon", "demon_brute", "demon_stalker", "demon_howler", "demon_lasher", "demon_sinker", "demon_spitter", "demon_gnawer", "demon_bloater", "demon_biter", "lower_six", "blood_hand", "crow", "teacher", "teacher_mist", "teacher_flame", "teacher_thunder", "teacher_insect", "teacher_serpent", "boulder", "gourd"}) {
             Map<String, List<Quad>> joints = new HashMap<>();
             for (JsonElement e : read(rm, body).getAsJsonArray("parts")) {
                 JsonObject part = e.getAsJsonObject();
@@ -78,7 +78,10 @@ public final class Parts {
         Vector3f[] c = new Vector3f[8];
         for (int i = 0; i < 8; i++) c[i] = m.transformPosition(new Vector3f((i & 1) == 0 ? f[0] : t[0], (i & 2) == 0 ? f[1] : t[1], (i & 4) == 0 ? f[2] : t[2]));
         Vector3f mid = m.transformPosition(new Vector3f((f[0] + t[0]) / 2, (f[1] + t[1]) / 2, (f[2] + t[2]) / 2));
-        for (int[] q : FACES) {
+        JsonArray hide = b.getAsJsonArray("hide");
+        for (int f_ = 0; f_ < 6; f_++) {
+            int[] q = FACES[f_];
+            if (hide != null && hide.contains(new com.google.gson.JsonPrimitive(f_))) continue;
             Vector3f a = c[q[0]], d = new Vector3f(c[q[1]]).sub(a), e = new Vector3f(c[q[3]]).sub(a), n = new Vector3f(d).cross(e).normalize();
             boolean flip = new Vector3f(a).add(c[q[2]]).mul(0.5f).sub(mid).dot(n) < 0;
             if (flip) n.negate();
@@ -91,7 +94,7 @@ public final class Parts {
                 v[k * 5 + 3] = s == 1 || s == 2 ? w : 0;
                 v[k * 5 + 4] = s >= 2 ? h : 0;
             }
-            out.add(new Quad(v, n.x, n.y, n.z, rgb, glow));
+            out.add(new Quad(v, n.x, n.y, n.z, rgb, glow, d.length() * e.length()));
         }
     }
 
@@ -99,9 +102,15 @@ public final class Parts {
 
     static Mount carry(boolean back) { return CARRY.get(back ? "back" : "hip"); }
 
-    static void draw(PoseStack.Pose pose, VertexConsumer vc, List<Quad> quads, int light, int overlay, float alpha) {
+    /** The smallest face worth drawing from this far away: claws and teeth are the most of a demon's faces and the least of its picture. */
+    static float worth(double farSqr) { return farSqr < 18 * 18 ? 0 : farSqr < 30 * 30 ? .004f : farSqr < 48 * 48 ? .010f : .022f; }
+
+    static void draw(PoseStack.Pose pose, VertexConsumer vc, List<Quad> quads, int light, int overlay, float alpha) { draw(pose, vc, quads, light, overlay, alpha, 0); }
+
+    static void draw(PoseStack.Pose pose, VertexConsumer vc, List<Quad> quads, int light, int overlay, float alpha, float least) {
         int a = (int) (alpha * 255) << 24;
         for (Quad q : quads) {
+            if (q.area < least) continue;
             int l = q.glow > 0 ? LightTexture.pack(Math.max(LightTexture.block(light), 6 + (int) (q.glow * 9)), LightTexture.sky(light)) : light;
             for (int k = 0; k < 4; k++) {
                 int i = k * 5;

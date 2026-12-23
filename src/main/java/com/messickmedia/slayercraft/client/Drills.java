@@ -153,7 +153,8 @@ public final class Drills {
     // ---------------------------------------------------------------- on the screen
     static void render(GuiGraphics g, Minecraft mc, float pt, int color, int pale) {
         if (kind == Drill.NONE) return;
-        int cx = g.guiWidth() / 2, cy = g.guiHeight() - 92;
+        // beside him, not over him
+        int cx = g.guiWidth() / 2 + (kind == Drill.GOURD ? 0 : mc.options.getCameraType().isFirstPerson() ? 0 : 112), cy = g.guiHeight() - (kind == Drill.GOURD ? 84 : 108);
         Component say;
         switch (kind) {
             case MEDITATE -> {

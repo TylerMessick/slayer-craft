@@ -25,9 +25,11 @@ final class Aura {
             case HOWLER -> 0xC8E04A;
             case LOWER_SIX -> 0xE8303C;
             case LASHER -> 0x38C8D8;
-            case BURROWER -> 0xD89A4A;
+            case SINKER -> 0x7A4CC8;
             case SPITTER -> 0xF06A9A;
             case GNAWER -> 0xF0E0A8;
+            case BLOATER -> 0xE04A6A;
+            case BITER -> 0xE8C0A0;
         };
     }
 

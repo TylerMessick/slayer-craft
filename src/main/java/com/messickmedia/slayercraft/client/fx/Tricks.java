@@ -2,17 +2,13 @@ package com.messickmedia.slayercraft.client.fx;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 
-/** What the small demons do besides clawing: a tongue, a gob of something in the air and the puddle it leaves, and the ground coming open. */
+/** What the small demons do besides clawing: a tongue, a gob of something in the air and the puddle it leaves, and a black pool to go under in. */
 final class Tricks {
     private static final int[] BILE = {0xE0526A, 0xB0304C, 0xF58CA0, 0x7C2444};
     private static final int FLY = 18, LIE = 76;
@@ -27,31 +23,40 @@ final class Tricks {
 
     static void start(LivingEntity e, Vec3 at, int what) {
         if (what < 2) {
-            BlockState s = Minecraft.getInstance().level.getBlockState(BlockPos.containing(at.x, at.y - .4, at.z));
-            if (!s.isAir()) for (int i = 0; i < (what == 0 ? 24 : 70); i++) {
-                double a = Math.random() * 6.28, r = Math.random() * (what == 0 ? 1.1 : 1.4);
-                Minecraft.getInstance().level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, s), at.x + Math.cos(a) * r, at.y + .1, at.z + Math.sin(a) * r, Math.cos(a) * .1, what == 0 ? .1 : .3 + Math.random() * .3, Math.sin(a) * .1);
-            }
-            WaterFx.ring(at.x, at.y, at.z, what == 0 ? 1.5f : .4f, what == 0 ? .3f : 2.8f, what == 0 ? .08f : .30f, what == 0 ? 10 : 12, 0x8A6A4C, false);
-            if (what == 1) WaterFx.burst(at.add(0, .2, 0), 26, .20, new int[]{0x6E5442, 0x8A6A4C, 0x4C3A30}, .10f, .028f, 20, false);
+            WaterFx.ring(at.x, at.y, at.z, what == 0 ? 1.7f : .4f, what == 0 ? .4f : 3.0f, what == 0 ? .06f : .30f, what == 0 ? 12 : 13, 0x3A2460, false);
+            WaterFx.burst(at.add(0, .1, 0), what == 0 ? 14 : 44, what == 0 ? .08 : .22, MIRE, what == 0 ? .06f : .10f, .024f, 20, false);
+            LIVE.add(new Trick(0, e, at, at, WaterFx.time, splat(1.25f)));
             return;
         }
         if (e == null) return;
+        LIVE.add(new Trick(what, e, mouth(e, 1), at, WaterFx.time, splat(1)));
+    }
+
+    /** A puddle: one large patch and eight round it. */
+    private static float[] splat(float size) {
         float[] spots = new float[27];
         for (int i = 0; i < 9; i++) {
-            double a = Math.random() * 6.28, r = i == 0 ? 0 : .35 + Math.random() * 1.0;
-            spots[i * 3] = (float) (Math.cos(a) * r);
-            spots[i * 3 + 1] = (float) (Math.sin(a) * r);
-            spots[i * 3 + 2] = i == 0 ? .62f : .16f + (float) Math.random() * .28f;
+            double a = i * .785 + Math.random() * .5, r = i == 0 ? 0 : .45 + Math.random() * .55;
+            spots[i * 3] = (float) (Math.cos(a) * r) * size;
+            spots[i * 3 + 1] = (float) (Math.sin(a) * r) * size;
+            spots[i * 3 + 2] = (i == 0 ? .66f : .20f + (float) Math.random() * .26f) * size;
         }
-        LIVE.add(new Trick(what, e, mouth(e, 1), at, WaterFx.time, spots));
+        return spots;
     }
+
+    private static final int[] MIRE = {0x140C20, 0x2A1A44, 0x1C1230, 0x5A3A96};
+    private static final int POOL = 34;
 
     private static Vec3 mouth(LivingEntity e, float pt) { return e.getPosition(pt).add(0, e.getBbHeight() * .60, 0).add(Vec3.directionFromRotation(0, e.yBodyRot).scale(.45 * e.getScale())); }
 
     static void tick() {
         double now = WaterFx.time;
-        LIVE.removeIf(t -> now - t.born > (t.what == 2 ? 9 : FLY + LIE));
+        LIVE.removeIf(t -> now - t.born > (t.what == 2 ? 9 : t.what == 0 ? POOL : FLY + LIE));
+        // where one of them swims, the pool goes with it
+        for (var d : WaterFx.DEMONS) if (d.under() && d.tickCount % 3 == 0) {
+            LIVE.add(new Trick(0, d, d.position(), new Vec3(d.getX(), WaterFx.ground(d.getX(), d.getY(), d.getZ()), d.getZ()), now, splat(.72f)));
+            WaterFx.cube(d.getX() + WaterFx.g(.3), d.getY() + .1, d.getZ() + WaterFx.g(.3), 0, .07, 0, .06f, 1, .009f, 14, WaterFx.pick(MIRE), false);
+        }
         for (Trick t : LIVE) {
             double age = now - t.born;
             if (t.what != 3) continue;
@@ -71,7 +76,14 @@ final class Tricks {
         for (Trick t : LIVE) {
             float age = (float) (WaterFx.time - 1 + pt - t.born);
             if (age < 0) continue;
-            if (t.what == 2) {
+            if (t.what == 0) {
+                float open = Mth.clamp(age / 5f, 0, 1), fade = Mth.clamp((POOL - age) / 14f, 0, 1);
+                for (int i = 0; i < 9; i++) {
+                    float w = t.spots[i * 3 + 2] * open * (.45f + .55f * fade), x = (float) (t.at.x - cam.x) + t.spots[i * 3], y = (float) (t.at.y - cam.y) + .016f + i * .003f, z = (float) (t.at.z - cam.z) + t.spots[i * 3 + 1];
+                    boolean rim = i % 3 == 2;
+                    WaterFx.box(vc, x, y, z, w, .014f, rim ? .26f : .06f, rim ? .16f : .035f, rim ? .44f : .10f, .94f * fade);
+                }
+            } else if (t.what == 2) {
                 // out in two ticks, a moment at full length, and back
                 float out = Mth.clamp(age / 2f, 0, 1) * Mth.clamp((9 - age) / 4f, 0, 1);
                 if (out <= 0 || t.from.isRemoved()) continue;

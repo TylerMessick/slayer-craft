@@ -49,23 +49,6 @@ public final class ClientInit implements Net.Client {
                 Reg.KATANA.get(), Reg.SAYA.get()));
         bus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(Reg.GOURD.get(), SlayerCraft.id("size"),
                 (stack, level, who, seed) -> com.messickmedia.slayercraft.item.GourdItem.size(stack) / 2f)));
-        bus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) -> e.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
-            @Override
-            public boolean applyForgeHandTransform(com.mojang.blaze3d.vertex.PoseStack ps, net.minecraft.client.player.LocalPlayer p, net.minecraft.world.entity.HumanoidArm arm, net.minecraft.world.item.ItemStack s, float pt, float equip, float swing) {
-                boolean on = Drills.kind == com.messickmedia.slayercraft.data.Drill.GOURD;
-                float t = p.tickCount + pt, w = on ? net.minecraft.util.Mth.sin(t * 1.7f) * .006f : 0;
-                // at the mouth it hangs below the view, belly away from him
-                if (on) {
-                    ps.translate(w, -.40f, -.58f + w);
-                    ps.mulPose(com.mojang.math.Axis.XP.rotationDegrees(62));
-                } else {
-                    ps.translate((arm == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1 : -1) * .50f, -.42f - equip * .6f, -.86f);
-                    ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(24));
-                    ps.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-12));
-                }
-                return true;
-            }
-        }, Reg.GOURD.get()));
         bus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(() -> Reg.COMPASSES.values().forEach(c -> net.minecraft.client.renderer.item.ItemProperties.register(c.get(), net.minecraft.resources.ResourceLocation.withDefaultNamespace("angle"),
                 new net.minecraft.client.renderer.item.CompassItemPropertyFunction((level, stack, who) -> com.messickmedia.slayercraft.item.DojoCompass.target(stack))))));
         bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {

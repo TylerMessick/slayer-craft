@@ -37,29 +37,28 @@ public class DojoCompass extends Item {
     public InteractionResultHolder<ItemStack> use(Level l, Player p, InteractionHand hand) {
         ItemStack s = p.getItemInHand(hand);
         if (p instanceof ServerPlayer sp) {
-            find(sp, s);
-            GlobalPos at = target(s);
-            sp.displayClientMessage(at == null ? Component.translatable("item.slayercraft.dojo_compass.none", style.title()) : Component.translatable("item.slayercraft.dojo_compass.away", style.title().withColor(style.light), away(sp, at.pos())), true);
+            find(sp, true);
         }
         return InteractionResultHolder.sidedSuccess(s, l.isClientSide);
     }
 
     private static int away(Player p, BlockPos at) { return (int) Math.sqrt(p.distanceToSqr(at.getX() + .5, p.getY(), at.getZ() + .5)); }
 
-    private void find(ServerPlayer p, ItemStack s) {
-        if (p.level().dimension() != Level.OVERWORLD) return;
+    /** Every compass of this kind he carries turns to it. */
+    private void find(ServerPlayer p, boolean tell) {
         p.getCooldowns().addCooldown(this, 60);
-        BlockPos at = Teachers.nearest(p, style);
-        if (at != null) s.set(Reg.DOJO.get(), GlobalPos.of(Level.OVERWORLD, at));
+        Teachers.find(p, style, at -> {
+            if (at == null) p.getCooldowns().addCooldown(this, 600);                  // nothing in reach: not asked again for a while
+            else for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(this)) p.getInventory().getItem(i).set(Reg.DOJO.get(), GlobalPos.of(Level.OVERWORLD, at));
+            if (tell) p.displayClientMessage(at == null ? Component.translatable("item.slayercraft.dojo_compass.none", style.title()) : Component.translatable("item.slayercraft.dojo_compass.away", style.title().withColor(style.light), away(p, at)), true);
+        });
     }
 
     @Override
     public void inventoryTick(ItemStack s, Level l, Entity e, int slot, boolean held) {
         if (!(e instanceof ServerPlayer p) || !held && p.getOffhandItem() != s || p.tickCount % 40 != 0 || l.dimension() != Level.OVERWORLD) return;
         if (target(s) == null) {
-            if (p.getCooldowns().isOnCooldown(this)) return;
-            find(p, s);
-            if (target(s) == null) p.getCooldowns().addCooldown(this, 600);           // nothing in reach: not asked again for a while
+            if (!p.getCooldowns().isOnCooldown(this)) find(p, false);
             return;
         }
         // close by it points at the teacher himself

@@ -83,10 +83,34 @@ public class StrayDemon extends Monster {
     }
 
     /** Dark places only, and never a crowd: a few dangerous demons, not a horde. */
+    /** Every demon there is, by level. The game asks for new ones hundreds of times a second at night, and looking through the world for old ones each time is dear. */
+    private static final java.util.Map<Level, java.util.Set<StrayDemon>> ALL = new java.util.WeakHashMap<>();
+
+    @Override
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
+        if (!level().isClientSide) ALL.computeIfAbsent(level(), l -> new java.util.HashSet<>()).add(this);
+    }
+
+    @Override
+    public void onRemovedFromLevel() {
+        super.onRemovedFromLevel();
+        if (!level().isClientSide && ALL.get(level()) instanceof java.util.Set<StrayDemon> s) s.remove(this);
+    }
+
+    private static int near(Level l, BlockPos p) {
+        int n = 0;
+        if (ALL.get(l) instanceof java.util.Set<StrayDemon> s) for (StrayDemon d : s) if (Math.abs(d.getX() - p.getX()) < 56 && Math.abs(d.getZ() - p.getZ()) < 56 && Math.abs(d.getY() - p.getY()) < 24) n++;
+        return n;
+    }
+
     public static boolean canSpawn(EntityType<StrayDemon> type, ServerLevelAccessor level, MobSpawnType why, BlockPos pos, RandomSource rnd) {
-        if (!Monster.checkMonsterSpawnRules(type, level, why, pos, rnd)) return false;
-        if (why != MobSpawnType.NATURAL && why != MobSpawnType.CHUNK_GENERATION) return true;
-        return level.getEntitiesOfClass(StrayDemon.class, new net.minecraft.world.phys.AABB(pos).inflate(56, 24, 56)).size() < 3;
+        if (why != MobSpawnType.NATURAL && why != MobSpawnType.CHUNK_GENERATION) return Monster.checkMonsterSpawnRules(type, level, why, pos, rnd);
+        // a quarter fewer than there used to be: one attempt in four comes to nothing, and the most there can be at once is two in most places, three in some
+        if (rnd.nextInt(4) == 0) return false;
+        long land = net.minecraft.util.Mth.getSeed(pos.getX() >> 7, (int) (level.getLevel().getDayTime() / 24000), pos.getZ() >> 7);
+        // what costs least is asked first
+        return near(level.getLevel(), pos) < ((land & 3) == 0 ? 3 : 2) && Monster.checkMonsterSpawnRules(type, level, why, pos, rnd);
     }
 
     @Override
@@ -124,12 +148,15 @@ public class StrayDemon extends Monster {
 
     @Override
     public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(ServerLevelAccessor level, net.minecraft.world.DifficultyInstance d, MobSpawnType why, net.minecraft.world.entity.SpawnGroupData g) {
-        setKind(DemonKind.roll(level.getRandom()));
-        if (kind() == DemonKind.GNAWER && (why == MobSpawnType.NATURAL || why == MobSpawnType.SPAWN_EGG)) for (int i = 0; i < 2; i++) {
+        DemonKind k = DemonKind.roll(level.getRandom());
+        // a pack is a crowd by itself: only where there is nobody yet
+        for (int i = 0; i < 8 && k.pack() && why == MobSpawnType.NATURAL && near(level.getLevel(), blockPosition()) > 0; i++) k = DemonKind.roll(level.getRandom());
+        setKind(k);
+        if (kind().pack() && (why == MobSpawnType.NATURAL || why == MobSpawnType.SPAWN_EGG)) for (int i = kind() == DemonKind.BITER ? 0 : 1; i < 2; i++) {
             StrayDemon o = Reg.DEMON.get().create(level.getLevel());
             if (o == null) break;
             o.moveTo(getX() + getRandom().nextGaussian() * .8, getY(), getZ() + getRandom().nextGaussian() * .8, getYRot(), 0);
-            o.setKind(DemonKind.GNAWER);
+            o.setKind(kind());
             if (level.noCollision(o)) level.addFreshEntity(o);
         }
         return super.finalizeSpawn(level, d, why, g);
@@ -169,8 +196,6 @@ public class StrayDemon extends Monster {
     public void aiStep() {
         super.aiStep();
         if (level().isClientSide && under()) {
-            BlockState s = level().getBlockState(getOnPos());
-            if (!s.isAir()) for (int i = 0; i < 6; i++) level().addParticle(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, s), getRandomX(.7), getY() + .1, getRandomZ(.7), 0, .16, 0);
             return;
         }
         if (level().isClientSide && raged() && isAlive() && tickCount % 3 == 0)
@@ -305,7 +330,7 @@ public class StrayDemon extends Monster {
         sever(by);
     }
 
-    /** Below ground: nothing can be seen of it but the earth moving, and nothing reaches it. */
+    /** Below ground: nothing can be seen of it but the black pool it moves in, and nothing reaches it. */
     public boolean under() { return flag(F_UNDER); }
 
     void under(boolean on) { if (on != under()) flag(F_UNDER, on); }
@@ -461,7 +486,7 @@ public class StrayDemon extends Monster {
     public boolean causeFallDamage(float dist, float mult, DamageSource src) { return false; }
 
     @Override
-    public float getVoicePitch() { return super.getVoicePitch() * (kind() == DemonKind.GNAWER ? 1.6f : kind() == DemonKind.LASHER ? 1.15f : kind() == DemonKind.BURROWER ? .85f : 1); }
+    public float getVoicePitch() { return super.getVoicePitch() * (kind() == DemonKind.BITER ? 1.6f : kind() == DemonKind.GNAWER ? 1.35f : kind() == DemonKind.LASHER ? 1.15f : kind() == DemonKind.SINKER ? .85f : 1); }
 
     @Override
     protected SoundEvent getAmbientSound() { return under() || broken() ? null : Reg.DEMON_IDLE.get(); }

@@ -250,7 +250,7 @@ public final class Net {
 
     public static void band(ServerPlayer p, CompoundTag t) { PacketDistributor.sendToPlayer(p, new Band(t)); }
 
-    /** 0 the ground swells, 1 it bursts, 2 a tongue goes out to here, 3 something is spat to here. */
+    /** 0 a black pool opens, 1 something comes out of it, 2 a tongue goes out to here, 3 something is spat to here. */
     public static void trickFx(StrayDemon d, Vec3 at, int what) { fx((ServerLevel) d.level(), FX_TRICK, d.getId(), at, what); }
 
     /** A pair of arms comes off. */

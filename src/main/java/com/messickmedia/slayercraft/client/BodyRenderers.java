@@ -43,6 +43,8 @@ final class BodyRenderers {
 
     private static final java.util.Map<String, RenderType> GLOWS = new java.util.HashMap<>();
 
+    private static double far(Mob e) { return net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceToSqr(e.position()); }
+
     private static RenderType glow(String look) { return GLOWS.computeIfAbsent(look, l -> RenderType.eyes(tex(l + "_glow"))); }
 
     /** Fades with the ash once a demon is finished. */
@@ -135,7 +137,7 @@ final class BodyRenderers {
 
         @Override
         protected void renderLayer(T patch, E e, Glow<E> v, PoseStack ps, MultiBufferSource b, int light, OpenMatrix4f[] poses, float bob, float y, float x, float pt) {
-            if (e.deathTime < 12) Meshes.BIPED.get().draw(ps, b, glow(look(e, name)), 0xF000F0, 1, 1, 1, 1, OverlayTexture.NO_OVERLAY, patch.getArmature(), poses);
+            if (e.deathTime < 12 && far(e) < 44 * 44) Meshes.BIPED.get().draw(ps, b, glow(look(e, name)), 0xF000F0, 1, 1, 1, 1, OverlayTexture.NO_OVERLAY, patch.getArmature(), poses);
         }
     }
 
@@ -148,6 +150,7 @@ final class BodyRenderers {
         protected void renderLayer(T patch, E e, VanillaParts<E> v, PoseStack ps, MultiBufferSource b, int light, OpenMatrix4f[] poses, float bob, float y, float x, float pt) {
             float a = fade(e, pt);
             var vc = b.getBuffer(a < 1 ? RenderType.entityTranslucent(Parts.GRAIN) : RenderType.entityCutoutNoCull(Parts.GRAIN));
+            float least = e instanceof com.messickmedia.slayercraft.entity.LowerSix ? 0 : Parts.worth(far(e));
             boolean headless = e instanceof StrayDemon d && d.severed() && !d.wilted();
             int overlay = OverlayTexture.pack(OverlayTexture.u(0), OverlayTexture.v(e.hurtTime > 6 && e.isAlive()));
             for (var part : Parts.body(look(e, name)).entrySet()) {
@@ -156,7 +159,7 @@ final class BodyRenderers {
                 if (j == null) continue;
                 ps.pushPose();
                 MathUtils.mulStack(ps, poses[j.getId()]);
-                Parts.draw(ps.last(), vc, part.getValue(), light, overlay, a);
+                Parts.draw(ps.last(), vc, part.getValue(), light, overlay, a, least);
                 ps.popPose();
             }
             if (e instanceof com.messickmedia.slayercraft.entity.LowerSix six) {
@@ -194,23 +197,19 @@ final class BodyRenderers {
                 shape(pose, "Thigh_L", 0.84f, 1f, 0.84f);
             }
             switch (p.getOriginal().kind()) {
-                case LASHER -> {
-                    shape(pose, "Chest", 1.14f, .96f, 1.10f);
-                    shape(pose, "Head", 1.22f, .80f, 1.10f);
-                }
-                case BURROWER -> {
-                    shape(pose, "Chest", 1.12f, 1f, 1.20f);
-                    shape(pose, "Head", .86f, .84f, .90f);
-                }
-                case SPITTER -> {
+                case BLOATER -> {
                     shape(pose, "Head", .86f, .88f, .86f);
                     shape(pose, "Arm_R", .84f, .94f, .84f);
                     shape(pose, "Arm_L", .84f, .94f, .84f);
                 }
-                case GNAWER -> {
+                case BITER -> {
                     shape(pose, "Head", 1.42f, 1.30f, 1.36f);
                     shape(pose, "Chest", .80f, .96f, .90f);
                     for (String j : new String[]{"Arm_R", "Arm_L", "Thigh_R", "Thigh_L"}) shape(pose, j, .8f, 1f, .8f);
+                }
+                case GNAWER -> {
+                    shape(pose, "Chest", .88f, 1f, .92f);
+                    for (String j : new String[]{"Arm_R", "Arm_L", "Thigh_R", "Thigh_L"}) shape(pose, j, .84f, 1f, .84f);
                 }
                 default -> { }
             }

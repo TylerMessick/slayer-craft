@@ -76,6 +76,7 @@ final class FreshScene {
         add(2, () -> { shot("n0_learn_or_switch"); had[0] = ClientState.data.progress(Style.WATER); });
         later("talking changes nothing", () -> ClientState.data.style == Style.WATER && ClientState.data.forms(Style.WATER) == 3 && had[0] == 3);
         add(12, () -> press(0));
+        add(1, () -> SmokeDriver.log("SMOKE demons spawn check " + com.messickmedia.slayercraft.entity.DemonKind.values().length));
         until(() -> ClientState.data.forms(Style.SERPENT) == 1, 160, "learned the first serpent form");
         add(80, () -> cmd("title @s clear"));
         later("and still breathes water, with its lesson where it was", () -> ClientState.data.style == Style.WATER && ClientState.data.progress(Style.WATER) == had[0] && NichirinKatana.spec(MC.player.getInventory().getItem(0)).wrap() == Style.WATER.wrap);
@@ -223,12 +224,13 @@ final class FreshScene {
     private static void demons() {
         add(30, () -> { clearDemons(); camera(CameraType.FIRST_PERSON); MC.options.hideGui = true; cmd("effect clear @s", "effect give @s minecraft:night_vision infinite 0 true", "effect give @s minecraft:resistance infinite 2 true", "time set 13600", "tp @s 20.5 -60 -30.5 0 6"); look(0, 6); });
         String line = "NoAI:1b,Invulnerable:1b}";
-        add(40, () -> cmd("summon slayercraft:stray_demon 23.0 -60 -26.4 {Kind:\"lasher\",Rotation:[155f,0f]," + line, "summon slayercraft:stray_demon 21.3 -60 -26.0 {Kind:\"burrower\",Rotation:[165f,0f]," + line,
-                "summon slayercraft:stray_demon 19.7 -60 -26.2 {Kind:\"spitter\",Rotation:[190f,0f]," + line, "summon slayercraft:stray_demon 18.2 -60 -26.8 {Kind:\"gnawer\",Rotation:[205f,0f]," + line));
+        add(40, () -> cmd("summon slayercraft:stray_demon 23.0 -60 -26.4 {Kind:\"lasher\",Rotation:[155f,0f]," + line, "summon slayercraft:stray_demon 21.3 -60 -26.0 {Kind:\"sinker\",Rotation:[165f,0f]," + line,
+                "summon slayercraft:stray_demon 19.7 -60 -26.2 {Kind:\"spitter\",Rotation:[190f,0f]," + line, "summon slayercraft:stray_demon 18.2 -60 -26.8 {Kind:\"gnawer\",Rotation:[205f,0f]," + line,
+                "summon slayercraft:stray_demon 24.6 -60 -25.6 {Kind:\"bloater\",Rotation:[150f,0f]," + line, "summon slayercraft:stray_demon 16.8 -60 -26.4 {Kind:\"biter\",Rotation:[210f,0f]," + line));
         add(3, () -> shot("n8_four"));
         add(10, () -> MC.options.hideGui = false);
         SmokeDriver.live("lasher", "LASH", 6, 9, 14, 15, 17, 20);
-        SmokeDriver.live("burrower", "DIG", 8, 6, 12, 17);
+        SmokeDriver.live("sinker", "DIG", 8, 4, 9, 15);
         until(() -> { StrayDemon d = SmokeDriver.live(); return d != null && d.move().equals("UNDER"); }, 60, "it is under the ground");
         add(14, () -> check(SmokeDriver.live().under() && SmokeDriver.live().isInvulnerableTo(SmokeDriver.live().damageSources().generic()), "where nothing reaches it"));
         add(1, () -> shot("n8_under"));
@@ -238,11 +240,13 @@ final class FreshScene {
         add(4, () -> shot("n8_rise_b"));
         SmokeDriver.live("spitter", "SPIT", 7, 13, 18, 26, 36, 60);
         SmokeDriver.live("gnawer", "GNAW", 4, 5, 9, 14);
+        SmokeDriver.live("bloater", "BLOAT", 7, 13, 18, 30, 45);
+        SmokeDriver.live("biter", "GNAW", 4, 9);
         cost("small demons");
         add(10, () -> server(p -> {
             for (int i = 0; i < 40; i++) {
                 StrayDemon d = Reg.DEMON.get().create(p.serverLevel());
-                d.setKind(DemonKind.values()[5 + i % 4]);
+                d.setKind(DemonKind.values()[5 + i % 6]);
                 d.moveTo(p.position().add(0, 0, 3));
                 p.serverLevel().addFreshEntity(d);
                 d.breakStance(p, 200);
@@ -259,7 +263,7 @@ final class FreshScene {
         add(20, () -> { cmd("time set 6000", "tp @s 0.5 -60 100.5 0 5", "effect clear @s"); look(0, 5); server(p -> { for (Style s : Style.values()) p.getInventory().setItem(1 + s.ordinal(), new ItemStack(Reg.COMPASSES.get(s).get())); }); });
         for (Style s : Style.values()) {
             add(6, () -> MC.player.getInventory().selected = 1 + s.ordinal());
-            add(30, () -> MC.gameMode.useItem(MC.player, InteractionHand.MAIN_HAND));
+            add(75, () -> MC.gameMode.useItem(MC.player, InteractionHand.MAIN_HAND));
             if (s.ordinal() % 3 == 0) add(1, () -> shot("n9_compass_" + s.id()));
             add(1, () -> server(p -> {
                 var at = com.messickmedia.slayercraft.item.DojoCompass.target(p.getInventory().getItem(1 + s.ordinal()));

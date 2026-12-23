@@ -552,7 +552,7 @@ public final class SmokeDriver {
                 again.load(saved);
                 if (again.kind() != d.kind() || again.getHealth() != d.getHealth()) log("SMOKE FAIL a " + d.kind() + " does not survive saving");
             }
-            check(n.size() == 8, "random kinds: " + n);
+            check(n.size() >= 9, "random kinds: " + n);
         }));
         add(4, () -> {});
     }
@@ -1020,8 +1020,7 @@ public final class SmokeDriver {
             check(here.size() == 1 && (!start.isValid() || here.getFirst().style() == com.messickmedia.slayercraft.world.Teachers.taught(p.serverLevel(), start.getChunkPos())), "one teacher here, and he teaches " + here.getFirst().style().id());
             long t0 = System.nanoTime();
             for (Style s : Style.values()) {
-                com.messickmedia.slayercraft.world.Teachers.pointTo(p, s);
-                BlockPos g = Reg.data(p).goal;
+                BlockPos g = com.messickmedia.slayercraft.world.Teachers.nearest(p, s);
                 check(g != null && com.messickmedia.slayercraft.world.Teachers.taught(p.serverLevel(), new net.minecraft.world.level.ChunkPos(g)) == s, "a village that teaches " + s.id() + " is at " + g);
             }
             log("SMOKE looking for all of them took " + (System.nanoTime() - t0) / 1000000 + " ms");

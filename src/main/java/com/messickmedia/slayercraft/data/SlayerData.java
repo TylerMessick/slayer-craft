@@ -54,6 +54,9 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
     public transient com.messickmedia.slayercraft.entity.TrainingBoulder drillRock;
     /** The First Form of Thunder in a row, and until when it can go on. */
     public transient int chain, alone;
+    /** Near a teacher, when last looked. */
+    public transient boolean dojo;
+    public transient int dojoAt = -100;
     /** Ticks of running without a break. */
     public transient int running;
     public transient long chainUntil, nextLeap;

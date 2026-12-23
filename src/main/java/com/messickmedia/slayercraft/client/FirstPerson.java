@@ -42,7 +42,7 @@ import java.util.Map;
  * same way is chosen and stretched over the attack, so the blade crosses the view when the hit lands. Every change of motion is a short blend from whatever was on screen.
  */
 public final class FirstPerson {
-    private enum Mode { IDLE, WALK, RUN, GUARD, DRAW, SHEATH, SHEATHE, SWING, FORM, CUT, POISED, STONE }
+    private enum Mode { IDLE, WALK, RUN, GUARD, DRAW, SHEATH, SHEATHE, SWING, FORM, CUT, POISED, STONE, GOURD }
 
     private static final String[] LEFT = {"Shoulder_L", "Arm_L", "Elbow_L", "Hand_L", "Tool_L"};
     private static Mode mode = Mode.IDLE;
@@ -69,20 +69,35 @@ public final class FirstPerson {
     /** True while this class is drawing the player's own hands. */
     public static boolean showing() {
         Minecraft mc = Minecraft.getInstance();
-        return mc.player != null && mc.options.getCameraType().isFirstPerson() && NichirinKatana.holding(mc.player) && !mc.player.isSpectator() && !mc.player.isScoping() && !mc.player.isUsingItem() && patch() != null;
+        return mc.player != null && mc.options.getCameraType().isFirstPerson() && (NichirinKatana.holding(mc.player) || gourd(mc.player)) && !mc.player.isSpectator() && !mc.player.isScoping() && !mc.player.isUsingItem() && patch() != null;
     }
+
+    private static boolean gourd(LocalPlayer p) { return p.getMainHandItem().is(com.messickmedia.slayercraft.core.Reg.GOURD.get()); }
 
     // ---------------------------------------------------------------- which motion
     private static void tick() {
         LocalPlayer p = Minecraft.getInstance().player;
         LocalPlayerPatch patch = patch();
-        if (p == null || patch == null || !NichirinKatana.holding(p)) {
+        if (p == null || patch == null || !NichirinKatana.holding(p) && !gourd(p)) {
             slot = -1;
             mode = Mode.IDLE;
             from = null;
             return;
         }
         age++;
+        if (gourd(p)) {
+            String c = Drills.kind == com.messickmedia.slayercraft.data.Drill.GOURD ? "fp_gourd_blow" : "fp_gourd_hold";
+            if (mode != Mode.GOURD || !c.equals(clip)) {
+                from = mode == Mode.GOURD ? pose(patch, 1) : null;
+                mode = Mode.GOURD;
+                clip = c;
+                age = drawn = 0;
+                fade = 6;
+            }
+            slot = -1;
+            drawn++;
+            return;
+        }
         if (slot != p.getInventory().selected) {
             slot = p.getInventory().selected;
             from = null;
@@ -215,7 +230,7 @@ public final class FirstPerson {
         else {
             var a = SlayerClips.get(name).get();
             float len = a.getTotalTime(), t = mode == Mode.CUT ? Mth.lerp(pt, cutWas, cutNow) / 20f : Math.max(0, (age - 1 + pt) / 20f);
-            boolean loop = mode == Mode.IDLE || mode == Mode.WALK || mode == Mode.RUN || mode == Mode.GUARD || mode == Mode.SHEATH || mode == Mode.POISED;
+            boolean loop = mode == Mode.IDLE || mode == Mode.WALK || mode == Mode.RUN || mode == Mode.GUARD || mode == Mode.SHEATH || mode == Mode.POISED || mode == Mode.GOURD;
             now = a.getPoseByTime(patch, loop ? t % len : Math.min(t, len), 1f);
         }
         float k = ease(pt);

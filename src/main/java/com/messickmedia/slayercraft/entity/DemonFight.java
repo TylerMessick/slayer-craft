@@ -16,7 +16,7 @@ import java.util.EnumSet;
 final class DemonFight extends Fight {
     private enum Attack {
         RAKE("demon_rake", 24), FRENZY("demon_frenzy", 40), POUNCE("demon_pounce", 34), SLAM("demon_slam", 40), LEAPBACK("demon_leapback", 15), HOWL("demon_rage", 28),
-        LASH("lash", 34), DIG("dig_down", 20), UNDER(null, 80), RISE("dig_up", 26), SPIT("spit", 34), GNAW("gnaw", 22);
+        LASH("lash", 34), DIG("sink_down", 20), UNDER(null, 80), RISE("sink_up", 26), SPIT("spit", 34), BLOAT("bloat", 34), GNAW("gnaw", 22);
         final String clip;
         final int length;
         Attack(String clip, int length) { this.clip = clip; this.length = length; }
@@ -111,15 +111,16 @@ final class DemonFight extends Fight {
             begin(Attack.POUNCE);
         } else if (dist > 3.0) {
             if (--repath <= 0 && !MistField.hides(target, d)) {
-                repath = dist > 14 ? 14 : 5;
-                d.getNavigation().moveTo(target, 1.3);
+                boolean way = d.getNavigation().moveTo(target, 1.3);
+                // no way to get there: not asked again five times a second
+                repath = !way || d.getNavigation().getPath() != null && !d.getNavigation().getPath().canReach() ? 30 + d.getRandom().nextInt(15) : dist > 14 ? 20 : dist > 7 ? 9 : 5;
             }
         } else {
             d.getNavigation().stop();
             d.face(target.position(), 18);
             if (rest <= 0 && sees && turnFree(target)) {
                 baiting = false;
-                Attack a = kind == DemonKind.GNAWER ? Attack.GNAW : kind == DemonKind.SPITTER || kind == DemonKind.LASHER ? Attack.RAKE : kind == DemonKind.BRUTE ? (last != Attack.SLAM && d.getRandom().nextFloat() < 0.6f ? Attack.SLAM : Attack.RAKE)
+                Attack a = kind.pack() ? Attack.GNAW : kind.spits() || kind == DemonKind.LASHER ? Attack.RAKE : kind == DemonKind.BRUTE ? (last != Attack.SLAM && d.getRandom().nextFloat() < 0.6f ? Attack.SLAM : Attack.RAKE)
                         : kind == DemonKind.STALKER && last != Attack.LEAPBACK && last != Attack.POUNCE && d.getRandom().nextFloat() < 0.5f ? Attack.LEAPBACK
                         : d.getRandom().nextFloat() < (last == Attack.FRENZY ? 0.15f : d.getHealth() < d.getMaxHealth() * 0.6f ? 0.6f : 0.4f) ? Attack.FRENZY : Attack.RAKE;
                 begin(a);
@@ -141,16 +142,17 @@ final class DemonFight extends Fight {
                 begin(Attack.LASH);
                 return true;
             }
-            case BURROWER -> {
+            case SINKER -> {
                 if (!ready || dist < 3.5 || dist > 16 || d.isInWater() || !d.level().getBlockState(d.blockPosition().below()).isSolidRender(d.level(), d.blockPosition().below())) return false;
                 nextTrick = now + 150 + d.getRandom().nextInt(80);
                 begin(Attack.DIG);
                 return true;
             }
-            case SPITTER -> {
+            case SPITTER, BLOATER -> {
                 if (ready && sees && dist > 3 && dist < 13) {
-                    nextTrick = now + 42 + d.getRandom().nextInt(34);
-                    begin(Attack.SPIT);
+                    boolean big = kind == DemonKind.BLOATER;
+                    nextTrick = now + (big ? 85 : 42) + d.getRandom().nextInt(34);
+                    begin(big ? Attack.BLOAT : Attack.SPIT);
                     return true;
                 }
                 if (dist > 9 || !sees || dist < 2.2 && rest <= 0) return false;
@@ -161,7 +163,7 @@ final class DemonFight extends Fight {
                 d.getMoveControl().strafe(dist < 6 ? -.9f : 0, .45f * side);
                 return true;
             }
-            case GNAWER -> {
+            case GNAWER, BITER -> {
                 if (rest > 0 || !sees || dist > 4.6 || dist < 1.4 || !d.onGround() || !turnFree(target)) return false;
                 begin(Attack.GNAW);
                 return true;
@@ -174,7 +176,7 @@ final class DemonFight extends Fight {
     private boolean turnFree(LivingEntity target) {
         int n = 0;
         for (StrayDemon o : d.level().getEntitiesOfClass(StrayDemon.class, target.getBoundingBox().inflate(9))) if (o != d && o.attacking() && o.getTarget() == target) n++;
-        return n < (d.kind() == DemonKind.GNAWER ? 3 : 2);
+        return n < (d.kind().pack() ? 3 : 2);
     }
 
     private void begin(Attack a) {
@@ -183,7 +185,10 @@ final class DemonFight extends Fight {
         landed = false;
         d.getNavigation().stop();
         if (a.clip != null) SlayerClips.play(d, a.clip);
-        if (a == Attack.DIG) Forms.sound(d, Reg.DEMON_DIG, 1f, 1f);
+        if (a == Attack.DIG) {
+            Forms.sound(d, Reg.DEMON_DIG, 1f, 1f);
+            Net.trickFx(d, d.position(), 0);
+        }
         if (a == Attack.POUNCE || a == Attack.SLAM || a == Attack.LASH) {
             d.glint(true);
             Forms.sound(d, Reg.DEMON_WARN, 1f, 1f);
@@ -263,7 +268,7 @@ final class DemonFight extends Fight {
                 if (t % 4 == 1) d.getNavigation().moveTo(target, 2.1);
                 if (t % 14 == 0) Forms.sound(d, Reg.DEMON_DIG, .7f, .8f);
                 if (t < 74 && (far > .9 || t < 14)) return;
-                // it has stopped right under him: the ground swells for a moment first
+                // it has stopped right under him: the pool spreads for a moment first
                 d.getNavigation().stop();
                 begin(Attack.RISE);
                 t = -11;
@@ -274,7 +279,7 @@ final class DemonFight extends Fight {
                 if (t < 0) return;
                 if (t == 0) {
                     d.under(false);
-                    SlayerClips.play(d, "dig_up");
+                    SlayerClips.play(d, "sink_up");
                 }
                 if (t == 3) {
                     Forms.sound(d, Reg.DEMON_ERUPT, 1.2f, 1f);
@@ -287,12 +292,12 @@ final class DemonFight extends Fight {
                     }
                 }
             }
-            case SPIT -> {
+            case SPIT, BLOAT -> {
                 if (t < 15) d.face(target.position(), 16);
                 if (t == 17) {
                     Forms.sound(d, Reg.DEMON_SPIT, 1f, 1f);
                     spit(target, 0);
-                    if (d.raged()) for (int i = 1; i <= 2; i++) spit(target, i);
+                    if (d.raged() || attack == Attack.BLOAT) for (int i = 1; i <= 2; i++) spit(target, i);
                 }
             }
             case GNAW -> {

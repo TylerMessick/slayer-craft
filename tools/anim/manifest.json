@@ -360,13 +360,13 @@
     "loop": true
   },
   "lasher_idle": {
-    "length_ticks": 56,
+    "length_ticks": 64,
     "layer": "living",
     "phases": {},
     "loop": true
   },
   "lasher_walk": {
-    "length_ticks": 16,
+    "length_ticks": 22,
     "layer": "living",
     "phases": {},
     "loop": true
@@ -377,25 +377,25 @@
     "phases": {},
     "loop": false
   },
-  "burrower_idle": {
-    "length_ticks": 60,
+  "sinker_idle": {
+    "length_ticks": 80,
     "layer": "living",
     "phases": {},
     "loop": true
   },
-  "burrower_walk": {
-    "length_ticks": 22,
+  "sinker_walk": {
+    "length_ticks": 24,
     "layer": "living",
     "phases": {},
     "loop": true
   },
-  "dig_down": {
+  "sink_down": {
     "length_ticks": 20,
     "layer": "full",
     "phases": {},
     "loop": false
   },
-  "dig_up": {
+  "sink_up": {
     "length_ticks": 26,
     "layer": "full",
     "phases": {},
@@ -414,6 +414,24 @@
     "loop": true
   },
   "spit": {
+    "length_ticks": 34,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
+  "bloater_idle": {
+    "length_ticks": 48,
+    "layer": "living",
+    "phases": {},
+    "loop": true
+  },
+  "bloater_walk": {
+    "length_ticks": 22,
+    "layer": "living",
+    "phases": {},
+    "loop": true
+  },
+  "bloat": {
     "length_ticks": 34,
     "layer": "full",
     "phases": {},
@@ -1106,5 +1124,17 @@
     "layer": "full",
     "phases": {},
     "loop": false
+  },
+  "fp_gourd_hold": {
+    "length_ticks": 60,
+    "layer": "full",
+    "phases": {},
+    "loop": true
+  },
+  "fp_gourd_blow": {
+    "length_ticks": 40,
+    "layer": "full",
+    "phases": {},
+    "loop": true
   }
 }

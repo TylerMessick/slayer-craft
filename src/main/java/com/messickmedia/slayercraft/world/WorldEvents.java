@@ -44,9 +44,9 @@ public final class WorldEvents {
             }
         });
         bus.addListener(WorldEvents::commands);
-        bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> Squads.tick(e.getServer()));
+        bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> { Squads.tick(e.getServer()); Teachers.tick(); });
         bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> { if (e.getEntity() instanceof ServerPlayer p) Squads.left(p); });
-        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> Squads.clear());
+        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> { Squads.clear(); Teachers.clear(); });
     }
 
     public static boolean vanillaHostile(Entity e) {
@@ -55,7 +55,7 @@ public final class WorldEvents {
 
     /**
      * Natural spawns are already removed by the biome modifiers; this catches the rest (spawners, patrols, sieges, phantoms, old worlds).
-     * One in three leaves a demon in its place, so a spawner stays dangerous without becoming a horde. Named mobs are kept.
+     * One in four leaves a demon in its place, so a spawner stays dangerous without becoming a horde. Named mobs are kept.
      */
     private static void join(EntityJoinLevelEvent e) {
         if (!(e.getLevel() instanceof ServerLevel l) || l.dimension() != Level.OVERWORLD || !vanillaHostile(e.getEntity())) return;
@@ -63,7 +63,7 @@ public final class WorldEvents {
         if (m.hasCustomName() || m.getSpawnType() == MobSpawnType.COMMAND || m.getSpawnType() == MobSpawnType.SPAWN_EGG) return;
         if (m instanceof net.minecraft.world.entity.raid.Raider r && r.getCurrentRaid() != null) r.getCurrentRaid().stop();
         e.setCanceled(true);
-        if (e.loadedFromDisk() || l.random.nextInt(3) != 0) return;
+        if (e.loadedFromDisk() || l.random.nextInt(4) != 0) return;
         if (l.getEntitiesOfClass(StrayDemon.class, m.getBoundingBox().inflate(32, 16, 32)).size() >= 4) return;
         double x = m.getX(), y = m.getY(), z = m.getZ();
         l.getServer().tell(new net.minecraft.server.TickTask(l.getServer().getTickCount() + 1, () -> {

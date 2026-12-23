@@ -317,6 +317,16 @@ public final class SerpentFx {
     }
 
     private static void draw(VertexConsumer vc, int pass, float r, float alpha, float jaw, boolean mine) {
+        // from farther off, half as many rings and no halo
+        double off = LINE[0].lengthSqr();
+        if (off > 16 * 16) {
+            if (pass == 2) return;
+            if (rings > 9) {
+                int n = 0;
+                for (int i = 0; i < rings; i += 2) { LINE[n] = LINE[i]; ARC[n++] = ARC[i]; }
+                rings = n;
+            }
+        }
         float grow = pass == 2 ? 1.75f : 1;
         float now = (float) WaterFx.time;
         for (int i = 0; i < rings; i++) {

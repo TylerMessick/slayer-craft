@@ -185,10 +185,19 @@ public final class Squads extends SavedData {
         if (in != null) t.putUUID("invite", in);
         if (duel != null) t.putUUID("duel", duel);
         if (foe != null) t.putUUID("foe", foe);
-        if (p.server.getPlayerCount() > 1 && Duels.dojo(p)) t.putBoolean("dojo", true);
+        if (p.server.getPlayerCount() > 1 && dojo(p)) t.putBoolean("dojo", true);
         int hash = t.hashCode();
         Integer was = TOLD.put(p.getUUID(), hash);
         if (was == null ? !t.isEmpty() : was != hash) Net.band(p, t);
+    }
+
+    private static boolean dojo(ServerPlayer p) {
+        var d = Reg.data(p);
+        if (p.tickCount - d.dojoAt >= 40 || p.tickCount < d.dojoAt) {
+            d.dojoAt = p.tickCount;
+            d.dojo = Duels.dojo(p);
+        }
+        return d.dojo;
     }
 
     static void left(ServerPlayer p) {

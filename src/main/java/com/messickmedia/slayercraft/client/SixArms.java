@@ -83,7 +83,7 @@ public final class SixArms {
             v[i * 5 + 3] = (i == 1 || i == 2 ? u1 - .02f : u0 + .02f) / 64;
             v[i * 5 + 4] = (i > 1 ? v1 - .02f : v0 + .02f) / 64;
         }
-        out.add(new Parts.Quad(v, nx, ny, nz, 0xFFFFFF, 0));
+        out.add(new Parts.Quad(v, nx, ny, nz, 0xFFFFFF, 0, 1));
     }
 
     // ---------------------------------------------------------------- where the hands want to be

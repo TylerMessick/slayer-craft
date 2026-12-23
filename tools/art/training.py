@@ -40,9 +40,9 @@ for side, rng in (('L', [i for i in sorted({c[0] for c in solid}) if i < 0]), ('
         for q in range(k, e + 1): done.add((i, j, q))
         n = random.Random(i * 31 + j * 57 + k * 91); s = n.random() * .035            # no two faces quite level
         x0, x1 = i * V - (s if i < 0 else 0), (i + 1) * V + (s if i >= 0 else 0)
-        halves[side].append(box((x0, j * V - (0 if j else .1), k * V - s), (x1, (j + 1) * V + (s if (i, j + 1, k) not in solid else 0), (e + 1) * V + s), c=hexc(c)))
+        halves[side].append(box((x0, j * V - (0 if j else .1), k * V - s), (x1, (j + 1) * V + (s if (i, j + 1, k) not in solid else 0), (e + 1) * V + s), c=hexc(c), hide=[q for q, n_ in enumerate((((i, j, k - 1),), ((i, j, e + 1),), tuple((i - 1, j, r) for r in range(k, e + 1)), tuple((i + 1, j, r) for r in range(k, e + 1)), tuple((i, j + 1, r) for r in range(k, e + 1)), tuple((i, j - 1, r) for r in range(k, e + 1)))) if all(c_ in solid for c_ in n_)]))
     # the fresh stone inside, seen only once it has been cut
-    x = -.004 if side == 'L' else .004
+    x = .006 if side == 'L' else -.006
     col = {}
     for (i, j, k) in solid:
         if i == (-1 if side == 'L' else 0): col.setdefault(j, []).append(k)
@@ -80,7 +80,7 @@ def bar(p, q, wd, c, **o):
     return box((-wd, -wd, -l / 2), (wd, wd, l / 2), [(p[i] + q[i]) / 2 for i in range(3)], (pit, yaw, 0), c, **o)
 seg = list(zip(pts, pts[1:]))
 for n, (p, q) in enumerate(seg):
-    s = min(7, n * 8 // len(seg)); cracks[s].append(bar(p, q, .026, '#ffffff', glow=1)); cracks[s].append(bar(p, q, .046, '#1c1a20'))
+    s = min(7, n * 8 // len(seg)); cracks[s].append(bar(p, q, .034, '#ffffff', glow=1)); b_ = [(v[0], v[1] - (.03 if i_ < 3 else 0), v[2] - (0 if i_ < 3 else .03)) for v, i_ in ((p, n), (q, n))]; cracks[s].append(bar(b_[0], b_[1], .056, '#1c1a20'))
     if n % 2:
         o = (q[0] + random.choice((-1, 1)) * (.16 + .1 * random.random()), q[1] - .05 - .1 * random.random(), q[2] - .015); cracks[s].append(bar(q, o, .014, '#ffffff', glow=1))
 w('parts/boulder.json', {'parts': [{'joint': 'L', 'boxes': halves['L']}, {'joint': 'R', 'boxes': halves['R']}, {'joint': 'Rope', 'boxes': rope}] + [{'joint': 'C%d' % i, 'boxes': c} for i, c in enumerate(cracks)]})
