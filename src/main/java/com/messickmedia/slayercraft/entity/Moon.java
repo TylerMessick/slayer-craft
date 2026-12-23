@@ -35,7 +35,10 @@ public class Moon extends StrayDemon {
         super(type, level);
         this.who = who;
         xpReward = 120 + 40 * who.moon();
-        if (!level.isClientSide) setKind(who);
+        if (!level.isClientSide) {
+            setKind(who);
+            entityData.set(LIVES, (byte) who.necks());
+        }
     }
 
     @Override
@@ -60,7 +63,7 @@ public class Moon extends StrayDemon {
         super.setKind(who);
         getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
         getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(56);
-        getAttribute(Attributes.ARMOR).setBaseValue(6 + who.moon());
+        getAttribute(Attributes.ARMOR).setBaseValue(6 + Math.min(12, who.moon()));
     }
 
     @Override
@@ -84,8 +87,8 @@ public class Moon extends StrayDemon {
     /** Times its neck must still be reached. */
     public int lives() { return entityData.get(LIVES); }
 
-    /** Times it already has been: 0, 1 or 2. */
-    int worse() { return 3 - lives(); }
+    /** Times it already has been. */
+    int worse() { return Math.max(0, who.necks() - lives()); }
 
     /** What a blow of ordinary weight from it does. */
     float power() { return who.damage * (1 + .12f * worse()); }
@@ -104,7 +107,7 @@ public class Moon extends StrayDemon {
     public boolean givesInstead(LivingEntity by) {
         if (lives() <= 1) return false;
         entityData.set(LIVES, (byte) (lives() - 1));
-        rise(lives() == 2 ? .9f : .8f);
+        rise(who.upper() ? 1 : lives() == 2 ? .9f : .8f);
         Net.breakFx(this);
         Net.howlFx(this);
         Forms.sound(this, Reg.NECK_CUT, 1f, .8f);
@@ -120,7 +123,7 @@ public class Moon extends StrayDemon {
         return true;
     }
 
-    private float voice() { return switch (who) { case LOWER_FIVE -> 1.35f; case LOWER_FOUR -> 1.55f; case LOWER_THREE -> 1.1f; case LOWER_TWO -> .75f; case LOWER_ONE -> 1.7f; default -> 1; }; }
+    private float voice() { return switch (who) { case LOWER_FIVE -> 1.35f; case LOWER_FOUR -> 1.55f; case LOWER_THREE -> 1.1f; case LOWER_TWO -> .75f; case LOWER_ONE -> 1.7f; case UPPER_SIX -> 1.25f; case UPPER_FIVE -> .9f; case UPPER_FOUR -> .8f; case UPPER_THREE -> .55f; case UPPER_TWO -> 1.6f; case UPPER_ONE -> .5f; default -> 1; }; }
 
     @Override
     protected void customServerAiStep() {

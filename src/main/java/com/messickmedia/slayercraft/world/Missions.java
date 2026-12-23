@@ -37,7 +37,7 @@ public final class Missions {
     public static void accept(ServerPlayer p, Mission m) {
         SlayerData d = Reg.data(p);
         if (m == null || d.mission != null || d.searching || !d.breathes()) return;
-        if (m.moon != null && (!d.mastered() || m.moon != d.nextMoon())) return;
+        if (m.moon != null && (!d.fit(m.moon) || m.moon != d.nextMoon())) return;
         if (p.level().dimension() != Level.OVERWORLD) {
             say(p, "not_here");
             return;

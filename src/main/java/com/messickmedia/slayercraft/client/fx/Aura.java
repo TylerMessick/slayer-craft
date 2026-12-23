@@ -35,6 +35,12 @@ final class Aura {
             case LOWER_THREE -> 0xD8463C;
             case LOWER_TWO -> 0xF0B040;
             case LOWER_ONE -> 0xA88CFF;
+            case UPPER_SIX -> 0xFF4E96;
+            case UPPER_FIVE -> 0x3CC8C0;
+            case UPPER_FOUR -> 0xE0B040;
+            case UPPER_THREE -> 0x5CC8FF;
+            case UPPER_TWO -> 0xC8F0FF;
+            case UPPER_ONE -> 0xFFE08A;
         };
     }
 

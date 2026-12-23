@@ -21,6 +21,8 @@ public final class ClientState {
     public static float trauma;
     /** Asleep on his feet until this tick, and since when. */
     public static int asleep, asleepAt;
+    /** Not asleep: under water. */
+    public static boolean drowning;
 
     /** How many times the form in progress has followed itself. */
     public static int step;

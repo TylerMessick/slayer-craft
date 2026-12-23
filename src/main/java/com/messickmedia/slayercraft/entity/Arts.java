@@ -18,7 +18,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /** The pieces Blood Demon Arts are made of. Everything that hurts is shown on the ground first, for as long as it takes to step out of it. */
 public final class Arts {
     /** What a client draws. Order is the wire format. */
-    public static final int THREADS = 0, CLAWS = 1, BALL = 2, ARROW = 3, FLESH = 4, HUSH = 5, CAGE = 6, REEL = 7, SHOVE = 8, TURN = 9, SHAFT = 10, WAVE = 11;
+    public static final int THREADS = 0, CLAWS = 1, BALL = 2, ARROW = 3, FLESH = 4, HUSH = 5, CAGE = 6, REEL = 7, SHOVE = 8, TURN = 9, SHAFT = 10, WAVE = 11, SASH = 12, SICKLE = 13, FISH = 14, PRISON = 15, GALE = 16, BOLT = 17, WOOD = 18, FIST = 19, LOTUS = 20, FROST = 21, ICE = 22, CRESCENT = 23, MOONS = 24, TIDE = 25, PETAL = 26;
 
     static void show(Moon d, int look, Vec3 a, Vec3 b, float size, int delay, int life) { show(d, look, d.getId(), a, b, size, delay, life); }
 
@@ -80,13 +80,15 @@ public final class Arts {
     }
 
     /** A ball that goes straight for someone, passes, and comes back at him: harder each time. A guard turns it, and then it is spent. */
-    static void ball(Moon d, Vec3 from, LivingEntity at, int bounces, float dmg, float r, double speed) {
+    static void ball(Moon d, Vec3 from, LivingEntity at, int bounces, float dmg, float r, double speed) { ball(d, BALL, from, at, bounces, dmg, r, speed); }
+
+    static void ball(Moon d, int look, Vec3 from, LivingEntity at, int bounces, float dmg, float r, double speed) {
         if (gone(d) || at == null || !at.isAlive()) return;
         Vec3 aim = at.position().add(at instanceof ServerPlayer p ? p.getKnownMovement().multiply(4, 0, 4) : Vec3.ZERO).add(0, at.getBbHeight() * .55, 0), to = aim.add(aim.subtract(from).normalize().scale(3.4));
         var seen = d.level().clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, d));
         Vec3 end = seen.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? to : seen.getLocation().subtract(to.subtract(from).normalize().scale(r));
         int ticks = Math.max(3, (int) Math.ceil(from.distanceTo(end) / speed));
-        show(d, BALL, from, end, r, 0, ticks);
+        show(d, look, from, end, r, 0, ticks);
         boolean[] spent = {false};
         for (int i = 1; i <= ticks; i++) {
             Vec3 a = from.lerp(end, (i - 1) / (double) ticks), b = from.lerp(end, i / (double) ticks);
@@ -96,15 +98,16 @@ public final class Arts {
                     if (e.getBoundingBox().inflate(r + .1).clip(a, b).isEmpty() && !e.getBoundingBox().inflate(r + .1).contains(b)) continue;
                     spent[0] = true;
                     boolean hurt = hit(d, e, dmg, false);
-                    if (hurt) throwBack(e, end.subtract(from).normalize().multiply(.8, 0, .8).add(0, .28, 0));
-                    else Net.clashFx((ServerLevel) d.level(), b, 3);
+                    if (hurt && look == SICKLE && e instanceof LivingEntity v) v.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 100, 1));
+                    if (hurt && look != FISH) throwBack(e, end.subtract(from).normalize().multiply(.8, 0, .8).add(0, .28, 0));
+                    else if (!hurt) Net.clashFx((ServerLevel) d.level(), b, 3);
                 }
             });
         }
         Timeline.in(ticks, () -> {
             if (gone(d)) return;
-            d.level().playSound(null, end.x, end.y, end.z, Reg.TEMARI.get(), net.minecraft.sounds.SoundSource.HOSTILE, 1f, 1.1f + .1f * d.getRandom().nextFloat());
-            if (bounces > 0 && !spent[0]) ball(d, end, at, bounces - 1, dmg * 1.12f, r, speed * 1.12);
+            if (look != FISH) d.level().playSound(null, end.x, end.y, end.z, look == SICKLE ? Reg.SASH.get() : Reg.TEMARI.get(), net.minecraft.sounds.SoundSource.HOSTILE, 1f, 1.1f + .1f * d.getRandom().nextFloat());
+            if (bounces > 0 && !spent[0]) ball(d, look, end, at, bounces - 1, dmg * 1.12f, r, speed * 1.12);
         });
     }
 
@@ -162,6 +165,73 @@ public final class Arts {
         Timeline.in(16, () -> { if (!gone(d) && e.distanceTo(d) < 5) hit(d, e, dmg, false); });
     }
 
+    /** A ball of water that has no floor. Fighting it is the way out, and so is a friend's blade. */
+    static void prison(Moon d, LivingEntity e, int ticks) {
+        if (e.distanceTo(d) > 22 || !d.hasLineOfSight(e)) return;
+        show(d, PRISON, e.getId(), e.position(), e.position(), 1.5f, 12, ticks);
+        Vec3 was = e.position();
+        Timeline.in(12, () -> {
+            if (gone(d) || e.position().distanceTo(was) > 2.2) return;                       // he moved in time
+            if (e instanceof ServerPlayer p) sleepless(p, ticks);
+            for (int i = 0; i < ticks; i += 10) Timeline.in(1 + i, () -> { if (!gone(d) && e.isAlive() && (!(e instanceof ServerPlayer p) || p.level().getGameTime() < Reg.data(p).asleep)) hit(d, e, d.power() * .16f, true); });
+        });
+    }
+
+    /** Held, but wide awake: no form, no footing. Shaken off like sleep. */
+    private static void sleepless(ServerPlayer p, int ticks) {
+        SlayerData s = Reg.data(p);
+        long now = p.level().getGameTime();
+        if (now < s.wakeful || p.isCreative()) return;
+        s.asleep = now + ticks;
+        s.drowning = true;
+        Net.asleep(p, -ticks);
+    }
+
+    /** Everything in front of it is somewhere else a moment later. */
+    static void gust(Moon d, Vec3 way, double len, double half, double force, double up, float dmg) {
+        Vec3 from = d.position(), f = way.multiply(1, 0, 1).normalize();
+        show(d, GALE, from, from.add(f.scale(len)), (float) half, 12, 14);
+        Timeline.in(12, () -> {
+            if (gone(d)) return;
+            for (LivingEntity e : near(d, new AABB(from, from.add(f.scale(len))).inflate(half, 4, half))) {
+                Vec3 v = e.position().subtract(from);
+                double along = v.x * f.x + v.z * f.z, off = Math.abs(v.x * f.z - v.z * f.x);
+                if (along < -.5 || along > len || off > half * (.4 + .6 * along / len) + .5) continue;
+                hit(d, e, dmg, false);
+                throwBack(e, new Vec3(f.x * force, up, f.z * force));
+            }
+        });
+    }
+
+    /** Cold that stays: it slows, then it bites. */
+    static void frost(Moon d, Vec3 at, double r, int life) {
+        Vec3 on = floor(d, at);
+        if (on == null) return;
+        show(d, FROST, on, on, (float) r, 14, life);
+        for (int i = 14; i < life; i += 10) Timeline.in(i, () -> {
+            if (d.isRemoved() || !d.isAlive()) return;
+            for (LivingEntity e : near(d, new AABB(on, on).inflate(r, 3, r))) {
+                if (e.position().subtract(on).horizontalDistance() > r) continue;
+                e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 24, 1, false, false));
+                e.setTicksFrozen(Math.min(180, e.getTicksFrozen() + 40));
+                hit(d, e, d.power() * .12f, true);
+            }
+        });
+    }
+
+    /** It was there. It is here. */
+    static void rush(Moon d, Vec3 to, int ticks) {
+        Vec3 from = d.position(), v = to.subtract(from).multiply(1, 0, 1);
+        double each = Math.min(v.length(), 18) / ticks;
+        Vec3 step = v.normalize().scale(each);
+        for (int i = 0; i < ticks; i++) Timeline.in(1 + i, () -> {
+            if (gone(d)) return;
+            d.setDeltaMovement(step.x, d.onGround() ? .04 : d.getDeltaMovement().y, step.z);
+            d.hasImpulse = true;
+        });
+        Timeline.in(ticks + 1, () -> { if (!d.isRemoved()) d.setDeltaMovement(0, d.getDeltaMovement().y, 0); });
+    }
+
     /** The room goes round, and everybody in it goes with it. */
     static void turn(Moon d, float deg, double force) {
         show(d, TURN, d.position(), new Vec3(deg, 0, 0), 24, 0, 8);
@@ -214,6 +284,7 @@ public final class Arts {
 
     public static void wake(ServerPlayer p, SlayerData s, long now) {
         s.asleep = 0;
+        s.drowning = false;
         s.wakeful = now + 100;
         Net.asleep(p, 0);
     }
@@ -222,6 +293,12 @@ public final class Arts {
         if (s.asleep == 0) return;
         if (now >= s.asleep || !p.isAlive()) {
             wake(p, s, now);
+            return;
+        }
+        if (s.drowning) {
+            p.setDeltaMovement(0, .02, 0);
+            p.setAirSupply(Math.max(0, p.getAirSupply() - 4));
+            if (now % 4 == 0) p.hurtMarked = true;
             return;
         }
         p.setDeltaMovement(p.getDeltaMovement().multiply(.3, 1, .3));

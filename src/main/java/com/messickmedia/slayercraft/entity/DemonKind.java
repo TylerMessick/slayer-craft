@@ -28,11 +28,22 @@ public enum DemonKind {
     LOWER_FOUR("lower_four", 520, 11f, 0.32, 1.22, 0.34f, 0, "moon_idle", "moon_walk", "moon_run"),
     LOWER_THREE("lower_three", 600, 12f, 0.31, 1.32, 0.32f, 0, "moon_idle", "moon_walk", "moon_run"),
     LOWER_TWO("lower_two", 720, 13.5f, 0.28, 1.62, 0.28f, 0, "drum_idle", "moon_walk", "moon_run"),
-    LOWER_ONE("lower_one", 840, 15f, 0.32, 1.38, 0.26f, 0, "moon_idle", "moon_walk", "moon_run");
+    LOWER_ONE("lower_one", 840, 15f, 0.32, 1.38, 0.26f, 0, "moon_idle", "moon_walk", "moon_run"),
+    // the Upper Moons. From Four on nothing else in the world comes near them
+    UPPER_SIX("upper_six", 900, 18f, 0.34, 1.34, 0.22f, 0, "moon_idle", "moon_walk", "moon_run"),
+    UPPER_FIVE("upper_five", 960, 20f, 0.30, 1.50, 0.20f, 0, "moon_idle", "moon_walk", "moon_run"),
+    UPPER_FOUR("upper_four", 1024, 24f, 0.33, 1.34, 0.165f, 0, "moon_idle", "moon_walk", "moon_run"),
+    UPPER_THREE("upper_three", 1024, 27f, 0.40, 1.55, 0.14f, 0, "moon_idle", "moon_walk", "moon_run"),
+    UPPER_TWO("upper_two", 1024, 30f, 0.35, 1.50, 0.12f, 0, "moon_idle", "moon_walk", "moon_run"),
+    UPPER_ONE("upper_one", 1024, 35f, 0.40, 1.62, 0.10f, 0, "moon_idle", "moon_walk", "moon_run");
 
-    private static final DemonKind[] MOONS = {LOWER_SIX, LOWER_FIVE, LOWER_FOUR, LOWER_THREE, LOWER_TWO, LOWER_ONE};
+    private static final DemonKind[] MOONS = {LOWER_SIX, LOWER_FIVE, LOWER_FOUR, LOWER_THREE, LOWER_TWO, LOWER_ONE, UPPER_SIX, UPPER_FIVE, UPPER_FOUR, UPPER_THREE, UPPER_TWO, UPPER_ONE};
     /** The Twelve known so far, weakest first. */
     public static DemonKind[] moons() { return MOONS; }
+
+    public boolean upper() { return ordinal() >= UPPER_SIX.ordinal(); }
+    /** Times its neck must be reached. */
+    public int necks() { return ordinal() >= UPPER_FOUR.ordinal() ? 4 : 3; }
 
     /** 0 for a common demon, 1 for Lower Six, 2 for Lower Five and so on up. */
     public int moon() {

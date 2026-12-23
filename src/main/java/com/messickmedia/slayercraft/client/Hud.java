@@ -200,7 +200,7 @@ final class Hud {
         if (p.level().dimension() != net.minecraft.world.level.Level.OVERWORLD) return Component.translatable("mission.slayercraft.elsewhere");
         double dx = d.missionAt.getX() + .5 - p.getX(), dz = d.missionAt.getZ() + .5 - p.getZ();
         return d.missionStep == 0 ? Component.translatable("objective.slayercraft.distance", (int) Math.sqrt(dx * dx + dz * dz)) : d.missionStep == 1 ? Component.translatable("mission.slayercraft.night")
-                : d.mission == com.messickmedia.slayercraft.data.Mission.HUNT ? Component.translatable("mission.slayercraft.left", d.missionLeft) : Component.translatable("mission.slayercraft.lower_six.fight");
+                : d.mission == com.messickmedia.slayercraft.data.Mission.HUNT ? Component.translatable("mission.slayercraft.left", d.missionLeft) : Component.translatable("mission.slayercraft.lower_six.fight", d.mission.moon.necks());
     }
 
     private static void arrow(GuiGraphics g, int x, int y, float deg) { arrow(g, x, y, deg, BREATH, PALE); }
@@ -225,8 +225,8 @@ final class Hud {
         g.fill(cx - w / 2 - 1, y + 10, cx + w / 2 + 1, y + 13, INK);
         g.fill(cx - w / 2, y + 11, cx - w / 2 + (int) (w * hp), y + 12, 0xFFB3364A);
         // one mark for every time its neck must be reached
-        if (f instanceof com.messickmedia.slayercraft.entity.Moon s) for (int i = 0; i < 3; i++) {
-            int px = cx - 14 + i * 12;
+        if (f instanceof com.messickmedia.slayercraft.entity.Moon s) for (int i = 0; i < f.kind().necks(); i++) {
+            int px = cx - 6 * f.kind().necks() + 4 + i * 12;
             boolean left = f.isAlive() && !f.severed() && i < s.lives();
             g.fill(px, y + 23, px + 5, y + 28, INK);
             g.fill(px + 1, y + 24, px + 4, y + 27, left ? 0xFFE0564C : 0xFF3A2A34);
@@ -254,7 +254,11 @@ final class Hud {
 
     /** Heavy lids: the world closes from above and below, and opens a little with every pull against it. */
     private static void asleep(GuiGraphics g, Minecraft mc, float pt) {
-        lids = Mth.lerp(Math.min(1, mc.getTimer().getRealtimeDeltaTicks() * .16f), lids, ClientState.asleep > ClientState.tick ? .80f + .12f * Mth.sin((ClientState.tick + pt) * .13f) : 0);
+        lids = Mth.lerp(Math.min(1, mc.getTimer().getRealtimeDeltaTicks() * .16f), lids, ClientState.asleep > ClientState.tick && !ClientState.drowning ? .80f + .12f * Mth.sin((ClientState.tick + pt) * .13f) : 0);
+        if (ClientState.asleep > ClientState.tick && ClientState.drowning) {
+            g.fill(0, 0, g.guiWidth(), g.guiHeight(), 0x5A1C6E8E);
+            g.drawCenteredString(mc.font, Component.translatable("hud.slayercraft.drowning", mc.options.keyAttack.getTranslatedKeyMessage()), g.guiWidth() / 2, g.guiHeight() / 2 + 22, 0xFFD6F4FF);
+        }
         if (lids < .01f) return;
         int w = g.guiWidth(), h = g.guiHeight(), n = 24;
         for (int i = 0; i < n; i++) {
@@ -265,7 +269,7 @@ final class Hud {
             g.fillGradient(x0, h - down - 26, x1, h - down, 0x00141030, 0xF0141030);
             g.fillGradient(x0, h - down, x1, h, 0xF0141030, 0xFA0A0818);
         }
-        if (ClientState.asleep > ClientState.tick) g.drawCenteredString(mc.font, Component.translatable("hud.slayercraft.asleep", mc.options.keyAttack.getTranslatedKeyMessage()), w / 2, h / 2 + 22, 0xFFDCD0FF);
+        if (ClientState.asleep > ClientState.tick && !ClientState.drowning) g.drawCenteredString(mc.font, Component.translatable("hud.slayercraft.asleep", mc.options.keyAttack.getTranslatedKeyMessage()), w / 2, h / 2 + 22, 0xFFDCD0FF);
     }
 
     private static float lids;

@@ -34,6 +34,7 @@ import static com.messickmedia.slayercraft.client.smoke.SmokeDriver.until;
 
 /** CI only: the Lower Moons, their arts, and what a slayer is worth by the time he meets them. */
 final class MoonScene {
+    private static final boolean UPPER = "uppers".equals(System.getProperty("slayercraft.scene"));
     private static final Minecraft MC = Minecraft.getInstance();
 
     static void scene() {
@@ -51,9 +52,10 @@ final class MoonScene {
             d.dirty = true;
         }));
         add(10, () -> cmd("effect give @s minecraft:night_vision infinite 0 true", "effect give @s minecraft:resistance infinite 4 true", "effect give @s minecraft:regeneration infinite 4 true"));
-        two();
-        strength();
-        for (DemonKind k : DemonKind.moons()) if (k != DemonKind.LOWER_SIX) moon(k);
+        if (!UPPER) two();
+        if (!UPPER) strength();
+        for (DemonKind k : DemonKind.moons()) if (k != DemonKind.LOWER_SIX && k.upper() == UPPER) moon(k);
+        if (UPPER) { add(20, () -> { log("SMOKE OK"); MC.stop(); }); return; }
         asleep();
         fallen();
         mission();
@@ -95,7 +97,7 @@ final class MoonScene {
 
     // ---------------------------------------------------------------- each of them
     private static void moon(DemonKind k) {
-        String n = k.id().replace("lower_", "");
+        String n = k.id().replace("lower_", "").replace("upper_", "u");
         add(10, () -> { clearDemons(); cmd("tp @s 0.5 -60 0.5 0 2"); });
         add(16, () -> { look(0, 2); cmd("summon slayercraft:" + k.id() + " 0.5 -60 4.0 {Rotation:[180f,0f],NoAI:1b}"); });
         add(1, () -> shot("p2_" + n + "_near"));
@@ -105,7 +107,7 @@ final class MoonScene {
             double far = a == MoonFight.Art.FOLD || a == MoonFight.Art.SLAM ? 3 : a == MoonFight.Art.BACK ? 3 : 9;
             add(8, () -> { cmd("summon slayercraft:" + k.id() + " 0.5 -60 " + (.5 + far) + " {Rotation:[180f,0f]}"); });
             add(1, () -> server(p -> { Moon m = one(p); if (m != null) m.show(a, p); }));
-            int[] when = switch (a) { case CAGE -> new int[]{16, 34, 43}; case ROLL -> new int[]{20, 32, 50}; case JUGGLE, SHOWER -> new int[]{14, 26, 36}; case CRADLE -> new int[]{16, 30, 46}; case LIFT -> new int[]{12, 20, 40}; case HERD -> new int[]{14, 28, 38}; case HUSH -> new int[]{18, 30, 38}; case POINT -> new int[]{14, 20, 34}; case CROSS -> new int[]{12, 22, 30}; default -> new int[]{10, 18, 23}; };
+            int[] when = switch (a) { case CAGE -> new int[]{16, 34, 43}; case ROLL -> new int[]{20, 32, 50}; case JUGGLE, SHOWER -> new int[]{14, 26, 36}; case CRADLE -> new int[]{16, 30, 46}; case LIFT -> new int[]{12, 20, 40}; case HERD -> new int[]{14, 28, 38}; case HUSH -> new int[]{18, 30, 38}; case POINT -> new int[]{14, 20, 34}; case STRAIGHT -> new int[]{6, 9, 12}; case FIRST -> new int[]{5, 8, 11}; case STEP -> new int[]{6, 11, 16}; case CATACLYSM -> new int[]{28, 41, 62}; case STATUE -> new int[]{20, 40, 46}; case FOREST -> new int[]{16, 28, 42}; case WOOD, DROWN, TIDE, BREATH -> new int[]{20, 29, 36}; case DISORDER, HALO, SECOND, FLURRY, SCHOOL, GARDEN, NET, REAPER, SICKLES -> new int[]{16, 27, 40}; case CROSS -> new int[]{12, 22, 30}; default -> new int[]{10, 18, 23}; };
             int was = 0;
             for (int i = 0; i < when.length; i++) {
                 int j = i;

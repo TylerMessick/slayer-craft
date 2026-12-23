@@ -31,7 +31,7 @@ final class XaeroMarks {
         ThirdPartyWaypoints marks = w.getContainer().getThirdPartyWaypointManager().get(OURS);
         SlayerData d = ClientState.data;
         boolean six = d.mission != null && d.mission.moon != null;
-        boolean changed = mark(marks, "mission", d.mission == null ? null : d.missionAt, d.mission == null ? "" : "mission.slayercraft." + d.mission.id(), six ? String.valueOf(7 - d.mission.moon.moon()) : "!", six ? WaypointColor.RED : WaypointColor.GOLD);
+        boolean changed = mark(marks, "mission", d.mission == null ? null : d.missionAt, d.mission == null ? "" : "mission.slayercraft." + d.mission.id(), six ? String.valueOf(d.mission.moon.upper() ? 13 - d.mission.moon.moon() : 7 - d.mission.moon.moon()) : "!", six ? WaypointColor.RED : WaypointColor.GOLD);
         changed |= mark(marks, "teacher", d.goal, "mark.slayercraft.teacher", "T", WaypointColor.AQUA);
         // the squad: moved only when someone has really gone somewhere, so the maps are not told every second
         java.util.Set<String> still = new java.util.HashSet<>();

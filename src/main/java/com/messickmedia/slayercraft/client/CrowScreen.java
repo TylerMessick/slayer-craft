@@ -29,8 +29,9 @@ public final class CrowScreen extends Screen {
         if (d.mission != null) addRenderableWidget(new Choice(x + 12, top + H - 26, 110, Component.translatable("crow.slayercraft.drop"), false, () -> send(-1)));
         else if (d.breathes()) {
             addRenderableWidget(new Choice(x + W - 92, top + 58, 80, Component.translatable("crow.slayercraft.take"), true, () -> send(Mission.HUNT.ordinal())));
-            Choice six = new Choice(x + W - 92, top + 92, 80, Component.translatable(d.mastered() ? "crow.slayercraft.take" : "crow.slayercraft.sealed"), d.mastered(), () -> send(Mission.of(d.nextMoon()).ordinal()));
-            six.active = d.mastered();
+            boolean fit = d.fit(d.nextMoon());
+            Choice six = new Choice(x + W - 92, top + 92, 80, Component.translatable(fit ? "crow.slayercraft.take" : "crow.slayercraft.sealed"), fit, () -> send(Mission.of(d.nextMoon()).ordinal()));
+            six.active = fit;
             addRenderableWidget(six);
         }
         addRenderableWidget(new Choice(x + W - 92, top + H - 26, 80, Component.translatable("teacher.slayercraft.leave"), false, this::onClose));
@@ -77,7 +78,8 @@ public final class CrowScreen extends Screen {
         } else {
             if (!rows.isEmpty()) g.drawString(font, rows.getFirst(), x + 14, top + 41, TEXT, false);
             card(g, x + 14, top + 56, Mission.HUNT, GOLD, Component.translatable("crow.slayercraft.hunt", Math.min(7, 3 + d.hunts / 2)));
-            card(g, x + 14, top + 90, Mission.of(d.nextMoon()), d.mastered() ? RED : 0xFF6E5560, d.mastered() ? Component.translatable("crow.slayercraft." + (d.nextMoon().moon() == 1 ? "six" : d.nextMoon().id())) : Component.translatable("crow.slayercraft.six.sealed"));
+boolean fit = d.fit(d.nextMoon());
+            card(g, x + 14, top + 90, Mission.of(d.nextMoon()), fit ? RED : 0xFF6E5560, Component.translatable(!d.mastered() ? "crow.slayercraft.six.sealed" : !fit ? "crow.slayercraft.upper.sealed" : "crow.slayercraft." + (d.nextMoon().moon() == 1 ? "six" : d.nextMoon().id())));
         }
         super.render(g, mx, my, pt);
     }

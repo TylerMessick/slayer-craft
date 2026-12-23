@@ -39,6 +39,7 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
     /** One bit for each of the Twelve he has cut down, Lower Six first. */
     public int moons;
     /** Whose turn it is: the weakest he has not beaten yet; once all have fallen, any of them. */
+    public boolean fit(com.messickmedia.slayercraft.entity.DemonKind k) { return mastered() && (!k.upper() || rank() == Rank.HASHIRA); }
     public com.messickmedia.slayercraft.entity.DemonKind nextMoon() {
         var all = com.messickmedia.slayercraft.entity.DemonKind.moons();
         for (int i = 0; i < all.length; i++) if ((moons >> i & 1) == 0) return all[i];
@@ -72,6 +73,7 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
     public transient boolean dirty = true;
     /** Put to sleep until then, and not again before then. */
     public transient long asleep, wakeful;
+    public transient boolean drowning;
     public transient long busyUntil, clashUntil, lastHurt = -200, lastCombat = -200, veilUntil, guardUntil;
     /** The form in progress, or the last one. */
     public transient Form doing;

@@ -1,4 +1,46 @@
 {
+ "sash": {
+  "subtitle": "subtitles.slayercraft.sash",
+  "sounds": [
+   "slayercraft:sash"
+  ]
+ },
+ "fist": {
+  "subtitle": "subtitles.slayercraft.fist",
+  "sounds": [
+   "slayercraft:fist"
+  ]
+ },
+ "ice": {
+  "subtitle": "subtitles.slayercraft.ice",
+  "sounds": [
+   "slayercraft:ice"
+  ]
+ },
+ "moon_cut": {
+  "subtitle": "subtitles.slayercraft.moon_cut",
+  "sounds": [
+   "slayercraft:moon_cut"
+  ]
+ },
+ "gale": {
+  "subtitle": "subtitles.slayercraft.gale",
+  "sounds": [
+   "slayercraft:gale"
+  ]
+ },
+ "wood": {
+  "subtitle": "subtitles.slayercraft.wood",
+  "sounds": [
+   "slayercraft:wood"
+  ]
+ },
+ "bubble": {
+  "subtitle": "subtitles.slayercraft.bubble",
+  "sounds": [
+   "slayercraft:bubble"
+  ]
+ },
  "thread": {
   "subtitle": "subtitles.slayercraft.thread",
   "sounds": [

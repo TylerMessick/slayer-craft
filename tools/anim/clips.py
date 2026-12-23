@@ -792,6 +792,15 @@ clip('moon_lift', 34, [
     calm(24, 'out', root=R(off=(0, 0.02, 0.0), lean=-9), torso=S(0, -6, 0), chest=S(0, -11, 0), head=S(0, 11, 0), arm_r=A((0.32, 0.30, 0.52), pole=(1, -0.2, 0)), arm_l=A((-0.32, 0.30, 0.52), pole=(-1, -0.2, 0))),
     calm(34),
 ], windup=8, contact=13, contact_end=14)
+# fists: low, square, and already there
+def guard_(t, e='inout', **o):
+    g = dict(root=R(off=(0, 0, -0.18), yaw=16, lean=10, side=0), torso=S(4, 6, 0), chest=S(8, 6, 0), head=S(-24, -14, 0), arm_r=A((0.24, 0.10, -0.02), pole=(1, -0.6, -0.6)), arm_l=A((-0.12, 0.40, 0.04), pole=(-1, -0.3, -0.6)), leg_r=L((0.17, -0.26, 0), (0.5, 1, 0)), leg_l=L((-0.16, 0.28, 0), (-0.1, 1, 0)))
+    g.update(o); return K(t, e, **g)
+def punch_(t, s, deep=1.0):
+    a, b = ('arm_r', 'arm_l') if s > 0 else ('arm_l', 'arm_r'); la, lb = ('leg_r', 'leg_l') if s > 0 else ('leg_l', 'leg_r')
+    return guard_(t, 'in', root=R(off=(0, .10 * deep, -0.20 - .06 * deep), yaw=-22 * s, lean=16), torso=S(-8 * s, 8, 0), chest=S(-22 * s, 8, 0), head=S(42 * s, -22, 0), **{a: A((-s * .02, .66, .06), pole=(s, -.2, -.6), stretch=1.16), b: A((-s * .30, -.10, -.08), pole=(-s, -.8, -.3), stretch=1.0), la: L((s * .15, .30 * deep, 0)), lb: L((-s * .18, -.32 * deep, 0))})
+clip('fist_one', 22, [guard_(0), guard_(5, 'out', root=R(off=(0, -0.10, -0.24), yaw=36, lean=4), chest=S(26, 2, 0), head=S(-54, -6, 0), arm_r=A((0.36, -0.24, -0.04), pole=(1, -0.8, -0.2)), arm_l=A((-0.06, 0.46, 0.02))), punch_(8, 1, 1.3), guard_(12, 'out', root=R(off=(0, .14, -0.28), yaw=-26, lean=18), torso=S(-9, 9, 0), chest=S(-24, 9, 0), head=S(48, -24, 0), arm_r=A((-0.02, .64, .04), stretch=1.12), arm_l=A((-0.32, -.12, -.08)), leg_r=L((0.15, 0.38, 0)), leg_l=L((-0.18, -0.40, 0))), guard_(22, arm_r=A((0.24, 0.10, -0.02), stretch=1.0))], windup=5, contact=8, contact_end=11)
+clip('fist_rush', 50, [guard_(0), *[punch_(4 + i * 3, 1 if i % 2 == 0 else -1, .7) for i in range(11)], guard_(38.5, 'out', root=R(off=(0, -0.12, -0.26), yaw=40, lean=2), chest=S(28, 0, 0), head=S(-60, -4, 0), arm_r=A((0.38, -0.28, -0.04), pole=(1, -0.8, -0.2), stretch=1.0), arm_l=A((-0.06, 0.46, 0.02), stretch=1.0)), punch_(42, 1, 1.4), guard_(45, 'lin', root=R(off=(0, .14, -0.28), yaw=-26, lean=18), torso=S(-9, 9, 0), chest=S(-24, 9, 0), head=S(48, -24, 0), arm_r=A((-0.02, .64, .04), stretch=1.12), arm_l=A((-0.32, -.12, -.08)), leg_r=L((0.15, 0.40, 0)), leg_l=L((-0.18, -0.42, 0))), guard_(50, arm_r=A((0.24, 0.10, -0.02), stretch=1.0))], windup=4, contact=4, contact_end=43)
 # drums: a wide squat, and a palm that comes round to the shoulder like a door slamming
 def squat(t, e='inout', **o):
     g = dict(root=R(off=(0, 0, -0.20), yaw=0, lean=8, side=0), torso=S(0, 5, 0), chest=S(0, 5, 0), head=S(0, -14, 0), arm_r=A((0.46, 0.22, -0.12), pole=(1, -0.4, -0.1)), arm_l=A((-0.46, 0.22, -0.12), pole=(-1, -0.4, -0.1)), leg_r=L((0.25, 0.08, 0), (0.6, 1, 0)), leg_l=L((-0.25, -0.06, 0), (-0.6, 1, 0)))

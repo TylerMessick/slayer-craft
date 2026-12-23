@@ -114,7 +114,7 @@ public final class CombatEvents {
                 return;
             }
             if (src.getEntity() instanceof StrayDemon) d.lastCombat = now;
-            if (d.asleep > now && e.getAmount() > 0) com.messickmedia.slayercraft.entity.Arts.wake(p, d, now);
+            if (d.asleep > now && !d.drowning && e.getAmount() > 0) com.messickmedia.slayercraft.entity.Arts.wake(p, d, now);
             // committed to a form: blows are half as heavy, and lighter still on someone who does not step back
             if (now < d.busyUntil && src.getEntity() instanceof StrayDemon) e.setAmount(e.getAmount() * (firm(d) ? 0.35f : 0.5f));
             return;

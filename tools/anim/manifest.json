@@ -611,6 +611,26 @@
     },
     "loop": false
   },
+  "fist_one": {
+    "length_ticks": 22,
+    "layer": "full",
+    "phases": {
+      "windup": 5,
+      "contact": 8,
+      "contact_end": 11
+    },
+    "loop": false
+  },
+  "fist_rush": {
+    "length_ticks": 50,
+    "layer": "full",
+    "phases": {
+      "windup": 4,
+      "contact": 4,
+      "contact_end": 43
+    },
+    "loop": false
+  },
   "drum_idle": {
     "length_ticks": 48,
     "layer": "living",
