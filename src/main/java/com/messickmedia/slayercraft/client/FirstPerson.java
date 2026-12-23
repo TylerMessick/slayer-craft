@@ -42,7 +42,7 @@ import java.util.Map;
  * same way is chosen and stretched over the attack, so the blade crosses the view when the hit lands. Every change of motion is a short blend from whatever was on screen.
  */
 public final class FirstPerson {
-    private enum Mode { IDLE, WALK, RUN, GUARD, DRAW, SHEATH, SHEATHE, SWING, FORM, CUT }
+    private enum Mode { IDLE, WALK, RUN, GUARD, DRAW, SHEATH, SHEATHE, SWING, FORM, CUT, POISED, STONE }
 
     private static final String[] LEFT = {"Shoulder_L", "Arm_L", "Elbow_L", "Hand_L", "Tool_L"};
     private static Mode mode = Mode.IDLE;
@@ -97,7 +97,10 @@ public final class FirstPerson {
         int t = ClientState.tick - ClientState.formAt;
         Form f = ClientState.form;
         double speed = p.getDeltaMovement().horizontalDistance();
-        if (f != null && t < ticks("fp_" + f.clip(ClientState.step))) {
+        if (Drills.kind == com.messickmedia.slayercraft.data.Drill.BOULDER || Drills.cutAt >= 0) {
+            m = Drills.cutAt >= 0 ? Mode.STONE : Mode.POISED;
+            c = Drills.cutAt < 0 ? "fp_boulder_ready" : Drills.cutLast ? "fp_boulder_split" : "fp_boulder_cut";
+        } else if (f != null && t < ticks("fp_" + f.clip(ClientState.step))) {
             m = Mode.FORM;
             c = "fp_" + f.clip(ClientState.step);
         } else if (patch.isEpicFightMode() && (cut = cut(patch)) != null) {
@@ -212,7 +215,7 @@ public final class FirstPerson {
         else {
             var a = SlayerClips.get(name).get();
             float len = a.getTotalTime(), t = mode == Mode.CUT ? Mth.lerp(pt, cutWas, cutNow) / 20f : Math.max(0, (age - 1 + pt) / 20f);
-            boolean loop = mode == Mode.IDLE || mode == Mode.WALK || mode == Mode.RUN || mode == Mode.GUARD || mode == Mode.SHEATH;
+            boolean loop = mode == Mode.IDLE || mode == Mode.WALK || mode == Mode.RUN || mode == Mode.GUARD || mode == Mode.SHEATH || mode == Mode.POISED;
             now = a.getPoseByTime(patch, loop ? t % len : Math.min(t, len), 1f);
         }
         float k = ease(pt);

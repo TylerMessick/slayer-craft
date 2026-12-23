@@ -94,7 +94,7 @@ public final class SmokeDriver {
         if (CoopScene.GUEST && !built && MC.screen instanceof net.minecraft.client.gui.screens.DisconnectedScreen && ++title % 100 == 0) CoopScene.connect();
         if (MC.level == null || MC.player == null) return;
         if (CoopScene.GUEST && built) CoopScene.guestTick();
-        if (MC.screen != null && !MC.screen.getClass().getName().contains("slayercraft") && !MC.screen.getClass().getName().startsWith("xaero.map")) {
+        if (MC.screen != null && !MC.screen.getClass().getName().contains("slayercraft") && !MC.screen.getClass().getName().startsWith("xaero.map") && !(MC.screen instanceof net.minecraft.client.gui.screens.InBedChatScreen)) {
             if (built) MC.setScreen(null);
             return;
         }
@@ -102,6 +102,7 @@ public final class SmokeDriver {
             built = true;
             log("SMOKE in world");
             if ("villages".equals(System.getProperty("slayercraft.scene"))) VillageTour.scene();
+            else if ("fresh".equals(System.getProperty("slayercraft.scene"))) FreshScene.scene();
             else if (CoopScene.HOST) CoopScene.host();
             else if (!CoopScene.GUEST) scene();
         }
@@ -327,8 +328,8 @@ public final class SmokeDriver {
             THUNDER_AT = {{5, 9, 10, 11, 13, 17}, {6, 8, 11, 14}, {8, 14, 22, 31}, {9, 12, 15, 21}, {6, 9, 11, 16}, {8, 14, 20, 27, 35, 38, 42}},
             INSECT_AT = {{7, 11, 15, 19}, {5, 8, 9, 13}, {7, 10, 13, 17}, {8, 14, 20, 28, 31}};
 
-    private static void formsByTeacher(Style style, int[][] at) {
-        String group = style == Style.WATER ? "3" : style == Style.MIST ? "92_side_" : style == Style.INSECT ? "e2_side_" : style == Style.THUNDER ? "b2_side_" : "a2_side_";
+    static void formsByTeacher(Style style, int[][] at) {
+        String group = style == Style.WATER ? "3" : style == Style.MIST ? "92_side_" : style == Style.SERPENT ? "n4_side_" : style == Style.INSECT ? "e2_side_" : style == Style.THUNDER ? "b2_side_" : "a2_side_";
         for (Form f : style.forms()) {
             add(25, () -> {
                 clearDemons();
@@ -336,7 +337,7 @@ public final class SmokeDriver {
                 camera(CameraType.FIRST_PERSON);
                 cmd("effect clear @s minecraft:night_vision", "time set 13100", "tp @s 65.2 -60 1.9 90 8");
             });
-            add(14, () -> { if (f == Form.FLAME_TIGER || f == Form.RENGOKU || style == Style.THUNDER || style == Style.INSECT) cmd("tp @s 66.6 -60 3.4 90 8", "effect give @s minecraft:night_vision infinite 0 true"); cmd("summon slayercraft:water_teacher 60.5 -60 0.5 {Style:\"" + style.id() + "\",Rotation:[-25f,0f],NoAI:1b}", "summon slayercraft:stray_demon 61.6 -60 3.0 {Rotation:[155f,0f],NoAI:1b}", "summon slayercraft:stray_demon 59.6 -60 4.4 {Rotation:[180f,0f],NoAI:1b}"); look(82, 9); });
+            add(14, () -> { if (f == Form.FLAME_TIGER || f == Form.RENGOKU || style == Style.THUNDER || style == Style.INSECT || style == Style.SERPENT) cmd("tp @s 66.6 -60 3.4 90 8", "effect give @s minecraft:night_vision infinite 0 true"); cmd("summon slayercraft:water_teacher 60.5 -60 0.5 {Style:\"" + style.id() + "\",Rotation:[-25f,0f],NoAI:1b}", "summon slayercraft:stray_demon 61.6 -60 3.0 {Rotation:[155f,0f],NoAI:1b}", "summon slayercraft:stray_demon 59.6 -60 4.4 {Rotation:[180f,0f],NoAI:1b}"); look(82, 9); });
             add(0, () -> server(p -> {
                 BreathTeacher t = p.level().getEntitiesOfClass(BreathTeacher.class, p.getBoundingBox().inflate(16)).getFirst();
                 t.setItemInHand(InteractionHand.MAIN_HAND, NichirinKatana.make(style.wrap, 100));
@@ -551,17 +552,17 @@ public final class SmokeDriver {
                 again.load(saved);
                 if (again.kind() != d.kind() || again.getHealth() != d.getHealth()) log("SMOKE FAIL a " + d.kind() + " does not survive saving");
             }
-            check(n.size() == 4, "random kinds: " + n);
+            check(n.size() == 8, "random kinds: " + n);
         }));
         add(4, () -> {});
     }
 
-    private static StrayDemon live() {
+    static StrayDemon live() {
         var s = MC.getSingleplayerServer();
         return s.getPlayerList().getPlayer(MC.player.getUUID()).level().getEntitiesOfClass(StrayDemon.class, MC.player.getBoundingBox().inflate(20)).stream().findFirst().orElse(null);
     }
 
-    private static void live(String kind, String move, double z, int... at) {
+    static void live(String kind, String move, double z, int... at) {
         add(24, () -> { clearDemons(); camera(CameraType.FIRST_PERSON); cmd("tp @s 60.5 -60 0.5 0 4"); look(0, 4); });
         add(2, () -> cmd("summon slayercraft:stray_demon 60.5 -60 " + (0.5 + z) + " {Kind:\"" + kind + "\",Rotation:[180f,0f]}"));
         until(() -> { StrayDemon d = live(); if (d != null) { Vec3 v = d.position().subtract(MC.player.position()); look((float) Math.toDegrees(Math.atan2(-v.x, v.z)), 4); } return d != null && d.move().equals(move); }, 500, kind + " uses " + move);
@@ -583,7 +584,7 @@ public final class SmokeDriver {
             if (n > 1) add(6, () -> cmd("slayer lesson"));
             add(40, () -> MC.gameMode.interact(MC.player, teacher(), InteractionHand.MAIN_HAND));
             if (n == 1 || n == 7) add(2, () -> shot("90_mist_talk" + n));
-            add(12, () -> press(0));
+            add(12, () -> press(n == 1 ? 1 : 0));
             until(() -> ClientState.data.forms(Style.MIST) == n, 160, "learned mist form " + n);
             add(f.length + 26, () -> cmd("title @s clear"));
         }
@@ -641,11 +642,11 @@ public final class SmokeDriver {
         }));
         add(3, () -> check(cut[0] > cut[1] * 1.3f && cut[1] > 0, "a cut out of the mist is heavier: " + cut[0] + " against " + cut[1]));
         // back to water with one key, and to mist again
-        add(6, () -> Input.send(Net.STYLE, 0));
+        add(6, () -> Input.send(Net.STYLE, Style.WATER.ordinal()));
         later("changed to water", () -> ClientState.data.style == Style.WATER && NichirinKatana.spec(MC.player.getInventory().getItem(0)).wrap() == Style.WATER.wrap);
         add(8, () -> Input.forceStance = true);
         add(3, () -> shot("97_two_styles"));
-        add(6, () -> { Input.forceStance = false; Input.send(Net.STYLE, 0); });
+        add(6, () -> { Input.forceStance = false; Input.send(Net.STYLE, Style.MIST.ordinal()); });
         later("and back to mist", () -> ClientState.data.style == Style.MIST);
         // a volley thrown back by the Third Form
         add(20, () -> { clearDemons(); cmd("tp @s 60.5 -60 40.5 0 5", "slayer breath"); look(0, 5); });
@@ -666,7 +667,7 @@ public final class SmokeDriver {
             if (n > 1) add(6, () -> cmd("slayer lesson"));
             add(40, () -> MC.gameMode.interact(MC.player, teacher(), InteractionHand.MAIN_HAND));
             if (n == 1 || n == 6) add(2, () -> shot("a0_flame_talk" + n));
-            add(12, () -> press(0));
+            add(12, () -> press(n == 1 ? 1 : 0));
             until(() -> ClientState.data.forms(Style.FLAME) == n, 160, "learned flame form " + n);
             add(f.length + 26, () -> { if (n == 6) shot("a0_ninth_title"); cmd("title @s clear"); });
         }
@@ -675,7 +676,7 @@ public final class SmokeDriver {
         add(8, () -> { clearDemons(); Input.forceStance = true; });
         add(3, () -> shot("a1_flame_strip"));
         add(10, () -> Input.forceStance = false);
-        for (Style s : new Style[]{Style.WATER, Style.MIST, Style.FLAME}) { add(6, () -> Input.send(Net.STYLE, 0)); later("one key goes round to " + s.id(), () -> ClientState.data.style == s); }
+        for (Style s : new Style[]{Style.WATER, Style.MIST, Style.FLAME}) { add(6, () -> Input.send(Net.STYLE, s.ordinal())); later("changes to " + s.id(), () -> ClientState.data.style == s); }
         cost("before");
         formsByTeacher(Style.FLAME, FLAME_AT);
         cost("flame forms");
@@ -759,7 +760,7 @@ public final class SmokeDriver {
             if (n > 1) add(6, () -> cmd("slayer lesson"));
             add(40, () -> MC.gameMode.interact(MC.player, teacher(), InteractionHand.MAIN_HAND));
             if (n == 1 || n == 6) add(2, () -> shot("b0_thunder_talk" + n));
-            add(12, () -> press(0));
+            add(12, () -> press(n == 1 ? 1 : 0));
             until(() -> ClientState.data.forms(Style.THUNDER) == n, 160, "learned thunder form " + n);
             add(f.length + 26, () -> cmd("title @s clear"));
         }
@@ -901,7 +902,7 @@ public final class SmokeDriver {
             if (n > 1) add(6, () -> cmd("slayer lesson"));
             add(40, () -> MC.gameMode.interact(MC.player, teacher(), InteractionHand.MAIN_HAND));
             if (n == 1 || n == 4) add(2, () -> shot("e0_insect_talk" + n));
-            add(12, () -> press(0));
+            add(12, () -> press(n == 1 ? 1 : 0));
             until(() -> ClientState.data.forms(Style.INSECT) == n, 160, "learned insect dance " + n);
             add(f.length + 26, () -> { if (n == 4) shot("e0_dance_title"); });
             add(80, () -> cmd("title @s clear"));

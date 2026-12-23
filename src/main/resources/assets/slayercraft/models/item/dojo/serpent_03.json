@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "slayercraft:item/dojo/serpent",
+    "layer1": "slayercraft:item/dojo/needle_03"
+  }
+}

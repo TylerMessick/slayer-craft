@@ -597,6 +597,52 @@ def stagger(t, fr, fl, zr, zl, s, bob):
                 arm_r=A((0.24, 0.36 - s * .05, -0.12 + s * .02)), arm_l=A((-0.24, 0.36 + s * .05, -0.12 - s * .02)))
 clip('howler_walk', 24, [stagger(0, .27, -.27, 0, 0, 1, -.02), stagger(6, .02, -.06, 0, .11, 0, .02), stagger(12, -.27, .27, 0, 0, -1, -.02), stagger(18, -.06, .02, .11, 0, 0, .02), stagger(24, .27, -.27, 0, 0, 1, -.02)], loop=True)
 
+# =================================================================== FOUR MORE: Lasher, Burrower, Spitter, Gnawer
+# the Lasher squats with its hands on the ground between its knees, and hops
+def squat(t, e='inout', **o):
+    g = dict(root=R(off=(0, -.04, -.36), yaw=0, lean=26, side=0), torso=S(0, 14, 0), chest=S(0, 10, 0), head=S(0, -46, 0),
+             arm_r=A((.19, .40, -.50), pole=(1, -.2, .1)), arm_l=A((-.19, .40, -.50), pole=(-1, -.2, .1)), leg_r=L((.27, .04, 0), (1, .8, 0), 0), leg_l=L((-.27, .04, 0), (-1, .8, 0), 0))
+    g.update(o); return K(t, e, **g)
+clip('lasher_idle', 56, [squat(0), squat(12, chest=S(0, 5, 0), head=S(0, -42, 0)), squat(24), squat(27, 'snap', head=S(28, -44, 8)), squat(40, head=S(26, -44, 8)), squat(43, 'snap'), squat(56)], loop=True)
+clip('lasher_walk', 16, [squat(0), squat(3, 'out', root=R(off=(0, -.08, -.44), lean=32)), squat(7, 'out', root=R(off=(0, .06, -.06), lean=34), head=S(0, -52, 0), arm_r=A((.24, .52, -.06)), arm_l=A((-.24, .52, -.06)), leg_r=L((.20, -.30, .14), (.6, 1, 0), 0), leg_l=L((-.20, -.30, .14), (-.6, 1, 0), 0)),
+    squat(11, 'in', root=R(off=(0, .04, -.30), lean=30), arm_r=A((.20, .50, -.46)), arm_l=A((-.20, .50, -.46))), squat(16)], loop=True)
+clip('lash', 34, [squat(0), squat(9, 'out', root=R(off=(0, -.14, -.38), lean=2), torso=S(0, -8, 0), chest=S(0, -14, 0), head=S(0, -16, 0), arm_r=A((.30, .20, -.40)), arm_l=A((-.30, .20, -.40))), squat(12, 'in', root=R(off=(0, -.16, -.40), lean=-2), head=S(0, -20, 0)),
+    squat(14, 'snap', root=R(off=(0, .12, -.40), lean=40), torso=S(0, 10, 0), chest=S(0, 8, 0), head=S(0, -58, 0)), squat(19, 'lin', root=R(off=(0, .12, -.40), lean=41), head=S(0, -58, 0)),
+    squat(23, 'inout', root=R(off=(0, -.16, -.38), lean=8), torso=S(0, 0, 0), chest=S(0, -6, 0), head=S(0, -26, 0)), squat(34)])
+# the Burrower leads with its nose; its hands are too heavy to swing
+def mole(t, e='inout', **o):
+    g = dict(root=R(off=(0, 0, -.20), yaw=0, lean=24, side=0), torso=S(0, 16, 0), chest=S(0, 14, 0), head=S(0, -40, 0),
+             arm_r=A((.30, .32, -.22), pole=(1, -.4, .2)), arm_l=A((-.30, .32, -.22), pole=(-1, -.4, .2)), leg_r=L((.20, .10, 0), (.4, 1, 0)), leg_l=L((-.20, -.12, 0), (-.4, 1, 0)))
+    g.update(o); return K(t, e, **g)
+clip('burrower_idle', 60, [mole(0), mole(6, head=S(10, -34, 6)), mole(10, head=S(12, -40, 6)), mole(14, head=S(12, -33, 6)), mole(26, head=S(-14, -36, -6)), mole(30, head=S(-16, -42, -6)), mole(34, head=S(-16, -35, -6)), mole(48, chest=S(0, 10, 0)), mole(60)], loop=True)
+def plod(t, fr, fl, zr, zl, s, bob): return mole(t, 'inout', root=R(off=(s * .04, 0, -.22 + bob), lean=28, yaw=s * 9, side=s * 5), chest=S(-s * 14, 14, 0), head=S(s * 6, -44, 0), leg_r=L((.20, fr, zr)), leg_l=L((-.20, fl, zl)), arm_r=A((.30, .34 - s * .16, -.26 + s * .05)), arm_l=A((-.30, .34 + s * .16, -.26 - s * .05)))
+clip('burrower_walk', 22, [plod(0, .24, -.26, 0, 0, 1, -.02), plod(5.5, .0, -.06, 0, .10, 0, .02), plod(11, -.26, .24, 0, 0, -1, -.02), plod(16.5, -.06, .0, .10, 0, 0, .02), plod(22, .24, -.26, 0, 0, 1, -.02)], loop=True)
+def spade(t, s, z, lean): return mole(t, 'inout', root=R(off=(0, .04, z), yaw=s * 14, lean=lean), head=S(-s * 10, -20, 0), arm_r=A((.26, .46, -.40) if s > 0 else (.36, .10, .06)), arm_l=A((-.26, .46, -.40) if s < 0 else (-.36, .10, .06)), leg_r=L((.18, .02, -.2 + z), (.3, 1, 0), 0), leg_l=L((-.18, -.10, -.2 + z), (-.3, 1, 0), 0))
+clip('dig_down', 20, [mole(0), spade(3, 1, -.30, 48), spade(6, -1, -.55, 60), spade(9, 1, -.95, 66), spade(12, -1, -1.40, 70), spade(16, 1, -2.30, 72), spade(20, -1, -2.40, 72)])
+clip('dig_up', 26, [K(0, root=R(off=(0, 0, -2.3), lean=0), torso=S(0, -4, 0), chest=S(0, -8, 0), head=S(0, 10, 0), arm_r=A((.16, .16, .66), pole=(1, 0, 0)), arm_l=A((-.16, .16, .66), pole=(-1, 0, 0)), leg_r=L((.12, -.02, -2.2), (.2, 1, 0), 0), leg_l=L((-.12, -.08, -2.2), (-.2, 1, 0), 0)),
+    K(2, 'lin', root=R(off=(0, 0, -1.7))), K(5, 'snap', root=R(off=(0, 0, .16), lean=-10), torso=S(0, -12, 0), chest=S(0, -16, 0), head=S(0, 14, 0), arm_r=A((.38, .12, .60)), arm_l=A((-.38, .12, .60)), leg_r=L((.16, .06, .20), (.3, 1, 0), 0), leg_l=L((-.16, -.18, .14), (-.3, 1, 0), 0)),
+    mole(11, 'in', root=R(off=(0, .04, -.34), lean=34), arm_r=A((.34, .34, -.40)), arm_l=A((-.34, .34, -.40))), mole(26)])
+# the Spitter leans back to carry its belly
+def paunch(t, e='inout', **o):
+    g = dict(root=R(off=(0, .03, -.10), yaw=0, lean=-6, side=0), torso=S(0, -4, 0), chest=S(0, 10, 0), head=S(0, 2, 0),
+             arm_r=A((.36, .22, -.20), pole=(1, -.5, .1)), arm_l=A((-.36, .22, -.20), pole=(-1, -.5, .1)), leg_r=L((.21, .08, 0), (.6, 1, 0)), leg_l=L((-.21, .0, 0), (-.6, 1, 0)))
+    g.update(o); return K(t, e, **g)
+clip('spitter_idle', 48, [paunch(0), paunch(12, torso=S(0, -9, 0), chest=S(0, 4, 0), head=S(0, 6, 0)), paunch(24), paunch(28, 'out', chest=S(0, 20, 0), head=S(0, 12, 0)), paunch(32), paunch(48)], loop=True)
+def waddle(t, fr, fl, zr, zl, s, bob): return paunch(t, 'inout', root=R(off=(s * .07, .03, -.11 + bob), lean=-4, yaw=s * 10, side=s * 10), chest=S(-s * 8, 10, -s * 6), head=S(-s * 2, 2, -s * 5), leg_r=L((.21, fr, zr)), leg_l=L((-.21, fl, zl)))
+clip('spitter_walk', 22, [waddle(0, .20, -.18, 0, 0, 1, -.02), waddle(5.5, .02, -.02, 0, .10, 0, .02), waddle(11, -.18, .20, 0, 0, -1, -.02), waddle(16.5, -.02, .02, .10, 0, 0, .02), waddle(22, .20, -.18, 0, 0, 1, -.02)], loop=True)
+clip('spit', 34, [paunch(0), paunch(8, 'out', root=R(off=(0, -.06, -.12), lean=-22), torso=S(0, -14, 0), chest=S(0, -10, 0), head=S(0, -14, 0), arm_r=A((.44, .02, -.06)), arm_l=A((-.44, .02, -.06))), paunch(14, 'inout', root=R(off=(0, -.09, -.14), lean=-27), torso=S(0, -17, 0), chest=S(0, -14, 0), head=S(0, -20, 0), arm_r=A((.46, -.02, .02)), arm_l=A((-.46, -.02, .02))),
+    paunch(16.5, 'snap', root=R(off=(0, .12, -.20), lean=26), torso=S(0, 16, 0), chest=S(0, 20, 0), head=S(0, -40, 0), arm_r=A((.40, -.16, .10)), arm_l=A((-.40, -.16, .10))), paunch(22, 'out3', root=R(off=(0, .10, -.20), lean=22), head=S(0, -30, 0)), paunch(34)])
+# the Gnawer goes on all fours, and its head is most of it
+def scurry(t, e='inout', **o):
+    g = dict(root=R(off=(0, -.02, -.30), yaw=0, lean=46, side=0), torso=S(0, 10, 0), chest=S(0, 6, 0), head=S(0, -60, 0),
+             arm_r=A((.20, .42, -.40), pole=(1, -.6, .3)), arm_l=A((-.20, .42, -.40), pole=(-1, -.6, .3)), leg_r=L((.19, -.16, 0), (.6, 1, 0), 0), leg_l=L((-.19, -.24, 0), (-.6, 1, 0), 0))
+    g.update(o); return K(t, e, **g)
+clip('gnawer_idle', 40, [scurry(0), scurry(3, 'snap', head=S(18, -58, 16)), scurry(11, head=S(18, -58, 16)), scurry(13, 'snap', head=S(18, -50, 16)), scurry(15, 'snap', head=S(18, -60, 16)), scurry(24, 'snap', head=S(-20, -58, -14)), scurry(33, head=S(-20, -56, -14)), scurry(40)], loop=True)
+def gallop(t, a, l, z): return scurry(t, 'inout', root=R(off=(0, 0, -.30 + z), lean=46 + l), head=S(0, -60 - l, 0), arm_r=A((.17, .40 + a, -.38 + z)), arm_l=A((-.17, .34 + a, -.38 + z)), leg_r=L((.17, -.16 - a, max(0, z))), leg_l=L((-.17, -.24 - a, max(0, z))))
+clip('gnawer_run', 9, [gallop(0, .20, -6, .02), gallop(2.5, .02, 4, .10), gallop(4.5, -.22, 10, -.02), gallop(7, .0, 2, .06), gallop(9, .20, -6, .02)], loop=True)
+clip('gnaw', 22, [scurry(0), scurry(5, 'out', root=R(off=(0, -.10, -.40), lean=40), head=S(0, -58, 0)), scurry(8, 'snap', root=R(off=(0, .04, .06), lean=52), head=S(0, -84, 0), arm_r=A((.26, .44, .10)), arm_l=A((-.26, .44, .10)), leg_r=L((.14, -.44, .16), (.4, 1, 0), 0), leg_l=L((-.14, -.50, .12), (-.4, 1, 0), 0)),
+    scurry(11, 'snap', root=R(off=(0, .08, -.06), lean=56), head=S(0, -44, 0)), scurry(14, 'inout', root=R(off=(0, .0, -.26), lean=44)), scurry(22)])
+
 # =================================================================== LOWER SIX: straight-backed and slow, palms together, until it opens. The other four arms: six_arms.py
 def pray(t, e='inout', **o):
     g = dict(root=R(off=(0, 0, -0.03), yaw=0, lean=2, side=0), torso=S(0, 3, 0), chest=S(0, 3, 0), head=S(0, 4, 0),
@@ -886,6 +932,37 @@ clip('serpent_5', 60, [
     stance(60),
 ], windup=3, contact=6, contact_end=44, lock=47)
 
+# =================================================================== TRAINING
+# Meditation: legs folded, hands resting one in the other, the whole body rising and settling with one long breath. 140 ticks a breath: in for 60, held for 15, out.
+def lotus(t, b, e='inout'):
+    return K(t, e, root=R(off=(0, -.02, -.60 + .010 * b), yaw=0, lean=0, side=0), torso=S(0, 3 - 4 * b, 0), chest=S(0, 5 - 9 * b, 0), head=S(0, 13 - 7 * b, 0),
+             arm_r=A((.085, .235, -.315 + .012 * b), pole=(1, -.35, -.35), blade=(-.92, .36, -.05), edge=(0, .1, -1)), arm_l=A((-.085, .250, -.300 + .012 * b), pole=(-1, -.35, -.35)),
+             leg_r=L((-.12, .235, .055), (1, .42, .06), 0), leg_l=L((.13, .330, .055), (-1, .42, .06), 0))
+clip('meditate', 140, [lotus(0, 0), lotus(60, 1), lotus(75, 1, 'lin'), lotus(140, 0)], lock=140)
+clip('train_end', 12, [stance(0), stance(12)], lock=2)
+# The gourd: held to the mouth with both hands. Lungs full, then everything into it: the belly goes in, the shoulders come up, the back bows.
+def gourd(t, b, w=0, e='inout'):
+    return K(t, e, root=R(off=(0, 0, -.11 - .02 * b), yaw=0, lean=-3 + 9 * b, side=w), torso=S(0, -5 + 13 * b, 0), chest=S(0, -9 + 16 * b, w), head=S(0, 2 - 14 * b, -w),
+             arm_r=A((.075, .335, .125 - .02 * b), pole=(1, .0, -.35), blade=_unit((-.10, -.40, .90)), edge=(1, 0, .1)), arm_l=A((-.06, .47, -.20 - .03 * b), pole=(-1, .1, -.3)), **wide(.85))
+clip('gourd_blow', 40, [gourd(0, .55), gourd(7, .0), gourd(13, .85, 0, 'out'), gourd(17, .95, 1.2, 'lin'), gourd(21, .9, -1.2, 'lin'), gourd(25, .97, 1.2, 'lin'), gourd(30, .88, -1, 'lin'), gourd(40, .55)], lock=40)
+clip('gourd_burst', 26, [
+    gourd(0, .9),
+    K(3, 'snap', root=R(off=(0, -.06, -.10), lean=-12), torso=S(0, -10, 0), chest=S(0, -14, 0), head=S(0, -12, 0), arm_r=A((.52, .26, .22), pole=(.8, -.6, -.2), blade=(.8, .2, .5)), arm_l=A((-.54, .24, .16), pole=(-.8, -.6, -.2))),
+    K(12, 'out3', root=R(off=(0, -.05, -.10), lean=-7), arm_r=A((.46, .16, -.08), pole=PR), arm_l=A((-.46, .14, -.10), pole=PL), chest=S(0, -5, 0), head=S(0, -4, 0)),
+    stance(26),
+], lock=16)
+# The boulder: sword overhead, feet planted, breathing until the arms want to come down by themselves.
+def poised(t, b, e='inout'):
+    return K(t, e, root=R(off=(0, -.02, -.17 - .015 * b), yaw=0, lean=-3 - 2 * b, side=0), torso=S(0, -5 - 3 * b, 0), chest=S(0, -8 - 5 * b, 0), head=S(0, 8 + 4 * b, 0),
+             arm_r=A((.07, .06, .56 + .020 * b), pole=(1, .25, .0), blade=_unit((.03, -.72 - .05 * b, .66)), edge=(0, .66, .72)), arm_l=A('hilt', pole=(-1, .25, .0)),
+             leg_r=L((.24, .30, 0), (.35, 1, 0), 0), leg_l=L((-.26, -.30, 0), (-.45, 1, 0), 0))
+clip('boulder_ready', 44, [poised(0, 0), poised(20, 1), poised(24, 1, 'lin'), poised(44, 0)], lock=44)
+def fell(t, d, e): return K(t, e, root=R(off=(0, .07 + .05 * d, -.34 - .10 * d), yaw=0, lean=20 + 7 * d), torso=S(0, 14 + 4 * d, 0), chest=S(0, 14 + 5 * d, 0), head=S(0, -38 - 8 * d, 0),
+             arm_r=A((.03, .49, -.16 - .16 * d), pole=PR, blade=_unit((.0, .93, -.22 - .42 * d)), edge=(0, -.36, -.93)), arm_l=A('hilt', pole=PL), leg_r=L((.22, .48, 0)), leg_l=L((-.26, -.40, 0)))
+clip('boulder_cut', 24, [poised(0, 0), poised(2.5, 1.3, 'out'), fell(5, 0, 'snap'), fell(6.5, -.12, 'out'), fell(12, .0, 'out3'), poised(24, 0)], lock=24)
+clip('boulder_split', 44, [poised(0, 0), poised(3, 1.7, 'out'), fell(5.4, 1, 'snap'), fell(20, 1.06, 'out3'),
+    K(31, 'inout', root=R(off=(0, .03, -.12), lean=4), torso=S(0, 4, 0), chest=S(10, 2, 0), head=S(-6, -6, 0), arm_r=A((.40, .16, -.20), pole=PR, blade=_unit((.42, .62, -.66)), edge=(.5, -.5, -.3)), arm_l=A((-.36, .04, -.26), pole=PL)), stance(44)], lock=34)
+
 # =================================================================== FIRST PERSON
 # Seen from the player's own eye: 0.556 above the chest joint, looking along +Y. Only arms and blade are drawn, hips always face forward.
 # At rest the blade stands to the right of the crosshair with its flat turned to the eye, so it is seen and the enemy is too.
@@ -1009,5 +1086,11 @@ clip('fp_serpent_3', 48, [fp(0), pc(3.5, 'out', RH), *[pc(7.5 + i * 4, 'inout', 
 clip('fp_serpent_4', 36, [fp(0), cut(4.5, 'out', (.40, .30, .02), _unit((.40, .88, .16)), (.2, .2, -.95), **_SO), pc(8, 'inout', RH), pc(10.4, 'snap', LL), pc(12.6, 'inout', LU), pc(15, 'snap', RR), cut(21, 'out3', (.41, .41, .16), _unit((.80, .42, .43)), cw((.80, .42))), fp(36)], contact=9)
 clip('fp_serpent_5', 60, [fp(0), fz(3, 1, 0, 'out'), *[pc(7 + i * 5.6, 'inout', q) for i, q in enumerate((RR, LL, RH, LEFT, RL, LU))], cut(39, 'out', (-.24, .36, .12), _unit((-.78, .40, .40)), (.4, .8, 0)), cut(40.6, 'in', (.04, .57, .19), _unit((-.02, .90, .44)), cw((-.02, .90))), pc(42, 'out', RR), cut(48, 'out3', (.41, .41, .18), _unit((.80, .42, .43)), cw((.80, .42))), fp(60)], contact=6)
 
-for _n in ('brute_idle', 'brute_walk', 'stalker_idle', 'stalker_walk', 'stalker_run', 'howler_idle', 'howler_walk'): CLIPS[_n]['layer'] = 'living'
+# ---- the boulder, from the eye
+clip('fp_boulder_ready', 44, [cut(0, 'inout', (.13, .40, .40), _unit((-.04, -.30, .95)), (0, .95, .3), arm_l=A((.02, .38, .30), pole=(-.9, -.2, -.6))), cut(22, 'inout', (.13, .38, .425), _unit((-.04, -.38, .92)), (0, .92, .38), arm_l=A((.02, .36, .325), pole=(-.9, -.2, -.6))), cut(44, 'inout', (.13, .40, .40), _unit((-.04, -.30, .95)), (0, .95, .3), arm_l=A((.02, .38, .30), pole=(-.9, -.2, -.6)))], loop=True)
+_BH = dict(arm_l=A((-.02, .46, .02), pole=(-.9, -.2, -.8)))
+clip('fp_boulder_cut', 24, [cut(0, 'inout', (.13, .40, .40), _unit((-.04, -.30, .95)), (0, .95, .3), arm_l=A((.02, .38, .30), pole=(-.9, -.2, -.6))), cut(2.6, 'out', (.13, .34, .45), _unit((-.04, -.52, .85)), (0, .85, .52)), cut(4.2, 'in', *MID, **_BH), cut(5.2, 'lin', *DOWN, **_BH), cut(11, 'out3', (.08, .52, .13), _unit((-.07, .96, .24)), (0, .24, -.96), **_BH), cut(24, 'inout', (.13, .40, .40), _unit((-.04, -.30, .95)), (0, .95, .3), arm_l=A((.02, .38, .30), pole=(-.9, -.2, -.6)))])
+clip('fp_boulder_split', 44, [cut(0, 'inout', (.13, .40, .40), _unit((-.04, -.30, .95)), (0, .95, .3), arm_l=A((.02, .38, .30), pole=(-.9, -.2, -.6))), cut(3, 'out', (.13, .32, .47), _unit((-.04, -.62, .78)), (0, .78, .62)), cut(4.6, 'in', *MID, **_BH), cut(5.6, 'lin', (.08, .53, .06), _unit((-.07, .99, .04)), (0, .04, -.99), **_BH), cut(22, 'out3', (.08, .52, .05), _unit((-.07, .99, .02)), (0, .02, -.99), **_BH), fp(44)])
+
+for _n in ('lasher_idle', 'lasher_walk', 'burrower_idle', 'burrower_walk', 'spitter_idle', 'spitter_walk', 'gnawer_idle', 'gnawer_run', 'brute_idle', 'brute_walk', 'stalker_idle', 'stalker_walk', 'stalker_run', 'howler_idle', 'howler_walk'): CLIPS[_n]['layer'] = 'living'
 for _n in ('teacher_idle', 'demon_idle', 'demon_walk', 'demon_run'): CLIPS[_n]['layer'] = 'living'

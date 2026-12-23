@@ -72,6 +72,10 @@ public final class Reg {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.core.GlobalPos>> DOJO = COMPONENTS.register("dojo",
             () -> DataComponentType.<net.minecraft.core.GlobalPos>builder().persistent(net.minecraft.core.GlobalPos.CODEC).networkSynchronized(net.minecraft.core.GlobalPos.STREAM_CODEC).build());
 
+    /** Which gourd: 0 to 2. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> SIZE = COMPONENTS.register("size",
+            () -> DataComponentType.<Integer>builder().persistent(com.mojang.serialization.Codec.INT).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
+
     /** Off unless someone running the world wants it: slayers hurting each other outside a duel. */
     public static net.minecraft.world.level.GameRules.Key<net.minecraft.world.level.GameRules.BooleanValue> FRIENDLY_FIRE;
 
@@ -83,6 +87,15 @@ public final class Reg {
 
     public static final DeferredHolder<EntityType<?>, EntityType<com.messickmedia.slayercraft.entity.LowerSix>> LOWER_SIX = ENTITIES.register("lower_six",
             () -> EntityType.Builder.of(com.messickmedia.slayercraft.entity.LowerSix::new, MobCategory.MONSTER).sized(0.75f, 1.95f).eyeHeight(1.65f).clientTrackingRange(10).fireImmune().build("lower_six"));
+
+    // ---------------------------------------------------------------- training
+    public static final DeferredHolder<EntityType<?>, EntityType<com.messickmedia.slayercraft.entity.TrainingBoulder>> BOULDER = ENTITIES.register("training_boulder",
+            () -> EntityType.Builder.<com.messickmedia.slayercraft.entity.TrainingBoulder>of(com.messickmedia.slayercraft.entity.TrainingBoulder::new, MobCategory.MISC).sized(2.3f, 2.2f).clientTrackingRange(8).updateInterval(10).fireImmune().build("training_boulder"));
+    public static final DeferredBlock<com.messickmedia.slayercraft.block.MatBlock> MAT = BLOCKS.register("meditation_mat", () -> new com.messickmedia.slayercraft.block.MatBlock(BlockBehaviour.Properties.of()
+            .mapColor(net.minecraft.world.level.material.MapColor.COLOR_BLUE).strength(0.3f).sound(SoundType.WOOL).noOcclusion().ignitedByLava()));
+    public static final DeferredItem<BlockItem> MAT_ITEM = ITEMS.registerSimpleBlockItem(MAT);
+    public static final DeferredItem<Item> GOURD = ITEMS.register("training_gourd", () -> new com.messickmedia.slayercraft.item.GourdItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<Item> BOULDER_ITEM = ITEMS.register("training_boulder", () -> new com.messickmedia.slayercraft.item.BoulderItem(new Item.Properties().stacksTo(1)));
 
     // ---------------------------------------------------------------- items
     /** Paper screen for walls and windows: a thin panel that joins its neighbours like glass panes do. */
@@ -123,6 +136,9 @@ public final class Reg {
                 out.accept(DEEPSLATE_SCARLET_ORE_ITEM.get());
                 out.accept(RAW_SCARLET_IRON.get());
                 out.accept(SCARLET_INGOT.get());
+                out.accept(MAT_ITEM.get());
+                out.accept(GOURD.get());
+                out.accept(BOULDER_ITEM.get());
                 COMPASSES.values().forEach(c -> out.accept(c.get()));
                 out.accept(DEMON_EGG.get());
                 out.accept(SIX_EGG.get());
@@ -149,7 +165,9 @@ public final class Reg {
             THUNDER_CHARGE = sound("thunder_charge"), THUNDER_CLAP = sound("thunder_clap"), THUNDER_CUT = sound("thunder_cut"), THUNDER_JUMP = sound("thunder_jump"), THUNDER_FAR = sound("thunder_far"), THUNDER_RISE = sound("thunder_rise"), THUNDER_SKY = sound("thunder_sky"), RANK_UP = sound("rank_up"),
             INSECT_WINGS = sound("insect_wings"), INSECT_STING = sound("insect_sting"), INSECT_LUNGE = sound("insect_lunge"), INSECT_SWARM = sound("insect_swarm"), INSECT_LEGS = sound("insect_legs"), INSECT_WILT = sound("insect_wilt"),
             SERPENT_CUT = sound("serpent_cut"), SERPENT_HISS = sound("serpent_hiss"), SERPENT_DART = sound("serpent_dart"), SERPENT_COIL = sound("serpent_coil"), SERPENT_PULL = sound("serpent_pull"), SERPENT_TWIN = sound("serpent_twin"),
-            SQUAD_JOIN = sound("squad_join"), DUEL_DRUM = sound("duel_drum"), DUEL_END = sound("duel_end");
+            SQUAD_JOIN = sound("squad_join"), DUEL_DRUM = sound("duel_drum"), DUEL_END = sound("duel_end"),
+            TRAIN_IN = sound("train_in"), TRAIN_OUT = sound("train_out"), TRAIN_CALM = sound("train_calm"), GOURD_BLOW = sound("gourd_blow"), GOURD_BURST = sound("gourd_burst"), BOULDER_CUT = sound("boulder_cut"), BOULDER_CLANG = sound("boulder_clang"), BOULDER_SPLIT = sound("boulder_split"),
+            DEMON_LASH = sound("demon_lash"), DEMON_DIG = sound("demon_dig"), DEMON_ERUPT = sound("demon_erupt"), DEMON_SPIT = sound("demon_spit"), DEMON_SPLAT = sound("demon_splat");
 
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(SlayerCraft.id(name)));

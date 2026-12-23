@@ -1,0 +1,203 @@
+{
+  "parent": "slayercraft:item/dojo/mist_16",
+  "overrides": [
+    {
+      "predicate": {
+        "minecraft:angle": 0.0
+      },
+      "model": "slayercraft:item/dojo/mist_16"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.015625
+      },
+      "model": "slayercraft:item/dojo/mist_17"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.046875
+      },
+      "model": "slayercraft:item/dojo/mist_18"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.078125
+      },
+      "model": "slayercraft:item/dojo/mist_19"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.109375
+      },
+      "model": "slayercraft:item/dojo/mist_20"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.140625
+      },
+      "model": "slayercraft:item/dojo/mist_21"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.171875
+      },
+      "model": "slayercraft:item/dojo/mist_22"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.203125
+      },
+      "model": "slayercraft:item/dojo/mist_23"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.234375
+      },
+      "model": "slayercraft:item/dojo/mist_24"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.265625
+      },
+      "model": "slayercraft:item/dojo/mist_25"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.296875
+      },
+      "model": "slayercraft:item/dojo/mist_26"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.328125
+      },
+      "model": "slayercraft:item/dojo/mist_27"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.359375
+      },
+      "model": "slayercraft:item/dojo/mist_28"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.390625
+      },
+      "model": "slayercraft:item/dojo/mist_29"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.421875
+      },
+      "model": "slayercraft:item/dojo/mist_30"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.453125
+      },
+      "model": "slayercraft:item/dojo/mist_31"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.484375
+      },
+      "model": "slayercraft:item/dojo/mist_00"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.515625
+      },
+      "model": "slayercraft:item/dojo/mist_01"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.546875
+      },
+      "model": "slayercraft:item/dojo/mist_02"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.578125
+      },
+      "model": "slayercraft:item/dojo/mist_03"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.609375
+      },
+      "model": "slayercraft:item/dojo/mist_04"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.640625
+      },
+      "model": "slayercraft:item/dojo/mist_05"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.671875
+      },
+      "model": "slayercraft:item/dojo/mist_06"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.703125
+      },
+      "model": "slayercraft:item/dojo/mist_07"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.734375
+      },
+      "model": "slayercraft:item/dojo/mist_08"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.765625
+      },
+      "model": "slayercraft:item/dojo/mist_09"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.796875
+      },
+      "model": "slayercraft:item/dojo/mist_10"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.828125
+      },
+      "model": "slayercraft:item/dojo/mist_11"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.859375
+      },
+      "model": "slayercraft:item/dojo/mist_12"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.890625
+      },
+      "model": "slayercraft:item/dojo/mist_13"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.921875
+      },
+      "model": "slayercraft:item/dojo/mist_14"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.953125
+      },
+      "model": "slayercraft:item/dojo/mist_15"
+    },
+    {
+      "predicate": {
+        "minecraft:angle": 0.984375
+      },
+      "model": "slayercraft:item/dojo/mist_16"
+    }
+  ]
+}

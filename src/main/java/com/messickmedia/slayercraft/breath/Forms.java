@@ -35,6 +35,7 @@ public final class Forms {
         if (!NichirinKatana.holding(p)) return NO_BLADE;
         if (!d.knows(f)) return UNKNOWN;
         if (f.style != d.style) return BUSY;                 // sent just before he changed breathing: it must not change him back
+        if (d.drill != com.messickmedia.slayercraft.data.Drill.NONE) return BUSY;
         int step = f == Form.THUNDERCLAP && now <= d.chainUntil && d.chain < d.chainMost() ? d.chain : 0;
         if (now < d.busyUntil || !p.isAlive() || p.isSpectator() || p.isPassenger() || p.isSleeping()) return BUSY;
         if (d.breath < f.cost(step) && !p.getAbilities().instabuild) return NO_BREATH;
@@ -164,7 +165,7 @@ public final class Forms {
     public static boolean enemy(LivingEntity by, LivingEntity t) {
         if (t == by || !t.isAlive() || t.isSpectator() || t.isInvulnerable() || t.isAlliedTo(by)) return false;
         if (t instanceof AbstractVillager || t instanceof BreathTeacher || t instanceof TamableAnimal a && a.isTame()) return false;
-        if (t instanceof Animal) return false;
+        if (t instanceof Animal || t instanceof StrayDemon d && d.under()) return false;
         // nobody's form cuts a friend, outside a duel
         if (t instanceof Player q) return by instanceof Player p && !q.getAbilities().invulnerable && com.messickmedia.slayercraft.combat.Duels.may(p, q);
         return true;

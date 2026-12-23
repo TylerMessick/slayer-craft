@@ -93,6 +93,7 @@ public final class WorldEvents {
                     Form f = d.lesson();
                     if (f == null) return 0;
                     d.practice(f.task, f.need);
+                    while (d.train(com.messickmedia.slayercraft.data.Drill.of(f).drill())) { }
                     d.dirty = true;
                     return 1;
                 }))

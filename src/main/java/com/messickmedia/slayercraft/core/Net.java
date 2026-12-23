@@ -30,9 +30,9 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 /** Events only: the server says what started and where; each client draws and moves the rest itself. */
 public final class Net {
     // client -> server actions
-    public static final int CAST = 0, CARRY = 1, CLASH = 2, LEARN = 3, SHOW = 4, SELECT = 5, STYLE = 7, ASK = 8, MISSION = 9, TRAVEL = 10;
+    public static final int CAST = 0, CARRY = 1, CLASH = 2, LEARN = 3, SHOW = 4, SELECT = 5, STYLE = 7, ASK = 8, MISSION = 9, TRAVEL = 10, TRAIN = 11;
     // one-shot effects
-    public static final int FX_HIT = 0, FX_CLASH = 1, FX_BREAK = 2, FX_NECK = 3, FX_ASH = 4, FX_BURN = 5, FX_LEARN = 6, FX_FORGE = 7, FX_SLAM = 8, FX_HOWL = 9, FX_LOST = 10, FX_AMBUSH = 11, FX_HAND = 12, FX_ARMS = 13, FX_RISE = 14, FX_LEAP = 15, FX_BOLT = 16, FX_WILT = 17, FX_BIND = 18;
+    public static final int FX_HIT = 0, FX_CLASH = 1, FX_BREAK = 2, FX_NECK = 3, FX_ASH = 4, FX_BURN = 5, FX_LEARN = 6, FX_FORGE = 7, FX_SLAM = 8, FX_HOWL = 9, FX_LOST = 10, FX_AMBUSH = 11, FX_HAND = 12, FX_ARMS = 13, FX_RISE = 14, FX_LEAP = 15, FX_BOLT = 16, FX_WILT = 17, FX_BIND = 18, FX_TRAIN = 19, FX_TRICK = 20;
 
     public record Act(int action, int arg) implements CustomPacketPayload {
         static final Type<Act> TYPE = new Type<>(SlayerCraft.id("act"));
@@ -93,6 +93,13 @@ public final class Net {
         @Override public Type<Mist> type() { return TYPE; }
     }
 
+    /** Someone is training: what, how far along, out of how many. */
+    public record Drilling(int entity, int kind, int count, int most) implements CustomPacketPayload {
+        static final Type<Drilling> TYPE = new Type<>(SlayerCraft.id("drill"));
+        static final StreamCodec<ByteBuf, Drilling> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Drilling::entity, ByteBufCodecs.VAR_INT, Drilling::kind, ByteBufCodecs.VAR_INT, Drilling::count, ByteBufCodecs.VAR_INT, Drilling::most, Drilling::new);
+        @Override public Type<Drilling> type() { return TYPE; }
+    }
+
     /** Something between two players: Squads has the list. */
     public record Social(int what, java.util.UUID who) implements CustomPacketPayload {
         static final Type<Social> TYPE = new Type<>(SlayerCraft.id("social"));
@@ -118,6 +125,7 @@ public final class Net {
         void refused(int why, Form f);
         void mist(Mist m);
         void band(CompoundTag tag);
+        void drill(Drilling d);
         /** Who this client's own player is dueling, or null. */
         java.util.UUID foe();
     }
@@ -136,6 +144,7 @@ public final class Net {
             r.playToClient(Talk.TYPE, Talk.CODEC, (m, c) -> client.talk(m.entity, m.line));
             r.playToClient(Refused.TYPE, Refused.CODEC, (m, c) -> client.refused(m.why, Form.byId(m.form)));
             r.playToServer(Social.TYPE, Social.CODEC, (m, c) -> { if (c.player() instanceof ServerPlayer p) com.messickmedia.slayercraft.world.Squads.act(p, m.what, m.who); });
+            r.playToClient(Drilling.TYPE, Drilling.CODEC, (m, c) -> client.drill(m));
             r.playToClient(Band.TYPE, Band.CODEC, (m, c) -> client.band(m.tag));
             r.playToClient(Mist.TYPE, Mist.CODEC, (m, c) -> client.mist(m));
         });
@@ -164,6 +173,7 @@ public final class Net {
                     return;
                 }
             }
+            case TRAIN -> com.messickmedia.slayercraft.combat.Training.beat(p, m.arg);
             case TRAVEL -> {
                 for (BreathTeacher t : p.level().getEntitiesOfClass(BreathTeacher.class, p.getBoundingBox().inflate(8))) {
                     t.travel(p, m.arg);
@@ -233,7 +243,15 @@ public final class Net {
     /** Coils close on it for this many ticks. */
     public static void bindFx(StrayDemon d, int ticks) { fx((ServerLevel) d.level(), FX_BIND, d.getId(), d.position(), ticks); }
 
+    public static void drill(ServerPlayer p, com.messickmedia.slayercraft.data.Drill k, int count, int most) { PacketDistributor.sendToPlayer(p, new Drilling(p.getId(), k.ordinal(), count, most)); }
+
+    /** 0 a breath let go, 1 to 1.2 a gourd, 2 off the stone, 3 into it, 4 through it. */
+    public static void trainFx(ServerLevel l, ServerPlayer p, Vec3 at, float what) { fx(l, FX_TRAIN, p.getId(), at, what); }
+
     public static void band(ServerPlayer p, CompoundTag t) { PacketDistributor.sendToPlayer(p, new Band(t)); }
+
+    /** 0 the ground swells, 1 it bursts, 2 a tongue goes out to here, 3 something is spat to here. */
+    public static void trickFx(StrayDemon d, Vec3 at, int what) { fx((ServerLevel) d.level(), FX_TRICK, d.getId(), at, what); }
 
     /** A pair of arms comes off. */
     public static void armsFx(StrayDemon d, int left) { fx((ServerLevel) d.level(), FX_ARMS, d.getId(), d.position().add(0, d.getBbHeight() * .7, 0), left); }

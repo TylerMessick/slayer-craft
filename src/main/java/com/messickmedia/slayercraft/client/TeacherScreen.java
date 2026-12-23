@@ -35,9 +35,9 @@ final class TeacherScreen extends Screen {
     protected void init() {
         SlayerData d = ClientState.data;
         int x = (width - W) / 2, y = height - 34;
-        top = height - 118;
         Form lesson = d.lesson(style);
         boolean ready = d.lessonDone(style);
+        top = height - 118 - (ready ? d.style != style && d.forms() > 0 ? 14 : 0 : 18);
         int known = d.forms(style);
         if (ready) {
             // someone who breathes another way keeps doing so, unless he says otherwise
@@ -92,15 +92,23 @@ final class TeacherScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         int x = (width - W) / 2;
-        Hud.frame(g, x, top, W, 110, 0xFF2A4468);
-        g.fill(x + 1, top + 1, x + 4, top + 109, 0xFF000000 | style.wrap);
+        Hud.frame(g, x, top, W, height - 8 - top, 0xFF2A4468);
+        g.fill(x + 1, top + 1, x + 4, height - 9, 0xFF000000 | style.wrap);
         g.drawString(font, title, x + 14, top + 9, 0xFF000000 | style.light, false);
         SlayerData d = ClientState.data;
         Component said = Component.translatable("teacher.slayercraft." + line, minecraft.player.getDisplayName());
         List<FormattedCharSequence> rows = font.split(typed(said, (int) ((age + pt) * 2.4f)), W - 28);
         for (int i = 0; i < rows.size() && i < 4; i++) g.drawString(font, rows.get(i), x + 14, top + 23 + i * 11, 0xFFE9EEF5, false);
         Form f = d.lesson(style);
-        if (f != null && !d.lessonDone(style)) g.drawString(font, Component.translatable("objective.slayercraft.count", f.taskText(), d.progress(style), f.need), x + 14, top + 66, 0xFFE3C27C, false);
+        if (f != null && !d.lessonDone(style)) {
+            var ask = com.messickmedia.slayercraft.data.Drill.of(f);
+            int y = top + 66;
+            if (f.need > 0) {
+                g.drawString(font, Component.translatable("objective.slayercraft.count", f.taskText(), d.progress(style), f.need), x + 14, y, d.progress(style) >= f.need ? 0xFF6E8A62 : 0xFFE3C27C, false);
+                y += 11;
+            }
+            if (ask.need() > 0) g.drawString(font, Component.translatable("objective.slayercraft.count", ask.drill().text(), d.trained(style), ask.need()), x + 14, y, d.trained(style) >= ask.need() ? 0xFF6E8A62 : 0xFFE3C27C, false);
+        }
         super.render(g, mx, my, pt);
     }
 

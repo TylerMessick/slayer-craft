@@ -43,7 +43,7 @@ final class Hud {
         boolean blade = NichirinKatana.holding(mc.player);
         stance = Mth.lerp(Math.min(1, frame * .6f), stance, Input.stance() ? 1 : 0);
         shownBreath = Mth.lerp(Math.min(1, frame * .35f), shownBreath, d.breath);
-        if (blade && d.forms() > 0 && !(mc.screen instanceof TeacherScreen) && (stance < .35f || g.guiWidth() / 2 - 91 >= 150)) breath(g, mc, d, pt);
+        if (blade && Drills.kind == com.messickmedia.slayercraft.data.Drill.NONE && d.forms() > 0 && !(mc.screen instanceof TeacherScreen) && (stance < .35f || g.guiWidth() / 2 - 91 >= 150)) breath(g, mc, d, pt);
         if (stance > .02f) strip(g, mc, d);
         g.pose().pushPose();
         g.pose().translate(0, Marks.top - 10, 0);
@@ -51,6 +51,7 @@ final class Hud {
         g.pose().popPose();
         foe(g, mc);
         Band.render(g, mc, pt);
+        Drills.render(g, mc, pt, BREATH, PALE);
         clash(g, mc, pt);
         forge(g, mc, pt);
     }
@@ -149,6 +150,13 @@ final class Hud {
             Form f = d.lesson();
             head = f.ordinalName();
             line = d.lessonDone(d.style) ? Component.translatable("objective.slayercraft.return") : Component.translatable("objective.slayercraft.count", f.taskText(), d.progress(), f.need);
+            // what is still to be done: against demons, and on himself
+            var ask = com.messickmedia.slayercraft.data.Drill.of(f);
+            if (!d.lessonDone(d.style)) {
+                Component self = ask.need() > 0 && d.trained(d.style) < ask.need() ? Component.translatable("objective.slayercraft.count", ask.drill().text(), d.trained(d.style), ask.need()) : null;
+                if (d.progress() >= f.need) line = self;
+                else if (self != null) line = line.copy().append("\n").append(self);
+            }
         } else if (d.goal != null) {
             if (d.stage != Stage.SEEK) head = Component.translatable("objective.slayercraft.other", d.goalStyle.title());
             double dx = d.goal.getX() + .5 - mc.player.getX(), dz = d.goal.getZ() + .5 - mc.player.getZ();

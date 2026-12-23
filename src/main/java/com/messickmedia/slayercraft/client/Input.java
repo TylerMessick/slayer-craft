@@ -40,6 +40,12 @@ public final class Input {
     }
 
     static void init(IEventBus bus) {
+        // while training, the mouse belongs to the exercise
+        bus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (InputEvent.InteractionKeyMappingTriggered e) -> {
+            if (Drills.kind == com.messickmedia.slayercraft.data.Drill.NONE) return;
+            e.setCanceled(true);
+            e.setSwingHand(false);
+        });
         bus.addListener((ClientTickEvent.Pre e) -> pre());
         bus.addListener((ClientTickEvent.Post e) -> {
             if (!Minecraft.getInstance().isPaused()) Trails.tick();
@@ -66,6 +72,7 @@ public final class Input {
         if (p == null || mc.isPaused()) return;
         ClientState.tick();
         FormMotion.tick(p);
+        Drills.tick();
         if (ClientState.tick % 20 == 3) Marks.tick();
         if (stance()) {
             for (int i = 0; i < 9; i++) while (mc.options.keyHotbarSlots[i].consumeClick()) if (i < ClientState.data.style.count()) cast(ClientState.data.style.form(i));

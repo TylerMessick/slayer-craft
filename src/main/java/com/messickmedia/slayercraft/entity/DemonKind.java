@@ -10,7 +10,15 @@ public enum DemonKind {
     STALKER("demon_stalker", 50, 4.5f, 0.315, 1.08, 1.25f, 24, "stalker_idle", "stalker_walk", "stalker_run"),
     HOWLER("demon_howler", 58, 5f, 0.27, 1.04, 1.0f, 20, "howler_idle", "howler_walk", "demon_run"),
     /** Rokuhara. Never met by chance: weight 0. Its own class (LowerSix) does the fighting. */
-    LOWER_SIX("lower_six", 240, 7f, 0.29, 1.45, 0.40f, 0, "six_idle", "six_walk", "six_run");
+    LOWER_SIX("lower_six", 240, 7f, 0.29, 1.45, 0.40f, 0, "six_idle", "six_walk", "six_run"),
+    /** Pulls you to it with its tongue. */
+    LASHER("demon_lasher", 48, 4.5f, 0.275, 0.94, 1.1f, 18, "lasher_idle", "lasher_walk", "lasher_walk"),
+    /** Goes under, and comes up where you stand. */
+    BURROWER("demon_burrower", 58, 5.5f, 0.245, 1.0, 0.85f, 16, "burrower_idle", "burrower_walk", "burrower_walk"),
+    /** Keeps its distance and spits. */
+    SPITTER("demon_spitter", 42, 4f, 0.25, 0.98, 1.25f, 16, "spitter_idle", "spitter_walk", "spitter_walk"),
+    /** Small, quick, and three of them. */
+    GNAWER("demon_gnawer", 22, 2.5f, 0.335, 0.60, 1.5f, 18, "gnawer_idle", "gnawer_run", "gnawer_run");
 
     /** Texture and body-part name. */
     public final String look;

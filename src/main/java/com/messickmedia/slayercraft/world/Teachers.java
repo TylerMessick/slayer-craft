@@ -31,11 +31,14 @@ import java.util.List;
 public final class Teachers extends SavedData {
     /** Villages that have their teacher, and what he teaches: written down, so later breathings never change a village someone knows. */
     private final Long2ByteOpenHashMap villages = new Long2ByteOpenHashMap();
+    /** Dojos whose yard has its stone and its mats. */
+    private final LongOpenHashSet yards = new LongOpenHashSet();
 
     private static Teachers of(ServerLevel l) {
         long seed = l.getSeed();
         return l.getDataStorage().computeIfAbsent(new Factory<>(Teachers::new, (t, r) -> {
             Teachers s = new Teachers();
+            s.yards.addAll(new LongOpenHashSet(t.getLongArray("yards")));
             long[] at = t.getLongArray("villages");
             byte[] what = t.getByteArray("teaches");
             LongOpenHashSet old = new LongOpenHashSet(t.getLongArray(t.contains("old") ? "old" : "villages"));
@@ -50,6 +53,7 @@ public final class Teachers extends SavedData {
         long[] at = villages.keySet().toLongArray();
         byte[] what = new byte[at.length];
         for (int i = 0; i < at.length; i++) what[i] = villages.get(at[i]);
+        t.putLongArray("yards", yards.toLongArray());
         t.putLongArray("villages", at);
         t.putByteArray("teaches", what);
         return t;
@@ -80,6 +84,7 @@ public final class Teachers extends SavedData {
             BreathTeacher stays = here.stream().filter(t -> t.style() == style).findFirst().orElse(here.getFirst());
             for (BreathTeacher t : here) if (t != stays) t.discard();
         }
+        if (tidy && saved.villages.containsKey(key) && !here.isEmpty() && !saved.yards.contains(key)) furnish(l, start, saved, key);
         if (saved.villages.containsKey(key)) {
             // he has gone off with somebody: another of his school looks after the dojo until he is back
             if (tidy && here.isEmpty() && !style.id().equals(Reg.data(p).companion)) stand(l, start, style);
@@ -107,6 +112,39 @@ public final class Teachers extends SavedData {
         if (place(l, center, style) != null) {
             saved.villages.put(key, (byte) style.ordinal());
             saved.setDirty();
+        }
+    }
+
+    /** A stone to cut and two mats to sit on, in the yard of the dojo; once for each, so what is taken away stays away. */
+    private static void furnish(ServerLevel l, StructureStart start, Teachers saved, long key) {
+        for (var piece : start.getPieces()) {
+            if (!(piece instanceof net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece e) || !e.getElement().toString().contains("/dojo")) continue;
+            BoundingBox b = e.getBoundingBox();
+            if (!l.hasChunksAt(b.minX() - 4, b.minZ() - 4, b.maxX() + 4, b.maxZ() + 4)) return;
+            saved.yards.add(key);
+            saved.setDirty();
+            int y = b.minY() + 1;
+            boolean stone = false;
+            for (int i = 0; i < 400 && !stone; i++) {
+                int x = b.minX() + 3 + l.random.nextInt(Math.max(1, b.getXSpan() - 6)), z = b.minZ() + 3 + l.random.nextInt(Math.max(1, b.getZSpan() - 6));
+                boolean flat = true;
+                for (int q = 0; q < 25 && flat; q++) flat = l.getHeight(Heightmap.Types.MOTION_BLOCKING, x - 2 + q % 5, z - 2 + q / 5) == y;
+                if (!flat) continue;
+                var rock = Reg.BOULDER.get().create(l);
+                if (rock == null) return;
+                rock.rooted = true;
+                rock.moveTo(x + .5, y, z + .5, l.random.nextInt(4) * 90, 0);
+                if (!l.noCollision(rock) || !l.getEntitiesOfClass(BreathTeacher.class, rock.getBoundingBox().inflate(.5)).isEmpty()) continue;
+                stone = l.addFreshEntity(rock);
+            }
+            for (int i = 0, n = 0; i < 300 && n < 2; i++) {
+                BlockPos at = new BlockPos(b.minX() + 2 + l.random.nextInt(Math.max(1, b.getXSpan() - 4)), y, b.minZ() + 2 + l.random.nextInt(Math.max(1, b.getZSpan() - 4)));
+                if (l.getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ()) != y || !l.getBlockState(at).isAir() || !l.getBlockState(at.below()).isFaceSturdy(l, at.below(), net.minecraft.core.Direction.UP)
+                        || !l.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new net.minecraft.world.phys.AABB(at).inflate(1.2)).isEmpty()) continue;
+                l.setBlockAndUpdate(at, Reg.MAT.get().defaultBlockState());
+                n++;
+            }
+            return;
         }
     }
 

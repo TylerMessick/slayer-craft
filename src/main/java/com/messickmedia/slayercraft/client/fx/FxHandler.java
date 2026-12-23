@@ -75,6 +75,11 @@ public final class FxHandler {
                 WaterFx.burst(at.add(0, .1, 0), 34, .20, new int[]{0x5B5148, 0x7D7062, 0x9A8A76, 0x3E3832}, .10f, .030f, 18, false);
                 if (Minecraft.getInstance().player != null && Minecraft.getInstance().player.distanceToSqr(at) < 200) ClientState.shake(.65f);
             }
+            case Net.FX_TRICK -> {
+                Tricks.start(e, at, (int) f.power());
+                if (near && f.power() == 1) ClientState.shake(.5f);
+            }
+            case Net.FX_TRAIN -> train(at, e, f.power());
             case Net.FX_BIND -> SerpentFx.bind(e, (int) f.power());
             case Net.FX_WILT -> InsectFx.wilt(at, f.power());
             case Net.FX_LEAP -> ThunderFx.leap(at, e);
@@ -132,6 +137,38 @@ public final class FxHandler {
                 WaterFx.ring(at.x, at.y, at.z, .3f, 4f, .10f, 22, hue[2], true);
             }
             default -> { }
+        }
+    }
+
+    private static final int[] STONES = {0x5B5960, 0x7A7880, 0x98949A, 0x46444C}, RIND = {0xC98A3E, 0xE0AC62, 0xA86C2C, 0xF0E2C0};
+
+    /** What training leaves in the air. */
+    private static void train(Vec3 at, LivingEntity e, float what) {
+        boolean me = e == Minecraft.getInstance().player;
+        if (what < 1) {
+            int c = e != null && ClientState.WORN.get(e.getId()) instanceof Net.Worn w && w.wrap() >= 0 ? w.wrap() : 0x9CC4E8;
+            WaterFx.ring(at.x, at.y, at.z, .4f, 3.2f, .05f, 30, c, false);
+            WaterFx.ring(at.x, at.y, at.z, .2f, 1.8f, .03f, 38, 0xE8F2F6, false);
+            for (int i = 0; i < 16; i++) { double a = i * .39; WaterFx.cube(at.x + Math.cos(a) * .8, at.y + .1 + i % 4 * .12, at.z + Math.sin(a) * .8, -Math.sin(a) * .015, .018, Math.cos(a) * .015, .035f, 1, -.0003f, 34 + i, i % 2 == 0 ? c : 0xF2F8FA, true); }
+        } else if (what < 2) {
+            float s = .7f + (what - 1) * 5;
+            WaterFx.burst(at, (int) (22 + s * 18), .13 + s * .03, RIND, .07f * s, .022f, 20, false);
+            for (int i = 0; i < 14; i++) MistFx.puff(at.x + WaterFx.g(.2), at.y + WaterFx.g(.2), at.z + WaterFx.g(.2), WaterFx.g(.07), WaterFx.g(.05), WaterFx.g(.07), .3f * s, 12);
+            if (me) ClientState.shake(.25f + s * .12f);
+        } else if (what == 2) {
+            WaterFx.burst(at, 14, .16, WaterFx.SPARKS, .03f, .02f, 10, true);
+            if (me) ClientState.shake(.2f);
+        } else if (what == 3) {
+            WaterFx.burst(at, 20, .12, STONES, .06f, .026f, 18, false);
+            WaterFx.burst(at, 9, .15, WaterFx.SPARKS, .03f, .018f, 10, true);
+            WaterFx.line(at, new Vec3(0, 1, 0), 1.3f, .09f, 6, 0xFFFFFF);
+            if (me) ClientState.shake(.38f);
+        } else {
+            for (int k = 0; k < 4; k++) WaterFx.burst(at.add(WaterFx.g(.6), .4 + k * .45, WaterFx.g(.6)), 20, .14, STONES, .10f, .024f, 26, false);
+            WaterFx.line(at.add(0, 1.2, 0), new Vec3(0, 1, 0), 2.4f, .16f, 9, 0xFFFFFF);
+            WaterFx.ring(at.x, at.y, at.z, .8f, 4.2f, .26f, 18, 0x8C8A92, false);
+            for (int i = 0; i < 18; i++) { double a = i * .35; MistFx.puff(at.x + Math.cos(a) * 1.3, at.y + .2, at.z + Math.sin(a) * 1.3, Math.cos(a) * .07, .012, Math.sin(a) * .07, .6f, 26); }
+            if (me) ClientState.shake(.8f);
         }
     }
 

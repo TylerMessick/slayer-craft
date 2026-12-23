@@ -193,6 +193,27 @@ final class BodyRenderers {
                 shape(pose, "Thigh_R", 0.84f, 1f, 0.84f);
                 shape(pose, "Thigh_L", 0.84f, 1f, 0.84f);
             }
+            switch (p.getOriginal().kind()) {
+                case LASHER -> {
+                    shape(pose, "Chest", 1.14f, .96f, 1.10f);
+                    shape(pose, "Head", 1.22f, .80f, 1.10f);
+                }
+                case BURROWER -> {
+                    shape(pose, "Chest", 1.12f, 1f, 1.20f);
+                    shape(pose, "Head", .86f, .84f, .90f);
+                }
+                case SPITTER -> {
+                    shape(pose, "Head", .86f, .88f, .86f);
+                    shape(pose, "Arm_R", .84f, .94f, .84f);
+                    shape(pose, "Arm_L", .84f, .94f, .84f);
+                }
+                case GNAWER -> {
+                    shape(pose, "Head", 1.42f, 1.30f, 1.36f);
+                    shape(pose, "Chest", .80f, .96f, .90f);
+                    for (String j : new String[]{"Arm_R", "Arm_L", "Thigh_R", "Thigh_L"}) shape(pose, j, .8f, 1f, .8f);
+                }
+                default -> { }
+            }
             if (p.getOriginal().severed() && !p.getOriginal().wilted()) pose.orElseEmpty("Head").frontResult(JointTransform.scale(new Vec3f(0.001f, 0.001f, 0.001f)), OpenMatrix4f::mul);
         }
 
@@ -200,6 +221,7 @@ final class BodyRenderers {
 
         @Override
         public void render(StrayDemon e, DemonPatch p, Demon r, MultiBufferSource b, PoseStack ps, int light, float pt) {
+            if (e.under()) return;
             if (e.deathTime == 1) p.getEntityDecorations().addColorModifier(FADE, (Vector4f v, float partial) -> v.w *= fade(e, partial));
             super.render(e, p, r, b, ps, light, pt);
         }

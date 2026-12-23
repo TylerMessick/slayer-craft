@@ -37,13 +37,13 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** A demon: a dead villager remade, in one of four shapes (DemonKind). Regenerates, burns in the sun, and dies only at the neck. */
+/** A demon: a dead villager remade, in one of many shapes (DemonKind). Regenerates, burns in the sun, and dies only at the neck. */
 public class StrayDemon extends Monster {
     public static final int BROKEN = 50;
     private static final EntityDataAccessor<Float> POSTURE = SynchedEntityData.defineId(StrayDemon.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Byte> FLAGS = SynchedEntityData.defineId(StrayDemon.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> KIND = SynchedEntityData.defineId(StrayDemon.class, EntityDataSerializers.BYTE);
-    private static final int F_BROKEN = 1, F_SEVERED = 2, F_GLINT = 4, F_RAGE = 8, F_ALIGHT = 16, F_WILTED = 32, F_BOUND = 64;
+    private static final int F_BROKEN = 1, F_SEVERED = 2, F_GLINT = 4, F_RAGE = 8, F_ALIGHT = 16, F_WILTED = 32, F_BOUND = 64, F_UNDER = 128;
     private static final EntityDataAccessor<Byte> VENOM = SynchedEntityData.defineId(StrayDemon.class, EntityDataSerializers.BYTE);
     private static final net.minecraft.resources.ResourceLocation SICK = com.messickmedia.slayercraft.SlayerCraft.id("venom");
     /** The most poison one body holds, and how much of it is enough to kill at the last heart. */
@@ -125,6 +125,13 @@ public class StrayDemon extends Monster {
     @Override
     public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(ServerLevelAccessor level, net.minecraft.world.DifficultyInstance d, MobSpawnType why, net.minecraft.world.entity.SpawnGroupData g) {
         setKind(DemonKind.roll(level.getRandom()));
+        if (kind() == DemonKind.GNAWER && (why == MobSpawnType.NATURAL || why == MobSpawnType.SPAWN_EGG)) for (int i = 0; i < 2; i++) {
+            StrayDemon o = Reg.DEMON.get().create(level.getLevel());
+            if (o == null) break;
+            o.moveTo(getX() + getRandom().nextGaussian() * .8, getY(), getZ() + getRandom().nextGaussian() * .8, getYRot(), 0);
+            o.setKind(DemonKind.GNAWER);
+            if (level.noCollision(o)) level.addFreshEntity(o);
+        }
         return super.finalizeSpawn(level, d, why, g);
     }
 
@@ -161,6 +168,11 @@ public class StrayDemon extends Monster {
     @Override
     public void aiStep() {
         super.aiStep();
+        if (level().isClientSide && under()) {
+            BlockState s = level().getBlockState(getOnPos());
+            if (!s.isAir()) for (int i = 0; i < 6; i++) level().addParticle(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, s), getRandomX(.7), getY() + .1, getRandomZ(.7), 0, .16, 0);
+            return;
+        }
         if (level().isClientSide && raged() && isAlive() && tickCount % 3 == 0)
             level().addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE, getRandomX(0.6), getY() + 0.5 + getRandom().nextDouble() * getBbHeight() * 0.6, getRandomZ(0.6), 0, 0.03, 0);
     }
@@ -292,6 +304,17 @@ public class StrayDemon extends Monster {
         flag(F_WILTED, true);
         sever(by);
     }
+
+    /** Below ground: nothing can be seen of it but the earth moving, and nothing reaches it. */
+    public boolean under() { return flag(F_UNDER); }
+
+    void under(boolean on) { if (on != under()) flag(F_UNDER, on); }
+
+    @Override
+    public boolean isInvulnerableTo(DamageSource s) { return under() && !s.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) || super.isInvulnerableTo(s); }
+
+    @Override
+    public boolean isPickable() { return !under() && super.isPickable(); }
 
     // ---------------------------------------------------------------- coils
     private int coils;
@@ -438,7 +461,10 @@ public class StrayDemon extends Monster {
     public boolean causeFallDamage(float dist, float mult, DamageSource src) { return false; }
 
     @Override
-    protected SoundEvent getAmbientSound() { return broken() ? null : Reg.DEMON_IDLE.get(); }
+    public float getVoicePitch() { return super.getVoicePitch() * (kind() == DemonKind.GNAWER ? 1.6f : kind() == DemonKind.LASHER ? 1.15f : kind() == DemonKind.BURROWER ? .85f : 1); }
+
+    @Override
+    protected SoundEvent getAmbientSound() { return under() || broken() ? null : Reg.DEMON_IDLE.get(); }
 
     @Override
     public int getAmbientSoundInterval() { return 160; }

@@ -24,6 +24,10 @@ final class Aura {
             case STALKER -> 0x4FF0C0;
             case HOWLER -> 0xC8E04A;
             case LOWER_SIX -> 0xE8303C;
+            case LASHER -> 0x38C8D8;
+            case BURROWER -> 0xD89A4A;
+            case SPITTER -> 0xF06A9A;
+            case GNAWER -> 0xF0E0A8;
         };
     }
 
@@ -41,7 +45,7 @@ final class Aura {
 
     static void render(VertexConsumer vc, Vec3 cam, float pt) {
         for (StrayDemon d : WaterFx.DEMONS) {
-            if (d.isRemoved() || d.severed() || d.deathTime > 0 || d.isInvisible()) continue;
+            if (d.isRemoved() || d.severed() || d.deathTime > 0 || d.isInvisible() || d.under()) continue;
             Vec3 at = d.getPosition(pt).subtract(cam);
             double far = at.length();
             if (far > FAR || !WaterFx.seen(d.getX(), d.getY(), d.getZ(), 1.6, 4)) continue;

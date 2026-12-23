@@ -79,6 +79,7 @@ public final class ClientState {
         Sheath.clear();
         Crow.clear();
         Band.clear();
+        Drills.clear();
     }
 
     private ClientState() {}

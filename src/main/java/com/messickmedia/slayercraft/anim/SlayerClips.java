@@ -60,6 +60,13 @@ public final class SlayerClips {
         CLIPS.put("serpent_3", new Clip(Kind.STEER, 0.08f, 37));
         CLIPS.put("serpent_4", new Clip(Kind.STEER, 0.08f, 24));
         CLIPS.put("serpent_5", new Clip(Kind.STEER, 0.08f, 47));
+        CLIPS.put("meditate", new Clip(Kind.ACTION, 0.30f, 140));
+        CLIPS.put("train_end", new Clip(Kind.ACTION, 0.35f, 2));
+        CLIPS.put("gourd_blow", new Clip(Kind.ACTION, 0.18f, 40));
+        CLIPS.put("gourd_burst", new Clip(Kind.ACTION, 0.04f, 16));
+        CLIPS.put("boulder_ready", new Clip(Kind.ACTION, 0.20f, 44));
+        CLIPS.put("boulder_cut", new Clip(Kind.ACTION, 0.04f, 24));
+        CLIPS.put("boulder_split", new Clip(Kind.ACTION, 0.04f, 34));
         CLIPS.put("clash", new Clip(Kind.ACTION, 0.03f, 5));
         CLIPS.put("draw_back", new Clip(Kind.UPPER, 0.08f, 0));
         CLIPS.put("teacher_idle", new Clip(Kind.LOOP, 0.25f, 0));
@@ -79,9 +86,14 @@ public final class SlayerClips {
         CLIPS.put("six_palms", new Clip(Kind.ACTION, 0.12f, 44));
         CLIPS.put("six_call", new Clip(Kind.ACTION, 0.10f, 26));
         CLIPS.put("demon_rage", new Clip(Kind.ACTION, 0.10f, 28));
-        for (String s : new String[]{"brute_idle", "brute_walk", "stalker_idle", "stalker_walk", "stalker_run", "howler_idle", "howler_walk", "six_idle", "six_walk", "six_run"}) CLIPS.put(s, new Clip(Kind.LOOP, 0.15f, 0));
-        for (String s : new String[]{"fp_idle", "fp_walk", "fp_run", "fp_guard", "fp_free", "fp_sheath"}) CLIPS.put(s, new Clip(Kind.LOOP, 0f, 0));
-        for (String s : new String[]{"fp_draw", "fp_swing", "fp_cut_left", "fp_cut_right", "fp_cut_down", "fp_cut_up", "fp_cut_thrust", "fp_sheathe", "fp_iai", "fp_water_1", "fp_water_2", "fp_water_3", "fp_water_4", "fp_water_5", "fp_mist_1", "fp_mist_2", "fp_mist_3", "fp_mist_4", "fp_mist_5", "fp_mist_6", "fp_mist_7", "fp_flame_1", "fp_flame_2", "fp_flame_3", "fp_flame_4", "fp_flame_5", "fp_flame_6", "fp_thunder_1", "fp_thunder_1b", "fp_thunder_2", "fp_thunder_3", "fp_thunder_4", "fp_thunder_5", "fp_thunder_6", "fp_insect_1", "fp_insect_2", "fp_insect_3", "fp_insect_4", "fp_serpent_1", "fp_serpent_2", "fp_serpent_3", "fp_serpent_4", "fp_serpent_5"}) CLIPS.put(s, new Clip(Kind.UPPER, 0f, 0));
+        for (String s : new String[]{"brute_idle", "brute_walk", "stalker_idle", "stalker_walk", "stalker_run", "howler_idle", "howler_walk", "six_idle", "six_walk", "six_run", "lasher_idle", "lasher_walk", "burrower_idle", "burrower_walk", "spitter_idle", "spitter_walk", "gnawer_idle", "gnawer_run"}) CLIPS.put(s, new Clip(Kind.LOOP, 0.15f, 0));
+        for (String s : new String[]{"fp_idle", "fp_walk", "fp_run", "fp_guard", "fp_free", "fp_sheath", "fp_boulder_ready"}) CLIPS.put(s, new Clip(Kind.LOOP, 0f, 0));
+        for (String s : new String[]{"fp_draw", "fp_swing", "fp_cut_left", "fp_cut_right", "fp_cut_down", "fp_cut_up", "fp_cut_thrust", "fp_sheathe", "fp_iai", "fp_water_1", "fp_water_2", "fp_water_3", "fp_water_4", "fp_water_5", "fp_mist_1", "fp_mist_2", "fp_mist_3", "fp_mist_4", "fp_mist_5", "fp_mist_6", "fp_mist_7", "fp_flame_1", "fp_flame_2", "fp_flame_3", "fp_flame_4", "fp_flame_5", "fp_flame_6", "fp_thunder_1", "fp_thunder_1b", "fp_thunder_2", "fp_thunder_3", "fp_thunder_4", "fp_thunder_5", "fp_thunder_6", "fp_insect_1", "fp_insect_2", "fp_insect_3", "fp_insect_4", "fp_serpent_1", "fp_serpent_2", "fp_serpent_3", "fp_serpent_4", "fp_serpent_5", "fp_boulder_cut", "fp_boulder_split"}) CLIPS.put(s, new Clip(Kind.UPPER, 0f, 0));
+        CLIPS.put("lash", new Clip(Kind.ACTION, 0.10f, 34));
+        CLIPS.put("dig_down", new Clip(Kind.ACTION, 0.08f, 20));
+        CLIPS.put("dig_up", new Clip(Kind.ACTION, 0f, 26));
+        CLIPS.put("spit", new Clip(Kind.ACTION, 0.10f, 34));
+        CLIPS.put("gnaw", new Clip(Kind.ACTION, 0.06f, 22));
         CLIPS.put("demon_death", new Clip(Kind.DEATH, 0.10f, 40));
     }
 

@@ -21,7 +21,7 @@ public final class Ranks {
     public static final int DEMON = 1, HARD_DEMON = 2, HUNT = 6, SIX = 25, SIX_AGAIN = 10, FORM = 3, STYLE = 10;
     private static final ResourceLocation HEARTS = SlayerCraft.id("rank_hearts");
 
-    static int worth(DemonKind k) { return k == DemonKind.STRAY ? DEMON : HARD_DEMON; }
+    static int worth(DemonKind k) { return k == DemonKind.BRUTE || k == DemonKind.STALKER || k == DemonKind.HOWLER ? HARD_DEMON : DEMON; }
 
     public static void merit(ServerPlayer p, int n) { merit(p, n, 40); }
 

@@ -216,6 +216,7 @@ public final class WaterFx {
         ThunderFx.clear();
         InsectFx.clear();
         SerpentFx.clear();
+        Tricks.clear();
     }
 
     public static int cubesAlive() { return alive; }
@@ -268,6 +269,7 @@ public final class WaterFx {
         FlameFx.tick();
         ThunderFx.tick();
         InsectFx.tick();
+        Tricks.tick();
         // the longer the fight, the hotter the breath: it shows
         float flow = ClientState.data.flow;
         if (mc.player != null && flow > .3f && time % (int) (30 - flow * 12) < 5 && !mc.player.isInvisible()) {
@@ -289,7 +291,7 @@ public final class WaterFx {
         ClientLevel l = mc.level;
         if (l == null || l != world) return;
         boolean slayer = ClientState.data.slayer() && !DEMONS.isEmpty(), wet = !WAVES.isEmpty() || Trails.any(Style.WATER), solid = alive > 0 || !RINGS.isEmpty() || !LINES.isEmpty();
-        if (!slayer && !wet && !solid && !Heads.any() && !Hands.any() && !MistFx.any() && !Trails.any(Style.MIST) && !FlameFx.any() && !Trails.any(Style.FLAME) && !ThunderFx.any() && !Trails.any(Style.THUNDER) && !InsectFx.any() && !Trails.any(Style.INSECT) && !SerpentFx.any() && !Trails.any(Style.SERPENT) && !Ghosts.any()) return;       // most of the time
+        if (!slayer && !wet && !solid && !Heads.any() && !Hands.any() && !MistFx.any() && !Trails.any(Style.MIST) && !FlameFx.any() && !Trails.any(Style.FLAME) && !ThunderFx.any() && !Trails.any(Style.THUNDER) && !InsectFx.any() && !Trails.any(Style.INSECT) && !Tricks.any() && !SerpentFx.any() && !Trails.any(Style.SERPENT) && !Ghosts.any()) return;       // most of the time
         long began = PROBE ? System.nanoTime() : 0;
         SIGHT = e.getFrustum();
         Vec3 cam = e.getCamera().getPosition();
@@ -361,6 +363,10 @@ public final class WaterFx {
         if (Trails.any(Style.SERPENT)) {
             Trails.render(buf.getBuffer(SerpentFx.BLADE), cam, pt, bright, Style.SERPENT);
             buf.endBatch(SerpentFx.BLADE);
+        }
+        if (Tricks.any()) {
+            Tricks.render(buf.getBuffer(GRAIN), cam, pt, bright);
+            buf.endBatch(GRAIN);
         }
         if (SerpentFx.any()) SerpentFx.render(buf, cam, pt);
         if (slayer && Sense.amount() < 1) {

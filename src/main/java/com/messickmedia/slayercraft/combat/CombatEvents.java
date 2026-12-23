@@ -47,7 +47,7 @@ public final class CombatEvents {
             Duels.clear();
             MistField.clear();
         });
-        bus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> { if (e.getEntity() instanceof ServerPlayer p) Duels.left(p); });
+        bus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> { if (e.getEntity() instanceof ServerPlayer p) { Duels.left(p); Training.stop(p, false); } });
         // not even a push, outside a duel
         bus.addListener((net.neoforged.neoforge.event.entity.player.AttackEntityEvent e) -> { if (e.getEntity() instanceof ServerPlayer p && e.getTarget() instanceof ServerPlayer q && Duels.forbidden(q, p)) e.setCanceled(true); });
         bus.addListener((PlayerEvent.PlayerLoggedInEvent e) -> refresh(e.getEntity()));
@@ -62,6 +62,18 @@ public final class CombatEvents {
                 Ranks.body(p, d);
                 p.setHealth(p.getMaxHealth());
             }
+        });
+        // a slayer works at night: he may sleep through the day, and wakes as it gets dark
+        bus.addListener((net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent e) -> {
+            if (e.getProblem() == net.minecraft.world.entity.player.Player.BedSleepingProblem.NOT_POSSIBLE_NOW && Reg.data(e.getEntity()).slayer()) e.setProblem(null);
+        });
+        bus.addListener((net.neoforged.neoforge.event.entity.player.CanContinueSleepingEvent e) -> {
+            if (e.getProblem() == net.minecraft.world.entity.player.Player.BedSleepingProblem.NOT_POSSIBLE_NOW && e.getEntity() instanceof ServerPlayer p && Reg.data(p).slayer()) e.setContinueSleeping(true);
+        });
+        bus.addListener((net.neoforged.neoforge.event.level.SleepFinishedTimeEvent e) -> {
+            if (!(e.getLevel() instanceof net.minecraft.server.level.ServerLevel l) || !l.isDay()) return;
+            long now = l.getDayTime(), dusk = now - now % 24000 + 13000;
+            e.setTimeAddition(dusk > now ? dusk : dusk + 24000);
         });
         bus.addListener((PlayerEvent.StartTracking e) -> {
             if (e.getTarget() instanceof ServerPlayer seen && e.getEntity() instanceof ServerPlayer by) Net.worn(seen, by);
@@ -160,6 +172,7 @@ public final class CombatEvents {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
         SlayerData d = Reg.data(p);
         long now = p.level().getGameTime();
+        Training.tick(p, d, now);
         Ranks.breathe(p, d, now);
         if (d.slayer()) body(p, d, now);
         if (now % 20 == 0) {

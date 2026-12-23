@@ -1,4 +1,83 @@
 {
+ "demon_lash": {
+  "subtitle": "subtitles.slayercraft.demon_lash",
+  "sounds": [
+   "slayercraft:demon_lash"
+  ]
+ },
+ "demon_dig": {
+  "subtitle": "subtitles.slayercraft.demon_dig",
+  "sounds": [
+   "slayercraft:demon_dig"
+  ]
+ },
+ "demon_erupt": {
+  "subtitle": "subtitles.slayercraft.demon_erupt",
+  "sounds": [
+   "slayercraft:demon_erupt"
+  ]
+ },
+ "demon_spit": {
+  "subtitle": "subtitles.slayercraft.demon_spit",
+  "sounds": [
+   "slayercraft:demon_spit"
+  ]
+ },
+ "demon_splat": {
+  "subtitle": "subtitles.slayercraft.demon_splat",
+  "sounds": [
+   "slayercraft:demon_splat"
+  ]
+ },
+ "train_in": {
+  "subtitle": "subtitles.slayercraft.train_in",
+  "sounds": [
+   "slayercraft:train_in"
+  ]
+ },
+ "train_out": {
+  "subtitle": "subtitles.slayercraft.train_out",
+  "sounds": [
+   "slayercraft:train_out"
+  ]
+ },
+ "train_calm": {
+  "subtitle": "subtitles.slayercraft.train_calm",
+  "sounds": [
+   "slayercraft:train_calm"
+  ]
+ },
+ "gourd_blow": {
+  "subtitle": "subtitles.slayercraft.gourd_blow",
+  "sounds": [
+   "slayercraft:gourd_blow"
+  ]
+ },
+ "gourd_burst": {
+  "subtitle": "subtitles.slayercraft.gourd_burst",
+  "sounds": [
+   "slayercraft:gourd_burst"
+  ]
+ },
+ "boulder_cut": {
+  "subtitle": "subtitles.slayercraft.boulder_cut",
+  "sounds": [
+   "slayercraft:boulder_cut1",
+   "slayercraft:boulder_cut2"
+  ]
+ },
+ "boulder_clang": {
+  "subtitle": "subtitles.slayercraft.boulder_clang",
+  "sounds": [
+   "slayercraft:boulder_clang"
+  ]
+ },
+ "boulder_split": {
+  "subtitle": "subtitles.slayercraft.boulder_split",
+  "sounds": [
+   "slayercraft:boulder_split"
+  ]
+ },
  "serpent_cut": {
   "subtitle": "subtitles.slayercraft.serpent_cut",
   "sounds": [

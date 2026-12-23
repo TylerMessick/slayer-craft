@@ -78,7 +78,7 @@ for d, m, y in (('north', 'side', 0), ('east', 'side', 90), ('south', 'side_alt'
 for d, m, y in (('north', 'noside', 0), ('east', 'noside_alt', 0), ('south', 'noside_alt', 90), ('west', 'noside', 270)): mp.append({'when': {d: 'false'}, 'apply': {'model': P + m, **({'y': y} if y else {})}})
 w(A + 'blockstates/shoji.json', {'multipart': mp}); w(A + 'models/item/shoji.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'slayercraft:block/shoji'}})
 w(D + 'loot_table/blocks/shoji.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': 'slayercraft:shoji'}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
-w('data/minecraft/tags/block/mineable/axe.json', {'values': ['slayercraft:shoji']})
+w('data/minecraft/tags/block/mineable/axe.json', {'values': ['slayercraft:shoji', 'slayercraft:meditation_mat']})
 w(D + 'recipe/shoji.json', {'type': 'minecraft:crafting_shaped', 'category': 'building', 'pattern': ['SPS', 'SPS'], 'key': {'S': {'item': 'minecraft:stick'}, 'P': {'item': 'minecraft:paper'}}, 'result': {'id': 'slayercraft:shoji', 'count': 8}})
 # ---- language
 form = lambda n, o, t, d: {'form.slayercraft.water_%d' % n: t}
@@ -171,6 +171,54 @@ L.update({'teacher.slayercraft.insect.' + k: v for k, v in {
     'practice1': 'Come closer. We have not begun.', 'practice2': 'Go and put some poison in them. A new one every time, so you learn how it starts.', 'practice3': 'More stings. A swarm is only patience, and a great many stings.',
     'practice4': 'Now do not cut. Sting it, step back, and wait. Four doses are enough, once it is down to its last heart. Be polite about it. It was somebody.',
     'master': 'That is every dance I have, %s. Take some honey. And if you are stung, scrape, never pinch.'}.items()})
+# ---- dojo compasses: a dial with the sign of its breathing, and a needle in 32 steps
+DYES = {'water': 'blue', 'mist': 'light_gray', 'flame': 'orange', 'thunder': 'yellow', 'insect': 'purple', 'serpent': 'green'}
+for st, dye in DYES.items():
+    n = st + '_dojo_compass'; I = 'slayercraft:item/dojo/'
+    for i in range(32): w(A + 'models/item/dojo/%s_%02d.json' % (st, i), {'parent': 'minecraft:item/generated', 'textures': {'layer0': I + st, 'layer1': I + 'needle_%02d' % i}})
+    w(A + 'models/item/%s.json' % n, {'parent': 'slayercraft:item/dojo/%s_16' % st, 'overrides': [{'predicate': {'minecraft:angle': 0.0 if i == 0 else (i - .5) / 32}, 'model': 'slayercraft:item/dojo/%s_%02d' % (st, (16 + i) % 32)} for i in range(33)]})
+    w(D + 'recipe/%s.json' % n, {'type': 'minecraft:crafting_shapeless', 'category': 'equipment', 'group': 'dojo_compass', 'ingredients': [{'item': 'minecraft:compass'}, {'item': 'slayercraft:scarlet_ingot'}, {'item': 'minecraft:%s_dye' % dye}], 'result': {'id': 'slayercraft:' + n, 'count': 1}})
+    adv(n, ['minecraft:compass'])
+    L['item.slayercraft.' + n] = st.capitalize() + ' Dojo Compass'
+# ---- things to train with
+w(D + 'loot_table/blocks/meditation_mat.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': 'slayercraft:meditation_mat'}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+w(D + 'recipe/meditation_mat.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ['L', 'W'], 'key': {'L': {'tag': 'minecraft:wool'}, 'W': {'item': 'minecraft:wheat'}}, 'result': {'id': 'slayercraft:meditation_mat', 'count': 1}})
+w(D + 'recipe/training_gourd.json', {'type': 'minecraft:crafting_shapeless', 'category': 'misc', 'ingredients': [{'item': 'minecraft:pumpkin'}, {'item': 'minecraft:string'}], 'result': {'id': 'slayercraft:training_gourd', 'count': 1}})
+w(D + 'recipe/training_boulder.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ['CCC', 'SSS', 'CCC'], 'key': {'C': {'tag': 'minecraft:stone_crafting_materials'}, 'S': {'item': 'minecraft:string'}}, 'result': {'id': 'slayercraft:training_boulder', 'count': 1}})
+adv('meditation_mat', ['minecraft:wheat']); adv('training_gourd', ['minecraft:pumpkin']); adv('training_boulder', ['minecraft:string'])
+L.update({'block.slayercraft.meditation_mat': 'Meditation Mat', 'item.slayercraft.training_gourd': 'Training Gourd', 'item.slayercraft.training_gourd.big': 'Large Training Gourd', 'item.slayercraft.training_gourd.great': 'Giant Training Gourd', 'item.slayercraft.training_gourd.tip': 'Use it, then blow until it bursts',
+    'item.slayercraft.training_boulder': 'Rope-Bound Boulder', 'item.slayercraft.training_boulder.tip': 'Use a Nichirin katana on it. Sneak and use an empty hand to pick it up.', 'entity.slayercraft.training_boulder': 'Boulder',
+    'item.slayercraft.dojo_compass.leads': 'Points to a dojo of %s', 'item.slayercraft.dojo_compass.hold': 'Hold it to find one', 'item.slayercraft.dojo_compass.at': 'Near %s, %s', 'item.slayercraft.dojo_compass.none': 'No dojo of %s in reach. Travel, and use it again.', 'item.slayercraft.dojo_compass.away': '%s: %s blocks',
+    'drill.slayercraft.meditate': 'Meditate', 'drill.slayercraft.gourd': 'Burst a gourd', 'drill.slayercraft.boulder': 'Split a boulder', 'drill.slayercraft.not_yet': 'Become a slayer first', 'drill.slayercraft.fighting': 'Not in the middle of a fight',
+    'drill.slayercraft.boulder.later': 'It is already split. Another will be here soon.', 'drill.slayercraft.boulder.blade': 'Hold your Nichirin katana', 'drill.slayercraft.boulder.room': 'Not enough room for it here',
+    'drill.slayercraft.done': '%s: %s of %s', 'drill.slayercraft.ready': 'Lesson finished. Return to the teacher.', 'drill.slayercraft.focus': 'Your Total Concentration deepens',
+    'hud.slayercraft.drill.in': 'Breathe in: hold %s', 'hud.slayercraft.drill.hold': 'Hold it', 'hud.slayercraft.drill.out': 'Breathe out: let go of %s', 'hud.slayercraft.drill.blow': 'Hold %s to blow. Keep it in the green.', 'hud.slayercraft.drill.choke': 'Too hard! Catch your breath', 'hud.slayercraft.drill.cut': '%s when the rings meet',
+    'hud.slayercraft.drill.grade1': 'Good', 'hud.slayercraft.drill.grade2': 'Missed', 'hud.slayercraft.drill.grade3': 'Perfect',
+    'entity.slayercraft.stray_demon.lasher': 'Lasher', 'entity.slayercraft.stray_demon.burrower': 'Burrower', 'entity.slayercraft.stray_demon.spitter': 'Spitter', 'entity.slayercraft.stray_demon.gnawer': 'Gnawer'})
+# ---- squads and duels
+L.update({'key.slayercraft.squad': 'Squad and Duels', 'gamerule.slayerFriendlyFire': 'Slayers can hurt each other outside duels',
+    'squad.slayercraft.title': 'Squad', 'squad.slayercraft.at_dojo': 'At a dojo: duels allowed', 'squad.slayercraft.no_dojo': 'Duels only at a dojo', 'squad.slayercraft.dueling': 'In a duel', 'squad.slayercraft.duel': 'Duel', 'squad.slayercraft.invite': 'Invite', 'squad.slayercraft.leave': 'Leave squad', 'squad.slayercraft.close': 'Close',
+    'squad.slayercraft.yes': 'Accept', 'squad.slayercraft.no': 'Decline', 'squad.slayercraft.alone': 'Nobody else is here', 'squad.slayercraft.offline': 'Offline', 'squad.slayercraft.elsewhere': 'In another dimension', 'squad.slayercraft.ask.squad': '%s invites you', 'squad.slayercraft.ask.duel': '%s wants to duel',
+    'squad.slayercraft.sent': 'You invited %s', 'squad.slayercraft.asked': '%s invites you to a squad', 'squad.slayercraft.joined': '%s joined the squad', 'squad.slayercraft.left': '%s left the squad', 'hud.slayercraft.squad_asked': '%s invites you to a squad: %s', 'hud.slayercraft.duel_asked': '%s wants to duel: %s',
+    'duel.slayercraft.sent': 'You challenged %s', 'duel.slayercraft.asked': '%s challenges you', 'duel.slayercraft.refused': '%s declined', 'duel.slayercraft.go': 'Begin', 'duel.slayercraft.against': 'Against %s', 'duel.slayercraft.mended': 'Your health is restored', 'duel.slayercraft.won': 'You won', 'duel.slayercraft.lost': 'You lost', 'duel.slayercraft.draw': 'A draw',
+    'duel.slayercraft.word.won': '%s won a duel against %s', 'duel.slayercraft.word.left': '%s won: %s left the duel', 'duel.slayercraft.no.busy': '%s is already in a duel', 'duel.slayercraft.no.far': '%s is too far away', 'duel.slayercraft.no.dojo': 'Duels are only allowed near the teacher of a dojo', 'duel.slayercraft.no.not_now': 'Not now', 'duel.slayercraft.no.pvp': 'This server does not allow fighting between players'})
+# ---- choosing a breathing, and teachers on the road
+L.update({'switch.slayercraft.title': 'Change breathing', 'switch.slayercraft.pick': 'Choose', 'switch.slayercraft.picked': 'Chosen', 'switch.slayercraft.now': 'In use', 'switch.slayercraft.yes': 'Switch to %s', 'switch.slayercraft.no': 'Keep %s', 'switch.slayercraft.forms': '%s of %s forms', 'switch.slayercraft.lesson': 'lesson %s of %s',
+    'switch.slayercraft.hint': 'Every breathing keeps its own progress.', 'switch.slayercraft.keeps': 'Your progress in %s is kept.', 'switch.slayercraft.only_one': 'You know only one breathing', 'hud.slayercraft.other': '%s: change breathing',
+    'teacher.slayercraft.learn_switch': 'And switch to %s', 'teacher.slayercraft.switch': 'Switch to this', 'teacher.slayercraft.others': 'Others?', 'teacher.slayercraft.come': 'Travel with me', 'teacher.slayercraft.stay': 'Stay here', 'teacher.slayercraft.home': 'Go home', 'teacher.slayercraft.gives': '%s gives you: %s',
+    'teacher.slayercraft.travel.come': '%s will travel with you', 'teacher.slayercraft.travel.stay': '%s will wait here', 'teacher.slayercraft.travel.home': '%s goes home'})
+# ---- Serpent
+L.update({'style.slayercraft.serpent': 'Serpent Breathing', 'entity.slayercraft.serpent_teacher': 'Serpent Teacher', 'task.slayercraft.bind': 'Coil a demon until it cannot move', 'hud.slayercraft.bound': 'Bound'})
+L.update({'form.slayercraft.serpent_%d' % (i + 1): t for i, t in enumerate(('Winding Serpent Slash', 'Venom Fangs of the Narrow Head', 'Coil Choke', 'Twin-Headed Reptile', 'Slithering Serpent'))})
+L.update({'teacher.slayercraft.serpent.' + k: v for k, v in {
+    'forge': 'I make rope. You see the river, and the ferry that has not broken loose in thirty years. You have no sword. Those are the facts. Go and change one.', 'hunt': 'Good iron. Stiff, though. Take it to one demon, and find out what it does when the demon is not where you aimed.',
+    'meet': 'One dead demon, %s, and you got there in a straight line. I counted your steps. A straight rope holds nothing. It has to go round. Watch my wrist, not the blade.',
+    'meet_other': 'You have learned to breathe in a straight line. Most do. Stand here, and I will put a bend in it. Watch my wrist.',
+    'ready1': 'Watch my wrist, not the blade.', 'ready2': 'You bend now. Barely. The next one goes round the whole demon and comes in at the neck, from the side it is not looking at.', 'ready3': 'You let them come close, and you gave a little instead of breaking. That is rope. Now go round, and round, and pull.',
+    'ready4': 'I saw one of them stand there and not understand its own arms. Good knot. This one has two ends, and both of them bite.', 'ready5': 'The last is not one knot. It is the whole net. Go between them, all of them, and do not stop until you are out the other side.',
+    'practice1': 'Come closer. We have not begun.', 'practice2': 'Tie the first knot until your hands do it without you. Ten times, on something that moves.', 'practice3': 'You are pulling too early. Let their claws come, and turn them.',
+    'practice4': 'Every cut of yours lays a turn of rope on them now. Four turns, quickly, and they cannot lift an arm. Show me.', 'practice5': 'The ferry runs at night this week, and there are demons on the bank. I would like it to keep running.',
+    'master': 'There is no more rope, %s. You are the rope. Do not tell anyone I said that.'}.items()})
 w(A + 'lang/en_us.json', L)
 os.remove(R + D + 'neoforge/biome_modifier/quiet_fields.json')
 print('data ok')

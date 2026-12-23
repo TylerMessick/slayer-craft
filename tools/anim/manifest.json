@@ -359,6 +359,84 @@
     "phases": {},
     "loop": true
   },
+  "lasher_idle": {
+    "length_ticks": 56,
+    "layer": "living",
+    "phases": {},
+    "loop": true
+  },
+  "lasher_walk": {
+    "length_ticks": 16,
+    "layer": "living",
+    "phases": {},
+    "loop": true
+  },
+  "lash": {
+    "length_ticks": 34,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
+  "burrower_idle": {
+    "length_ticks": 60,
+    "layer": "living",
+    "phases": {},
+    "loop": true
+  },
+  "burrower_walk": {
+    "length_ticks": 22,
+    "layer": "living",
+    "phases": {},
+    "loop": true
+  },
+  "dig_down": {
+    "length_ticks": 20,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
+  "dig_up": {
+    "length_ticks": 26,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
+  "spitter_idle": {
+    "length_ticks": 48,
+    "layer": "living",
+    "phases": {},
+    "loop": true
+  },
+  "spitter_walk": {
+    "length_ticks": 22,
+    "layer": "living",
+    "phases": {},
+    "loop": true
+  },
+  "spit": {
+    "length_ticks": 34,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
+  "gnawer_idle": {
+    "length_ticks": 40,
+    "layer": "living",
+    "phases": {},
+    "loop": true
+  },
+  "gnawer_run": {
+    "length_ticks": 9,
+    "layer": "living",
+    "phases": {},
+    "loop": true
+  },
+  "gnaw": {
+    "length_ticks": 22,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
   "six_idle": {
     "length_ticks": 80,
     "layer": "full",
@@ -590,6 +668,62 @@
       "contact": 6,
       "contact_end": 44,
       "lock": 47
+    },
+    "loop": false
+  },
+  "meditate": {
+    "length_ticks": 140,
+    "layer": "full",
+    "phases": {
+      "lock": 140
+    },
+    "loop": false
+  },
+  "train_end": {
+    "length_ticks": 12,
+    "layer": "full",
+    "phases": {
+      "lock": 2
+    },
+    "loop": false
+  },
+  "gourd_blow": {
+    "length_ticks": 40,
+    "layer": "full",
+    "phases": {
+      "lock": 40
+    },
+    "loop": false
+  },
+  "gourd_burst": {
+    "length_ticks": 26,
+    "layer": "full",
+    "phases": {
+      "lock": 16
+    },
+    "loop": false
+  },
+  "boulder_ready": {
+    "length_ticks": 44,
+    "layer": "full",
+    "phases": {
+      "lock": 44
+    },
+    "loop": false
+  },
+  "boulder_cut": {
+    "length_ticks": 24,
+    "layer": "full",
+    "phases": {
+      "lock": 24
+    },
+    "loop": false
+  },
+  "boulder_split": {
+    "length_ticks": 44,
+    "layer": "full",
+    "phases": {
+      "lock": 34
     },
     "loop": false
   },
@@ -953,6 +1087,24 @@
     "phases": {
       "contact": 6
     },
+    "loop": false
+  },
+  "fp_boulder_ready": {
+    "length_ticks": 44,
+    "layer": "full",
+    "phases": {},
+    "loop": true
+  },
+  "fp_boulder_cut": {
+    "length_ticks": 24,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
+  "fp_boulder_split": {
+    "length_ticks": 44,
+    "layer": "full",
+    "phases": {},
     "loop": false
   }
 }

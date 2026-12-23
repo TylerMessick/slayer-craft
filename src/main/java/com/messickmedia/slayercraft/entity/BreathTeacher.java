@@ -259,10 +259,26 @@ public class BreathTeacher extends PathfinderMob {
                 }
                 Net.sync(p, d);
             }
+            if (d.breathes()) equip(p, d);
             SlayerClips.play(this, "teacher_bow");
             Net.teacher(p, this, style().id() + "." + line);
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
+    }
+
+    /** What the lesson needs and he has not got, he is given: a mat, a gourd, or a stone, unless there is one standing here. */
+    private void equip(ServerPlayer p, SlayerData d) {
+        Form f = d.lesson(style());
+        var ask = com.messickmedia.slayercraft.data.Drill.of(f);
+        if (ask.need() <= d.trained(style())) return;
+        net.minecraft.world.item.Item i = switch (ask.drill()) { case MEDITATE -> Reg.MAT_ITEM.get(); case GOURD -> Reg.GOURD.get(); default -> Reg.BOULDER_ITEM.get(); };
+        if (p.getInventory().contains(new ItemStack(i)) || p.getInventory().hasAnyMatching(s -> s.is(i))) return;
+        if (ask.drill() == com.messickmedia.slayercraft.data.Drill.BOULDER && !level().getEntitiesOfClass(TrainingBoulder.class, getBoundingBox().inflate(24, 8, 24)).isEmpty()) return;
+        if (ask.drill() == com.messickmedia.slayercraft.data.Drill.MEDITATE && BlockPos.findClosestMatch(blockPosition(), 16, 4, b -> level().getBlockState(b).is(Reg.MAT.get())).isPresent()) return;
+        ItemStack s = new ItemStack(i);
+        if (i == Reg.GOURD.get()) s.set(Reg.SIZE.get(), com.messickmedia.slayercraft.data.Drill.size(d.gourds));
+        p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("teacher.slayercraft.gives", getName(), s.getHoverName()).withStyle(net.minecraft.ChatFormatting.GRAY));
+        p.getInventory().placeItemBackInInventory(s);
     }
 
     /** "Teach me": he shows the form, then the student has it. */
