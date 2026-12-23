@@ -379,6 +379,7 @@
   "item.slayercraft.dojo_compass.leads": "Points to a dojo of %s",
   "item.slayercraft.dojo_compass.hold": "Hold it to find one",
   "item.slayercraft.dojo_compass.at": "Near %s, %s",
+  "item.slayercraft.dojo_compass.looking": "The needle is looking for a %s dojo...",
   "item.slayercraft.dojo_compass.none": "No dojo of %s in reach. Travel, and use it again.",
   "item.slayercraft.dojo_compass.away": "%s: %s blocks",
   "drill.slayercraft.meditate": "Meditate",

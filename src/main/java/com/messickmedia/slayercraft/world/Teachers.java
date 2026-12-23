@@ -222,14 +222,14 @@ public final class Teachers extends SavedData {
 
         /** True when it is over. */
         boolean step() {
-            int n = ring == 0 ? 1 : ring < 4 ? 6 : 8;
+            int n = Math.max(1, ring * 6);                       // as close together far out as near by, or a village is passed over
             double a = Math.PI * 2 * i / n + ring;
             BlockPos from = p.blockPosition().offset((int) (Math.cos(a) * ring * 560), 0, (int) (Math.sin(a) * ring * 560));
             BlockPos at = p.serverLevel().findNearestMapStructure(StructureTags.VILLAGE, from, 2, false);        // near by only: the next look covers the rest
             if (at != null && (want == null || taught(p.serverLevel(), new ChunkPos(at)) == want) && (best == null || at.distSqr(p.blockPosition()) < best.distSqr(p.blockPosition()))) best = at;
             if (++i < n) return false;
             i = 0;
-            return best != null || ++ring > 7;
+            return best != null || ++ring > 8;
         }
     }
 
@@ -239,7 +239,7 @@ public final class Teachers extends SavedData {
 
     static void tick() {
         Search s = SEARCHES.peek();
-        if (s == null || ++pace % 3 != 0) return;
+        if (s == null || ++pace % 2 != 0) return;
         if (s.p.hasDisconnected() || s.p.level().dimension() != Level.OVERWORLD) SEARCHES.poll();
         else if (s.step()) {
             SEARCHES.poll();

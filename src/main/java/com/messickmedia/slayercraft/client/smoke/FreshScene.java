@@ -210,8 +210,8 @@ final class FreshScene {
         add(40, () -> {});
         add(2, () -> server(p -> check(!one(p).bound(), "and then it is free")));
         add(10, () -> { clearDemons(); cmd("tp @s 60.5 -60 60.5 0 10"); look(0, 10); });
-        add(6, () -> MC.options.keyAttack.setDown(true));
-        for (int i = 0; i < 14; i++) { int k = i; add(2, () -> shot("n7_swing_" + (char) ('a' + k))); }
+        add(6, SmokeDriver::click);
+        for (int i = 0; i < 16; i++) { int k = i; add(1, () -> shot("n7_swing_" + (char) ('a' + k))); }
         add(2, () -> MC.options.keyAttack.setDown(false));
         add(20, () -> {});
     }
@@ -264,6 +264,7 @@ final class FreshScene {
         for (Style s : Style.values()) {
             add(6, () -> MC.player.getInventory().selected = 1 + s.ordinal());
             add(75, () -> MC.gameMode.useItem(MC.player, InteractionHand.MAIN_HAND));
+            until(() -> com.messickmedia.slayercraft.item.DojoCompass.target(MC.player.getInventory().getItem(1 + s.ordinal())) != null, 700, "the needle of " + s.id() + " settles");
             if (s.ordinal() % 3 == 0) add(1, () -> shot("n9_compass_" + s.id()));
             add(1, () -> server(p -> {
                 var at = com.messickmedia.slayercraft.item.DojoCompass.target(p.getInventory().getItem(1 + s.ordinal()));

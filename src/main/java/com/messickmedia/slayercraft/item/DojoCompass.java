@@ -37,6 +37,7 @@ public class DojoCompass extends Item {
     public InteractionResultHolder<ItemStack> use(Level l, Player p, InteractionHand hand) {
         ItemStack s = p.getItemInHand(hand);
         if (p instanceof ServerPlayer sp) {
+            sp.displayClientMessage(Component.translatable("item.slayercraft.dojo_compass.looking", style.title()), true);
             find(sp, true);
         }
         return InteractionResultHolder.sidedSuccess(s, l.isClientSide);
