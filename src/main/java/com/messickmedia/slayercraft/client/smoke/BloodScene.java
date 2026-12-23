@@ -213,7 +213,7 @@ final class BloodScene {
     private static void play(Style s, Form f, String name, CameraType cam, int[] at) {
         add(28, () -> { clear(); camera(cam); cmd("title @s clear", "tp @s 0.5 -60 0.5 0 " + (cam == CameraType.FIRST_PERSON ? 6 : 16), "effect give @s minecraft:resistance infinite 4 true"); look(0, cam == CameraType.FIRST_PERSON ? 6 : 16); });
         add(16, () -> targets("0.5 -60 4.2", "2.4 -60 5.6", "-1.6 -60 5.2"));
-        add(2, () -> server(p -> { SlayerData d = Reg.data(p); d.use(s); d.breath = d.maxBreath(); d.busyUntil = 0; d.dirty = true; before = (float) men(p).stream().mapToDouble(LivingEntity::getHealth).sum(); check(Forms.cast(p, f) == Forms.OK, name + " is let loose"); }));
+        add(2, () -> server(p -> { SlayerData d = Reg.data(p); d.use(s); d.breath = d.maxBreath(); d.busyUntil = 0; d.dirty = true; for (Swordsman w : men(p)) w.stagger(120); before = (float) men(p).stream().mapToDouble(LivingEntity::getHealth).sum(); check(Forms.cast(p, f) == Forms.OK, name + " is let loose"); }));
         for (int i = 0; i < at.length; i++) { int j = i; add(i == 0 ? at[0] : at[i] - at[i - 1] - 1, () -> {}); add(1, () -> shot(name + "_" + (char) ('a' + j))); }
         int last = Math.max(4, f.length + 14 - at[at.length - 1]);
         add(last, () -> {});
@@ -245,9 +245,10 @@ final class BloodScene {
         for (int n = SlayerData.THORN; n <= SlayerData.SHADOW; n++) {
             int k = n;
             Style s = n == SlayerData.THORN ? Style.THORN : Style.SHADOW;
-            add(4, () -> server(p -> { Reg.data(p).blood = 65; Kin.become(p, k, null); p.getInventory().selected = 5; check(Reg.data(p).forms(s) == 4, "all four of " + s.id() + " at 65 blood"); }));
+            add(4, () -> server(p -> { Reg.data(p).blood = 65; Kin.become(p, k, null); p.getInventory().selected = 5; Kin.check(p); check(Reg.data(p).forms(s) == 4, "all four of " + s.id() + " at 65 blood"); }));
             add(8, () -> MC.player.getInventory().selected = 5);
-            int[][] at = s == Style.THORN ? new int[][]{{4, 7, 10, 14}, {6, 9, 13, 18, 26}, {4, 10, 16, 20, 24, 30}, {10, 16, 22, 30, 46, 70, 96}} : new int[][]{{4, 8, 12, 17}, {5, 9, 14, 20, 26}, {6, 10, 15, 21, 28, 33}, {8, 14, 22, 34, 56, 84}};
+            add(170, () -> cmd("title @s clear"));
+            int[][] at = s == Style.THORN ? new int[][]{{6, 8, 11, 15}, {6, 9, 13, 18, 26}, {4, 10, 16, 20, 24, 30}, {10, 16, 22, 30, 46, 70, 96}} : new int[][]{{4, 8, 12, 17}, {5, 9, 14, 20, 26}, {6, 10, 15, 21, 28, 33}, {8, 14, 22, 34, 56, 84}};
             for (Form f : s.forms()) play(s, f, "u_" + s.id() + "_" + (f.index + 1), CameraType.THIRD_PERSON_BACK, at[f.index]);
             for (Form f : s.forms()) play(s, f, "u_" + s.id() + "_" + (f.index + 1) + "_eye", CameraType.FIRST_PERSON, new int[]{at[f.index][1], at[f.index][3]});
             cost(s.id());

@@ -27,7 +27,7 @@ final class DemonArts {
             case BRIAR_LASH -> {
                 Forms.at(p, 5, () -> {
                     Forms.sound(p, Reg.BRIAR, 1f, 1.1f);
-                    for (int s = -1; s <= 1; s++) show(l, Arts.BRIAR, p, p.position().add(0, .1, 0), p.position().add(Vec3.directionFromRotation(0, p.getYRot() + s * 24).scale(s == 0 ? 9 : 7.5)), .8f, 2, 12);
+                    for (int s = -1; s <= 1; s++) show(l, Arts.BRIAR, p, p.position().add(0, .1, 0), p.position().add(Vec3.directionFromRotation(0, p.getYRot() + s * 24).scale(s == 0 ? 9 : 7.5)), .8f, 2, 17);
                 });
                 for (int t = 8; t <= 10; t++) Forms.at(p, t, () -> Forms.arc(p, f, 8.2, 38, 1.7f * b, 20, 8));
             }
@@ -46,7 +46,9 @@ final class DemonArts {
             }
             // a seed that opens where you look, drags everyone in, and bursts
             case BLOOD_ROSE -> Forms.at(p, 9, () -> {
-                Vec3 at = ground(l, aim(p, 16));
+                // under whoever he looks at; the ground behind them is only for when there is nobody
+                LivingEntity who = ahead(p, 16);
+                Vec3 at = ground(l, who != null ? who.position().add(0, .2, 0) : aim(p, 16));
                 Forms.sound(p, Reg.ROSE, 1.2f, 1f);
                 show(l, Arts.ROSE, p, at, p.getEyePosition(), 4.2f, 26, 16);
                 for (int t = 8; t < 26; t += 2) Forms.at(p, t, () -> {

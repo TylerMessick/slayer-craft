@@ -124,6 +124,9 @@ def mark(name, ink, light, brow, body, arm):
             k.on(p, f, x, y, mix(ink, light, .55 if hot else 0), 235, mix(ink, light, 1 if hot else .55))
     for f, pts in brow.items(): d('head', f, pts)
     for f, pts in body.items(): d('body', f, pts)
+    # over the shoulder and down the whole back: this is the side the wearer sees most
+    fr = body['front']
+    d('body', 'back', [(7 - q[0],) + q[1:] for q in fr] + [(q[0], q[1] + 5) + q[2:] for q in fr if q[1] + 5 < 12])
     for f, pts in arm.items(): d('arm_r', f, pts)
     out2(k, 'mark_' + name)
 ring_ = lambda y, *skip: [(x, y) for x in range(4) if x not in skip]

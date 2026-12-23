@@ -191,6 +191,7 @@ final class Hud {
 
     /** For a demon: what he is called, and what the next step up costs. */
     private static int standing(GuiGraphics g, Minecraft mc, SlayerData d) {
+        if (d.mission != null) return 10;                              // the errand takes the place
         var b = d.standing();
         if (b == com.messickmedia.slayercraft.data.Blood.UPPER_ONE || d.nature == SlayerData.UNCHOSEN) return 10;
         var next = com.messickmedia.slayercraft.data.Blood.byId(b.ordinal() + 1);

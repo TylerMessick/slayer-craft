@@ -81,14 +81,14 @@ final class BloodFx {
         switch (m.look()) {
             case Arts.BRIAR -> {
                 if (after < 0) return;
-                float out = Mth.clamp(after / 3f, 0, 1), back = Mth.clamp((after - 6) / 6f, 0, 1);
+                float out = Mth.clamp(after / 3f, 0, 1), back = Mth.clamp((after - 9) / 7f, 0, 1);
                 int n = 18;
                 Vec3 was = null;
                 float wr = 0;
                 for (int i = 0; i <= n; i++) {
                     float k = i / (float) n * out, w = Mth.sin(k * 9 - after * .9f + l.seed) * (.10f + .55f * k) * (1 - .6f * out), h = 1.05f + Mth.sin(k * Mth.PI) * .55f - k * .25f - back * back * 1.8f * k;
                     Vec3 p = l.at(k, w, h).subtract(cam);
-                    float r = (.115f - .075f * i / n) * (1 - back * .7f);
+                    float r = (.165f - .105f * i / n) * (1 - back * .7f);
                     if (was != null) {
                         tube(vc, was, p, wr, r, i % 2 == 0 ? BARK : RIND, bright, see(p));
                         Vec3 d = p.subtract(was).normalize(), s = d.cross(new Vec3(0, 1, 0)).normalize().scale(i % 2 == 0 ? 1 : -1).add(0, i % 3 == 0 ? .8 : -.4, 0).add(d.scale(-.5)).normalize();
@@ -213,9 +213,9 @@ final class BloodFx {
                     Vec3 from = m.a().add(l.dir.scale(mine ? .9 : -.7)).add(l.side.scale(side + (mine ? Math.signum(side) * .8 : 0))).add(0, high, 0).subtract(cam), end = m.a().add(l.dir.scale(l.len * (last ? 1 : .72 + .26 * Math.abs(hash(q + 3))))).add(l.side.scale(to)).add(0, .7 + Math.abs(hash(q + 4)) * 1.2, 0).subtract(cam);
                     Vec3 tip = from.lerp(end, go), mid = from.lerp(tip, .55).add(l.side.scale(side * .35 * go)).add(0, .25 * go, 0);
                     float fat = last ? .26f : .13f, al = see(tip) * (mine ? .85f : 1);
-                    tube(vc, from, mid, fat * .75f, fat, 0x120C24, 1, al);
-                    tube(vc, mid, tip, fat, fat * .85f, 0x1E1440, 1, al);
-                    fist(vc, tip, l.dir, l.side, fat * 2.1f, al);
+                    tube(vc, from, mid, fat * .75f, fat, 0x2A1C54, 1, al);
+                    tube(vc, mid, tip, fat, fat * .85f, 0x3E2C7C, 1, al);
+                    fist(vc, tip, l.dir, l.side, fat * 1.75f, al);
                     WaterFx.box(vc, (float) from.x, (float) from.y, (float) from.z, fat * 1.5f, fat * 1.5f, .05f, .03f, .10f, see(from) * .9f);
                 }
             }
@@ -319,9 +319,12 @@ final class BloodFx {
     private static void fist(VertexConsumer vc, Vec3 at, Vec3 f, Vec3 s, float r, float al) {
         if (al < .01f) return;
         Vec3 u = new Vec3(0, 1, 0);
-        block(vc, at, f, s, u, r * .55f, r * .5f, r * .42f, 0x241848, al);
-        for (int i = 0; i < 4; i++) block(vc, at.add(f.scale(r * .62)).add(s.scale((i - 1.5) * r * .27)), f, s, u, r * .20f, r * .11f, r * .36f, i % 2 == 0 ? 0x32225E : 0x2A1C50, al);
-        for (int i = 0; i < 4; i++) block(vc, at.add(f.scale(r * .84)).add(s.scale((i - 1.5) * r * .27)).add(0, r * .18, 0), f, s, u, r * .05f, r * .09f, r * .09f, 0xA88CF0, al);
+        block(vc, at, f, s, u, r * .55f, r * .5f, r * .42f, 0x4A3890, al);
+        // the back of the hand: bones under the skin, and a cuff where it leaves the arm
+        for (int i = 0; i < 4; i++) block(vc, at.add(s.scale((i - 1.5) * r * .27)).add(0, r * .40, 0), f, s, u, r * .46f, r * .05f, r * .06f, 0x7A64CC, al);
+        block(vc, at.subtract(f.scale(r * .60)), f, s, u, r * .09f, r * .40f, r * .34f, 0x9C86E8, al);
+        for (int i = 0; i < 4; i++) block(vc, at.add(f.scale(r * .62)).add(s.scale((i - 1.5) * r * .27)), f, s, u, r * .20f, r * .11f, r * .36f, i % 2 == 0 ? 0x5C48AC : 0x4C3A96, al);
+        for (int i = 0; i < 4; i++) block(vc, at.add(f.scale(r * .84)).add(s.scale((i - 1.5) * r * .27)).add(0, r * .18, 0), f, s, u, r * .05f, r * .09f, r * .09f, 0xC8B4FF, al);
     }
 
     private static void block(VertexConsumer vc, Vec3 c, Vec3 f, Vec3 s, Vec3 u, float lf, float ls, float lu, int rgb, float al) {
