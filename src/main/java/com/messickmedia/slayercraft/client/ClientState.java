@@ -12,6 +12,8 @@ public final class ClientState {
     public static SlayerData data = new SlayerData();
     public static final Int2ObjectOpenHashMap<Net.Worn> WORN = new Int2ObjectOpenHashMap<>();
     public static int tick;
+    /** When the king's blood took hold of him. */
+    public static int turnAt = -1000;
     public static Form form, refusedForm;
     public static int formAt = -1000, refusedAt = -1000, refusedWhy;
     public static int clashAt = -1000, clashLen, clashChain;

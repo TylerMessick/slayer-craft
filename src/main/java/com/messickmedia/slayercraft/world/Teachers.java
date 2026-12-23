@@ -31,6 +31,9 @@ import java.util.List;
 public final class Teachers extends SavedData {
     /** Villages that have their teacher, and what he teaches: written down, so later breathings never change a village someone knows. */
     private final Long2ByteOpenHashMap villages = new Long2ByteOpenHashMap();
+    /** For each village, how many of the corps are alive there, and from when on another may come. */
+    private final it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap corps = new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap();
+    private final it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap relief = new it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap();
     /** Dojos whose yard has its stone and its mats. */
     private final LongOpenHashSet yards = new LongOpenHashSet();
 
@@ -39,6 +42,9 @@ public final class Teachers extends SavedData {
         return l.getDataStorage().computeIfAbsent(new Factory<>(Teachers::new, (t, r) -> {
             Teachers s = new Teachers();
             s.yards.addAll(new LongOpenHashSet(t.getLongArray("yards")));
+            long[] posts = t.getLongArray("posts");
+            int[] men = t.getIntArray("men");
+            for (int i = 0; i < posts.length && i < men.length; i++) s.corps.put(posts[i], men[i]);
             long[] at = t.getLongArray("villages");
             byte[] what = t.getByteArray("teaches");
             LongOpenHashSet old = new LongOpenHashSet(t.getLongArray(t.contains("old") ? "old" : "villages"));
@@ -54,6 +60,11 @@ public final class Teachers extends SavedData {
         byte[] what = new byte[at.length];
         for (int i = 0; i < at.length; i++) what[i] = villages.get(at[i]);
         t.putLongArray("yards", yards.toLongArray());
+        long[] posts = corps.keySet().toLongArray();
+        int[] men = new int[posts.length];
+        for (int i = 0; i < posts.length; i++) men[i] = corps.get(posts[i]);
+        t.putLongArray("posts", posts);
+        t.putIntArray("men", men);
         t.putLongArray("villages", at);
         t.putByteArray("teaches", what);
         return t;
@@ -65,7 +76,7 @@ public final class Teachers extends SavedData {
     public static Style taught(ServerLevel l, ChunkPos village) {
         Teachers known = of(l);
         long v = village.toLong();
-        return Style.byId(known.villages.containsKey(v) ? known.villages.get(v) : roll(l.getSeed(), v, Style.values().length));
+        return Style.byId(known.villages.containsKey(v) ? known.villages.get(v) : roll(l.getSeed(), v, Style.breathings().length));
     }
 
     /** Called once a second for players in the overworld. */
@@ -76,6 +87,7 @@ public final class Teachers extends SavedData {
         if (!start.isValid()) return;
         Teachers saved = of(l);
         long key = start.getChunkPos().toLong();
+        garrison(l, p, start, saved, key);
         if (!tidy && saved.villages.containsKey(key)) return;                      // settled: only looked over every ten seconds
         Style style = taught(l, start.getChunkPos());
         BoundingBox all = start.getBoundingBox();
@@ -113,6 +125,48 @@ public final class Teachers extends SavedData {
             saved.villages.put(key, (byte) style.ordinal());
             saved.setDirty();
         }
+    }
+
+    /** Three to five to a village, always the same number for the same one. They come once; when one falls, another walks in a day later. One a second at most. */
+    private static void garrison(ServerLevel l, ServerPlayer p, StructureStart start, Teachers saved, long key) {
+        int want = 3 + roll(l.getSeed() + 7, key, 3), have = saved.corps.get(key);
+        if (have >= want || l.getGameTime() < saved.relief.get(key)) return;
+        BoundingBox b = start.getBoundingBox();
+        BlockPos c = b.getCenter();
+        for (int i = 0; i < 24; i++) {
+            // on the streets first, then anywhere under the sky that is not somebody's roof
+            BoundingBox q = b;
+            if (i < 16) {
+                var all = start.getPieces();
+                var piece = all.get(l.random.nextInt(all.size()));
+                if (!(piece instanceof net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece e) || !e.getElement().toString().contains("street")) continue;
+                q = e.getBoundingBox();
+            }
+            int x = q.minX() + l.random.nextInt(Math.max(1, q.getXSpan())), z = q.minZ() + l.random.nextInt(Math.max(1, q.getZSpan()));
+            if (p.distanceToSqr(x, p.getY(), z) < 10 * 10 || p.distanceToSqr(x, p.getY(), z) > 90 * 90 || !l.hasChunksAt(x - 2, z - 2, x + 2, z + 2)) continue;
+            BlockPos at = new BlockPos(x, l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+            if (!l.getFluidState(at.below()).isEmpty() || !l.getBlockState(at.below()).isFaceSturdy(l, at.below(), net.minecraft.core.Direction.UP) || !l.canSeeSky(at) || i >= 16 && Math.abs(at.getY() - l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x + 3, z)) > 1) continue;
+            var w = Reg.SWORDSMAN.get().create(l);
+            if (w == null) return;
+            // most of them train with the village's teacher; the first is the one the others listen to
+            w.as(l.random.nextInt(3) > 0 ? taught(l, start.getChunkPos()) : Style.breathings()[l.random.nextInt(6)], have == 0 ? com.messickmedia.slayercraft.entity.Swordsman.Tier.SENIOR : com.messickmedia.slayercraft.entity.Swordsman.Tier.CORPS);
+            w.moveTo(x + .5, at.getY(), z + .5, l.random.nextFloat() * 360, 0);
+            if (!l.noCollision(w)) continue;
+            w.village = key;
+            w.restrictTo(new BlockPos(c.getX(), at.getY(), c.getZ()), Math.max(18, Math.min(52, Math.max(b.getXSpan(), b.getZSpan()) / 2)));
+            if (!l.addFreshEntity(w)) return;
+            saved.corps.put(key, have + 1);
+            saved.setDirty();
+            return;
+        }
+    }
+
+    /** One of a village's own is dead. */
+    public static void lost(ServerLevel l, long key) {
+        Teachers saved = of(l);
+        saved.corps.put(key, Math.max(0, saved.corps.get(key) - 1));
+        saved.relief.put(key, l.getGameTime() + 24000);
+        saved.setDirty();
     }
 
     /** A stone to cut and two mats to sit on, in the yard of the dojo; once for each, so what is taken away stays away. */

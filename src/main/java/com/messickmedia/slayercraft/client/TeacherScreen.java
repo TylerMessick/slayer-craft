@@ -71,7 +71,7 @@ final class TeacherScreen extends Screen {
         }
         if (d.style != style) addRenderableWidget(new Choice(left, row, 104, Component.translatable("teacher.slayercraft.switch"), false, () -> minecraft.setScreen(new SwitchScreen(style))));
         // he teaches one breathing only, but he knows who teaches the others
-        java.util.List<Style> rest = java.util.Arrays.stream(Style.values()).filter(s -> s != style && d.forms(s) == 0).toList();
+        java.util.List<Style> rest = java.util.Arrays.stream(Style.breathings()).filter(s -> s != style && d.forms(s) == 0).toList();
         if (rest.isEmpty()) return;
         addRenderableWidget(new Choice(x + W - 82, row, 82, Component.translatable("teacher.slayercraft.others"), false, () -> { asking = !asking; rebuildWidgets(); }));
         if (asking) for (int n = 0; n < rest.size(); n++) {

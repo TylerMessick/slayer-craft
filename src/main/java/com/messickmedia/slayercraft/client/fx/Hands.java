@@ -22,7 +22,7 @@ final class Hands {
     private static final int HOLD = 13, GONE = 22;
     private static final int[] BLOOD = {0x3A0810, 0x6E1020, 0xB01C2C, 0xE0404A};
 
-    private record Hand(Vec3 at, double born, int delay, float r, float yaw, float lean, boolean small) {}
+    private record Hand(Vec3 at, double born, int delay, float r, float yaw, float lean, boolean small, boolean shade) {}
 
     private static final class Limb {
         double x, y, z, vx, vy, vz;
@@ -33,14 +33,16 @@ final class Hands {
     private static final ArrayList<Hand> HANDS = new ArrayList<>();
     private static final ArrayList<Limb> LIMBS = new ArrayList<>();
 
-    static void rise(Vec3 at, int delay, float r) {
+    static void rise(Vec3 at, int delay, float r) { rise(at, delay, r, false); }
+
+    static void rise(Vec3 at, int delay, float r, boolean shade) {
         float yaw = (float) (Math.random() * 360);
-        HANDS.add(new Hand(at, WaterFx.time, delay, r, yaw, (float) WaterFx.g(5), false));
+        HANDS.add(new Hand(at, WaterFx.time, delay, r, yaw, (float) WaterFx.g(5), false, shade));
         if (HANDS.size() < 24) for (int i = 0; i < 2; i++) {
             double a = Math.toRadians(yaw + 70 + i * 150);
             double x = at.x + Math.cos(a) * r * .62, z = at.z + Math.sin(a) * r * .62;
             float y = WaterFx.ground(x, at.y, z);
-            if (Math.abs(y - at.y) < .6) HANDS.add(new Hand(new Vec3(x, y, z), WaterFx.time, delay + 1 + i, r * .5f, (float) (Math.random() * 360), (float) WaterFx.g(9) + 12, true));
+            if (Math.abs(y - at.y) < .6) HANDS.add(new Hand(new Vec3(x, y, z), WaterFx.time, delay + 1 + i, r * .5f, (float) (Math.random() * 360), (float) WaterFx.g(9) + 12, true, shade));
         }
     }
 
@@ -69,9 +71,9 @@ final class Hands {
         Vec3 me = Minecraft.getInstance().player == null ? Vec3.ZERO : Minecraft.getInstance().player.position();
         for (Hand h : HANDS) {
             int t = (int) (now - h.born) - h.delay;
-            if (t < 0 && !h.small && (int) now % 2 == 0) WaterFx.cube(h.at.x + WaterFx.g(h.r * .35), h.at.y + .05, h.at.z + WaterFx.g(h.r * .35), 0, .05 + Math.random() * .05, 0, .05f, 1, .006f, 12, WaterFx.pick(BLOOD), true);
+            if (t < 0 && !h.small && (int) now % 2 == 0) WaterFx.cube(h.at.x + WaterFx.g(h.r * .35), h.at.y + .05, h.at.z + WaterFx.g(h.r * .35), 0, .05 + Math.random() * .05, 0, .05f, 1, .006f, 12, WaterFx.pick(h.shade ? SHADE : BLOOD), true);
             if (t == 0) {
-                WaterFx.burst(h.at.add(0, .1, 0), h.small ? 4 : 12, .15, BLOOD, .085f, .024f, 16, false);
+                WaterFx.burst(h.at.add(0, .1, 0), h.small ? 4 : 12, .15, h.shade ? SHADE : BLOOD, .085f, .024f, 16, false);
                 if (!h.small && me.distanceToSqr(h.at) < 36) ClientState.shake(.22f);
             }
         }
@@ -98,10 +100,10 @@ final class Hands {
             for (int i = 0; i < n; i++) {
                 double a = Math.toRadians(h.yaw) + i * Math.PI * 2 / n, b = a + Math.PI * 2 / n, m = (a + b) / 2;
                 float ax = (float) Math.cos(a) * r, az = (float) Math.sin(a) * r, bx = (float) Math.cos(b) * r, bz = (float) Math.sin(b) * r, mx = (float) Math.cos(m) * r * 1.02f, mz = (float) Math.sin(m) * r * 1.02f;
-                WaterFx.quad(vc, x, y, z, x + ax, y, z + az, x + mx, y, z + mz, x + bx, y, z + bz, .16f, .02f, .05f, .62f * out);
+                WaterFx.quad(vc, x, y, z, x + ax, y, z + az, x + mx, y, z + mz, x + bx, y, z + bz, h.shade ? .05f : .16f, h.shade ? .03f : .02f, h.shade ? .12f : .05f, .62f * out);
                 float k = r * (.72f + .3f * Mth.sin(i * 2.4f)), s = .045f + .03f * w, px = (float) -Math.sin(a) * s, pz = (float) Math.cos(a) * s, ex = (float) Math.cos(a + .16 * Math.sin(i * 5)) * k, ez = (float) Math.sin(a + .16 * Math.sin(i * 5)) * k;
                 float hot = .35f + .65f * w * (.85f + .15f * Mth.sin(t * 1.4f));
-                WaterFx.quad(vc, x, y + .012f, z, x + ex * .5f + px, y + .012f, z + ez * .5f + pz, x + ex, y + .012f, z + ez, x + ex * .5f - px, y + .012f, z + ez * .5f - pz, hot, .16f * hot, .16f * hot, out);
+                WaterFx.quad(vc, x, y + .012f, z, x + ex * .5f + px, y + .012f, z + ez * .5f + pz, x + ex, y + .012f, z + ez, x + ex * .5f - px, y + .012f, z + ez * .5f - pz, h.shade ? .55f * hot : hot, h.shade ? .42f * hot : .16f * hot, h.shade ? hot : .16f * hot, out);
             }
         }
     }
@@ -117,6 +119,7 @@ final class Hands {
             float up = t < 2.5f ? 1.10f * (1 - (1 - t / 2.5f) * (1 - t / 2.5f)) : t < 5 ? Mth.lerp((t - 2.5f) / 2.5f, 1.10f, 1f) : t < HOLD ? 1 : 1 - (t - HOLD) * (t - HOLD) / ((GONE - HOLD) * (GONE - HOLD));
             float grip = Mth.clamp((t - 3.2f) / 2.6f, 0, 1), curl = .06f + grip * grip * (3 - 2 * grip) * 1.0f, s = 2.5f * h.r;
             int light = LevelRenderer.getLightColor(l, BlockPos.containing(h.at.x, h.at.y + .4, h.at.z));
+            dim = h.shade;
             ps.pushPose();
             ps.translate(h.at.x - cam.x, h.at.y - cam.y, h.at.z - cam.z);
             ps.mulPose(Axis.YP.rotationDegrees(h.yaw));
@@ -157,7 +160,10 @@ final class Hands {
         if (!LIMBS.isEmpty()) buf.endBatch();
     }
 
-    private static void draw(PoseStack ps, VertexConsumer vc, String part, int light) { Parts.drawPart("blood_hand", part, ps.last(), vc, light); }
+    private static boolean dim;
+    private static final int[] SHADE = {0x0C0818, 0x2A1C50, 0x6A50B0, 0xC4B0F0};
+
+    private static void draw(PoseStack ps, VertexConsumer vc, String part, int light) { Parts.drawPart(dim ? "shade_hand" : "blood_hand", part, ps.last(), vc, light); }
 
     private Hands() {}
 }

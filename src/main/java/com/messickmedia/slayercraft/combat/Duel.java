@@ -32,11 +32,13 @@ public final class Duel {
         SlayerData d = Reg.data(p);
         d.lastCombat = now;
         Net.hitFx(p, t, f);
+        boolean dark = d.dark() && !f.style.art();
+        if (dark) dmg *= Dark.HARDER;
         if (t instanceof StrayDemon demon) {
             d.practice(Form.Task.FORM_HITS, 1);
             boolean sting = f.style == com.messickmedia.slayercraft.breath.Style.INSECT;
             if (sting) demon.envenom(p, com.messickmedia.slayercraft.breath.InsectForms.doses(f, posture));
-            if (d.rank().outclasses() && demon.kind().moon() == 0) {
+            if (d.outclasses() && demon.kind().moon() == 0) {
                 if (sting) wilt(p, demon);
                 else neckCut(p, demon, f == Form.BLESSED_RAIN);
                 return;
@@ -63,15 +65,19 @@ public final class Duel {
             demon.wound(p, dmg, posture);
             if (f.style == com.messickmedia.slayercraft.breath.Style.SERPENT) demon.coil(p, com.messickmedia.slayercraft.breath.SerpentForms.coils(f, posture));
             if (f.style == com.messickmedia.slayercraft.breath.Style.THUNDER) com.messickmedia.slayercraft.breath.ThunderForms.leap(p, demon, dmg, posture);
+            if (dark) Dark.land(p, demon, f, dmg);
             return;
         }
         if (t instanceof ServerPlayer q) {
             Duels.formLands(p, q, f, dmg);
+            if (dark && !Duels.in(q)) Dark.land(p, q, f, dmg);
             return;
         }
         t.invulnerableTime = 0;
         t.hurt(Reg.damage(p.level(), Reg.NICHIRIN, p), dmg);
-        if (f.style == com.messickmedia.slayercraft.breath.Style.FLAME) t.igniteForTicks(80);
+        if (t instanceof com.messickmedia.slayercraft.entity.Swordsman w && w.isAlive()) w.shaken(posture);
+        if (dark) Dark.land(p, t, f, dmg);
+        if (f.style == com.messickmedia.slayercraft.breath.Style.FLAME && !dark) t.igniteForTicks(80);
     }
 
     /** How much harder a cut lands on a demon that cannot see where it came from. */
@@ -136,6 +142,18 @@ public final class Duel {
         demon.recoil();
         demon.addPosture(p, 26);
         d.practice(Form.Task.DEFLECT, 1);
+        Net.clashFx(p.serverLevel(), p.getEyePosition().add(p.getLookAngle().scale(0.9)).subtract(0, 0.2, 0), 2);
+        Forms.sound(p, Reg.PARRY, 1f, 1f);
+    }
+
+    /** The same, against a swordsman. */
+    public static void parried(ServerPlayer p, com.messickmedia.slayercraft.entity.Swordsman w) {
+        SlayerData d = Reg.data(p);
+        d.breath = Math.min(d.maxBreath(), d.breath + 10);
+        d.dirty = true;
+        d.lastCombat = p.level().getGameTime();
+        w.shaken(45);
+        w.stagger(16);
         Net.clashFx(p.serverLevel(), p.getEyePosition().add(p.getLookAngle().scale(0.9)).subtract(0, 0.2, 0), 2);
         Forms.sound(p, Reg.PARRY, 1f, 1f);
     }

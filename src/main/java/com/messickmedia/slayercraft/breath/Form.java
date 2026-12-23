@@ -46,7 +46,17 @@ public enum Form {
     VENOM_FANGS(Style.SERPENT, "serpent_2", 30, 19, 22, Task.FORM_HITS, 10),
     COIL_CHOKE(Style.SERPENT, "serpent_3", 48, 37, 34, Task.DEFLECT, 5),
     TWIN_HEADED(Style.SERPENT, "serpent_4", 36, 24, 28, Task.BIND, 4),
-    SLITHERING(Style.SERPENT, "serpent_5", 60, 47, 52, Task.SLAY, 8);
+    SLITHERING(Style.SERPENT, "serpent_5", 60, 47, 52, Task.SLAY, 8),
+
+    BRIAR_LASH(Style.THORN, "thorn_1", 26, 17, 16, Task.NONE, 0),
+    THORN_FURROW(Style.THORN, "thorn_2", 30, 20, 24, Task.NONE, 0),
+    BLOOD_ROSE(Style.THORN, "thorn_3", 32, 21, 30, Task.NONE, 0),
+    CROWN_OF_BRIARS(Style.THORN, "thorn_4", 48, 32, 55, Task.NONE, 0),
+
+    GRASP(Style.SHADOW, "shadow_1", 26, 17, 16, Task.NONE, 0),
+    UNDERSTEP(Style.SHADOW, "shadow_2", 30, 24, 22, Task.NONE, 0),
+    HUNDRED_HANDS(Style.SHADOW, "shadow_3", 44, 34, 38, Task.NONE, 0),
+    STARLESS_NIGHT(Style.SHADOW, "shadow_4", 48, 32, 55, Task.NONE, 0);
 
     /** VANISH: make a demon lose you in the mist. AMBUSH: cut one that cannot see you. BURN: set one alight. CHAIN: the First Form of Thunder again, straight out of itself. ARC: lightning leaps from one demon to the next. POISON: get poison into a clean one. WILT: let the poison finish it. BIND: coil one up until it cannot move. */
     public enum Task { NONE, FORM_HITS, DEFLECT, SLAY, BREAK, VANISH, AMBUSH, BURN, CHAIN, ARC, POISON, WILT, BIND }
@@ -81,7 +91,10 @@ public enum Form {
 
     public MutableComponent title() { return Component.translatable("form.slayercraft." + clip); }
 
-    public MutableComponent ordinalName() { return Component.translatable((style == Style.INSECT ? "form.slayercraft.dance" : "form.slayercraft.ordinal") + number()); }
+    /** The same, as a demon calls it. */
+    public MutableComponent title(boolean dark) { return dark && !style.art() ? Component.translatable("form.slayercraft.dark." + clip) : title(); }
+
+    public MutableComponent ordinalName() { return style.art() ? Component.translatable("form.slayercraft.art") : Component.translatable((style == Style.INSECT ? "form.slayercraft.dance" : "form.slayercraft.ordinal") + number()); }
 
     public MutableComponent taskText() { return Component.translatable("task.slayercraft." + task.name().toLowerCase(java.util.Locale.ROOT)); }
 }

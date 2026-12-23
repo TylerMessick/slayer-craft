@@ -119,6 +119,14 @@ final class VillageTour {
             view(VillageTour::smithy, kind + "_4_swordsmith");
             view(() -> SmokeDriver.cmd("tp @s " + square.getCenter().getX() + " " + (square.minY() + 1) + " " + (square.getCenter().getZ() + 4)), null);
             SmokeDriver.add(5, () -> SmokeDriver.server(p -> count(p.serverLevel(), kind)));
+            // the corps: one a second walks in, until the village has its number
+            SmokeDriver.until(() -> Minecraft.getInstance().level.getEntitiesOfClass(com.messickmedia.slayercraft.entity.Swordsman.class, Minecraft.getInstance().player.getBoundingBox().inflate(110)).size() >= 3, 700, kind + " village has slayers living in it");
+            SmokeDriver.add(100, () -> SmokeDriver.server(p -> {
+                var all = p.serverLevel().getEntitiesOfClass(com.messickmedia.slayercraft.entity.Swordsman.class, net.minecraft.world.phys.AABB.of(whole).inflate(8, 30, 8));
+                SmokeDriver.log("SMOKE " + kind + " slayers: " + all.size() + " " + all.stream().map(s -> s.getName().getString() + " at " + s.blockPosition().toShortString()).toList());
+                SmokeDriver.check(all.size() >= 3 && all.size() <= 5, kind + " village has three to five of them");
+            }));
+            view(() -> Minecraft.getInstance().level.getEntitiesOfClass(com.messickmedia.slayercraft.entity.Swordsman.class, Minecraft.getInstance().player.getBoundingBox().inflate(110)).stream().findFirst().ifPresent(s -> eye(s.getX() + 3, s.getY() + 1.4, s.getZ() + 3, s.getX(), s.getY() + 1.1, s.getZ())), kind + "_5_slayer");
         }
         SmokeDriver.add(10, () -> { SmokeDriver.log("SMOKE OK"); Minecraft.getInstance().stop(); });
     }

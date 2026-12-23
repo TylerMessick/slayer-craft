@@ -39,7 +39,7 @@ final class BodyRenderers {
     private static ResourceLocation tex(String n) { return SlayerCraft.id("textures/entity/" + n + ".png"); }
 
     /** Which skin and parts this body wears. */
-    static String look(Mob e, String name) { return e instanceof StrayDemon d ? d.kind().look : e instanceof BreathTeacher t ? t.style().teacher : name; }
+    static String look(Mob e, String name) { return e instanceof StrayDemon d ? d.kind().look : e instanceof BreathTeacher t ? t.style().teacher : e instanceof com.messickmedia.slayercraft.entity.Swordsman s ? s.look() : name; }
 
     private static final java.util.Map<String, RenderType> GLOWS = new java.util.HashMap<>();
 
@@ -78,6 +78,13 @@ final class BodyRenderers {
     static final class Teacher extends Base<BreathTeacher> {
         Teacher(EntityRendererProvider.Context c) {
             super(c, "teacher");
+            addLayer(new CarryLayer.Vanilla<>(this));
+        }
+    }
+
+    static final class Corps extends Base<com.messickmedia.slayercraft.entity.Swordsman> {
+        Corps(EntityRendererProvider.Context c) {
+            super(c, "corps_water");
             addLayer(new CarryLayer.Vanilla<>(this));
         }
     }
@@ -236,6 +243,22 @@ final class BodyRenderers {
             addPatchedLayerAlways(CarryLayer.Vanilla.class, new CarryLayer.Skip<>());
             addCustomLayer(new CarryLayer<>());
         }
+    }
+
+    static final class PatchedCorps extends PHumanoidRenderer<com.messickmedia.slayercraft.entity.Swordsman, com.messickmedia.slayercraft.anim.SwordsmanPatch, PlayerModel<com.messickmedia.slayercraft.entity.Swordsman>, Corps, HumanoidMesh> {
+        PatchedCorps(EntityRendererProvider.Context c, EntityType<?> t) {
+            super(Meshes.BIPED, c, t);
+            addPatchedLayerAlways(Glow.class, new Nothing<>());
+            addPatchedLayerAlways(VanillaParts.class, new EfParts<>("corps_water"));
+            addPatchedLayerAlways(CarryLayer.Vanilla.class, new CarryLayer.Skip<>());
+            addCustomLayer(new CarryLayer<>());
+        }
+    }
+
+    /** Nothing about these people glows. */
+    private static final class Nothing<E extends Mob, T extends LivingEntityPatch<E>> extends PatchedLayer<E, T, PlayerModel<E>, Glow<E>> {
+        @Override
+        protected void renderLayer(T patch, E e, Glow<E> v, PoseStack ps, MultiBufferSource b, int light, OpenMatrix4f[] poses, float bob, float y, float x, float pt) {}
     }
 
     private BodyRenderers() {}

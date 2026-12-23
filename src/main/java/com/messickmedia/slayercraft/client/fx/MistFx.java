@@ -23,6 +23,7 @@ import java.util.ArrayList;
  */
 public final class MistFx {
     static final RenderType PUFF = RenderType.entityTranslucentEmissive(SlayerCraft.id("textures/fx/mist_puff.png"), false),
+            PUFF_DARK = Dusk.type("mist_puff"), VEIL_DARK = Dusk.type("mist"),
             VEIL = RenderType.entityTranslucentEmissive(SlayerCraft.id("textures/fx/mist.png"), false);
     private static final RandomSource R = RandomSource.create();
 
@@ -32,6 +33,7 @@ public final class MistFx {
         float r;
         double start;
         int life;
+        boolean dark;
         /** offset x, height above floor, offset z, size, phase, tile (+4: one of the high, thin ones) */
         float[] p;
     }
@@ -41,7 +43,8 @@ public final class MistFx {
 
     public static void bank(Net.Mist m) {
         Bank b = new Bank();
-        b.x = m.x(); b.y = m.y(); b.z = m.z(); b.r = m.r(); b.start = WaterFx.time; b.life = m.life();
+        b.x = m.x(); b.y = m.y(); b.z = m.z(); b.r = m.r(); b.start = WaterFx.time; b.life = m.life() % 10000; b.dark = m.life() >= 10000;
+        if (b.dark) WaterFx.darkAt = WaterFx.time + b.life;
         int n = Mth.clamp((int) (m.r() * m.r() * 1.15f) + 5, 9, 40);
         b.p = new float[n * S];
         for (int i = 0; i < n; i++) {
@@ -74,13 +77,13 @@ public final class MistFx {
     public static int banks() { return BANKS.size(); }
 
     // ---------------------------------------------------------------- loose puffs
-    private static final int MAX = 320, F = 10;                 // x y z  vx vy vz  size  life max  tile
+    private static final int MAX = 320, F = 11;                 // x y z  vx vy vz  size  life max  tile
     private static final double[] C = new double[MAX * F];
     private static int next;
 
     static void puff(double x, double y, double z, double vx, double vy, double vz, float size, int life) {
         int i = next * F;
-        C[i] = x; C[i + 1] = y; C[i + 2] = z; C[i + 3] = vx; C[i + 4] = vy; C[i + 5] = vz; C[i + 6] = size; C[i + 7] = C[i + 8] = life; C[i + 9] = R.nextInt(4);
+        C[i] = x; C[i + 1] = y; C[i + 2] = z; C[i + 3] = vx; C[i + 4] = vy; C[i + 5] = vz; C[i + 6] = size; C[i + 7] = C[i + 8] = life; C[i + 9] = R.nextInt(4); C[i + 10] = Dusk.making;
         next = (next + 1) % MAX;
         loose = Math.max(1, loose);
     }
@@ -101,7 +104,7 @@ public final class MistFx {
 
     // ---------------------------------------------------------------- crescents
     /** The shape of a cut that stays in the air: center, two axes of its plane, radius, how far it flies per tick. */
-    record Crescent(Vec3 at, Vec3 fwd, Vec3 side, float rad, float half, float width, double start, int life, Vec3 fly) {}
+    record Crescent(Vec3 at, Vec3 fwd, Vec3 side, float rad, float half, float width, double start, int life, Vec3 fly, int dark) {}
 
     private static final ArrayList<Crescent> CRESCENTS = new ArrayList<>();
 
@@ -111,7 +114,7 @@ public final class MistFx {
     static Crescent shape(Vec3 at, float yaw, float pitch, float roll, float rad, float width, int life, double fly) {
         Vec3 f = Vec3.directionFromRotation(pitch, yaw), r = Vec3.directionFromRotation(0, yaw + 90), u = r.cross(f).normalize();
         double a = roll * Mth.DEG_TO_RAD;
-        return new Crescent(at, f, r.scale(Math.cos(a)).add(u.scale(Math.sin(a))), rad, 1.25f, width, WaterFx.time, life, f.scale(fly));
+        return new Crescent(at, f, r.scale(Math.cos(a)).add(u.scale(Math.sin(a))), rad, 1.25f, width, WaterFx.time, life, f.scale(fly), Dusk.making);
     }
 
     // ---------------------------------------------------------------- what each form adds around the blade
@@ -231,11 +234,12 @@ public final class MistFx {
 
     private static final Vector3f LEFT = new Vector3f(), UP = new Vector3f();
 
-    static void render(VertexConsumer vc, Vec3 cam, Quaternionf eye, float pt, float bright) {
+    static void render(VertexConsumer vc, Vec3 cam, Quaternionf eye, float pt, float bright, boolean dark) {
         LEFT.set(-1, 0, 0).rotate(eye);
         UP.set(0, 1, 0).rotate(eye);
         double now = WaterFx.time - 1 + pt;
         for (Bank b : BANKS) {
+            if (b.dark != dark) continue;
             double dx = b.x - cam.x, dy = b.y - cam.y, dz = b.z - cam.z;
             if (dx * dx + dz * dz > 60 * 60 || !WaterFx.seen(b.x, b.y, b.z, b.r + 1.5, 3)) continue;
             float age = (float) (now - b.start), k = Mth.clamp(age / 14f, 0, 1) * Mth.clamp((b.life - age) / 45f, 0, 1);
@@ -252,7 +256,7 @@ public final class MistFx {
         float back = 1 - pt;
         for (int i = 0; i < C.length; i += F) {
             double life = C[i + 7] - pt;
-            if (life <= 0) continue;
+            if (life <= 0 || C[i + 10] >= 0 != dark) continue;
             float k = (float) (life / C[i + 8]), grow = 1.25f - .5f * k;
             float x = (float) (C[i] - C[i + 3] * back - cam.x), y = (float) (C[i + 1] - C[i + 4] * back - cam.y), z = (float) (C[i + 2] - C[i + 5] * back - cam.z);
             if (x * x + y * y + z * z > 48 * 48) continue;
@@ -273,12 +277,13 @@ public final class MistFx {
         WaterFx.vertex(vc, x + lx + ux, y + ly + uy, z + lz + uz, sh, sh, sh, a, u, 0);
     }
 
-    static void crescents(VertexConsumer vc, Vec3 cam, float pt, float bright) { crescents(vc, CRESCENTS, cam, pt, bright, 0); }
+    static void crescents(VertexConsumer vc, Vec3 cam, float pt, float bright, boolean dark) { crescents(vc, CRESCENTS, cam, pt, bright, 0, dark); }
 
     /** run: how fast the texture travels along the cut. */
-    static void crescents(VertexConsumer vc, java.util.List<Crescent> all, Vec3 cam, float pt, float bright, float run) {
+    static void crescents(VertexConsumer vc, java.util.List<Crescent> all, Vec3 cam, float pt, float bright, float run, boolean dark) {
         int n = 14;
         for (Crescent c : all) {
+            if (c.dark >= 0 != dark) continue;
             float t = (float) (WaterFx.time - 1 + pt - c.start) / c.life;
             if (t < 0 || t > 1) continue;
             float open = Mth.clamp(t * 5f, 0, 1), rad = c.rad * (1 + t * .16f), al = (1 - t * t) * .9f;

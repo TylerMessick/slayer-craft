@@ -72,7 +72,7 @@ public class BreathTeacher extends PathfinderMob {
     public void travel(ServerPlayer p, int what) {
         SlayerData d = Reg.data(p);
         boolean mine = p.getUUID().equals(leader());
-        if (performing() || distanceToSqr(p) > 100 || leader() != null && !mine) return;
+        if (performing() || distanceToSqr(p) > 100 || leader() != null && !mine || d.demon()) return;
         if (what == COME && !mine && d.forms(style()) > 0) {
             for (BreathTeacher t : level().getEntitiesOfClass(BreathTeacher.class, p.getBoundingBox().inflate(64), t -> p.getUUID().equals(t.leader()))) t.settle();
             d.companion = style().id();
@@ -244,7 +244,8 @@ public class BreathTeacher extends PathfinderMob {
             turnTo(p.position());
             SlayerData d = Reg.data(p);
             String line;
-            if (d.stage == Stage.FORGE) line = "forge";
+            if (d.demon()) line = "demon";
+            else if (d.stage == Stage.FORGE) line = "forge";
             else if (d.stage == Stage.HUNT) line = "hunt";
             else {
                 Style s = style();
@@ -263,7 +264,7 @@ public class BreathTeacher extends PathfinderMob {
                 }
                 Net.sync(p, d);
             }
-            if (d.breathes()) equip(p, d);
+            if (d.breathes() && !d.demon()) equip(p, d);
             SlayerClips.play(this, "teacher_bow");
             Net.teacher(p, this, style().id() + "." + line);
         }
@@ -287,7 +288,7 @@ public class BreathTeacher extends PathfinderMob {
 
     /** "Teach me": he shows the form, then the student has it. */
     public void teach(ServerPlayer p, boolean take) {
-        if (performing() || distanceToSqr(p) > 100) return;
+        if (performing() || distanceToSqr(p) > 100 || Reg.data(p).demon()) return;
         Form f = Path.learn(p, style(), take);
         if (f == null) return;
         demonstrate(p, f);

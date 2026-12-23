@@ -16,7 +16,7 @@ public final class MoonFx {
     private static final int[] SILK = {0xFFF2F4, 0xF6B8C4, 0xE8465C, 0xB01E36}, GOLD = {0xFFF0C0, 0xF2B848, 0xD07A24, 0x7E2820}, FLESH = {0xC45A74, 0x96344E, 0xE88CA0, 0x5E1C34}, SHAFT = {0xE6E2D2, 0xD8322E, 0x8E1C1C, 0xF0B0A0}, ICY = {0xF2FBFF, 0xA4DCF8, 0x6CB8E8, 0xFFFFFF}, SEA = {0xD6F4FF, 0x58B8CC, 0x2A7E98, 0x9CE0E4}, MOONLIT = {0xFFFBE0, 0xFFE08A, 0xC8D4F0, 0x8C7AC8}, BARK = {0x5C4430, 0x4A3626, 0x7A6040, 0x88A24A}, NIGHT = {0xE4D8FF, 0xA88CFF, 0x6A54C8, 0x3C3080};
     private static final int[][] BALLS = {{0xC43A28, 0xE8E0C8, 0xE0A030}, {0x22889A, 0xF4E8CC, 0xC43A28}, {0xE0A030, 0x22889A, 0xF4E8CC}};
 
-    private static final class Live {
+    static final class Live {
         final Net.Art m;
         final double born = WaterFx.time;
         final Vec3 dir, side;
@@ -50,9 +50,9 @@ public final class MoonFx {
         Vec3 at(double k, double off, double up) { return new Vec3(m.a().x + dir.x * len * k + side.x * off, on(k) + up, m.a().z + dir.z * len * k + side.z * off); }
     }
 
-    private static boolean strip(int look) { return look == Arts.THREADS || look == Arts.CLAWS || look == Arts.ARROW || look == Arts.HUSH || look == Arts.SASH || look == Arts.WOOD || look == Arts.FIST || look == Arts.CRESCENT || look == Arts.PETAL || look == Arts.GALE; }
+    private static boolean strip(int look) { return look == Arts.THREADS || look == Arts.CLAWS || look == Arts.ARROW || look == Arts.HUSH || look == Arts.SASH || look == Arts.WOOD || look == Arts.FIST || look == Arts.BRIAR || look == Arts.FURROW || look == Arts.BARRAGE || look == Arts.CRESCENT || look == Arts.PETAL || look == Arts.GALE; }
     /** Nothing on the ground to look up. */
-    private static boolean loose(int look) { return look == Arts.BALL || look >= Arts.REEL && look <= Arts.TURN || look >= Arts.SICKLE && look <= Arts.PRISON; }
+    private static boolean loose(int look) { return look == Arts.BALL || look >= Arts.REEL && look <= Arts.TURN || look >= Arts.SICKLE && look <= Arts.PRISON || look == Arts.SHADE; }
 
     private static final ArrayList<Live> LIVE = new ArrayList<>();
     private static float turning;
@@ -75,10 +75,14 @@ public final class MoonFx {
             WaterFx.ring(m.a().x, m.a().y, m.a().z, .4f, 7f, .22f, 12, 0xF2B848, false);
             WaterFx.ring(m.a().x, m.a().y, m.a().z, .2f, 4f, .12f, 9, 0xFFF0C0, false);
         }
+        if (m.look() == Arts.SHADE) {
+            Hands.rise(m.a(), m.delay(), m.size(), true);
+            return;
+        }
         LIVE.add(new Live(m));
     }
 
-    private static LivingEntity body(int id) { return Minecraft.getInstance().level.getEntity(id) instanceof LivingEntity e ? e : null; }
+    static LivingEntity body(int id) { return Minecraft.getInstance().level.getEntity(id) instanceof LivingEntity e ? e : null; }
 
     static void tick() {
         var me = Minecraft.getInstance().player;
@@ -185,7 +189,7 @@ public final class MoonFx {
                 case Arts.ICE -> { if (now) WaterFx.burst(m.a().add(0, .1, 0), 10, .14, ICY, .05f, .02f, 14, true); }
                 case Arts.MOONS -> { if (now) { WaterFx.burst(m.a().add(0, .5, 0), (int) (14 + m.size() * 4), .2, MOONLIT, .045f, .010f, 16, true); if (near) ClientState.shake(m.size() > 5 ? .9f : .26f); } }
                 case Arts.TIDE -> { if (now) { WaterFx.burst(m.a().add(0, .2, 0), 26, .2, SEA, .08f, .022f, 18, false); WaterFx.ring(m.a().x, m.a().y, m.a().z, .3f, m.size() * 1.4f, .3f, 12, 0x58B8CC, true); if (near) ClientState.shake(.25f); } }
-                default -> { }
+                default -> BloodFx.tick(l, t, now, near);
             }
         }
     }
@@ -199,6 +203,10 @@ public final class MoonFx {
             float t = l.t(pt), d = m.delay(), after = t - d;
             if (t < 0) continue;
             if (!loose(m.look()) && !WaterFx.seen((m.a().x + m.b().x) / 2, m.a().y, (m.a().z + m.b().z) / 2, l.len / 2 + m.size(), 6)) continue;
+            if (m.look() >= Arts.BRIAR) {
+                BloodFx.render(vc, l, cam, t, after, bright);
+                continue;
+            }
             switch (m.look()) {
                 case Arts.THREADS -> {
                     if (after < 0) { mark(vc, l, cam, t / d); continue; }
@@ -549,7 +557,7 @@ public final class MoonFx {
 
     // ---- shapes
     /** Whoever stands in the middle of it must still see out. */
-    private static float inside(Live l, Vec3 cam) { return l.m.a().subtract(cam).horizontalDistance() < l.m.size() * 1.1 + .6 ? .26f : 1; }
+    static float inside(Live l, Vec3 cam) { return l.m.a().subtract(cam).horizontalDistance() < l.m.size() * 1.1 + .6 ? .26f : 1; }
 
     private static Vec3 ball(Vec3 c, double r, double p, double q) { return c.add(Math.sin(p) * Math.cos(q) * r, Math.cos(p) * r, Math.sin(p) * Math.sin(q) * r); }
 
@@ -573,7 +581,7 @@ public final class MoonFx {
     private static Vec3 at(Vec3 c, Vec3 u, Vec3 f, double r, double a) { return c.add(u.scale(Math.sin(a) * r)).add(f.scale((Math.cos(a) - .72) * r)); }
 
     /** A line of light with its flat side to the eye. */
-    private static void beam(VertexConsumer vc, Vec3 a, Vec3 b, float w, int rgb, float al) {
+    static void beam(VertexConsumer vc, Vec3 a, Vec3 b, float w, int rgb, float al) {
         Vec3 s = b.subtract(a).cross(a.add(b)).normalize().scale(w);
         WaterFx.quad(vc, (float) (a.x - s.x), (float) (a.y - s.y), (float) (a.z - s.z), (float) (a.x + s.x), (float) (a.y + s.y), (float) (a.z + s.z), (float) (b.x + s.x), (float) (b.y + s.y), (float) (b.z + s.z), (float) (b.x - s.x), (float) (b.y - s.y), (float) (b.z - s.z),
                 (rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, al);

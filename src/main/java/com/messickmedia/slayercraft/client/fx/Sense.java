@@ -108,12 +108,13 @@ public final class Sense {
         }
         if (mc.level == null || mc.player == null) return;
         // the nearest few, each way looked over four times a second and not all in the same tick
-        List<StrayDemon> near = new ArrayList<>(WaterFx.DEMONS);
-        near.removeIf(d -> d.isRemoved() || d.severed() || d.deathTime > 0);
+        // a demon smells the corps, not his own kind
+        List<net.minecraft.world.entity.LivingEntity> near = new ArrayList<>(ClientState.data.demon() ? WaterFx.CORPS : WaterFx.DEMONS);
+        near.removeIf(d -> d.isRemoved() || d instanceof StrayDemon s && s.severed() || d.deathTime > 0);
         near.sort(Comparator.comparingDouble(d -> d.distanceToSqr(mc.player)));
         if (near.size() > TRAILS) near = near.subList(0, TRAILS);
         java.util.HashSet<Integer> keep = new java.util.HashSet<>();
-        for (StrayDemon d : near) {
+        for (net.minecraft.world.entity.LivingEntity d : near) {
             keep.add(d.getId());
             Way w = WAYS.get(d.getId());
             if (w == null || ClientState.tick - w.at >= 5) WAYS.put(d.getId(), way(mc.player.position(), d.position()));

@@ -40,11 +40,13 @@ public final class CombatEvents {
         bus.addListener((ServerTickEvent.Post e) -> {
             Timeline.tick();
             Duels.tick(e.getServer());
+            Dark.tick(e.getServer().getTickCount());
             MistField.tick(e.getServer().getTickCount());
         });
         bus.addListener((ServerStoppedEvent e) -> {
             Timeline.clear();
             Duels.clear();
+            Dark.clear();
             MistField.clear();
         });
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> { if (e.getEntity() instanceof ServerPlayer p) { Duels.left(p); Training.stop(p, false); } });
@@ -90,6 +92,8 @@ public final class CombatEvents {
     private static boolean firm(SlayerData d) { return d.doing != null && d.doing.style == Style.FLAME; }
 
     private static boolean blade(DamageSource s) {
+        // a demon's claws reach a neck as well as a blade does
+        if (s.getEntity() instanceof ServerPlayer p && s.getDirectEntity() == p && Reg.data(p).demon()) return true;
         return s.is(Reg.NICHIRIN) || s.getEntity() instanceof ServerPlayer p && s.getDirectEntity() == p && NichirinKatana.holding(p);
     }
 
@@ -119,14 +123,28 @@ public final class CombatEvents {
             if (now < d.busyUntil && src.getEntity() instanceof StrayDemon) e.setAmount(e.getAmount() * (firm(d) ? 0.35f : 0.5f));
             return;
         }
+        // a demon's hands are weapons too; against the corps his standing counts whatever he hits with
+        if (e.getEntity() instanceof com.messickmedia.slayercraft.entity.Swordsman w && src.getEntity() instanceof ServerPlayer p && !src.is(Reg.ROT)) {
+            SlayerData d = Reg.data(p);
+            d.lastCombat = p.level().getGameTime();
+            float answer = src.is(Reg.NICHIRIN) ? 1 : com.messickmedia.slayercraft.anim.SlayerRoll.answer(p);
+            e.setAmount(Math.max(e.getAmount(), src.is(Reg.NICHIRIN) ? 0 : 5) * d.edge() * answer);
+            if (!src.is(Reg.NICHIRIN)) {
+                w.shaken(9 * answer);
+                d.breath = Math.min(d.maxBreath(), d.breath + 4);
+                d.dirty = true;
+                p.heal(.5f);
+            }
+            return;
+        }
         if (!(e.getEntity() instanceof StrayDemon demon) || src.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || src.is(Reg.SUNLIGHT)) return;
         if (demon.severed()) return;
         if (!(src.getEntity() instanceof ServerPlayer p)) return;
         if (!blade(src)) return;
-        e.setAmount(e.getAmount() * NichirinKatana.spec(p.getMainHandItem()).bonus() * Reg.data(p).rank().edge());
+        e.setAmount(e.getAmount() * NichirinKatana.spec(p.getMainHandItem()).bonus() * Reg.data(p).edge());
         Reg.data(p).lastCombat = p.level().getGameTime();
         if (src.is(Reg.NICHIRIN)) return;                       // forms were judged before they got here
-        boolean below = Reg.data(p).rank().outclasses() && demon.kind().moon() == 0;       // it never stood a chance
+        boolean below = Reg.data(p).outclasses() && demon.kind().moon() == 0;       // it never stood a chance
         if (below || demon.broken()) {
             e.setCanceled(true);
             Duel.neckCut(p, demon, false);
@@ -179,6 +197,8 @@ public final class CombatEvents {
         Training.tick(p, d, now);
         com.messickmedia.slayercraft.entity.Arts.sleeping(p, d, now);
         Ranks.breathe(p, d, now);
+        Kin.tick(p, d, now);
+        d.markAwake = d.marked() && now - d.lastCombat < 200;
         if (d.slayer()) body(p, d, now);
         if (now % 20 == 0) {
             if (d.slayer()) Ranks.check(p, 60);
@@ -195,6 +215,7 @@ public final class CombatEvents {
             d.running = d.slayer() && p.isSprinting() && !p.isPassenger() && !p.isInWater() ? d.running + 4 : 0;
             var speed = p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
             set(speed, RUN, d.running > 4, RUN_SPEED / 2, true);
+            set(speed, MARKED, d.markAwake, .12, true);
             set(speed, FULL_RUN, d.running > 20, RUN_SPEED / 2, true);
         }
         if (d.dirty) Net.sync(p, d);
@@ -202,7 +223,7 @@ public final class CombatEvents {
 
     /** How much faster a slayer sprints, in two steps. */
     public static final double RUN_SPEED = 0.25;
-    private static final net.minecraft.resources.ResourceLocation RUN = com.messickmedia.slayercraft.SlayerCraft.id("run"), FULL_RUN = com.messickmedia.slayercraft.SlayerCraft.id("full_run");
+    private static final net.minecraft.resources.ResourceLocation RUN = com.messickmedia.slayercraft.SlayerCraft.id("run"), FULL_RUN = com.messickmedia.slayercraft.SlayerCraft.id("full_run"), MARKED = com.messickmedia.slayercraft.SlayerCraft.id("mark");
     private static final net.minecraft.resources.ResourceLocation STRIDE = com.messickmedia.slayercraft.SlayerCraft.id("mist_stride"), QUICK = com.messickmedia.slayercraft.SlayerCraft.id("thunder_stride"), OVER = com.messickmedia.slayercraft.SlayerCraft.id("thunder_step");
 
     /** A Mist slayer moves faster inside mist, a Thunder slayer whenever his blade is out. */

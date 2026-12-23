@@ -46,6 +46,15 @@ final class Aura {
 
     /** The same, for a slayer whose eyes are shut to everything else: all of them red, farther off, and stronger. */
     static void sensed(VertexConsumer vc, Vec3 cam, float pt, float amount) {
+        if (com.messickmedia.slayercraft.client.ClientState.data.demon()) {
+            for (var s : WaterFx.CORPS) {
+                if (s.isRemoved() || s.deathTime > 0) continue;
+                Vec3 at = s.getPosition(pt).subtract(cam);
+                double far = at.length();
+                if (far <= Sense.FAR) draw(vc, s, at, (float) far, pt, RED, Sense.FAR, 1.75f * amount, (float) Math.max(1, far / 26));
+            }
+            return;
+        }
         for (StrayDemon d : WaterFx.DEMONS) {
             if (d.isRemoved() || d.severed() || d.deathTime > 0) continue;
             Vec3 at = d.getPosition(pt).subtract(cam);
@@ -66,11 +75,12 @@ final class Aura {
         }
     }
 
-    private static void draw(VertexConsumer vc, StrayDemon d, Vec3 at, float far, float pt, int only, double range, float strength, float grow) {
-        float time = d.tickCount + pt, seed = d.getId() * 1.7f, size = grow * d.getScale() * (d.kind() == DemonKind.BRUTE ? 1.2f : 1);
-        float force = d.raged() ? 1.55f : 1;
-        if (d.isAggressive()) force += .18f;
-        if (d.broken()) force *= .45f;
+    private static void draw(VertexConsumer vc, net.minecraft.world.entity.LivingEntity who, Vec3 at, float far, float pt, int only, double range, float strength, float grow) {
+        StrayDemon d = who instanceof StrayDemon q ? q : null;
+        float time = who.tickCount + pt, seed = who.getId() * 1.7f, size = grow * who.getScale() * (d != null && d.kind() == DemonKind.BRUTE ? 1.2f : 1);
+        float force = d != null && d.raged() ? 1.55f : 1;
+        if (d != null && d.isAggressive()) force += .18f;
+        if (d != null && d.broken()) force *= .45f;
         force *= strength * Mth.clamp((float) (range - far) / 12f, 0, 1) * (.92f + .08f * Mth.sin(time * .13f + seed));
         int c = only != 0 ? only : d.glint() ? RED : color(d.kind());
         float r = (c >> 16 & 255) / 255f, g = (c >> 8 & 255) / 255f, b = (c & 255) / 255f;
@@ -80,7 +90,7 @@ final class Aura {
         float w = .78f * size * (.94f + .06f * force), h = 2.35f * size;
         quad(vc, (float) at.x + bx * .42f, (float) at.y - .12f, (float) at.z + bz * .42f, sx * w, sz * w, 0, h, r, g, b, .37f * Math.min(1.4f, force), .5f, 1f);
         // wisps climbing off it
-        float speed = d.raged() || d.glint() ? .036f : .021f;
+        float speed = d != null && (d.raged() || d.glint()) ? .036f : .021f;
         for (int i = 0; i < WISPS; i++) {
             float p = Mth.frac(time * speed + i * .618f + seed), a = i * 2.4f + seed + time * .006f, rad = (.36f + .10f * Mth.sin(i * 5.1f)) * size * (1 - p * .25f);
             float x = (float) at.x + Mth.cos(a) * rad + Mth.sin(time * .11f + i) * .05f, z = (float) at.z + Mth.sin(a) * rad, y = (float) at.y + p * 1.65f * size;

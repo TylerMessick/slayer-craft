@@ -98,6 +98,18 @@ public final class WorldEvents {
                     d.dirty = true;
                     return 1;
                 }))
+                .then(Commands.literal("human").executes(c -> { com.messickmedia.slayercraft.combat.Kin.revert(c.getSource().getPlayerOrException()); return 1; }))
+                .then(Commands.literal("demon").executes(c -> { com.messickmedia.slayercraft.combat.Kin.drink(c.getSource().getPlayerOrException()); return 1; })
+                        .then(Commands.literal("dark").executes(c -> { ServerPlayer p = c.getSource().getPlayerOrException(); SlayerData d = Reg.data(p); if (d.style.art()) d.use(Style.WATER); if (d.forms(d.style) == 0) d.forms(d.style, 1); com.messickmedia.slayercraft.combat.Kin.become(p, SlayerData.DARK, d.style); return 1; }))
+                        .then(Commands.literal("thorn").executes(c -> { com.messickmedia.slayercraft.combat.Kin.become(c.getSource().getPlayerOrException(), SlayerData.THORN, null); return 1; }))
+                        .then(Commands.literal("shadow").executes(c -> { com.messickmedia.slayercraft.combat.Kin.become(c.getSource().getPlayerOrException(), SlayerData.SHADOW, null); return 1; })))
+                .then(Commands.literal("blood").then(Commands.argument("amount", IntegerArgumentType.integer(0, 9999)).executes(c -> {
+                    SlayerData d = Reg.data(c.getSource().getPlayerOrException());
+                    d.blood += IntegerArgumentType.getInteger(c, "amount");
+                    d.dirty = true;
+                    com.messickmedia.slayercraft.combat.Kin.check(c.getSource().getPlayerOrException());
+                    return 1;
+                })))
                 .then(Commands.literal("breath").executes(c -> {
                     SlayerData d = Reg.data(c.getSource().getPlayerOrException());
                     d.breath = d.maxBreath();
@@ -146,7 +158,7 @@ public final class WorldEvents {
 
     private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> styles(String name, java.util.function.BiConsumer<ServerPlayer, Style> run) {
         var root = Commands.literal(name);
-        for (Style s : Style.values()) root.then(Commands.literal(s.id()).executes(c -> {
+        for (Style s : Style.breathings()) root.then(Commands.literal(s.id()).executes(c -> {
             run.accept(c.getSource().getPlayerOrException(), s);
             return 1;
         }));

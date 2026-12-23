@@ -37,9 +37,12 @@ public final class Trails {
         int head, count, age;
         /** Drawn round the player's own first-person view. */
         boolean mine;
+        final int dark;
 
         Trail(LivingEntity owner, Form form, int step) {
             this.step = step;
+            dark = Dusk.of(owner, form.style);
+            if (dark >= 0) WaterFx.darkAt = WaterFx.time;
             this.owner = owner;
             this.form = form;
             int[] w = switch (form) {
@@ -76,6 +79,7 @@ public final class Trails {
                 case COIL_CHOKE -> new int[]{5, 33};
                 case TWIN_HEADED -> new int[]{8, 18};
                 case SLITHERING -> new int[]{4, 43};
+                default -> new int[]{0, -1};                      // a demon art has no blade in it
             };
             from = w[0];
             to = w[1];
@@ -89,9 +93,10 @@ public final class Trails {
     }
 
     public static void start(LivingEntity e, Form f, int step) {
-        LIVE.add(new Trail(e, f, step));
+        Trail t = new Trail(e, f, step);
+        LIVE.add(t);
         if (step > 0) return;
-        WaterFx.begin(e, f);
+        Dusk.in(t.dark, () -> WaterFx.begin(e, f));
     }
 
     public static void clear() { LIVE.clear(); }
@@ -118,13 +123,15 @@ public final class Trails {
         for (int n = LIVE.size() - 1; n >= 0; n--) {
             Trail t = LIVE.get(n);
             t.age++;
+            Dusk.making = t.dark;
             if (t.form.style == Style.THUNDER) ThunderFx.beat(t.owner, t.form, t.age, t.step);
             else if (t.form.style == Style.INSECT) InsectFx.beat(t.owner, t.form, t.age);
             else if (t.form.style == Style.SERPENT) SerpentFx.beat(t.owner, t.form, t.age);
             else WaterFx.beat(t.owner, t.form, t.age);
             if (t.age >= t.from && t.age <= t.to && t.owner.isAlive()) sample(t, now);
-            if (t.age > t.to + t.life + 2 || t.owner.isRemoved()) LIVE.remove(n);
+            if (t.age > Math.max(t.to, t.form.style.art() ? t.form.length : 0) + t.life + 2 || t.owner.isRemoved()) LIVE.remove(n);
         }
+        Dusk.making = -1;
     }
 
     private static final Vec3[] SEEN = new Vec3[2];
@@ -188,10 +195,10 @@ public final class Trails {
     private static boolean own;
     private static final double[] PREV = new double[12], CUR = new double[12];
 
-    static void render(VertexConsumer vc, Vec3 cam, float pt, float bright, Style style) {
+    static void render(VertexConsumer vc, Vec3 cam, float pt, float bright, Style style, boolean dark) {
         double now = WaterFx.time - 1 + pt;
         for (Trail t : LIVE) {
-            if (t.form.style != style) continue;
+            if (t.form.style != style || t.dark >= 0 != dark) continue;
             own = t.mine;
             boolean have = false;
             float pu = 0, pa = 0;

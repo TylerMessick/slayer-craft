@@ -30,6 +30,7 @@ import java.util.ArrayList;
  */
 public final class WaterFx {
     public static final RenderType WATER = RenderType.entityTranslucentEmissive(SlayerCraft.id("textures/fx/water.png"), false);
+    private static final RenderType WATER_DARK = Dusk.type("water");
     static final RenderType GRAIN = RenderType.entityTranslucentEmissive(Parts.GRAIN, false);
     private static final RandomSource R = RandomSource.create();
     /** Effect clock in ticks. */
@@ -53,7 +54,7 @@ public final class WaterFx {
         C[i] = (float) (x - BASE[0]); C[i + 1] = (float) (y - BASE[1]); C[i + 2] = (float) (z - BASE[2]);
         C[i + 3] = (float) vx; C[i + 4] = (float) vy; C[i + 5] = (float) vz;
         C[i + 6] = size; C[i + 7] = stretch; C[i + 8] = gravity; C[i + 9] = life; C[i + 10] = life; C[i + 11] = 0.94f;
-        RGB[next] = rgb;
+        RGB[next] = Dusk.tint(rgb);
         GLOW[next] = glow;
         next = (next + 1) % MAX;
         alive = Math.max(alive, 1);
@@ -72,7 +73,7 @@ public final class WaterFx {
     }
 
     // ---------------------------------------------------------------- rings on the ground
-    private record Ring(double x, double z, float[] y, float from, float to, float height, int start, int life, int rgb, boolean foam) {}
+    private record Ring(double x, double z, float[] y, float from, float to, float height, int start, int life, int rgb, boolean foam, int dark) {}
 
     private static final ArrayList<Ring> RINGS = new ArrayList<>();
 
@@ -83,7 +84,7 @@ public final class WaterFx {
             double a = i * Math.PI * 2 / n, r = (from + to) * .6;
             h[i] = ground(x + Math.cos(a) * r, y, z + Math.sin(a) * r);
         }
-        RINGS.add(new Ring(x, z, h, from, to, height, (int) time, life, rgb, foam));
+        RINGS.add(new Ring(x, z, h, from, to, height, (int) time, life, Dusk.tint(rgb), foam, Dusk.making));
     }
 
     /** Height of the floor near y, looking a little up and down; y itself when there is none. */
@@ -103,6 +104,7 @@ public final class WaterFx {
         double x, y, z;
         float dx, dz, speed, half, height;
         int start, life;
+        final int dark = Dusk.making;
     }
 
     private static final ArrayList<Wave> WAVES = new ArrayList<>();
@@ -123,7 +125,7 @@ public final class WaterFx {
 
     private static final ArrayList<Line> LINES = new ArrayList<>();
 
-    static void line(Vec3 at, Vec3 dir, float half, float width, int life, int rgb) { LINES.add(new Line(at.subtract(dir.scale(half)), at.add(dir.scale(half)), width, (int) time, life, rgb)); }
+    static void line(Vec3 at, Vec3 dir, float half, float width, int life, int rgb) { LINES.add(new Line(at.subtract(dir.scale(half)), at.add(dir.scale(half)), width, (int) time, life, Dusk.tint(rgb))); }
 
     // ---------------------------------------------------------------- what each form adds around the blade
     static void begin(LivingEntity e, Form f) {
@@ -218,6 +220,7 @@ public final class WaterFx {
         SerpentFx.clear();
         Tricks.clear();
         MoonFx.clear();
+        BodyFx.clear();
         RollFx.clear();
     }
 
@@ -226,6 +229,8 @@ public final class WaterFx {
     private static ClientLevel world;
     /** Demons near enough to matter to effects, gathered once a tick. */
     static final ArrayList<com.messickmedia.slayercraft.entity.StrayDemon> DEMONS = new ArrayList<>();
+    /** For a demon: the men who hunt him. */
+    static final ArrayList<com.messickmedia.slayercraft.entity.Swordsman> CORPS = new ArrayList<>();
 
     private static void tick() {
         time++;
@@ -238,7 +243,10 @@ public final class WaterFx {
             if (world != null) for (String t : new String[]{"water", "grain", "flame", "flame_puff", "tiger", "scorch", "mist", "mist_puff", "mist_body", "aura", "thunder", "thunder_body", "insect", "wings", "serpent", "snake"}) mc.getTextureManager().getTexture(SlayerCraft.id("textures/fx/" + t + ".png"));
         }
         DEMONS.clear();
+        CORPS.clear();
         if (mc.level == null) return;
+        if (mc.player != null && ClientState.data.demon() && Sense.amount() > 0) CORPS.addAll(mc.level.getEntitiesOfClass(com.messickmedia.slayercraft.entity.Swordsman.class, mc.player.getBoundingBox().inflate(Sense.FAR, 48, Sense.FAR), s -> s.isAlive() && !s.isInvisible()));
+        BodyFx.tick(mc);
         if (mc.player != null) DEMONS.addAll(mc.level.getEntitiesOfClass(com.messickmedia.slayercraft.entity.StrayDemon.class, mc.player.getBoundingBox().inflate(Sense.amount() > 0 ? Sense.FAR : 44, Sense.amount() > 0 ? 48 : 28, Sense.amount() > 0 ? Sense.FAR : 44)));
         int n = 0;
         for (int i = 0; i < C.length; i += F) {
@@ -260,11 +268,13 @@ public final class WaterFx {
             float v = w.speed * (1 - .6f * age / w.life);
             w.x += w.dx * v; w.z += w.dz * v;
             w.y = Mth.lerp(.5, w.y, ground(w.x, w.y, w.z));
+            Dusk.making = w.dark;
             for (int k = 0; k < 3; k++) {
                 float s = (R.nextFloat() * 2 - 1) * w.half;
                 drop(w.x - w.dz * s + w.dx * .5, w.y + w.height * .85, w.z + w.dx * s + w.dz * .5, w.dx * .16, .07, w.dz * .16, true);
             }
         }
+        Dusk.making = -1;
         Heads.tick();
         Hands.tick();
         MistFx.tick();
@@ -273,6 +283,7 @@ public final class WaterFx {
         InsectFx.tick();
         Tricks.tick();
         MoonFx.tick();
+        BodyFx.turning();
         RollFx.tick();
         // the longer the fight, the hotter the breath: it shows
         float flow = ClientState.data.flow;
@@ -305,14 +316,13 @@ public final class WaterFx {
         float sky = l.getBrightness(LightLayer.SKY, at) / 15f * l.getSkyDarken(pt), bright = Mth.clamp(.62f + .38f * Math.max(sky, l.getBrightness(LightLayer.BLOCK, at) / 15f), .62f, 1f);
         MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
         if (wet) {
-            VertexConsumer water = buf.getBuffer(WATER);
-            Trails.render(water, cam, pt, bright, Style.WATER);
-            for (Wave w : WAVES) wave(water, w, cam, pt, bright);
-            buf.endBatch(WATER);
+            both(buf, WATER, WATER_DARK, (vc, dark) -> {
+                Trails.render(vc, cam, pt, bright, Style.WATER, dark);
+                for (Wave w : WAVES) if (w.dark >= 0 == dark) wave(vc, w, cam, pt, bright);
+            });
         }
         if (FlameFx.burnt()) {
-            FlameFx.ground(buf.getBuffer(FlameFx.SCORCH), cam, pt);
-            buf.endBatch(FlameFx.SCORCH);
+            both(buf, FlameFx.SCORCH, FlameFx.SCORCH_DARK, (vc, dark) -> FlameFx.ground(vc, cam, pt, dark));
         }
         if (solid) {
         VertexConsumer grain = buf.getBuffer(GRAIN);
@@ -322,14 +332,12 @@ public final class WaterFx {
         buf.endBatch(GRAIN);
         }
         if (FlameFx.any() || Trails.any(Style.FLAME)) {
-            FlameFx.tigers(buf.getBuffer(FlameFx.HIDES), cam, pt);
-            buf.endBatch(FlameFx.HIDES);
-            VertexConsumer fire = buf.getBuffer(FlameFx.BODY);
-            FlameFx.bodies(fire, cam, pt);
-            Trails.render(fire, cam, pt, 1, Style.FLAME);
-            buf.endBatch(FlameFx.BODY);
-            FlameFx.loose(buf.getBuffer(FlameFx.PUFF), cam, e.getCamera().rotation(), pt);
-            buf.endBatch(FlameFx.PUFF);
+            both(buf, FlameFx.HIDES, FlameFx.HIDES_DARK, (vc, dark) -> FlameFx.tigers(vc, cam, pt, dark));
+            both(buf, FlameFx.BODY, FlameFx.BODY_DARK, (vc, dark) -> {
+                FlameFx.bodies(vc, cam, pt, dark);
+                Trails.render(vc, cam, pt, 1, Style.FLAME, dark);
+            });
+            both(buf, FlameFx.PUFF, FlameFx.PUFF_DARK, (vc, dark) -> FlameFx.loose(vc, cam, e.getCamera().rotation(), pt, dark));
         }
         Heads.render(buf, cam, pt, l);
         if (Hands.any()) {
@@ -340,33 +348,28 @@ public final class WaterFx {
         // mist over everything on the ground, then its cuts, then what a slayer senses through it
         Ghosts.render(buf, cam, pt, bright);
         if (MistFx.any() || Trails.any(Style.MIST)) {
-            MistFx.render(buf.getBuffer(MistFx.PUFF), cam, e.getCamera().rotation(), pt, bright);
-            buf.endBatch(MistFx.PUFF);
-            VertexConsumer veil = buf.getBuffer(MistFx.VEIL);
-            MistFx.crescents(veil, cam, pt, bright);
-            Trails.render(veil, cam, pt, bright, Style.MIST);
-            buf.endBatch(MistFx.VEIL);
+            both(buf, MistFx.PUFF, MistFx.PUFF_DARK, (vc, dark) -> MistFx.render(vc, cam, e.getCamera().rotation(), pt, bright, dark));
+            both(buf, MistFx.VEIL, MistFx.VEIL_DARK, (vc, dark) -> {
+                MistFx.crescents(vc, cam, pt, bright, dark);
+                Trails.render(vc, cam, pt, bright, Style.MIST, dark);
+            });
         }
         if (ThunderFx.any() || Trails.any(Style.THUNDER)) {
-            VertexConsumer sheet = buf.getBuffer(ThunderFx.SHEET);
-            ThunderFx.cuts(sheet, cam, pt);
-            Trails.render(sheet, cam, pt, 1, Style.THUNDER);
-            buf.endBatch(ThunderFx.SHEET);
+            both(buf, ThunderFx.SHEET, ThunderFx.SHEET_DARK, (vc, dark) -> {
+                ThunderFx.cuts(vc, cam, pt, dark);
+                Trails.render(vc, cam, pt, 1, Style.THUNDER, dark);
+            });
             ThunderFx.bolts(buf.getBuffer(GRAIN), cam, pt);
             buf.endBatch(GRAIN);
         }
         if (InsectFx.any() || Trails.any(Style.INSECT)) {
             InsectFx.legs(buf.getBuffer(GRAIN), cam, pt);
             buf.endBatch(GRAIN);
-            VertexConsumer gauze = buf.getBuffer(InsectFx.GAUZE);
-            Trails.render(gauze, cam, pt, bright, Style.INSECT);
-            buf.endBatch(InsectFx.GAUZE);
-            InsectFx.wings(buf.getBuffer(InsectFx.WINGS), cam, pt, bright);
-            buf.endBatch(InsectFx.WINGS);
+            both(buf, InsectFx.GAUZE, InsectFx.GAUZE_DARK, (vc, dark) -> Trails.render(vc, cam, pt, bright, Style.INSECT, dark));
+            both(buf, InsectFx.WINGS, InsectFx.WINGS_DARK, (vc, dark) -> InsectFx.wings(vc, cam, pt, bright, dark));
         }
         if (Trails.any(Style.SERPENT)) {
-            Trails.render(buf.getBuffer(SerpentFx.BLADE), cam, pt, bright, Style.SERPENT);
-            buf.endBatch(SerpentFx.BLADE);
+            both(buf, SerpentFx.BLADE, SerpentFx.BLADE_DARK, (vc, dark) -> Trails.render(vc, cam, pt, bright, Style.SERPENT, dark));
         }
         if (MoonFx.any()) {
             MoonFx.render(buf.getBuffer(GRAIN), cam, pt, bright);
@@ -377,7 +380,7 @@ public final class WaterFx {
             buf.endBatch(GRAIN);
         }
         if (SerpentFx.any()) SerpentFx.render(buf, cam, pt);
-        if (slayer && Sense.amount() < 1) {
+        if (slayer && !ClientState.data.demon() && Sense.amount() < 1) {
             Aura.render(buf.getBuffer(Aura.TYPE), cam, pt);
             buf.endBatch(Aura.TYPE);
         }
@@ -388,6 +391,20 @@ public final class WaterFx {
             frames++;
         }
     }
+
+    interface Pass { void draw(VertexConsumer vc, boolean dark); }
+
+    /** Everything of one kind in its plain picture; then, if anybody near breathes as a demon, what is his in the dark one. */
+    static void both(MultiBufferSource.BufferSource buf, RenderType plain, RenderType dark, Pass p) {
+        p.draw(buf.getBuffer(plain), false);
+        buf.endBatch(plain);
+        if (time - darkAt > 600) return;
+        p.draw(buf.getBuffer(dark), true);
+        buf.endBatch(dark);
+    }
+
+    /** When something dark was last made. */
+    static double darkAt = -1000;
 
     // ---- measured only in the test client
     private static final boolean PROBE = Boolean.getBoolean("slayercraft.smoke");
@@ -447,11 +464,17 @@ public final class WaterFx {
             // outer slope, then a foam lip
             quad(vc, ox + x0 * in, y0, oz + z0 * in, ox + x1 * in, y1, oz + z1 * in, ox + x1 * rad, y1 + next, oz + z1 * rad, ox + x0 * rad, y0 + bump, oz + z0 * rad, cr, cg, cb, a * .8f);
             float o = rad + w * .5f, f = r.foam ? 1 : .9f;
-            quad(vc, ox + x0 * rad, y0 + bump, oz + z0 * rad, ox + x1 * rad, y1 + next, oz + z1 * rad, ox + x1 * o, y1, oz + z1 * o, ox + x0 * o, y0, oz + z0 * o, hot ? 1 : .93f * f * bright, hot ? .80f : .98f * f * bright, hot ? .38f : bright, a);
+            quad(vc, ox + x0 * rad, y0 + bump, oz + z0 * rad, ox + x1 * rad, y1 + next, oz + z1 * rad, ox + x1 * o, y1, oz + z1 * o, ox + x0 * o, y0, oz + z0 * o, r.dark >= 0 ? cr * 1.5f : hot ? 1 : .93f * f * bright, r.dark >= 0 ? cg * 1.4f : hot ? .80f : .98f * f * bright, r.dark >= 0 ? cb * 1.4f : hot ? .38f : bright, a);
         }
     }
 
     static void quad(VertexConsumer vc, float ax, float ay, float az, float bx, float by, float bz, float cx, float cy, float cz, float dx, float dy, float dz, float r, float g, float b, float a) {
+        if (Dusk.drawing >= 0) {
+            int c = Dusk.shade(Dusk.drawing, (int) (Math.min(1, r) * 255) << 16 | (int) (Math.min(1, g) * 255) << 8 | (int) (Math.min(1, b) * 255));
+            r = (c >> 16 & 255) / 255f;
+            g = (c >> 8 & 255) / 255f;
+            b = (c & 255) / 255f;
+        }
         vertex(vc, ax, ay, az, r, g, b, a, 0, 0);
         vertex(vc, bx, by, bz, r, g, b, a, 1, 0);
         vertex(vc, cx, cy, cz, r, g, b, a, 1, 1);

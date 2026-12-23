@@ -12,7 +12,16 @@ public enum Style {
     FLAME(0xD8481E, 0xFFB866, "teacher_flame"),
     THUNDER(0xE2AE22, 0xFFE27A, "teacher_thunder"),
     INSECT(0x8A5FC8, 0xDDBEFA, "teacher_insect"),
-    SERPENT(0x4E8A5C, 0xC6E4A8, "teacher_serpent");
+    SERPENT(0x4E8A5C, 0xC6E4A8, "teacher_serpent"),
+    // no breathing at all: what the blood itself can do
+    THORN(0xA81E3A, 0xFF9AA8, ""),
+    SHADOW(0x4A3678, 0xC4B0F0, "");
+
+    private static final Style[] BREATHINGS = Arrays.copyOf(values(), 6);
+    /** Those that can be taught. */
+    public static Style[] breathings() { return BREATHINGS; }
+    /** A Blood Demon Art. */
+    public boolean art() { return teacher.isEmpty(); }
 
     /** Color of the handle wrap, color of titles, and the teacher's skin and parts. */
     public final int wrap, light;

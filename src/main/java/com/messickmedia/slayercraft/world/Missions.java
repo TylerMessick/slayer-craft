@@ -9,6 +9,7 @@ import com.messickmedia.slayercraft.data.SlayerData;
 import com.messickmedia.slayercraft.entity.DemonKind;
 import com.messickmedia.slayercraft.entity.Moon;
 import com.messickmedia.slayercraft.entity.StrayDemon;
+import com.messickmedia.slayercraft.entity.Swordsman;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -86,7 +87,7 @@ public final class Missions {
         SlayerData d = Reg.data(p);
         d.mission = m;
         d.missionAt = at;
-        d.missionLeft = m == Mission.HUNT ? Math.min(7, 3 + d.hunts / 2) : 1;
+        d.missionLeft = m != Mission.HUNT ? 1 : d.demon() ? Math.min(6, 3 + d.blood / 40) : Math.min(7, 3 + d.hunts / 2);
         d.missionStep = 0;
         d.nextFoes = 0;
         d.dirty = true;
@@ -100,6 +101,7 @@ public final class Missions {
             Net.ashFx(f, 10);
             f.discard();
         }
+        for (Swordsman w : near(p.serverLevel(), d.missionAt, Swordsman.class)) if (p.getUUID().equals(w.hunter)) w.discard();
         d.mission = null;
         d.dirty = true;
     }
@@ -117,11 +119,12 @@ public final class Missions {
             d.dirty = true;
         }
         if (step != 2 || !p.isAlive() || p.isSpectator() || l.getGameTime() < d.nextFoes) return;
-        if (d.mission == Mission.HUNT) hunt(l, p, d);
+        if (d.mission == Mission.HUNT && d.demon()) prey(l, p, d);
+        else if (d.mission == Mission.HUNT) hunt(l, p, d);
         else moon(l, p, d);
     }
 
-    private static <T extends StrayDemon> List<T> near(ServerLevel l, BlockPos at, Class<T> c) { return l.getEntitiesOfClass(c, new AABB(at).inflate(112, 64, 112), StrayDemon::isAlive); }
+    private static <T extends net.minecraft.world.entity.LivingEntity> List<T> near(ServerLevel l, BlockPos at, Class<T> c) { return l.getEntitiesOfClass(c, new AABB(at).inflate(112, 64, 112), net.minecraft.world.entity.LivingEntity::isAlive); }
 
     private static void hunt(ServerLevel l, ServerPlayer p, SlayerData d) {
         int here = 0;
@@ -148,6 +151,49 @@ public final class Missions {
         }
     }
 
+    /** A demon is sent after a patrol of the corps. The higher he stands, the better the men they send. */
+    private static void prey(ServerLevel l, ServerPlayer p, SlayerData d) {
+        int here = 0;
+        for (Swordsman w : near(l, d.missionAt, Swordsman.class)) if (p.getUUID().equals(w.hunter)) here++;
+        int owed = d.missionLeft - here;
+        if (owed <= 0) return;
+        boolean first = d.nextFoes == 0;
+        d.nextFoes = l.getGameTime() + 100;
+        int high = d.standing().ordinal();
+        for (int i = 0; i < owed; i++) {
+            Swordsman w = Reg.SWORDSMAN.get().create(l);
+            if (w == null || !place(l, w, d.missionAt, p, 8)) continue;
+            boolean lead = i == 0 && first;
+            w.as(com.messickmedia.slayercraft.breath.Style.breathings()[l.random.nextInt(6)], lead && high >= 6 ? Swordsman.Tier.PILLAR : lead && high >= 1 || l.random.nextInt(16) < high ? Swordsman.Tier.SENIOR : Swordsman.Tier.CORPS);
+            w.hunter = p.getUUID();
+            w.restrictTo(d.missionAt, 60);
+            l.addFreshEntity(w);
+            w.setTarget(p);
+        }
+        if (first) {
+            l.playSound(null, d.missionAt, Reg.KATANA_DRAW.get(), SoundSource.HOSTILE, 2f, .8f);
+            say(p, "prey");
+        }
+    }
+
+    /** One of them is dead, whoever did it. */
+    public static void fell(Swordsman w) {
+        if (w.hunter == null || !(w.level().getPlayerByUUID(w.hunter) instanceof ServerPlayer p)) return;
+        SlayerData d = Reg.data(p);
+        if (d.mission != Mission.HUNT || !d.demon()) return;
+        d.dirty = true;
+        if (--d.missionLeft > 0) return;
+        d.mission = null;
+        d.hunts++;
+        d.blood += 10;
+        com.messickmedia.slayercraft.combat.Kin.check(p);
+        Timeline.in(50, () -> {
+            if (p.hasDisconnected()) return;
+            Path.title(p, "title.slayercraft.prey_done", "title.slayercraft.prey_done.sub", 0xE0344C);
+            p.playNotifySound(Reg.BLOOD_ART.get(), SoundSource.PLAYERS, .7f, 1.1f);
+        });
+    }
+
     private static void moon(ServerLevel l, ServerPlayer p, SlayerData d) {
         d.nextFoes = l.getGameTime() + 60;
         if (!near(l, d.missionAt, Moon.class).isEmpty()) return;                      // yours, or the one a friend was sent for
@@ -162,7 +208,7 @@ public final class Missions {
     }
 
     /** On solid ground near the marked place, not on top of anybody. */
-    private static boolean place(ServerLevel l, StrayDemon f, BlockPos at, ServerPlayer p, int spread) {
+    private static boolean place(ServerLevel l, net.minecraft.world.entity.Mob f, BlockPos at, ServerPlayer p, int spread) {
         RandomSource r = l.random;
         for (int i = 0; i < 24; i++) {
             int x = at.getX() + r.nextInt(spread * 2 + 1) - spread, z = at.getZ() + r.nextInt(spread * 2 + 1) - spread;
@@ -188,6 +234,19 @@ public final class Missions {
                 SlayerData d = Reg.data(p);
                 boolean sent = d.mission == m;
                 if (!d.slayer() || p.isSpectator() || p.distanceToSqr(f) > 64 * 64 && !(sent && p.getUUID().equals(f.hunter))) continue;
+                if (d.demon()) {
+                    // his seat is empty, and somebody has to sit in it
+                    if (!sent) continue;
+                    boolean new_ = (d.seats >> rank - 1 & 1) == 0;
+                    d.seats |= 1 << rank - 1;
+                    d.blood += 5 + rank * 2;
+                    d.mission = null;
+                    d.breath = d.maxBreath();
+                    d.dirty = true;
+                    com.messickmedia.slayercraft.combat.Kin.check(p);
+                    if (!new_) Timeline.in(60, () -> { if (!p.hasDisconnected()) Path.title(p, "title.slayercraft." + m.id(), "title.slayercraft.seat_kept", 0xE0344C); });
+                    continue;
+                }
                 boolean first = (d.moons >> rank - 1 & 1) == 0;
                 d.moons |= 1 << rank - 1;
                 if (rank == 1) d.lowerSix++;
@@ -200,6 +259,7 @@ public final class Missions {
                     Path.title(p, "title.slayercraft." + m.id(), "title.slayercraft." + m.id() + "_slain", 0xF2D9A0);
                     p.playNotifySound(Reg.LEARN.get(), SoundSource.PLAYERS, 1f, .8f);
                     reward(p, (first ? 8 : 4) + rank, 200 + 40 * rank);
+                    if (f.kind().upper()) blood(p);
                     if (first && d.moons != (1 << DemonKind.moons().length) - 1) word(p);
                 });
             }
@@ -229,6 +289,15 @@ public final class Missions {
         l.addFreshEntity(e);
         ExperienceOrb.award(l, p.position(), xp);
         caw(p, 1.05f);
+    }
+
+    /** The Upper Moons carry the king's own blood. */
+    private static void blood(ServerPlayer p) {
+        ItemEntity e = new ItemEntity(p.serverLevel(), p.getX(), p.getY() + 1.2, p.getZ(), new ItemStack(Reg.KINGS_BLOOD.get()), 0, .1, 0);
+        e.setTarget(p.getUUID());
+        e.setGlowingTag(true);
+        p.serverLevel().addFreshEntity(e);
+        p.sendSystemMessage(Component.translatable("message.slayercraft.blood").withStyle(net.minecraft.ChatFormatting.RED));
     }
 
     /** Called when the last form of a breathing is learned. */

@@ -23,7 +23,9 @@ import net.minecraft.world.phys.BlockHitResult;
 final class Hud {
     private static final int INK = 0xE60A1220, EDGE = 0xFF2A4468, DIM = 0xFF8FA0B6;
     /** Breath bar and its light, for each style. */
-    private static final int[] BREATHS = {0xFF4FA6EC, 0xFF86B4B6, 0xFFE8641C, 0xFFEFB424, 0xFF9A68DC, 0xFF5FAE6E}, PALES = {0xFFBFE4FA, 0xFFE8F6F5, 0xFFFFD27A, 0xFFFFF2B8, 0xFFEBD2FF, 0xFFDDF5BE};
+    private static final int[] BREATHS = {0xFF4FA6EC, 0xFF86B4B6, 0xFFE8641C, 0xFFEFB424, 0xFF9A68DC, 0xFF5FAE6E, 0xFFC02444, 0xFF7458C0}, PALES = {0xFFBFE4FA, 0xFFE8F6F5, 0xFFFFD27A, 0xFFFFF2B8, 0xFFEBD2FF, 0xFFDDF5BE, 0xFFFFB0BA, 0xFFD6C8FF};
+    /** The same for those who breathe as demons. */
+    private static final int[] DARKS = {0xFF9A1830, 0xFF6A5E80, 0xFF8A28D0, 0xFFE02430, 0xFF6AA820, 0xFFA89474}, GLEAMS = {0xFFFF8A7A, 0xFFD8CCE8, 0xFFE8B4FF, 0xFFFFA890, 0xFFDCFF90, 0xFFFFF4DC};
     private static int BREATH = BREATHS[0], PALE = PALES[0];
     private static final ResourceLocation[] ICONS = new ResourceLocation[Form.values().length];
     private static final ResourceLocation LOCK = SlayerCraft.id("textures/gui/form_locked.png");
@@ -38,9 +40,10 @@ final class Hud {
         if (mc.player == null || mc.options.hideGui || mc.player.isSpectator()) return;
         float pt = dt.getGameTimeDeltaPartialTick(false), frame = Math.min(1, dt.getGameTimeDeltaTicks());
         SlayerData d = ClientState.data;
-        BREATH = BREATHS[d.style.ordinal()];
-        PALE = PALES[d.style.ordinal()];
-        boolean blade = NichirinKatana.holding(mc.player);
+        boolean dark = d.dark() && !d.style.art();
+        BREATH = (dark ? DARKS : BREATHS)[d.style.ordinal()];
+        PALE = (dark ? GLEAMS : PALES)[d.style.ordinal()];
+        boolean blade = Input.ready(mc.player);
         stance = Mth.lerp(Math.min(1, frame * .6f), stance, Input.stance() ? 1 : 0);
         shownBreath = Mth.lerp(Math.min(1, frame * .35f), shownBreath, d.breath);
         if (blade && Drills.kind == com.messickmedia.slayercraft.data.Drill.NONE && d.forms() > 0 && !(mc.screen instanceof TeacherScreen) && (stance < .35f || g.guiWidth() / 2 - 91 >= 150)) breath(g, mc, d, pt);
@@ -94,7 +97,7 @@ final class Hud {
             int h = (int) (28 * Math.min(1, (busy - pt) / (ClientState.form.lock(ClientState.step) - 4f)));
             g.fill(x + 1, y + 29 - h, x + 29, y + 29, 0x90060C16);
         }
-        small(g, mc.font, f.title(), x + 35, y + 3, 0xFFEAF4FC);
+        small(g, mc.font, f.title(d.dark()), x + 35, y + 3, 0xFFEAF4FC);
         int w = 96, by = y + 13;
         g.fill(x + 34, by, x + 36 + w, by + 9, INK);
         int fill = Math.round(w * shownBreath / d.maxBreath());
@@ -139,7 +142,7 @@ final class Hud {
             g.drawCenteredString(mc.font, String.valueOf(f.index + 1), cx + 17, y + 31, known ? 0xFFEAF4FC : 0xFF5C6A80);
         }
         Form s = d.chosen();
-        Component name = s.ordinalName().append(": ").append(s.title());
+        Component name = s.ordinalName().append(": ").append(s.title(d.dark()));
         g.drawCenteredString(mc.font, name, g.guiWidth() / 2, y - 16, 0xFFEAF4FC);
         Style next = d.next();
         if (next != null) g.drawCenteredString(mc.font, Component.translatable("hud.slayercraft.other", key(Input.STYLE)), g.guiWidth() / 2, y + 42, DIM);
@@ -148,6 +151,7 @@ final class Hud {
     // ---------------------------------------------------------------- top left: the next step
     /** Returns where the next line may start. */
     private static int objective(GuiGraphics g, Minecraft mc, SlayerData d) {
+        if (d.demon() && !mc.getDebugOverlay().showDebugScreen()) return standing(g, mc, d);
         if (d.stage == Stage.MASTER && d.goal == null || mc.getDebugOverlay().showDebugScreen()) return 10;
         Component head, line;
         String k = "objective.slayercraft." + d.stage.name().toLowerCase(java.util.Locale.ROOT);
@@ -179,6 +183,17 @@ final class Hud {
         return 28 + rows.size() * 10;
     }
 
+    /** For a demon: what he is called, and what the next step up costs. */
+    private static int standing(GuiGraphics g, Minecraft mc, SlayerData d) {
+        var b = d.standing();
+        if (b == com.messickmedia.slayercraft.data.Blood.UPPER_ONE || d.nature == SlayerData.UNCHOSEN) return 10;
+        var next = com.messickmedia.slayercraft.data.Blood.byId(b.ordinal() + 1);
+        g.fill(8, 10, 10, 30, 0xFFC8203A);
+        g.drawString(mc.font, b.title(), 15, 10, 0xFF000000 | b.color(), true);
+        g.drawString(mc.font, next.seat() ? Component.translatable("objective.slayercraft.seat", next.title()) : Component.translatable("objective.slayercraft.blood", d.blood, next.blood, next.title()), 15, 21, DIM, true);
+        return 38;
+    }
+
     /** The crow's errand, and before the first one, how to ask for it. */
     private static void mission(GuiGraphics g, Minecraft mc, SlayerData d, int y) {
         if (mc.getDebugOverlay().showDebugScreen() || mc.screen instanceof CrowScreen) return;
@@ -191,7 +206,7 @@ final class Hud {
         int color = d.mission.moon != null ? 0xFFE0564C : 0xFFE3C27C;
         if (d.missionStep == 0) arrow(g, 17, y + 14, (float) (Mth.atan2(d.missionAt.getZ() + .5 - mc.player.getZ(), d.missionAt.getX() + .5 - mc.player.getX()) * Mth.RAD_TO_DEG) - 90 - mc.player.getYRot(), color, 0xFFFFF1DC);
         else g.fill(16, y, 18, y + 20, color);
-        g.drawString(mc.font, Component.translatable("mission.slayercraft." + d.mission.id()), 30, y, color, true);
+        g.drawString(mc.font, Component.translatable("mission.slayercraft." + (d.demon() && d.mission == com.messickmedia.slayercraft.data.Mission.HUNT ? "prey" : d.mission.id())), 30, y, color, true);
         g.drawString(mc.font, missionLine(d), 30, y + 11, DIM, true);
     }
 
@@ -200,7 +215,7 @@ final class Hud {
         if (p.level().dimension() != net.minecraft.world.level.Level.OVERWORLD) return Component.translatable("mission.slayercraft.elsewhere");
         double dx = d.missionAt.getX() + .5 - p.getX(), dz = d.missionAt.getZ() + .5 - p.getZ();
         return d.missionStep == 0 ? Component.translatable("objective.slayercraft.distance", (int) Math.sqrt(dx * dx + dz * dz)) : d.missionStep == 1 ? Component.translatable("mission.slayercraft.night")
-                : d.mission == com.messickmedia.slayercraft.data.Mission.HUNT ? Component.translatable("mission.slayercraft.left", d.missionLeft) : Component.translatable("mission.slayercraft.lower_six.fight", d.mission.moon.necks());
+                : d.mission == com.messickmedia.slayercraft.data.Mission.HUNT ? Component.translatable(d.demon() ? "mission.slayercraft.prey_left" : "mission.slayercraft.left", d.missionLeft) : Component.translatable("mission.slayercraft.lower_six.fight", d.mission.moon.necks());
     }
 
     private static void arrow(GuiGraphics g, int x, int y, float deg) { arrow(g, x, y, deg, BREATH, PALE); }
@@ -217,6 +232,7 @@ final class Hud {
     // ---------------------------------------------------------------- top middle: the demon's stance
     private static void foe(GuiGraphics g, Minecraft mc) {
         StrayDemon f = ClientState.foe;
+        if (ClientState.data.demon() && man(g, mc)) return;
         boolean six = f instanceof com.messickmedia.slayercraft.entity.Moon;
         if (f == null || f.distanceToSqr(mc.player) > (six ? 44 * 44 : 26 * 26)) return;
         int cx = g.guiWidth() / 2, y = 16, w = six ? Math.min(230, g.guiWidth() / 2) : 150;
@@ -251,6 +267,31 @@ final class Hud {
         else if (f.bound() && f.isAlive()) g.drawCenteredString(mc.font, Component.translatable("hud.slayercraft.bound"), cx, y + (six ? 32 : 26), 0xFFC6E4A8);
         else if (f.glint()) g.drawCenteredString(mc.font, Component.translatable("hud.slayercraft.dodge"), cx, y + (six ? 32 : 26), 0xFFFF6470);
     }
+
+    /** The swordsman a demon is fighting: his health, and his guard. */
+    private static boolean man(GuiGraphics g, Minecraft mc) {
+        if (ClientState.tick % 5 == 0 || rival != null && !rival.isAlive()) {
+            if (mc.crosshairPickEntity instanceof com.messickmedia.slayercraft.entity.Swordsman s) { rival = s; rivalAt = ClientState.tick; }
+            else {
+                com.messickmedia.slayercraft.entity.Swordsman best = null;
+                for (var s : mc.level.getEntitiesOfClass(com.messickmedia.slayercraft.entity.Swordsman.class, mc.player.getBoundingBox().inflate(7, 3, 7))) if (s.isAlive() && NichirinKatana.holding(s) && (best == null || s.distanceToSqr(mc.player) < best.distanceToSqr(mc.player))) best = s;
+                if (best != null && (rival == null || !rival.isAlive() || ClientState.tick - rivalAt > 30)) { rival = best; rivalAt = ClientState.tick; }
+            }
+        }
+        if (rival == null || rival.isRemoved() || rival.distanceToSqr(mc.player) > 20 * 20 || ClientState.tick - rivalAt > 120) return false;
+        int cx = g.guiWidth() / 2, y = 16, w = 150;
+        g.drawCenteredString(mc.font, rival.getDisplayName(), cx, y - 1, 0xFFE8E4DC);
+        g.fill(cx - w / 2 - 1, y + 10, cx + w / 2 + 1, y + 13, INK);
+        g.fill(cx - w / 2, y + 11, cx - w / 2 + (int) (w * Mth.clamp(rival.getHealth() / rival.getMaxHealth(), 0, 1)), y + 12, 0xFFB3364A);
+        g.fill(cx - w / 2 - 1, y + 15, cx + w / 2 + 1, y + 21, INK);
+        int half = (int) (w / 2f * rival.stance());
+        g.fill(cx - half, y + 16, cx + half, y + 20, rival.stance() > .75f ? 0xFFFFB454 : 0xFFD9A24A);
+        g.fill(cx, y + 15, cx + 1, y + 21, 0xFFEFE6D2);
+        return true;
+    }
+
+    private static com.messickmedia.slayercraft.entity.Swordsman rival;
+    private static int rivalAt;
 
     /** Heavy lids: the world closes from above and below, and opens a little with every pull against it. */
     private static void asleep(GuiGraphics g, Minecraft mc, float pt) {

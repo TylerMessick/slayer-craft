@@ -57,6 +57,7 @@ public final class Duels {
     // ---------------------------------------------------------------- questions others ask
     /** May this one hurt that one? On the client this is only known for its own player. */
     public static boolean may(Player by, Player t) {
+        if (Kin.demon(by) != Kin.demon(t)) return by.level().isClientSide || by.canHarmPlayer(t);                  // that is not a quarrel between friends
         if (by.level().isClientSide) return Net.client != null && t.getUUID().equals(Net.client.foe());
         if (by.level().getGameRules().getBoolean(Reg.FRIENDLY_FIRE)) return by.canHarmPlayer(t);
         Bout b = BOUTS.get(by.getUUID());

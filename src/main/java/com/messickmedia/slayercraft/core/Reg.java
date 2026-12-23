@@ -88,6 +88,10 @@ public final class Reg {
     public static final DeferredHolder<EntityType<?>, EntityType<com.messickmedia.slayercraft.entity.LowerSix>> LOWER_SIX = ENTITIES.register("lower_six",
             () -> EntityType.Builder.of(com.messickmedia.slayercraft.entity.LowerSix::new, MobCategory.MONSTER).sized(0.75f, 1.95f).eyeHeight(1.65f).clientTrackingRange(10).fireImmune().build("lower_six"));
 
+    /** The corps: slayers who live in the villages. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.messickmedia.slayercraft.entity.Swordsman>> SWORDSMAN = ENTITIES.register("swordsman",
+            () -> EntityType.Builder.<com.messickmedia.slayercraft.entity.Swordsman>of(com.messickmedia.slayercraft.entity.Swordsman::new, MobCategory.MISC).sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(8).build("swordsman"));
+
     /** The Lower Moons above him. */
     private static final java.util.Map<com.messickmedia.slayercraft.entity.DemonKind, DeferredHolder<EntityType<?>, EntityType<com.messickmedia.slayercraft.entity.Moon>>> MOONS = new java.util.EnumMap<>(com.messickmedia.slayercraft.entity.DemonKind.class);
     static {
@@ -123,7 +127,7 @@ public final class Reg {
     /** One for each breathing. */
     public static final java.util.Map<com.messickmedia.slayercraft.breath.Style, DeferredItem<com.messickmedia.slayercraft.item.DojoCompass>> COMPASSES = new java.util.EnumMap<>(com.messickmedia.slayercraft.breath.Style.class);
     static {
-        for (var s : com.messickmedia.slayercraft.breath.Style.values()) COMPASSES.put(s, ITEMS.register(s.id() + "_dojo_compass", () -> new com.messickmedia.slayercraft.item.DojoCompass(s, new Item.Properties().stacksTo(1))));
+        for (var s : com.messickmedia.slayercraft.breath.Style.breathings()) COMPASSES.put(s, ITEMS.register(s.id() + "_dojo_compass", () -> new com.messickmedia.slayercraft.item.DojoCompass(s, new Item.Properties().stacksTo(1))));
     }
     /** Drawn on the hip or back; never obtainable. */
     public static final DeferredItem<Item> SAYA = ITEMS.registerSimpleItem("nichirin_saya", new Item.Properties().stacksTo(1));
@@ -142,6 +146,8 @@ public final class Reg {
             MOON_EGGS.add(ITEMS.register(e.getKey().id() + "_spawn_egg", () -> new DeferredSpawnEggItem(e.getValue(), shell[i], spots[i], new Item.Properties())));
         }
     }
+    public static final DeferredItem<Item> KINGS_BLOOD = ITEMS.register("kings_blood", () -> new com.messickmedia.slayercraft.item.KingsBlood(new Item.Properties().stacksTo(4).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final DeferredItem<Item> SWORDSMAN_EGG = ITEMS.register("swordsman_spawn_egg", () -> new DeferredSpawnEggItem(SWORDSMAN, 0x20243A, 0xE8E2D2, new Item.Properties()));
     public static final DeferredItem<Item> TEACHER_EGG = ITEMS.register("water_teacher_spawn_egg", () -> new DeferredSpawnEggItem(TEACHER, 0x223E70, 0xC9A35C, new Item.Properties()));
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
@@ -164,6 +170,8 @@ public final class Reg {
                 out.accept(SIX_EGG.get());
                 MOON_EGGS.forEach(m -> out.accept(m.get()));
                 out.accept(TEACHER_EGG.get());
+                out.accept(SWORDSMAN_EGG.get());
+                out.accept(KINGS_BLOOD.get());
             }).build());
 
     // ---------------------------------------------------------------- player data
@@ -188,6 +196,7 @@ public final class Reg {
             SERPENT_CUT = sound("serpent_cut"), SERPENT_HISS = sound("serpent_hiss"), SERPENT_DART = sound("serpent_dart"), SERPENT_COIL = sound("serpent_coil"), SERPENT_PULL = sound("serpent_pull"), SERPENT_TWIN = sound("serpent_twin"),
             SQUAD_JOIN = sound("squad_join"), DUEL_DRUM = sound("duel_drum"), DUEL_END = sound("duel_end"),
             TRAIN_IN = sound("train_in"), TRAIN_OUT = sound("train_out"), TRAIN_CALM = sound("train_calm"), GOURD_BLOW = sound("gourd_blow"), GOURD_BURST = sound("gourd_burst"), BOULDER_CUT = sound("boulder_cut"), BOULDER_CLANG = sound("boulder_clang"), BOULDER_SPLIT = sound("boulder_split"),
+            BLOOD_TURN = sound("blood_turn"), BRIAR = sound("briar"), ROSE = sound("rose"), SHADE = sound("shade"), NIGHT = sound("night"), MARK_WAKES = sound("mark_wakes"), SWORD_CUT = sound("sword_cut"),
             DEMON_LASH = sound("demon_lash"), DEMON_DIG = sound("demon_dig"), DEMON_ERUPT = sound("demon_erupt"), DEMON_SPIT = sound("demon_spit"), DEMON_SPLAT = sound("demon_splat");
 
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
@@ -197,6 +206,8 @@ public final class Reg {
     // ---------------------------------------------------------------- damage
     public static final ResourceKey<DamageType> NICHIRIN = ResourceKey.create(Registries.DAMAGE_TYPE, SlayerCraft.id("nichirin"));
     public static final ResourceKey<DamageType> SUNLIGHT = ResourceKey.create(Registries.DAMAGE_TYPE, SlayerCraft.id("sunlight"));
+    /** What a dark breathing leaves in a wound. */
+    public static final ResourceKey<DamageType> ROT = ResourceKey.create(Registries.DAMAGE_TYPE, SlayerCraft.id("rot"));
 
     public static DamageSource damage(Level level, ResourceKey<DamageType> key, Entity by) {
         return new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(key), by, by);
@@ -218,6 +229,7 @@ public final class Reg {
             e.put(LOWER_SIX.get(), StrayDemon.attributes().build());
             for (var m : moons()) e.put(m, StrayDemon.attributes().build());
             e.put(TEACHER.get(), BreathTeacher.attributes().build());
+            e.put(SWORDSMAN.get(), com.messickmedia.slayercraft.entity.Swordsman.attributes().build());
         });
         bus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(DEMON.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, StrayDemon::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));

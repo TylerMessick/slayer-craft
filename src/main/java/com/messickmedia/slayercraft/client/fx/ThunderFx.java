@@ -22,6 +22,7 @@ import java.util.ArrayList;
  */
 public final class ThunderFx {
     static final RenderType SHEET = RenderType.entityTranslucentEmissive(SlayerCraft.id("textures/fx/thunder.png"), false);
+    static final RenderType SHEET_DARK = Dusk.type("thunder");
     static final int[] GOLDS = {0xFFB92A, 0xFFD85A, 0xFFF0A8, 0xFFFFF0};
     private static final RandomSource R = RandomSource.create();
     private static final int MOST = 96;
@@ -35,6 +36,7 @@ public final class ThunderFx {
         boolean ground;
         /** Each path: x y z per point. The first is the bolt itself. */
         float[][] paths;
+        final int dark = Dusk.making;
     }
 
     private static final ArrayList<Bolt> BOLTS = new ArrayList<>();
@@ -323,16 +325,18 @@ public final class ThunderFx {
     }
 
     // ---------------------------------------------------------------- drawing
-    static void cuts(VertexConsumer vc, Vec3 cam, float pt) { MistFx.crescents(vc, CUTS, cam, pt, 1, .0f); }
+    static void cuts(VertexConsumer vc, Vec3 cam, float pt, boolean dark) { MistFx.crescents(vc, CUTS, cam, pt, 1, .0f, dark); }
 
     static void bolts(VertexConsumer vc, Vec3 cam, float pt) {
         double now = WaterFx.time - 1 + pt;
         // the core first: drawn after the glow it would be hidden inside it
         for (int pass = 1; pass >= 0; pass--) for (Bolt q : BOLTS) {
             float t = (float) (now - q.start) / q.life;
+            Dusk.drawing = -1;
             if (t < 0 || t > 1) continue;
             float ox = (float) (q.a.x - cam.x), oy = (float) (q.a.y - cam.y), oz = (float) (q.a.z - cam.z);
             if (ox * ox + oy * oy + oz * oz > 80 * 80) continue;
+            Dusk.drawing = q.dark;
             // full at once, a dip, and out
             float al = (t < .25f ? 1 : t < .4f ? .7f : 1 - (t - .4f) / .6f), w = q.width * (1.15f - t * .75f);
             for (int k = 0; k < q.paths.length; k++) {
@@ -341,6 +345,7 @@ public final class ThunderFx {
                 else bar(vc, q.paths[k], ox, oy, oz, pass == 0 ? s * 1.9f : s * .72f, pass, al);
             }
         }
+        Dusk.drawing = -1;
     }
 
     private static final float[] GOLD = {1f, .74f, .16f}, CORE = {1f, .985f, .86f};

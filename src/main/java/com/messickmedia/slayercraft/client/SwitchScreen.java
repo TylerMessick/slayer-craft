@@ -21,7 +21,7 @@ public final class SwitchScreen extends Screen {
     public SwitchScreen(Style ask) {
         super(Component.translatable("switch.slayercraft.title"));
         picked = ask;
-        for (Style s : Style.values()) if (ClientState.data.forms(s) > 0) known.add(s);
+        for (Style s : Style.values()) if (ClientState.data.usable(s) && ClientState.data.forms(s) > 0) known.add(s);
     }
 
     public void pick(Style s) {
@@ -62,7 +62,7 @@ public final class SwitchScreen extends Screen {
             Style s = known.get(i);
             int y = top + 28 + i * ROW;
             g.fill(x + 4, y, x + 6, y + 22, 0xFF000000 | s.wrap);
-            g.drawString(font, s.title(), x + 12, y + 2, 0xFF000000 | s.light, false);
+            g.drawString(font, d.dark() ? Component.translatable("style.slayercraft.dark." + s.id()) : s.title(), x + 12, y + 2, 0xFF000000 | s.light, false);
             Form f = d.lesson(s);
             Component c = Component.translatable("switch.slayercraft.forms", d.forms(s), s.count());
             if (f != null && f.need > 0) c = c.copy().append("   ").append(Component.translatable("switch.slayercraft.lesson", d.progress(s), f.need));

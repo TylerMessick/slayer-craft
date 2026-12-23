@@ -8,9 +8,9 @@ A, D = 'assets/slayercraft/', 'data/slayercraft/'
 for o in ('scarlet_ore', 'deepslate_scarlet_ore'):
     w(A + 'blockstates/%s.json' % o, {'variants': {'': {'model': 'slayercraft:block/' + o}}}); w(A + 'models/block/%s.json' % o, {'parent': 'minecraft:block/cube_all', 'textures': {'all': 'slayercraft:block/' + o}})
     w(A + 'models/item/%s.json' % o, {'parent': 'slayercraft:block/' + o})
-for i in ('raw_scarlet_iron', 'scarlet_ingot'): w(A + 'models/item/%s.json' % i, {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'slayercraft:item/' + i}})
+for i in ('raw_scarlet_iron', 'scarlet_ingot', 'kings_blood'): w(A + 'models/item/%s.json' % i, {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'slayercraft:item/' + i}})
 MOONS = ('lower_five', 'lower_four', 'lower_three', 'lower_two', 'lower_one', 'upper_six', 'upper_five', 'upper_four', 'upper_three', 'upper_two', 'upper_one')
-for e in ('stray_demon', 'water_teacher', 'lower_six', *MOONS): w(A + 'models/item/%s_spawn_egg.json' % e, {'parent': 'minecraft:item/template_spawn_egg'})
+for e in ('stray_demon', 'water_teacher', 'swordsman', 'lower_six', *MOONS): w(A + 'models/item/%s_spawn_egg.json' % e, {'parent': 'minecraft:item/template_spawn_egg'})
 def el(f, t, tex, faces='nsewud', shade=True, light=0):
     names = dict(n='north', s='south', e='east', w='west', u='up', d='down'); out = {}
     for c in faces:
@@ -235,6 +235,48 @@ L.update({'teacher.slayercraft.serpent.' + k: v for k, v in {
     'practice1': 'Come closer. We have not begun.', 'practice2': 'Tie the first knot until your hands do it without you. Ten times, on something that moves.', 'practice3': 'You are pulling too early. Let their claws come, and turn them.',
     'practice4': 'Every cut of yours lays a turn of rope on them now. Four turns, quickly, and they cannot lift an arm. Show me.', 'practice5': 'The ferry runs at night this week, and there are demons on the bank. I would like it to keep running.',
     'master': 'There is no more rope, %s. You are the rope. Do not tell anyone I said that.'}.items()})
+# ---- the mark, the king's blood, and the corps in the villages
+def nums(k, xs, base=0): L.update({k + str(i + base): x for i, x in enumerate(xs)})
+L.update({'style.slayercraft.thorn': 'Blood Demon Art: Thorn', 'style.slayercraft.shadow': 'Blood Demon Art: Shadow', 'form.slayercraft.art': 'Blood Demon Art'})
+L.update({'style.slayercraft.dark.' + k: v for k, v in {'water': 'Black Water Breathing', 'mist': 'Ashen Mist Breathing', 'flame': 'Black Flame Breathing', 'thunder': 'Black Thunder Breathing', 'insect': 'Blight Insect Breathing', 'serpent': 'Bone Serpent Breathing'}.items()})
+nums('form.slayercraft.thorn_', ('Briar Lash', 'Thorn Furrow', 'Blood Rose', 'Crown of Briars'), 1)
+nums('form.slayercraft.shadow_', ('Grasp', 'Understep', 'Hundred Hands', 'Starless Night'), 1)
+nums('form.slayercraft.dark.water_', ('Black Surface Slash', 'Drowning Wheel', 'Undertow Dance', 'Sunken Tide', 'Rain That Does Not Stop'), 1)
+nums('form.slayercraft.dark.mist_', ('Low Ash, Distant Haze', 'Eightfold Smother', 'Scattering Cinders', 'Shifting Grave Slash', 'Sea of Ash', 'Eclipsed Mist', 'Blinding Pall'), 1)
+nums('form.slayercraft.dark.flame_', ('Unknowing Black Fire', 'Setting Sun', 'Burnt Universe', 'Withered Flame Undulation', 'Starving Tiger', 'Purgatory'), 1)
+nums('form.slayercraft.dark.thunder_', ('Red Thunderclap', 'Spirit of the Empty Field', 'Carrion Swarm', 'Thunder Below', 'Blood Lightning', 'Rumble Without Rain'), 1)
+nums('form.slayercraft.dark.insect_', ('Rotten Caprice', 'Last Flutter', 'Dead Eye Hexagon', 'Hundred-Legged Plague'), 1)
+nums('form.slayercraft.dark.serpent_', ('Winding Bone Slash', 'Fangs of the Dead Head', 'Rib Cage Choke', 'Twin-Skulled Reptile', 'Crawling Ossuary'), 1)
+nums('item.slayercraft.kings_blood.tip', ('Carried by the six Upper Moons', 'Drink it to become a demon', 'There is no way back'))
+L.update({'item.slayercraft.kings_blood': "Demon King's Blood", 'item.slayercraft.swordsman_spawn_egg': 'Demon Slayer Spawn Egg', 'entity.slayercraft.swordsman': 'Demon Slayer', 'entity.slayercraft.swordsman.named': '%s %s',
+    'tier.slayercraft.corps': 'Slayer', 'tier.slayercraft.senior': 'Senior Slayer', 'tier.slayercraft.pillar': 'Hashira', 'corps.slayercraft.said': '%s: %s',
+    'message.slayercraft.blood': "It left a vial behind. The Demon King's Blood.", 'message.slayercraft.sun': 'The sun is burning you! Get under a roof.',
+    'message.slayercraft.demon.dark': 'You heal fast, see in the dark and never go hungry. The sun kills. Demons leave you alone. Your cuts drink blood. Kill slayers to grow, and to take the breathings they know.',
+    'message.slayercraft.demon.art': 'You heal fast, see in the dark and never go hungry. The sun kills. Demons leave you alone. Your art needs no sword. Kill slayers to grow and to learn the rest of it.',
+    'title.slayercraft.turn': 'It takes hold', 'title.slayercraft.turn.sub': 'You are not a slayer any more', 'title.slayercraft.chosen.sub': 'This is what you are now', 'title.slayercraft.taken': 'Taken from the dead',
+    'title.slayercraft.blood.more': 'You grow stronger', 'title.slayercraft.blood.chosen': 'Now take a seat from the Twelve. Call your crow.', 'title.slayercraft.blood.sun': 'The sun cannot touch you',
+    'title.slayercraft.prey_done': 'Nobody left', 'title.slayercraft.prey_done.sub': 'You feed well tonight', 'title.slayercraft.seat_kept': 'The seat is yours',
+    'mission.slayercraft.prey': 'Slayer Patrol', 'mission.slayercraft.prey_left': 'Slayers left: %s', 'objective.slayercraft.blood': '%s of %s blood to %s', 'objective.slayercraft.seat': 'Take the seat of %s',
+    'crow.slayercraft.prey': '%s slayers on patrol, looking for you. Get to them first. Pays in blood.', 'crow.slayercraft.seat': 'Beat whoever sits here, and the seat is yours. At night, and alone.', 'crow.slayercraft.seat.sealed': 'Grow first. Then take the seats in order.',
+    'crow.slayercraft.say.prey': 'They have drawn their swords!', 'crow.slayercraft.line.king.early': 'The blood is still working. Wait.', 'crow.slayercraft.line.king.again': 'The king is watching you through me. Hunt.', 'crow.slayercraft.line.king.ready': 'You are strong enough. Take a seat from one of the Twelve.',
+    'crow.slayercraft.line.king.prey': 'They are out there. Follow me.', 'crow.slayercraft.line.king.seat': 'It will not give the seat up. Cut the neck, and do it again until it stops getting up.',
+    'turn.slayercraft.title': 'What will you become?', 'turn.slayercraft.pick': 'Choose', 'turn.slayercraft.sure': 'Sure? Click again', 'turn.slayercraft.cannot': 'No breathing learned', 'turn.slayercraft.dark': 'Dark Breathing',
+    'turn.slayercraft.about.none': 'Only for somebody who learned a breathing before he drank.',
+    'turn.slayercraft.about.water': 'Every form you know, in black water. Cuts drag them in, slow them, and give you health.', 'turn.slayercraft.about.mist': 'Every form you know, in ash. Cuts rot them, blind them, and give you health.',
+    'turn.slayercraft.about.flame': 'Every form you know, in black fire. It keeps burning, and the burning heals you.', 'turn.slayercraft.about.thunder': 'Every form you know, in red lightning. It jumps to three more, and cuts give you health.',
+    'turn.slayercraft.about.insect': 'Every form you know, gone rotten. The rot spreads when they die, and cuts give you health.', 'turn.slayercraft.about.serpent': 'Every form you know, in bone. The third cut locks them in place, and cuts give you health.',
+    'turn.slayercraft.about.thorn': 'No sword needed. Briars from your arms and out of the ground: a whip, a row of thorns, a flower that bursts, a crown round the whole field.',
+    'turn.slayercraft.about.shadow': 'No sword needed. Hands made of shadow: they grab, they beat, they let you step through the ground, and the last one puts out the light.',
+    'death.attack.slayercraft.rot': '%1$s rotted away', 'death.attack.slayercraft.rot.player': '%1$s rotted away from a cut by %2$s'})
+L.update({'blood.slayercraft.' + k: v for k, v in {'fledgling': 'New Demon', 'prowler': 'Prowler', 'devourer': 'Devourer', 'bloodbound': 'Bloodbound', 'chosen': 'Chosen of the King'}.items()})
+L.update({'blood.slayercraft.%s_%s' % (h, n): '%s %s' % (h.capitalize(), n.capitalize()) for h in ('lower', 'upper') for n in ('six', 'five', 'four', 'three', 'two', 'one')})
+nums('name.slayercraft.', ('Okabe', 'Shirase', 'Nomura', 'Kuze', 'Hatano', 'Minagawa', 'Tachiki', 'Sonoda', 'Hirose', 'Kitami', 'Morinaga', 'Asakura', 'Fujino', 'Ogata', 'Kurihara', 'Yasuda', 'Mikami', 'Takano', 'Enomoto', 'Sugihara', 'Isobe', 'Wakui', 'Nagase', 'Hoshide'))
+nums('corps.slayercraft.hit.', ('Watch where you swing that.', 'Save it for the demons.', 'Again? I felt nothing.', 'If you want to train, go to the dojo.'))
+nums('corps.slayercraft.stranger.', ('Stay inside after dark.', 'Want to join us? You need a Nichirin blade first. Ask at the forge.', 'We have this village. Sleep well.'))
+nums('corps.slayercraft.pillar.', ('That mark... Hashira! It is an honour.', 'If a Hashira is here, should I be worried?', 'Nothing to report. The village is safe.'))
+nums('corps.slayercraft.day.', ('Quiet today. I like quiet.', 'The noodles here are worth the walk.', 'I sleep when the sun is up. Mostly.', 'My blade needs oil. So does yours.', 'The children keep asking to hold my sword. No.', 'The teacher worked me hard this morning.'))
+nums('corps.slayercraft.night.', ('Stay close to the lanterns.', 'I smell one. Not close. Not yet.', 'Go for the neck. Always the neck.', 'I take the north side. You take the south.', 'If you hear me shout, come running.', 'Long night. Keep your hand near the hilt.'))
+L.update({'teacher.slayercraft.%s.demon' % k: v for k, v in {'water': '%s will not look at you. The lesson is over.', 'mist': '%s sees what you are, and turns away.', 'flame': '%s: I had such hopes for you.', 'thunder': '%s: No. Not you. Go away!', 'insect': '%s smiles, and does not put the needle down.', 'serpent': '%s: I do not teach your kind.'}.items()})
 w(A + 'lang/en_us.json', L)
 os.remove(R + D + 'neoforge/biome_modifier/quiet_fields.json')
 print('data ok')

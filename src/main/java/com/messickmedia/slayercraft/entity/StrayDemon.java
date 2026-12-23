@@ -126,6 +126,7 @@ public class StrayDemon extends Monster {
 
     @Override
     public void setTarget(LivingEntity t) {
+        if (t != null && !level().isClientSide && com.messickmedia.slayercraft.combat.Kin.leaves(this, t)) return;
         if (t instanceof Player && t != getTarget() && kind().moon() == 0 && !level().isClientSide && ALL.get(level()) instanceof java.util.Set<StrayDemon> s) {
             int n = 0;
             StrayDemon far = null;
@@ -162,6 +163,7 @@ public class StrayDemon extends Monster {
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this, StrayDemon.class));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Swordsman.class, 20, true, false, null));
     }
 
     @Override
@@ -261,7 +263,7 @@ public class StrayDemon extends Monster {
     /** Prey hidden in mist cannot be picked as a target until it is within reach. Whoever it already hunts is dropped by lookForPrey, a moment later. */
     @Override
     public boolean canAttack(LivingEntity t) {
-        return super.canAttack(t) && (level().isClientSide || !(t instanceof Player) || t == getTarget() || level().getGameTime() >= lostUntil && !MistField.hides(t, this));
+        return super.canAttack(t) && (level().isClientSide || !com.messickmedia.slayercraft.combat.Kin.leaves(this, t)) && (level().isClientSide || !(t instanceof Player) || t == getTarget() || level().getGameTime() >= lostUntil && !MistField.hides(t, this));
     }
 
     /** Loses track of someone, and looks for them where they were last. */
@@ -280,6 +282,11 @@ public class StrayDemon extends Monster {
     }
 
     private void lookForPrey() {
+        if (getTarget() != null && com.messickmedia.slayercraft.combat.Kin.leaves(this, getTarget())) {
+            fight.cancel();
+            super.setTarget(null);
+            setLastHurtByMob(null);
+        }
         if (tickCount % 5 == 0) inMist = MistField.covers(this);
         if (!(getTarget() instanceof ServerPlayer p) || !MistField.hides(p, this)) unseen = 0;
         else if (++unseen > 9 && !attacking()) lose(p, 40);
@@ -299,7 +306,7 @@ public class StrayDemon extends Monster {
         if (broken() || severed() || !isAlive()) return;
         lastWound = level().getGameTime();
         float tired = getHealth() < getMaxHealth() * 0.35f ? 1.4f : 1f;
-        float v = posture() + amount * tired * kind().shaken * (bound() ? 1.3f : 1) * (by instanceof ServerPlayer p ? Reg.data(p).rank().press() : 1);
+        float v = posture() + amount * tired * kind().shaken * (bound() ? 1.3f : 1) * (by instanceof ServerPlayer p ? Reg.data(p).press() : 1);
         entityData.set(POSTURE, Math.min(100, v));
         if (v >= 100) breakStance(by, BROKEN);
     }

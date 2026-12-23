@@ -25,13 +25,14 @@ import java.util.ArrayList;
 public final class FlameFx {
     static final RenderType BODY = RenderType.entityTranslucentEmissive(SlayerCraft.id("textures/fx/flame.png"), false),
             PUFF = RenderType.entityTranslucentEmissive(SlayerCraft.id("textures/fx/flame_puff.png"), false),
+            BODY_DARK = Dusk.type("flame"), PUFF_DARK = Dusk.type("flame_puff"), HIDES_DARK = Dusk.type("tiger"), SCORCH_DARK = Dusk.type("scorch"),
             HIDES = RenderType.entityTranslucentEmissive(SlayerCraft.id("textures/fx/tiger.png"), false),
             SCORCH = RenderType.entityTranslucentEmissive(SlayerCraft.id("textures/fx/scorch.png"), false);
     static final int[] EMBER = {0xFFE9A8, 0xFFC04A, 0xF8842A, 0xD8401C}, SOOT = {0x2C1012, 0x401818, 0x1C0E10};
     private static final RandomSource R = RandomSource.create();
 
     // ---------------------------------------------------------------- loose fire
-    private static final int MAX = 420, F = 10;                 // x y z  vx vy vz  size  life max  shape
+    private static final int MAX = 420, F = 11;                 // x y z  vx vy vz  size  life max  shape
     private static final double[] C = new double[MAX * F];
     private static int next;
 
@@ -39,7 +40,7 @@ public final class FlameFx {
 
     static void lick(double x, double y, double z, double vx, double vy, double vz, float size, int life) {
         int i = next * F;
-        C[i] = x; C[i + 1] = y; C[i + 2] = z; C[i + 3] = vx; C[i + 4] = vy; C[i + 5] = vz; C[i + 6] = size * (.72 + R.nextDouble() * .62); C[i + 7] = C[i + 8] = life; C[i + 9] = R.nextInt(4);
+        C[i] = x; C[i + 1] = y; C[i + 2] = z; C[i + 3] = vx; C[i + 4] = vy; C[i + 5] = vz; C[i + 6] = size * (.72 + R.nextDouble() * .62); C[i + 7] = C[i + 8] = life; C[i + 9] = R.nextInt(4); C[i + 10] = Dusk.making;
         next = (next + 1) % MAX;
         loose = Math.max(1, loose);
     }
@@ -64,7 +65,7 @@ public final class FlameFx {
     }
 
     // ---------------------------------------------------------------- burnt ground
-    private record Burn(double x, double z, float[] y, float r, float turn, double start, int fire, int life) {}
+    private record Burn(double x, double z, float[] y, float r, float turn, double start, int fire, int life, int dark) {}
 
     private static final ArrayList<Burn> BURNS = new ArrayList<>();
 
@@ -79,14 +80,14 @@ public final class FlameFx {
             if (Math.abs(h[k] - mid) > .7f) h[k] = mid;
         }
         h[4] = mid;
-        BURNS.add(new Burn(x, z, h, r, turn, WaterFx.time, fire, fire + 60));
+        BURNS.add(new Burn(x, z, h, r, turn, WaterFx.time, fire, fire + 60, Dusk.making));
         if (BURNS.size() > 48) BURNS.removeFirst();
     }
 
     // ---------------------------------------------------------------- the tiger, the coil
-    private static final class Tiger { LivingEntity owner; Vec3 from; float yaw; double start, y; }
+    private static final class Tiger { LivingEntity owner; Vec3 from; float yaw; double start, y; final int dark = Dusk.making; }
 
-    private static final class Coil { LivingEntity owner; Vec3 from, dir; float len; double start, stop = -1; }
+    private static final class Coil { LivingEntity owner; Vec3 from, dir; float len; double start, stop = -1; final int dark = Dusk.making; }
 
     private static final ArrayList<Tiger> TIGERS = new ArrayList<>();
     private static final ArrayList<Coil> COILS = new ArrayList<>();
@@ -263,12 +264,14 @@ public final class FlameFx {
         CUTS.removeIf(c -> now > c.start() + c.life());
         BURNS.removeIf(b -> now > b.start + b.life);
         for (Burn b : BURNS) {
+            Dusk.making = b.dark;
             double age = now - b.start;
             if (b.fire < 3 || age > b.fire || R.nextFloat() > (.10f + b.r * .17f) * (1 - .6f * age / b.fire)) continue;
             double a = R.nextDouble() * 6.28, r = Math.sqrt(R.nextDouble()) * b.r * .72;
             lick(b.x + Math.cos(a) * r, b.y[4], b.z + Math.sin(a) * r, 0, .008, 0, (.42f + R.nextFloat() * .4f) * (1.1f - .5f * (float) (age / b.fire)), 14 + R.nextInt(8));
             if (R.nextInt(4) == 0) ember(b.x + Math.cos(a) * r, b.y[4] + .1, b.z + Math.sin(a) * r, 0, .05, 0);
         }
+        Dusk.making = -1;
         for (Coil c : COILS) if (c.stop < 0) {
             c.len = (float) Math.max(c.len, c.owner.position().subtract(c.from).dot(c.dir));
             if (now - c.start >= 10 || c.owner.isRemoved()) c.stop = now;
@@ -276,6 +279,7 @@ public final class FlameFx {
         COILS.removeIf(c -> c.stop >= 0 && now > c.stop + 15);
         for (int n = TIGERS.size() - 1; n >= 0; n--) {
             Tiger q = TIGERS.get(n);
+            Dusk.making = q.dark;
             double age = now - q.start;
             Vec3 f = Vec3.directionFromRotation(0, q.yaw - 23), at = place(q, age);
             q.y = Mth.lerp(.6, q.y, WaterFx.ground(at.x, q.y, at.z));
@@ -289,6 +293,7 @@ public final class FlameFx {
             for (int k = 0; k < 4; k++) { double d = -.4 - R.nextDouble() * 1.5; lick(at.x + f.x * d + g(.2), at.y + .55 + R.nextDouble() * .8, at.z + f.z * d + g(.2), f.x * .34, .03, f.z * .34, .45f + R.nextFloat() * .45f, 9 + k); }
             if ((int) age % 3 == 0) scorch(at.x, q.y, at.z, .8f, 30);
         }
+        Dusk.making = -1;
         // demons that are alight
         for (StrayDemon d : WaterFx.DEMONS) {
             if (!d.alight() || d.isRemoved()) continue;
@@ -310,11 +315,11 @@ public final class FlameFx {
     // ---------------------------------------------------------------- drawing
     private static final Vector3f SIDE = new Vector3f(), UP = new Vector3f();
 
-    static void ground(VertexConsumer vc, Vec3 cam, float pt) {
+    static void ground(VertexConsumer vc, Vec3 cam, float pt, boolean dark) {
         double now = WaterFx.time - 1 + pt;
         for (Burn b : BURNS) {
             float age = (float) (now - b.start), x = (float) (b.x - cam.x), z = (float) (b.z - cam.z);
-            if (age < 0 || x * x + z * z > 48 * 48 || !WaterFx.seen(b.x, b.y[4], b.z, b.r, 1)) continue;
+            if (b.dark >= 0 != dark || age < 0 || x * x + z * z > 48 * 48 || !WaterFx.seen(b.x, b.y[4], b.z, b.r, 1)) continue;
             float open = Mth.clamp(age / 4f, .3f, 1), soot = Mth.clamp((b.life - age) / 40f, 0, 1), hot = (b.fire < 3 ? 0 : Mth.clamp(1.15f - age / b.fire, 0, 1)) * (.82f + .18f * Mth.sin((float) now * .5f + b.turn * 3));
             for (int pass = 0; pass < 2; pass++) {
                 float u = pass == 0 ? .5f : 0, a = pass == 0 ? soot * .85f : hot, lift = .016f + pass * .008f;
@@ -327,13 +332,13 @@ public final class FlameFx {
         }
     }
 
-    static void loose(VertexConsumer vc, Vec3 cam, Quaternionf eye, float pt) {
+    static void loose(VertexConsumer vc, Vec3 cam, Quaternionf eye, float pt, boolean dark) {
         SIDE.set(-1, 0, 0).rotate(eye);
         UP.set(0, 1, 0).rotate(eye).lerp(new Vector3f(0, 1, 0), .6f).normalize();
         float back = 1 - pt;
         for (int i = 0; i < C.length; i += F) {
             double life = C[i + 7] - pt;
-            if (life <= 0) continue;
+            if (life <= 0 || C[i + 10] >= 0 != dark) continue;
             float k = (float) (life / C[i + 8]), x = (float) (C[i] - C[i + 3] * back - cam.x), y = (float) (C[i + 1] - C[i + 4] * back - cam.y), z = (float) (C[i + 2] - C[i + 5] * back - cam.z);
             if (x * x + y * y + z * z > 48 * 48) continue;
             float a = Math.min(1, k * 3.5f) * .94f * WaterFx.clear(x, y + (float) C[i + 6] * .5f, z);
@@ -350,10 +355,10 @@ public final class FlameFx {
         }
     }
 
-    static void bodies(VertexConsumer vc, Vec3 cam, float pt) {
-        MistFx.crescents(vc, CUTS, cam, pt, 1, .05f);
-        for (Coil c : COILS) coil(vc, c, cam, pt);
-        for (Tiger q : TIGERS) mane(vc, q, cam, pt);
+    static void bodies(VertexConsumer vc, Vec3 cam, float pt, boolean dark) {
+        MistFx.crescents(vc, CUTS, cam, pt, 1, .05f, dark);
+        for (Coil c : COILS) if (c.dark >= 0 == dark) coil(vc, c, cam, pt);
+        for (Tiger q : TIGERS) if (q.dark >= 0 == dark) mane(vc, q, cam, pt);
     }
 
     /** Two bands of fire wound round the line he took. */
@@ -392,8 +397,9 @@ public final class FlameFx {
     private static final float[][] JAW = {{0, -.12f, -.18f, .40f, .0f, .18f, PALE}, {.02f, -.01f, -.14f, .36f, .02f, .14f, MAW}, {.30f, .0f, -.14f, .36f, .11f, -.08f, HOT}, {.30f, .0f, .08f, .36f, .11f, .14f, HOT}};
     private static final float[][] THIGH = {{-.15f, -.44f, -.13f, .17f, .16f, .13f, HIDE}, {-.155f, -.26f, -.135f, .175f, -.16f, .135f, DARK}}, SHANK = {{-.10f, -.40f, -.10f, .12f, .04f, .10f, HIDE}, {-.12f, -.46f, -.13f, .22f, -.34f, .13f, PALE}}, TAIL = {{-.38f, -.06f, -.06f, 0, .06f, .06f, HIDE}, {-.22f, -.065f, -.065f, -.12f, .065f, .065f, DARK}};
 
-    static void tigers(VertexConsumer vc, Vec3 cam, float pt) {
+    static void tigers(VertexConsumer vc, Vec3 cam, float pt, boolean dark) {
         for (Tiger q : TIGERS) {
+            if (q.dark >= 0 != dark) continue;
             float age = (float) (WaterFx.time - 1 + pt - q.start), al = al(age);
             if (al <= 0) continue;
             Matrix4f m = stand(q, age, cam);

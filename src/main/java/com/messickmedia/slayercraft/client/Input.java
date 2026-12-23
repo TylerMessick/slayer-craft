@@ -68,9 +68,12 @@ public final class Input {
         });
     }
 
+    /** A breathing needs its blade; an art needs only him. */
+    static boolean ready(LocalPlayer p) { return ClientState.data.style.art() || NichirinKatana.holding(p); }
+
     public static boolean stance() {
         Minecraft mc = Minecraft.getInstance();
-        return forceStance || mc.player != null && mc.screen == null && STANCE.isDown() && NichirinKatana.holding(mc.player) && ClientState.data.forms() > 0;
+        return forceStance || mc.player != null && mc.screen == null && STANCE.isDown() && ready(mc.player) && ClientState.data.forms() > 0;
     }
 
     private static void pre() {
@@ -84,6 +87,8 @@ public final class Input {
         if (stance()) {
             for (int i = 0; i < 9; i++) while (mc.options.keyHotbarSlots[i].consumeClick()) if (i < ClientState.data.style.count()) cast(ClientState.data.style.form(i));
         }
+        // the blood has done its work: what does he want to be?
+        if (ClientState.data.nature == com.messickmedia.slayercraft.data.SlayerData.UNCHOSEN && mc.screen == null && p.isAlive() && ClientState.tick - ClientState.turnAt > com.messickmedia.slayercraft.combat.Kin.TURNING) mc.setScreen(new TurnScreen());
         while (CAST.consumeClick()) if (mc.screen == null) cast(ClientState.data.chosen());
         // held down, the First Form of Thunder goes on from one enemy to the next
         if (mc.screen == null && CAST.isDown() && ClientState.chains() && ClientState.busy() == 0 && ClientState.tick - chainedAt > 6 && ClientState.data.chosen() == Form.THUNDERCLAP && ClientState.data.breath >= Form.THUNDERCLAP.cost(1)) {

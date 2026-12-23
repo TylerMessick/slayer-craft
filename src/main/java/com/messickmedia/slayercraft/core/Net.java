@@ -30,9 +30,9 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 /** Events only: the server says what started and where; each client draws and moves the rest itself. */
 public final class Net {
     // client -> server actions
-    public static final int CAST = 0, CARRY = 1, CLASH = 2, LEARN = 3, SHOW = 4, SELECT = 5, STYLE = 7, ASK = 8, MISSION = 9, TRAVEL = 10, TRAIN = 11;
+    public static final int CAST = 0, CARRY = 1, CLASH = 2, LEARN = 3, SHOW = 4, SELECT = 5, STYLE = 7, ASK = 8, MISSION = 9, TRAVEL = 10, TRAIN = 11, CHOOSE = 12;
     // one-shot effects
-    public static final int FX_HIT = 0, FX_CLASH = 1, FX_BREAK = 2, FX_NECK = 3, FX_ASH = 4, FX_BURN = 5, FX_LEARN = 6, FX_FORGE = 7, FX_SLAM = 8, FX_HOWL = 9, FX_LOST = 10, FX_AMBUSH = 11, FX_HAND = 12, FX_ARMS = 13, FX_RISE = 14, FX_LEAP = 15, FX_BOLT = 16, FX_WILT = 17, FX_BIND = 18, FX_TRAIN = 19, FX_TRICK = 20, FX_ASLEEP = 21, FX_ROLL = 22, FX_SLIP = 23;
+    public static final int FX_HIT = 0, FX_CLASH = 1, FX_BREAK = 2, FX_NECK = 3, FX_ASH = 4, FX_BURN = 5, FX_LEARN = 6, FX_FORGE = 7, FX_SLAM = 8, FX_HOWL = 9, FX_LOST = 10, FX_AMBUSH = 11, FX_HAND = 12, FX_ARMS = 13, FX_RISE = 14, FX_LEAP = 15, FX_BOLT = 16, FX_WILT = 17, FX_BIND = 18, FX_TRAIN = 19, FX_TRICK = 20, FX_ASLEEP = 21, FX_ROLL = 22, FX_SLIP = 23, FX_TURN = 24, FX_FEED = 25, FX_ROT = 26, FX_HOLD = 27, FX_MARK = 28;
 
     public record Act(int action, int arg) implements CustomPacketPayload {
         static final Type<Act> TYPE = new Type<>(SlayerCraft.id("act"));
@@ -60,10 +60,18 @@ public final class Net {
         @Override public Type<Fx> type() { return TYPE; }
     }
 
-    /** What a player wears at the hip or back (wrap = -1: no katana), whether a crow follows him, and his rank (-1: none). */
-    public record Worn(int entity, int wrap, boolean back, boolean crow, int rank) implements CustomPacketPayload {
+    /** What a player wears at the hip or back (wrap = -1: no katana), whether a crow follows him, and his rank (-1: none; from 100 on, how high he stands as a demon). body: his nature, and from 8 on the mark (8 asleep, 16 awake), and from 32 on the breathing he uses. */
+    public record Worn(int entity, int wrap, boolean back, boolean crow, int rank, int body) implements CustomPacketPayload {
+        public int nature() { return body & 7; }
+        public boolean demon() { return nature() != SlayerData.HUMAN; }
+        /** Breathes as a demon does. */
+        public boolean dark() { return nature() == SlayerData.DARK; }
+        public boolean marked() { return (body & 24) != 0; }
+        public boolean awake() { return (body & 16) != 0; }
+        public Style style() { return Style.byId(body >> 5); }
+
         static final Type<Worn> TYPE = new Type<>(SlayerCraft.id("worn"));
-        static final StreamCodec<ByteBuf, Worn> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Worn::entity, ByteBufCodecs.INT, Worn::wrap, ByteBufCodecs.BOOL, Worn::back, ByteBufCodecs.BOOL, Worn::crow, ByteBufCodecs.INT, Worn::rank, Worn::new);
+        static final StreamCodec<ByteBuf, Worn> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Worn::entity, ByteBufCodecs.INT, Worn::wrap, ByteBufCodecs.BOOL, Worn::back, ByteBufCodecs.BOOL, Worn::crow, ByteBufCodecs.INT, Worn::rank, ByteBufCodecs.VAR_INT, Worn::body, Worn::new);
         @Override public Type<Worn> type() { return TYPE; }
     }
 
@@ -143,13 +151,15 @@ public final class Net {
         void art(Art a);
         /** Who this client's own player is dueling, or null. */
         java.util.UUID foe();
+        /** Whether this player is a demon, as far as this client has been told. */
+        boolean demon(net.minecraft.world.entity.player.Player p);
     }
 
     public static Client client;
 
     public static void init(IEventBus bus) {
         bus.addListener((RegisterPayloadHandlersEvent e) -> {
-            var r = e.registrar("8");
+            var r = e.registrar("9");
             r.playToServer(Act.TYPE, Act.CODEC, (m, c) -> { if (c.player() instanceof ServerPlayer p) act(p, m); });
             r.playToClient(Sync.TYPE, Sync.CODEC, (m, c) -> client.sync(m.tag));
             r.playToClient(Began.TYPE, Began.CODEC, (m, c) -> client.form(m.entity, Form.byId(m.form), m.yaw, m.step));
@@ -181,7 +191,7 @@ public final class Net {
             case STYLE -> {
                 // only ever a breathing he picked by name and said yes to
                 Style s = Style.byId(m.arg);
-                if (d.forms(s) > 0 && p.level().getGameTime() >= d.busyUntil) Path.use(p, s);
+                if (d.usable(s) && d.forms(s) > 0 && p.level().getGameTime() >= d.busyUntil) Path.use(p, s);
             }
             case ASK -> {
                 for (BreathTeacher t : p.level().getEntitiesOfClass(BreathTeacher.class, p.getBoundingBox().inflate(8))) {
@@ -189,6 +199,7 @@ public final class Net {
                     return;
                 }
             }
+            case CHOOSE -> com.messickmedia.slayercraft.combat.Kin.choose(p, m.arg);
             case TRAIN -> com.messickmedia.slayercraft.combat.Training.beat(p, m.arg);
             case TRAVEL -> {
                 for (BreathTeacher t : p.level().getEntitiesOfClass(BreathTeacher.class, p.getBoundingBox().inflate(8))) {
@@ -246,7 +257,7 @@ public final class Net {
     }
 
     public static void hitFx(ServerPlayer by, LivingEntity t, Form f) {
-        fx(by.serverLevel(), FX_HIT, t.getId(), t.position().add(0, t.getBbHeight() * 0.6, 0), f.ordinal());
+        fx(by.serverLevel(), FX_HIT, t.getId(), t.position().add(0, t.getBbHeight() * 0.6, 0), f.ordinal() + (Reg.data(by).dark() ? 1000 : 0));
     }
 
     public static void clashFx(ServerLevel l, Vec3 at, int chain) { fx(l, FX_CLASH, -1, at, chain); }
@@ -262,6 +273,18 @@ public final class Net {
     public static void handFx(ServerLevel l, Vec3 at, int delay, float r) { fx(l, FX_HAND, -1, at, delay + Math.min(.99f, r * .4f)); }
 
     /** Lightning goes from one demon to the next. */
+    public static void leapFx(ServerPlayer by, LivingEntity from, LivingEntity to) { fx(by.serverLevel(), FX_LEAP, to.getId(), from.position().add(0, from.getBbHeight() * .6, 0), 2); }
+
+    /** 0 the blood takes him, 1 he is stronger for it, 2 he has chosen. */
+    public static void turnFx(ServerPlayer p, int what) { fx(p.serverLevel(), FX_TURN, p.getId(), p.position(), what); }
+    /** What was in a dead man goes to whoever killed him. */
+    public static void feedFx(ServerPlayer p, LivingEntity from) { fx(p.serverLevel(), FX_FEED, p.getId(), from.position().add(0, 1, 0), 1); }
+    public static void rotFx(LivingEntity t, int style, boolean jumps) { fx((ServerLevel) t.level(), FX_ROT, t.getId(), t.position().add(0, t.getBbHeight() * .5, 0), style + (jumps ? 100 : 0)); }
+    /** Bones close round it. */
+    public static void holdFx(LivingEntity t, int ticks) { fx((ServerLevel) t.level(), FX_HOLD, t.getId(), t.position(), ticks); }
+    public static void markFx(ServerPlayer p) { fx(p.serverLevel(), FX_MARK, p.getId(), p.position(), 0); }
+    public static void openFx(LivingEntity e) { fx((ServerLevel) e.level(), FX_BREAK, e.getId(), e.position().add(0, 1.2, 0), 1); }
+
     public static void leapFx(StrayDemon from, StrayDemon to) { fx((ServerLevel) to.level(), FX_LEAP, to.getId(), from.position().add(0, from.getBbHeight() * .6, 0), 1); }
 
     /** It strikes here. how: 0 along the ground from his blade and down, 1 only down. */
@@ -306,7 +329,7 @@ public final class Net {
 
     public static void ashFx(StrayDemon d, int ticks) { fx((ServerLevel) d.level(), FX_ASH, d.getId(), d.position(), ticks); }
 
-    public static void burnFx(StrayDemon d) { fx((ServerLevel) d.level(), FX_BURN, d.getId(), d.position().add(0, 1, 0), 1); }
+    public static void burnFx(LivingEntity d) { fx((ServerLevel) d.level(), FX_BURN, d.getId(), d.position().add(0, 1, 0), 1); }
 
     public static void learnFx(ServerPlayer p) { fx(p.serverLevel(), FX_LEARN, p.getId(), p.position(), Reg.data(p).style.ordinal()); }
 
@@ -318,8 +341,10 @@ public final class Net {
     private static Worn wornOf(ServerPlayer p) {
         ItemStack found = NichirinKatana.is(p.getMainHandItem()) ? p.getMainHandItem() : NichirinKatana.is(p.getOffhandItem()) ? p.getOffhandItem() : ItemStack.EMPTY;
         for (int i = 0; found.isEmpty() && i < 36; i++) if (NichirinKatana.is(p.getInventory().getItem(i))) found = p.getInventory().getItem(i);
-        return new Worn(p.getId(), found.isEmpty() ? -1 : NichirinKatana.spec(found).wrap(), Reg.data(p).carryBack, Reg.data(p).slayer(), Reg.data(p).slayer() ? Reg.data(p).rank().ordinal() : -1);
+        return new Worn(p.getId(), found.isEmpty() ? -1 : NichirinKatana.spec(found).wrap(), Reg.data(p).carryBack, Reg.data(p).slayer(), rankOf(Reg.data(p)), Reg.data(p).nature | (Reg.data(p).marked() ? Reg.data(p).markAwake ? 16 : 8 : 0) | Reg.data(p).style.ordinal() << 5);
     }
+
+    public static int rankOf(SlayerData d) { return !d.slayer() ? -1 : d.demon() ? 100 + d.standing().ordinal() : d.rank().ordinal(); }
 
     public static void worn(ServerPlayer seen, ServerPlayer by) { PacketDistributor.sendToPlayer(by, wornOf(seen)); }
 

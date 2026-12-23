@@ -929,6 +929,134 @@
     },
     "loop": false
   },
+  "corps_ready": {
+    "length_ticks": 44,
+    "layer": "full",
+    "phases": {},
+    "loop": true
+  },
+  "corps_step": {
+    "length_ticks": 16,
+    "layer": "full",
+    "phases": {},
+    "loop": true
+  },
+  "sword_one": {
+    "length_ticks": 18,
+    "layer": "full",
+    "phases": {
+      "windup": 3,
+      "contact": 5,
+      "contact_end": 8,
+      "lock": 12
+    },
+    "loop": false
+  },
+  "sword_two": {
+    "length_ticks": 28,
+    "layer": "full",
+    "phases": {
+      "windup": 3,
+      "contact": 5,
+      "contact_end": 17,
+      "lock": 22
+    },
+    "loop": false
+  },
+  "blood_turn": {
+    "length_ticks": 72,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
+  "thorn_1": {
+    "length_ticks": 26,
+    "layer": "full",
+    "phases": {
+      "windup": 5,
+      "contact": 8,
+      "contact_end": 10,
+      "lock": 17
+    },
+    "loop": false
+  },
+  "thorn_2": {
+    "length_ticks": 30,
+    "layer": "full",
+    "phases": {
+      "windup": 5,
+      "contact": 8,
+      "contact_end": 9,
+      "lock": 20
+    },
+    "loop": false
+  },
+  "thorn_3": {
+    "length_ticks": 32,
+    "layer": "full",
+    "phases": {
+      "windup": 6,
+      "contact": 9,
+      "contact_end": 10,
+      "lock": 21
+    },
+    "loop": false
+  },
+  "thorn_4": {
+    "length_ticks": 48,
+    "layer": "full",
+    "phases": {
+      "windup": 9,
+      "contact": 14,
+      "contact_end": 15,
+      "lock": 32
+    },
+    "loop": false
+  },
+  "shadow_1": {
+    "length_ticks": 26,
+    "layer": "full",
+    "phases": {
+      "windup": 4,
+      "contact": 10,
+      "contact_end": 11,
+      "lock": 17
+    },
+    "loop": false
+  },
+  "shadow_2": {
+    "length_ticks": 30,
+    "layer": "full",
+    "phases": {
+      "windup": 6,
+      "contact": 12,
+      "contact_end": 14,
+      "lock": 24
+    },
+    "loop": false
+  },
+  "shadow_3": {
+    "length_ticks": 44,
+    "layer": "full",
+    "phases": {
+      "windup": 6,
+      "contact": 9,
+      "contact_end": 37,
+      "lock": 34
+    },
+    "loop": false
+  },
+  "shadow_4": {
+    "length_ticks": 48,
+    "layer": "full",
+    "phases": {
+      "windup": 8,
+      "contact": 14,
+      "contact_end": 15,
+      "lock": 32
+    },
+    "loop": false
+  },
   "fp_idle": {
     "length_ticks": 60,
     "layer": "full",
@@ -967,6 +1095,54 @@
   },
   "fp_roll": {
     "length_ticks": 12,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
+  "fp_thorn_1": {
+    "length_ticks": 26,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
+  "fp_thorn_2": {
+    "length_ticks": 30,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
+  "fp_thorn_3": {
+    "length_ticks": 32,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
+  "fp_thorn_4": {
+    "length_ticks": 48,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
+  "fp_shadow_1": {
+    "length_ticks": 26,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
+  "fp_shadow_2": {
+    "length_ticks": 30,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
+  "fp_shadow_3": {
+    "length_ticks": 44,
+    "layer": "full",
+    "phases": {},
+    "loop": false
+  },
+  "fp_shadow_4": {
+    "length_ticks": 48,
     "layer": "full",
     "phases": {},
     "loop": false

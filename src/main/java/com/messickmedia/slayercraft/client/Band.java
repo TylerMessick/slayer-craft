@@ -157,7 +157,7 @@ public final class Band {
         g.drawString(mc.font, c, x + 8, y + 5, 0xFFF2F8FD, false);
     }
 
-    static Component title(Mate m) { return m.rank < 0 ? Component.literal(m.name) : Rank.byId(m.rank).title().withColor(Rank.byId(m.rank).color()).append(Component.literal("  " + m.name).withColor(0xFFFFFF)); }
+    static Component title(Mate m) { return m.rank < 0 ? Component.literal(m.name) : m.rank >= 100 ? com.messickmedia.slayercraft.data.Blood.byId(m.rank - 100).title().withColor(com.messickmedia.slayercraft.data.Blood.byId(m.rank - 100).color()).append(Component.literal("  " + m.name).withColor(0xFFFFFF)) : Rank.byId(m.rank).title().withColor(Rank.byId(m.rank).color()).append(Component.literal("  " + m.name).withColor(0xFFFFFF)); }
 
     private Band() {}
 }

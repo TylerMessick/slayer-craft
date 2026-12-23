@@ -21,14 +21,14 @@ public enum Drill {
 
     /** Each breathing trains in its own order: Water sits first, Flame goes straight at the stone, and nobody asks an Insect slayer to cut one. */
     public static Ask of(Form f) {
-        if (f == null || f.index == 0) return FREE;
+        if (f == null || f.index == 0 || f.style.art()) return FREE;
         String plan = switch (f.style) {
             case WATER -> "M1 G2 B1 M2";
             case MIST -> "M1 G1 M2 B1 G2 M3";
             case FLAME -> "B1 G2 M1 G2 B2";
             case THUNDER -> "G1 M1 B1 G2 B2";
             case INSECT -> "M1 G2 M2";
-            case SERPENT -> "G1 M1 G2 B2";
+            default -> "G1 M1 G2 B2";
         };
         String s = plan.split(" ")[f.index - 1];
         return new Ask(s.charAt(0) == 'M' ? MEDITATE : s.charAt(0) == 'G' ? GOURD : BOULDER, s.charAt(1) - '0');

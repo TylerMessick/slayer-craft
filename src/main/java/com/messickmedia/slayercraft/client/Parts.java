@@ -35,7 +35,7 @@ public final class Parts {
     static final ResourceManagerReloadListener LOADER = rm -> {
         BODIES.clear();
         CARRY.clear();
-        for (String body : new String[]{"demon", "demon_brute", "demon_stalker", "demon_howler", "demon_lasher", "demon_sinker", "demon_spitter", "demon_gnawer", "demon_bloater", "demon_biter", "lower_six", "lower_five", "lower_four", "lower_three", "lower_two", "lower_one", "upper_six", "upper_five", "upper_four", "upper_three", "upper_two", "upper_one", "blood_hand", "crow", "teacher", "teacher_mist", "teacher_flame", "teacher_thunder", "teacher_insect", "teacher_serpent", "boulder", "gourd"}) {
+        for (String body : new String[]{"demon", "demon_brute", "demon_stalker", "demon_howler", "demon_lasher", "demon_sinker", "demon_spitter", "demon_gnawer", "demon_bloater", "demon_biter", "lower_six", "lower_five", "lower_four", "lower_three", "lower_two", "lower_one", "upper_six", "upper_five", "upper_four", "upper_three", "upper_two", "upper_one", "blood_hand", "crow", "teacher", "teacher_mist", "teacher_flame", "teacher_thunder", "teacher_insect", "teacher_serpent", "boulder", "gourd", "turned_dark", "turned_thorn", "turned_shadow", "corps_water", "corps_water_2", "corps_mist", "corps_mist_2", "corps_flame", "corps_flame_2", "corps_thunder", "corps_thunder_2", "corps_insect", "corps_insect_2", "corps_serpent", "corps_serpent_2"}) {
             Map<String, List<Quad>> joints = new HashMap<>();
             for (JsonElement e : read(rm, body).getAsJsonArray("parts")) {
                 JsonObject part = e.getAsJsonObject();
@@ -44,6 +44,8 @@ public final class Parts {
             }
             BODIES.put(body, joints);
         }
+        BODIES.put("crow_king", dyed(BODIES.get("crow"), new int[]{0x0A0206, 0x3A0612, 0x8E1426, 0xF0485A}, .35f));
+        BODIES.put("shade_hand", dyed(BODIES.get("blood_hand"), new int[]{0x05030C, 0x1A1034, 0x3C2A74, 0xA88CF0}, 0));
         SixArms.load(read(rm, "six_arms"));
         JsonObject carry = read(rm, "carry").getAsJsonObject("carry");
         for (String k : carry.keySet()) {
@@ -96,6 +98,18 @@ public final class Parts {
             }
             out.add(new Quad(v, n.x, n.y, n.z, rgb, glow, d.length() * e.length()));
         }
+    }
+
+    /** The same shape in other colors, by brightness. */
+    private static Map<String, List<Quad>> dyed(Map<String, List<Quad>> from, int[] to, float glow) {
+        Map<String, List<Quad>> out = new HashMap<>();
+        from.forEach((k, v) -> out.put(k, v.stream().map(q -> {
+            float l = Math.min(.999f, (.3f * (q.rgb >> 16 & 255) + .59f * (q.rgb >> 8 & 255) + .11f * (q.rgb & 255)) / 255f * 1.25f) * 3;
+            int i = (int) l, a = to[i], b = to[i + 1], c = 0;
+            for (int s = 0; s < 24; s += 8) c |= Math.round((a >> s & 255) * (1 - l + i) + (b >> s & 255) * (l - i)) << s;
+            return new Quad(q.v, q.nx, q.ny, q.nz, c, i == 2 ? Math.max(glow, q.glow) : q.glow, q.area);
+        }).toList()));
+        return out;
     }
 
     static Map<String, List<Quad>> body(String name) { return BODIES.getOrDefault(name, Map.of()); }

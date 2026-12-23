@@ -45,6 +45,7 @@ final class CarryLayer<E extends LivingEntity, T extends LivingEntityPatch<E>, M
         if (e.isInvisible() || e.isSleeping()) return null;
         boolean drawn = NichirinKatana.holding(e);
         if (e instanceof BreathTeacher t) return new Look(t.style().wrap, false, drawn);
+        if (e instanceof com.messickmedia.slayercraft.entity.Swordsman s) return new Look(s.style().wrap, false, drawn);
         Net.Worn w = ClientState.WORN.get(e.getId());
         if (w == null || w.wrap() == -1) return null;
         // wings or a chest pack own the back: the scabbard moves to the hip

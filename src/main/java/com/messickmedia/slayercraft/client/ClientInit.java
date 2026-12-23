@@ -56,20 +56,28 @@ public final class ClientInit implements Net.Client {
             e.registerEntityRenderer(Reg.LOWER_SIX.get(), BodyRenderers.Demon::new);
             for (var m : Reg.moons()) e.registerEntityRenderer(m, BodyRenderers.Demon::new);
             e.registerEntityRenderer(Reg.TEACHER.get(), BodyRenderers.Teacher::new);
+            e.registerEntityRenderer(Reg.SWORDSMAN.get(), BodyRenderers.Corps::new);
             e.registerEntityRenderer(Reg.BOULDER.get(), BoulderRenderer::new);
             e.registerBlockEntityRenderer(Reg.FORGE_ENTITY.get(), ForgeRenderer::new);
         });
         bus.addListener((EntityRenderersEvent.AddLayers e) -> {
-            for (PlayerSkin.Model m : e.getSkins()) if (e.getSkin(m) instanceof PlayerRenderer r) r.addLayer(new CarryLayer.Vanilla<>(r));
+            for (PlayerSkin.Model m : e.getSkins()) if (e.getSkin(m) instanceof PlayerRenderer r) {
+                r.addLayer(new CarryLayer.Vanilla<>(r));
+                r.addLayer(new NatureLayer.Vanilla(r));
+            }
         });
         EpicFightClientEventHooks.Registry.ADD_PATCHED_ENTITY.registerEvent(e -> {
             e.addPatchedEntityRenderer(Reg.DEMON.get(), t -> new BodyRenderers.PatchedDemon(e.getContext(), t).initLayerLast(e.getContext(), t));
             e.addPatchedEntityRenderer(Reg.LOWER_SIX.get(), t -> new BodyRenderers.PatchedDemon(e.getContext(), t).initLayerLast(e.getContext(), t));
             for (var m : Reg.moons()) e.addPatchedEntityRenderer(m, t -> new BodyRenderers.PatchedDemon(e.getContext(), t).initLayerLast(e.getContext(), t));
+            e.addPatchedEntityRenderer(Reg.SWORDSMAN.get(), t -> new BodyRenderers.PatchedCorps(e.getContext(), t).initLayerLast(e.getContext(), t));
             e.addPatchedEntityRenderer(Reg.TEACHER.get(), t -> new BodyRenderers.PatchedTeacher(e.getContext(), t).initLayerLast(e.getContext(), t));
         }, "slayercraft_bodies");
         EpicFightClientEventHooks.Registry.MODIFY_PATCHED_ENTITY.registerEvent(e -> {
-            if (e.get(EntityType.PLAYER) instanceof PatchedLivingEntityRenderer<?, ?, ?, ?, ?> r) CarryLayer.addTo(r);
+            if (e.get(EntityType.PLAYER) instanceof PatchedLivingEntityRenderer<?, ?, ?, ?, ?> r) {
+                CarryLayer.addTo(r);
+                NatureLayer.addTo(r);
+            }
         }, "slayercraft_carry");
 
         var game = NeoForge.EVENT_BUS;
@@ -84,7 +92,8 @@ public final class ClientInit implements Net.Client {
         game.addListener((net.neoforged.neoforge.client.event.RenderNameTagEvent e) -> {
             if (!(e.getEntity() instanceof net.minecraft.world.entity.player.Player p) || !(ClientState.WORN.get(p.getId()) instanceof Net.Worn w) || w.rank() < 0) return;
             var r = com.messickmedia.slayercraft.data.Rank.byId(w.rank());
-            e.setContent(r.title().withColor(r.color()).append(net.minecraft.network.chat.Component.literal("  ").append(e.getContent().copy().withColor(0xFFFFFF))));
+            var b = com.messickmedia.slayercraft.data.Blood.byId(w.rank() - 100);
+            e.setContent((w.rank() >= 100 ? b.title().withColor(b.color()) : r.title().withColor(r.color())).append(net.minecraft.network.chat.Component.literal("  ").append(e.getContent().copy().withColor(0xFFFFFF))));
         });
         game.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
             ClientState.reset();
@@ -122,7 +131,8 @@ public final class ClientInit implements Net.Client {
 
     @Override
     public void worn(Net.Worn w) { if (ClientState.WORN.size() > 256 && Minecraft.getInstance().level != null) ClientState.WORN.keySet().removeIf((int id) -> Minecraft.getInstance().level.getEntity(id) == null);
-        ClientState.WORN.put(w.entity(), w);
+        Net.Worn was = ClientState.WORN.put(w.entity(), w);
+        if (Minecraft.getInstance().level != null) com.messickmedia.slayercraft.client.fx.BodyFx.changed(was, w);
     }
 
     @Override
@@ -142,6 +152,9 @@ public final class ClientInit implements Net.Client {
 
     @Override
     public void art(Net.Art a) { com.messickmedia.slayercraft.client.fx.MoonFx.hear(a); }
+
+    @Override
+    public boolean demon(net.minecraft.world.entity.player.Player p) { return p == Minecraft.getInstance().player ? ClientState.data.demon() : ClientState.WORN.get(p.getId()) instanceof Net.Worn w && w.demon(); }
 
     @Override
     public java.util.UUID foe() { return Band.foe; }

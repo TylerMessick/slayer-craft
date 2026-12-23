@@ -1,4 +1,48 @@
 {
+ "blood_turn": {
+  "subtitle": "subtitles.slayercraft.blood_turn",
+  "sounds": [
+   "slayercraft:blood_turn"
+  ]
+ },
+ "briar": {
+  "subtitle": "subtitles.slayercraft.briar",
+  "sounds": [
+   "slayercraft:briar"
+  ]
+ },
+ "rose": {
+  "subtitle": "subtitles.slayercraft.rose",
+  "sounds": [
+   "slayercraft:rose"
+  ]
+ },
+ "shade": {
+  "subtitle": "subtitles.slayercraft.shade",
+  "sounds": [
+   "slayercraft:shade"
+  ]
+ },
+ "night": {
+  "subtitle": "subtitles.slayercraft.night",
+  "sounds": [
+   "slayercraft:night"
+  ]
+ },
+ "mark_wakes": {
+  "subtitle": "subtitles.slayercraft.mark_wakes",
+  "sounds": [
+   "slayercraft:mark_wakes"
+  ]
+ },
+ "sword_cut": {
+  "subtitle": "subtitles.slayercraft.sword_cut",
+  "sounds": [
+   "slayercraft:sword_cut1",
+   "slayercraft:sword_cut2",
+   "slayercraft:sword_cut3"
+  ]
+ },
  "roll": {
   "subtitle": "subtitles.slayercraft.roll",
   "sounds": [

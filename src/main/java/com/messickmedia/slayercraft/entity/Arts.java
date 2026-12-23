@@ -19,7 +19,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /** The pieces Blood Demon Arts are made of. Everything that hurts is shown on the ground first, for as long as it takes to step out of it. */
 public final class Arts {
     /** What a client draws. Order is the wire format. */
-    public static final int THREADS = 0, CLAWS = 1, BALL = 2, ARROW = 3, FLESH = 4, HUSH = 5, CAGE = 6, REEL = 7, SHOVE = 8, TURN = 9, SHAFT = 10, WAVE = 11, SASH = 12, SICKLE = 13, FISH = 14, PRISON = 15, GALE = 16, BOLT = 17, WOOD = 18, FIST = 19, LOTUS = 20, FROST = 21, ICE = 22, CRESCENT = 23, MOONS = 24, TIDE = 25, PETAL = 26;
+    public static final int THREADS = 0, CLAWS = 1, BALL = 2, ARROW = 3, FLESH = 4, HUSH = 5, CAGE = 6, REEL = 7, SHOVE = 8, TURN = 9, SHAFT = 10, WAVE = 11, SASH = 12, SICKLE = 13, FISH = 14, PRISON = 15, GALE = 16, BOLT = 17, WOOD = 18, FIST = 19, LOTUS = 20, FROST = 21, ICE = 22, CRESCENT = 23, MOONS = 24, TIDE = 25, PETAL = 26,
+            // a player's own
+            BRIAR = 27, FURROW = 28, ROSE = 29, CROWN = 30, SHADE = 31, POOL = 32, BARRAGE = 33, NIGHT = 34;
 
     static void show(Moon d, int look, Vec3 a, Vec3 b, float size, int delay, int life) { show(d, look, d.getId(), a, b, size, delay, life); }
 

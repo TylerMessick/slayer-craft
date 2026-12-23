@@ -29,7 +29,7 @@ import java.util.ArrayList;
  */
 public final class SerpentFx {
     static final RenderType HIDE = RenderType.entityTranslucentEmissive(SlayerCraft.id("textures/fx/snake.png"), false), BLADE = RenderType.entityTranslucentEmissive(SlayerCraft.id("textures/fx/serpent.png"), false),
-            GLOW = RenderType.eyes(Parts.GRAIN);
+            HIDE_DARK = Dusk.type("snake"), BLADE_DARK = Dusk.type("serpent"), GLOW = RenderType.eyes(Parts.GRAIN);
     static final int[] GREENS = {0x2C6A48, 0x4E9A66, 0x8CCB86, 0xD2F0B0, 0xFBFFE8};
     private static final RandomSource R = RandomSource.create();
     private static final int STEPS = 3, SIDES = 8, RINGS = 30;
@@ -37,6 +37,7 @@ public final class SerpentFx {
     // ---------------------------------------------------------------- one snake
     private static final class Snake {
         LivingEntity owner;
+        int dark = Dusk.making;
         Form form;                                  // null: off an ordinary cut
         int side = 1, from, run, age;
         float r, len;
@@ -213,7 +214,7 @@ public final class SerpentFx {
             }
             if (s.way.size() > 3 && (s.age > s.run || R.nextInt(2) == 0)) {
                 Vec3 p = s.way.get(Math.max(0, s.way.size() - 1 - R.nextInt(Math.min(s.way.size(), 18))));
-                for (int k = 0; k < (s.age > s.run && s.form != null ? 3 : 1); k++) scale(p.x + g(s.r), p.y + g(s.r), p.z + g(s.r), 0, .01, 0);
+                Dusk.in(s.dark, () -> { for (int k = 0; k < (s.age > s.run && s.form != null ? 3 : 1); k++) scale(p.x + g(s.r), p.y + g(s.r), p.z + g(s.r), 0, .01, 0); });
             }
         }
         Minecraft mc = Minecraft.getInstance();
@@ -229,7 +230,11 @@ public final class SerpentFx {
             if (s != null && s.age > s.run + 4) s.run = s.age - 1;
             return;
         }
-        if (s == null) s = add(p, null, 0, 40, .135f, 3.9f, 1);
+        if (s == null) {
+            s = add(p, null, 0, 40, .135f, 3.9f, 1);
+            s.dark = Dusk.of(p, Style.SERPENT);
+            if (s.dark >= 0) WaterFx.darkAt = WaterFx.time;
+        }
         s.run = s.age + 2;
         Vec3[] ab = new Vec3[2];
         for (int k = 1; k <= STEPS; k++) if (Trails.blade(p, k / (float) STEPS, ab)) s.way.add(ab[1].add(ab[1].subtract(ab[0]).normalize().scale(.32)));
@@ -256,16 +261,22 @@ public final class SerpentFx {
 
     /** Three passes over the same few snakes: hide, head, and the light round them. */
     static void render(net.minecraft.client.renderer.MultiBufferSource.BufferSource buf, Vec3 cam, float pt) {
-        for (int pass = 0; pass < 3; pass++) {
-            RenderType type = pass == 0 ? HIDE : pass == 1 ? WaterFx.GRAIN : GLOW;
+        for (int turn = 0; turn < 4; turn++) {
+            boolean dark = turn == 3;                                       // the hides of a demon's snakes, all bone
+            int pass = dark ? 0 : turn;
+            if (dark && SNAKES.stream().noneMatch(s -> s.dark >= 0)) break;
+            RenderType type = dark ? HIDE_DARK : pass == 0 ? HIDE : pass == 1 ? WaterFx.GRAIN : GLOW;
             VertexConsumer vc = buf.getBuffer(type);
             for (Snake s : SNAKES) {
+                if (pass == 0 && s.dark >= 0 != dark) continue;
+                Dusk.drawing = pass == 0 ? -1 : s.dark;
                 float over = Math.max(0, s.age - 1 + pt - s.run), left = Mth.clamp(1 - over / s.fade(), 0, 1), grown = Math.min(1, (s.age + pt - s.from) / 3f);
                 if (left <= 0 || !lay(s, cam, pt, left)) continue;
                 boolean mine = s.owner == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson();
                 draw(vc, pass, s.r * Mth.clamp(grown, .2f, 1) * (.55f + .45f * left), left, Mth.lerp(pt, s.jawWas, s.jaw), mine);
             }
-            for (Coil c : COILS) {
+            Dusk.drawing = -1;
+            if (!dark) for (Coil c : COILS) {
                 float age = (float) (WaterFx.time - 1 + pt - c.start), left = Mth.clamp((c.ticks + 6 - age) / 6f, 0, 1);
                 if (left <= 0 || age < 0) continue;
                 wind(c, cam, pt, age);
@@ -366,7 +377,8 @@ public final class SerpentFx {
             WaterFx.vertex(vc, x, y, z, s, s, s, alpha * see * .93f, ARC[i] / (r * 9), v);
         } else {
             float s = alpha * see * (.09f + .13f * pulse) * (1 - i / (float) rings * .6f);
-            WaterFx.vertex(vc, x, y, z, s * .45f, s, s * .50f, 1, .5f, .5f);
+            if (Dusk.drawing >= 0) WaterFx.vertex(vc, x, y, z, s, s * .16f, s * .14f, 1, .5f, .5f);
+            else WaterFx.vertex(vc, x, y, z, s * .45f, s, s * .50f, 1, .5f, .5f);
         }
     }
 

@@ -66,26 +66,41 @@ public final class CrowScreen extends Screen {
         Hud.frame(g, x, top, W, H, 0xFF2A4468);
         g.fill(x + 1, top + 1, x + 4, top + H - 1, 0xFF3A3F55);
         rank(g, d, x + 14, top + 8);
-        String line = d.mission != null ? d.mission.moon != null && d.mission != Mission.LOWER_SIX ? "busy.moon" : "busy." + d.mission.id() : !d.breathes() ? "early" : d.mastered() && d.moons == 0 ? "ready_six" : d.hunts == 0 ? "first" : "again";
+        String line = d.demon() ? "king." + (d.mission != null ? d.mission.moon != null ? "seat" : "prey" : !d.breathes() ? "early" : d.fit(d.nextMoon()) ? "ready" : "again") : d.mission != null ? d.mission.moon != null && d.mission != Mission.LOWER_SIX ? "busy.moon" : "busy." + d.mission.id() : !d.breathes() ? "early" : d.mastered() && d.moons == 0 ? "ready_six" : d.hunts == 0 ? "first" : "again";
         String said = Component.translatable("crow.slayercraft.line." + line).getString();
         List<FormattedCharSequence> rows = font.split(FormattedText.of(said.substring(0, Math.min(said.length(), (int) ((age + pt) * 2.6f)))), W - 28);
         if (d.mission != null || !d.breathes()) {
             for (int i = 0; i < rows.size() && i < 4; i++) g.drawString(font, rows.get(i), x + 14, top + 41 + i * 11, TEXT, false);
             if (d.mission != null) {
-                g.drawString(font, Component.translatable("mission.slayercraft." + d.mission.id()), x + 14, top + 90, d.mission.moon != null ? RED : GOLD, false);
+                g.drawString(font, Component.translatable("mission.slayercraft." + (d.demon() && d.mission == Mission.HUNT ? "prey" : d.mission.id())), x + 14, top + 90, d.mission.moon != null ? RED : GOLD, false);
                 g.drawString(font, Hud.missionLine(d), x + 14, top + 102, DIM, false);
             }
         } else {
             if (!rows.isEmpty()) g.drawString(font, rows.getFirst(), x + 14, top + 41, TEXT, false);
-            card(g, x + 14, top + 56, Mission.HUNT, GOLD, Component.translatable("crow.slayercraft.hunt", Math.min(7, 3 + d.hunts / 2)));
+            card(g, x + 14, top + 56, Mission.HUNT, GOLD, d.demon() ? Component.translatable("crow.slayercraft.prey", Math.min(6, 3 + d.blood / 40)) : Component.translatable("crow.slayercraft.hunt", Math.min(7, 3 + d.hunts / 2)));
 boolean fit = d.fit(d.nextMoon());
-            card(g, x + 14, top + 90, Mission.of(d.nextMoon()), fit ? RED : 0xFF6E5560, Component.translatable(!d.mastered() ? "crow.slayercraft.six.sealed" : !fit ? "crow.slayercraft.upper.sealed" : "crow.slayercraft." + (d.nextMoon().moon() == 1 ? "six" : d.nextMoon().id())));
+            card(g, x + 14, top + 90, Mission.of(d.nextMoon()), fit ? RED : 0xFF6E5560, Component.translatable(d.demon() ? fit ? "crow.slayercraft.seat" : "crow.slayercraft.seat.sealed" : !d.mastered() ? "crow.slayercraft.six.sealed" : !fit ? "crow.slayercraft.upper.sealed" : "crow.slayercraft." + (d.nextMoon().moon() == 1 ? "six" : d.nextMoon().id())));
         }
         super.render(g, mx, my, pt);
     }
 
     /** Who he is by now: rank, merit toward the next one, and how deep his breathing goes. */
     private void rank(GuiGraphics g, SlayerData d, int x, int y) {
+        if (d.demon()) {
+            var b = d.standing();
+            var up = com.messickmedia.slayercraft.data.Blood.byId(b.ordinal() + 1);
+            int c = 0xFF000000 | b.color(), to = x + W - 28;
+            g.pose().pushPose();
+            g.pose().translate(x, y, 0);
+            g.pose().scale(2, 2, 1);
+            g.drawString(font, "\u9B3C", 0, 0, c, false);
+            g.pose().popPose();
+            g.drawString(font, b.title(), x + 24, y, c, false);
+            Component need = b == up ? Component.translatable("rank.slayercraft.top") : up.seat() ? Component.translatable("objective.slayercraft.seat", up.title()) : Component.translatable("objective.slayercraft.blood", d.blood, up.blood, up.title());
+            g.drawString(font, need, to - font.width(need), y, DIM, false);
+            bar(g, x + 24, y + 10, to - x - 24, b.seat() ? Integer.bitCount(d.seats) / 12f : up.seat() ? 1 : Mth.clamp((d.blood - b.blood) / (float) (up.blood - b.blood), 0, 1), c);
+            return;
+        }
         Rank r = d.rank(), next = r.next();
         int color = 0xFF000000 | r.color(), right = x + W - 28, left = x + 24;
         g.pose().pushPose();
@@ -116,7 +131,7 @@ boolean fit = d.fit(d.nextMoon());
 
     private void card(GuiGraphics g, int x, int y, Mission m, int color, Component what) {
         g.fill(x, y, x + 2, y + 27, color);
-        g.drawString(font, Component.translatable("mission.slayercraft." + m.id()), x + 8, y + 2, color, false);
+        g.drawString(font, Component.translatable("mission.slayercraft." + (ClientState.data.demon() && m == Mission.HUNT ? "prey" : m.id())), x + 8, y + 2, color, false);
         List<FormattedCharSequence> rows = font.split(what, (int) ((W - 132) / .75f));
         g.pose().pushPose();
         g.pose().translate(x + 8, y + 13, 0);

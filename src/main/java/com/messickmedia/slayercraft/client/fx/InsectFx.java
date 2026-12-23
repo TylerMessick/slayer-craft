@@ -20,19 +20,21 @@ import java.util.ArrayList;
  */
 public final class InsectFx {
     static final RenderType GAUZE = RenderType.entityTranslucentEmissive(SlayerCraft.id("textures/fx/insect.png"), false), WINGS = RenderType.entityTranslucentEmissive(SlayerCraft.id("textures/fx/wings.png"), false);
+    static final RenderType GAUZE_DARK = Dusk.type("insect"), WINGS_DARK = Dusk.type("wings");
     static final int[] VIOLETS = {0x5A348C, 0x8A5FC8, 0xBE92E8, 0xECC4F6, 0xFCF4FF}, VENOM = {0x7A3FC0, 0xB06AF0, 0x56BEBE};
     private static final RandomSource R = RandomSource.create();
 
     private static double g(double s) { return R.nextGaussian() * s; }
 
     // ---------------------------------------------------------------- butterflies
-    private static final int MAX = 110, F = 10;                         // x y z  vx vy vz  size phase  life max
+    private static final int MAX = 110, F = 11;                         // x y z  vx vy vz  size phase  life max
     private static final double[] B = new double[MAX * F];
     private static int next, flying;
 
     static void butterfly(double x, double y, double z, double vx, double vy, double vz, float size, int life) {
         int i = next * F;
         B[i] = x; B[i + 1] = y; B[i + 2] = z; B[i + 3] = vx; B[i + 4] = vy; B[i + 5] = vz; B[i + 6] = size * (.75 + R.nextDouble() * .5); B[i + 7] = R.nextDouble() * 6.28; B[i + 8] = B[i + 9] = life + R.nextInt(life / 2 + 1);
+        B[i + 10] = Dusk.making;
         next = (next + 1) % MAX;
         flying = Math.max(1, flying);
     }
@@ -43,7 +45,7 @@ public final class InsectFx {
 
     // ---------------------------------------------------------------- wings on his back
     /** four: a dragonfly's two long pairs; otherwise a butterfly's. */
-    private static final class Pair { LivingEntity owner; double start; int life; float size; boolean four; }
+    private static final class Pair { LivingEntity owner; double start; int life; float size; boolean four; final int dark = Dusk.making; }
 
     private static final ArrayList<Pair> PAIRS = new ArrayList<>();
 
@@ -54,7 +56,7 @@ public final class InsectFx {
     }
 
     // ---------------------------------------------------------------- the centipede: his own way over the ground, with legs
-    private static final class Crawl { LivingEntity owner; final ArrayList<Vec3> way = new ArrayList<>(); double start; int run, life; }
+    private static final class Crawl { LivingEntity owner; final ArrayList<Vec3> way = new ArrayList<>(); double start; int run, life; final int dark = Dusk.making; }
 
     private static final ArrayList<Crawl> CRAWLS = new ArrayList<>();
     private static final int LINK = 26;
@@ -212,12 +214,12 @@ public final class InsectFx {
     }
 
     // ---------------------------------------------------------------- drawing
-    static void wings(VertexConsumer vc, Vec3 cam, float pt, float bright) {
+    static void wings(VertexConsumer vc, Vec3 cam, float pt, float bright, boolean dark) {
         double now = WaterFx.time - 1 + pt;
         float back = 1 - pt;
         for (int i = 0; i < B.length; i += F) {
             double life = B[i + 8] - pt;
-            if (life <= 0) continue;
+            if (life <= 0 || B[i + 10] >= 0 != dark) continue;
             float x = (float) (B[i] - B[i + 3] * back - cam.x), y = (float) (B[i + 1] - B[i + 4] * back - cam.y), z = (float) (B[i + 2] - B[i + 5] * back - cam.z);
             if (x * x + y * y + z * z > 48 * 48) continue;
             float k = (float) (life / B[i + 9]), a = Math.min(1, Math.min(k * 3, (1 - k) * 8 + .3f)) * WaterFx.clear(x, y, z);
@@ -227,7 +229,7 @@ public final class InsectFx {
         }
         for (Pair p : PAIRS) {
             float age = (float) (now - p.start), k = Mth.clamp(age / 3f, 0, 1) * Mth.clamp((p.life - age) / 5f, 0, 1);
-            if (k <= 0) continue;
+            if (k <= 0 || p.dark >= 0 != dark) continue;
             boolean mine = p.owner == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson();
             if (mine) continue;                                                                  // they are behind him
             float yaw = Mth.rotLerp(pt, p.owner.yBodyRotO, p.owner.yBodyRot) * Mth.DEG_TO_RAD, fx = -Mth.sin(yaw), fz = Mth.cos(yaw);
@@ -269,6 +271,7 @@ public final class InsectFx {
     static void legs(VertexConsumer vc, Vec3 cam, float pt) {
         double now = WaterFx.time - 1 + pt;
         for (Crawl c : CRAWLS) {
+            Dusk.drawing = c.dark;
             float age = (float) (now - c.start), gone = Mth.clamp((age - c.run - 6) / (c.life - c.run - 6f), 0, 1), sink = gone * gone * .5f;
             int n = c.way.size();
             float head = age <= c.run ? n - 1 : n - 1 + 0f;
@@ -297,6 +300,7 @@ public final class InsectFx {
                 }
             }
         }
+        Dusk.drawing = -1;
     }
 
     private InsectFx() {}

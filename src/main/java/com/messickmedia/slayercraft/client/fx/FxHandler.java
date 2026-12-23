@@ -17,25 +17,15 @@ public final class FxHandler {
         if (e instanceof StrayDemon d && f.kind() != Net.FX_BURN && f.kind() != Net.FX_ASH) ClientState.watch(d);
         switch (f.kind()) {
             case Net.FX_HIT -> {
-                boolean soft = (int) f.power() == Form.BLESSED_RAIN.ordinal();
-                if (Form.byId((int) f.power()).style == com.messickmedia.slayercraft.breath.Style.MIST) {
-                    for (int i = 0; i < 5; i++) MistFx.puff(at.x + WaterFx.g(.15), at.y + WaterFx.g(.2), at.z + WaterFx.g(.15), WaterFx.g(.05), .02, WaterFx.g(.05), .34f, 15);
-                    WaterFx.burst(at, 5, .12, new int[]{0xE8F6F5, 0xB6D2D2}, .045f, .012f, 12, false);
-                } else if (Form.byId((int) f.power()).style == com.messickmedia.slayercraft.breath.Style.FLAME) {
-                    for (int i = 0; i < 5; i++) FlameFx.lick(at.x + WaterFx.g(.16), at.y - .2 + WaterFx.g(.2), at.z + WaterFx.g(.16), WaterFx.g(.05), .05, WaterFx.g(.05), .55f, 13);
-                    WaterFx.burst(at, 12, .16, FlameFx.EMBER, .05f, .010f, 16, true);
-                } else if (Form.byId((int) f.power()).style == com.messickmedia.slayercraft.breath.Style.THUNDER) {
-                    ThunderFx.hit(at);
-                } else if (Form.byId((int) f.power()).style == com.messickmedia.slayercraft.breath.Style.INSECT) {
-                    InsectFx.hit(at, e);
-                } else if (Form.byId((int) f.power()).style == com.messickmedia.slayercraft.breath.Style.SERPENT) {
-                    SerpentFx.hit(at);
-                } else
-                    WaterFx.burst(at, soft ? 7 : 13, soft ? .07 : .15, WaterFx.BLUES, .075f, .022f, 15, false);
-                Vec3 look = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(at).normalize();
-                Vec3 across = look.cross(new Vec3(0, 1, 0)).normalize(), up = across.cross(look).normalize();
-                double a = Math.random() * Math.PI;
-                WaterFx.line(at.add(look.scale(.4)), across.scale(Math.cos(a)).add(up.scale(Math.sin(a))), 1.0f, .07f, 5, Form.byId((int) f.power()).style == com.messickmedia.slayercraft.breath.Style.FLAME ? 0xFFF2C8 : Form.byId((int) f.power()).style == com.messickmedia.slayercraft.breath.Style.THUNDER ? 0xFFF6C0 : Form.byId((int) f.power()).style == com.messickmedia.slayercraft.breath.Style.INSECT ? 0xF0D8FF : Form.byId((int) f.power()).style == com.messickmedia.slayercraft.breath.Style.SERPENT ? 0xEAFFD0 : 0xF2FAFF);
+                // above a thousand: from a demon's breathing
+                boolean dark = f.power() >= 1000;
+                int hit = (int) f.power() % 1000;
+                com.messickmedia.slayercraft.breath.Style st = Form.byId(hit).style;
+                if (st.art()) {
+                    boolean thorn = st == com.messickmedia.slayercraft.breath.Style.THORN;
+                    WaterFx.burst(at, 13, .15, thorn ? new int[]{0xE8304E, 0xA81434, 0xFF9AA8} : new int[]{0x2A1C50, 0x6A50B0, 0xC4B0F0}, .06f, .016f, 15, true);
+                    if (near) ClientState.shake(.1f);
+                } else Dusk.in(dark && st.ordinal() < 6 ? st.ordinal() : -1, () -> hit(at, e, hit));
             }
             case Net.FX_CLASH -> {
                 int c = (int) f.power();
@@ -89,7 +79,12 @@ public final class FxHandler {
             case Net.FX_TRAIN -> train(at, e, f.power());
             case Net.FX_BIND -> SerpentFx.bind(e, (int) f.power());
             case Net.FX_WILT -> InsectFx.wilt(at, f.power());
-            case Net.FX_LEAP -> ThunderFx.leap(at, e);
+            case Net.FX_LEAP -> Dusk.in(f.power() == 2 ? 3 : -1, () -> ThunderFx.leap(at, e));
+            case Net.FX_TURN -> BodyFx.turn(e, (int) f.power());
+            case Net.FX_FEED -> BodyFx.feed(e, at);
+            case Net.FX_ROT -> BodyFx.rot(e, at, (int) f.power() % 100, f.power() >= 100);
+            case Net.FX_HOLD -> BodyFx.hold(e, (int) f.power());
+            case Net.FX_MARK -> BodyFx.mark(e);
             case Net.FX_BOLT -> {
                 ThunderFx.strike(e, at, (int) f.power());
                 if (Minecraft.getInstance().player != null && Minecraft.getInstance().player.distanceToSqr(at) < 200) ClientState.shake(.26f);
@@ -136,7 +131,7 @@ public final class FxHandler {
                         WaterFx.pick(i % 2 == 0 ? WaterFx.EMBERS : WaterFx.ASH), i % 2 == 0);
             }
             case Net.FX_LEARN -> {
-                int[] hue = switch (com.messickmedia.slayercraft.breath.Style.byId((int) f.power())) { case SERPENT -> SerpentFx.GREENS; case INSECT -> InsectFx.VIOLETS; case MIST -> new int[]{0x7FA6A8, 0x9CC4C4, 0xCFE6E6, 0xF4FBFA, 0xF4FBFA}; case THUNDER -> new int[]{0xBA7C18, 0xF0BA28, 0xFFE26A, 0xFFF6C4, 0xFFFFFA}; case FLAME -> new int[]{0xB01E16, 0xE44C16, 0xFA8E22, 0xFFCA54, 0xFFF0B8}; default -> WaterFx.BLUES; };
+                int[] hue = switch (com.messickmedia.slayercraft.breath.Style.byId((int) f.power())) { case SERPENT -> SerpentFx.GREENS; case INSECT -> InsectFx.VIOLETS; case MIST -> new int[]{0x7FA6A8, 0x9CC4C4, 0xCFE6E6, 0xF4FBFA, 0xF4FBFA}; case THUNDER -> new int[]{0xBA7C18, 0xF0BA28, 0xFFE26A, 0xFFF6C4, 0xFFFFFA}; case THORN -> new int[]{0x5E0A20, 0xA81434, 0xE8304E, 0xFF9AA8, 0xFFFFFF}; case SHADOW -> new int[]{0x0C0818, 0x2A1C50, 0x6A50B0, 0xC4B0F0, 0xFFFFFF}; case FLAME -> new int[]{0xB01E16, 0xE44C16, 0xFA8E22, 0xFFCA54, 0xFFF0B8}; default -> WaterFx.BLUES; };
                 for (int i = 0; i < 110; i++) {
                     double a = i * .34, r = 1.5 - i * .009, v = .10;
                     WaterFx.cube(at.x + Math.cos(a) * r, at.y + i * .021, at.z + Math.sin(a) * r, -Math.sin(a) * v, .035, Math.cos(a) * v, .055f + i % 3 * .02f, 1, -.0012f, 20 + i / 4, hue[1 + i % 4], false);
@@ -146,6 +141,28 @@ public final class FxHandler {
             default -> { }
         }
     }
+
+    private static void hit(Vec3 at, LivingEntity e, int hit) {
+                boolean soft = hit == Form.BLESSED_RAIN.ordinal();
+                if (Form.byId(hit).style == com.messickmedia.slayercraft.breath.Style.MIST) {
+                    for (int i = 0; i < 5; i++) MistFx.puff(at.x + WaterFx.g(.15), at.y + WaterFx.g(.2), at.z + WaterFx.g(.15), WaterFx.g(.05), .02, WaterFx.g(.05), .34f, 15);
+                    WaterFx.burst(at, 5, .12, new int[]{0xE8F6F5, 0xB6D2D2}, .045f, .012f, 12, false);
+                } else if (Form.byId(hit).style == com.messickmedia.slayercraft.breath.Style.FLAME) {
+                    for (int i = 0; i < 5; i++) FlameFx.lick(at.x + WaterFx.g(.16), at.y - .2 + WaterFx.g(.2), at.z + WaterFx.g(.16), WaterFx.g(.05), .05, WaterFx.g(.05), .55f, 13);
+                    WaterFx.burst(at, 12, .16, FlameFx.EMBER, .05f, .010f, 16, true);
+                } else if (Form.byId(hit).style == com.messickmedia.slayercraft.breath.Style.THUNDER) {
+                    ThunderFx.hit(at);
+                } else if (Form.byId(hit).style == com.messickmedia.slayercraft.breath.Style.INSECT) {
+                    InsectFx.hit(at, e);
+                } else if (Form.byId(hit).style == com.messickmedia.slayercraft.breath.Style.SERPENT) {
+                    SerpentFx.hit(at);
+                } else
+                    WaterFx.burst(at, soft ? 7 : 13, soft ? .07 : .15, WaterFx.BLUES, .075f, .022f, 15, false);
+                Vec3 look = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(at).normalize();
+                Vec3 across = look.cross(new Vec3(0, 1, 0)).normalize(), up = across.cross(look).normalize();
+                double a = Math.random() * Math.PI;
+                WaterFx.line(at.add(look.scale(.4)), across.scale(Math.cos(a)).add(up.scale(Math.sin(a))), 1.0f, .07f, 5, Form.byId(hit).style == com.messickmedia.slayercraft.breath.Style.FLAME ? 0xFFF2C8 : Form.byId(hit).style == com.messickmedia.slayercraft.breath.Style.THUNDER ? 0xFFF6C0 : Form.byId(hit).style == com.messickmedia.slayercraft.breath.Style.INSECT ? 0xF0D8FF : Form.byId(hit).style == com.messickmedia.slayercraft.breath.Style.SERPENT ? 0xEAFFD0 : 0xF2FAFF);
+                }
 
     private static final int[] STONES = {0x5B5960, 0x7A7880, 0x98949A, 0x46444C}, RIND = {0xC98A3E, 0xE0AC62, 0xA86C2C, 0xF0E2C0};
 

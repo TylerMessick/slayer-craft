@@ -275,6 +275,7 @@ public final class Crow {
             Vec3 at = k.was.lerp(k.pos, pt), to = at.subtract(cam);
             if (to.lengthSqr() < .2 || !e.getFrustum().isVisible(new net.minecraft.world.phys.AABB(at, at).inflate(.7))) continue;
             boolean mine = mc.player != null && c.getKey() == mc.player.getId();
+            king = ClientState.WORN.get((int) c.getKey()) instanceof com.messickmedia.slayercraft.core.Net.Worn w && w.demon();
             ps.pushPose();
             ps.translate(to.x, to.y, to.z);
             k.draw(ps, vc, LevelRenderer.getLightColor(mc.level, BlockPos.containing(at.x, at.y + .2, at.z)), pt, mine && letter());
@@ -286,6 +287,7 @@ public final class Crow {
     /** It has something for us that we have not taken yet. */
     static boolean letter() {
         SlayerData d = ClientState.data;
+        if (d.demon()) return d.mission == null && (d.fit(d.nextMoon()) && d.standing() != com.messickmedia.slayercraft.data.Blood.UPPER_ONE || d.blood < 12);
         return d.mission == null && (d.mastered() && d.moons != (1 << com.messickmedia.slayercraft.entity.DemonKind.moons().length) - 1 || d.breathes() && d.hunts == 0);
     }
 
@@ -341,7 +343,10 @@ public final class Crow {
         }
     }
 
-    private static void part(PoseStack ps, VertexConsumer vc, String joint, int light) { Parts.drawPart("crow", joint, ps.last(), vc, light); }
+    /** The one being drawn belongs to a demon: it is the king's, and has his eyes. */
+    private static boolean king;
+
+    private static void part(PoseStack ps, VertexConsumer vc, String joint, int light) { Parts.drawPart(king ? "crow_king" : "crow", joint, ps.last(), vc, light); }
 
     private Crow() {}
 }

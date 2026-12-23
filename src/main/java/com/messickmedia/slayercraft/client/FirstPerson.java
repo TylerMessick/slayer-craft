@@ -69,8 +69,11 @@ public final class FirstPerson {
     /** True while this class is drawing the player's own hands. */
     public static boolean showing() {
         Minecraft mc = Minecraft.getInstance();
-        return mc.player != null && mc.options.getCameraType().isFirstPerson() && (NichirinKatana.holding(mc.player) || gourd(mc.player)) && !mc.player.isSpectator() && !mc.player.isScoping() && !mc.player.isUsingItem() && patch() != null;
+        return mc.player != null && mc.options.getCameraType().isFirstPerson() && (NichirinKatana.holding(mc.player) || gourd(mc.player) || bare(mc.player)) && !mc.player.isSpectator() && !mc.player.isScoping() && !mc.player.isUsingItem() && patch() != null;
     }
+
+    /** Using an art with nothing in his hand. */
+    private static boolean bare(LocalPlayer p) { return p.getMainHandItem().isEmpty() && ClientState.form != null && ClientState.form.style.art() && ClientState.tick - ClientState.formAt < ticks("fp_" + ClientState.form.clip); }
 
     private static boolean gourd(LocalPlayer p) { return p.getMainHandItem().is(com.messickmedia.slayercraft.core.Reg.GOURD.get()); }
 
@@ -78,7 +81,7 @@ public final class FirstPerson {
     private static void tick() {
         LocalPlayer p = Minecraft.getInstance().player;
         LocalPlayerPatch patch = patch();
-        if (p == null || patch == null || !NichirinKatana.holding(p) && !gourd(p)) {
+        if (p == null || patch == null || !NichirinKatana.holding(p) && !gourd(p) && !bare(p)) {
             slot = -1;
             mode = Mode.IDLE;
             from = null;
@@ -98,7 +101,7 @@ public final class FirstPerson {
             drawn++;
             return;
         }
-        if (slot != p.getInventory().selected) {
+        if (slot != p.getInventory().selected && !bare(p)) {
             slot = p.getInventory().selected;
             from = null;
             mode = Mode.DRAW;
@@ -269,10 +272,11 @@ public final class FirstPerson {
             mesh.leftSleeve.setHidden(false);
             mesh.rightSleeve.setHidden(false);
             mesh.draw(ps, e.getMultiBufferSource(), RenderType.entityCutoutNoCull(p.getSkin().texture()), e.getPackedLight(), 1, 1, 1, 1, OverlayTexture.NO_OVERLAY, patch.getArmature(), poses);
+            NatureLayer.paint(ps, e.getMultiBufferSource(), mesh, patch.getArmature(), poses, p, e.getPackedLight(), pt);
             mesh.initialize();
         }
         var items = RenderEngine.getInstance();
-        items.getItemRenderer(p.getMainHandItem()).renderItemInHand(p.getMainHandItem(), patch, InteractionHand.MAIN_HAND, poses, e.getMultiBufferSource(), ps, e.getPackedLight(), pt);
+        if (!p.getMainHandItem().isEmpty()) items.getItemRenderer(p.getMainHandItem()).renderItemInHand(p.getMainHandItem(), patch, InteractionHand.MAIN_HAND, poses, e.getMultiBufferSource(), ps, e.getPackedLight(), pt);
         // coming from another motion the left hand first has to get there, and leaving it drops out of view at once
         if (saya() && (sayaWas || from == null || ease(pt) > 0.97f)) {
             Pose home = SlayerClips.get("fp_sheath").get().getPoseByTime(patch, 0, 1f);

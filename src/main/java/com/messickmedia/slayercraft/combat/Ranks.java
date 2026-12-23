@@ -2,6 +2,7 @@ package com.messickmedia.slayercraft.combat;
 
 import com.messickmedia.slayercraft.SlayerCraft;
 import com.messickmedia.slayercraft.breath.Timeline;
+import com.messickmedia.slayercraft.core.Net;
 import com.messickmedia.slayercraft.core.Reg;
 import com.messickmedia.slayercraft.data.Rank;
 import com.messickmedia.slayercraft.data.SlayerData;
@@ -28,7 +29,7 @@ public final class Ranks {
     /** delay: when the title may come, so it never covers another one. */
     public static void merit(ServerPlayer p, int n, int delay) {
         SlayerData d = Reg.data(p);
-        if (!d.slayer()) return;
+        if (!d.slayer() || d.demon()) return;
         d.merit += n;
         d.dirty = true;
         check(p, delay);
@@ -37,6 +38,7 @@ public final class Ranks {
     /** Raises him if he has earned it. Called whenever something that counts has changed. */
     public static void check(ServerPlayer p, int delay) {
         SlayerData d = Reg.data(p);
+        if (d.demon()) return;
         Rank r = Rank.of(d);
         if (r.ordinal() <= d.rank) return;
         boolean silent = d.rank < 0;                      // someone from before there were ranks: his deeds are counted, not announced one by one
@@ -51,6 +53,7 @@ public final class Ranks {
             p.connection.send(new ClientboundSetTitleTextPacket(Component.literal(r.sign + "  ").append(r.title()).withColor(r.color())));
             p.level().playSound(null, p.blockPosition(), Reg.RANK_UP.get(), SoundSource.PLAYERS, 1f, 1f);
             p.heal(p.getMaxHealth());
+            if (r == Rank.HASHIRA) Net.markFx(p);
             if (r == Rank.HASHIRA) p.server.getPlayerList().broadcastSystemMessage(Component.translatable("message.slayercraft.hashira", p.getDisplayName(), d.style.title()).withColor(r.color()), false);
         });
     }
@@ -58,7 +61,7 @@ public final class Ranks {
     /** Hearts that come with the rank. Kept as one saved modifier, so a full bar is still full after logging in. */
     static void body(ServerPlayer p, SlayerData d) {
         var health = p.getAttribute(Attributes.MAX_HEALTH);
-        double want = d.slayer() ? Rank.byId(d.rank).hearts() * 2 : 0;
+        double want = d.slayer() ? d.hearts() * 2 : 0;
         AttributeModifier has = health.getModifier(HEARTS);
         if ((has == null ? 0 : has.amount()) == want) return;
         if (has != null) health.removeModifier(HEARTS);

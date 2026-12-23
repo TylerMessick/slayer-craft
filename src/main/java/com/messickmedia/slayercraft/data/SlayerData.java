@@ -39,12 +39,41 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
     /** One bit for each of the Twelve he has cut down, Lower Six first. */
     public int moons;
     /** Whose turn it is: the weakest he has not beaten yet; once all have fallen, any of them. */
-    public boolean fit(com.messickmedia.slayercraft.entity.DemonKind k) { return mastered() && (!k.upper() || rank() == Rank.HASHIRA); }
+    public boolean fit(com.messickmedia.slayercraft.entity.DemonKind k) { return demon() ? standing().ordinal() >= Blood.CHOSEN.ordinal() : mastered() && (!k.upper() || rank() == Rank.HASHIRA); }
     public com.messickmedia.slayercraft.entity.DemonKind nextMoon() {
         var all = com.messickmedia.slayercraft.entity.DemonKind.moons();
-        for (int i = 0; i < all.length; i++) if ((moons >> i & 1) == 0) return all[i];
+        int done = demon() ? seats : moons;
+        for (int i = 0; i < all.length; i++) if ((done >> i & 1) == 0) return all[i];
         return all[(hunts + lowerSix) % all.length];
     }
+
+    // ---------------------------------------------------------------- the king's blood
+    /** What he is: 0 a human being, 1 a demon who kept his breathing, 2 and 3 a demon with an art of his own (Thorn, Shadow), 4 a demon who has not chosen yet. */
+    public static final int HUMAN = 0, DARK = 1, THORN = 2, SHADOW = 3, UNCHOSEN = 4;
+    public int nature;
+    /** Drunk from slayers, and one bit for each seat among the Twelve he has taken, Lower Six first. */
+    public int blood, seats;
+    /** The highest he has been told about, and swordsmen of each breathing killed since he last took a form from one. */
+    public int bloodRank;
+    public final int[] taken = new int[STYLES];
+
+    public boolean demon() { return nature != HUMAN; }
+    public Blood standing() { return Blood.of(this); }
+    public Style art() { return nature == THORN ? Style.THORN : nature == SHADOW ? Style.SHADOW : null; }
+    /** Whether this is his to use as he is now. */
+    public boolean usable(Style s) { return demon() && art() != null ? s == art() : !s.art(); }
+    public boolean dark() { return nature == DARK; }
+    /** The mark of a pillar. It is always there; it wakes in a fight. */
+    public boolean marked() { return !demon() && rank() == Rank.HASHIRA; }
+    public transient boolean markAwake;
+    public static final float MARK = 1.25f;
+
+    public int hearts() { return demon() ? standing().hearts() : rank().hearts(); }
+    public float edge() { return demon() ? standing().edge() : rank().edge() * (marked() && markAwake ? MARK : 1); }
+    public float press() { return 1 + (edge() - 1) * .45f; }
+    public boolean outclasses() { return demon() || rank().outclasses(); }
+    public transient int sunned;
+    public transient long turnedAt = -1000;
 
     /** What he has earned, and the rank he holds; -1 until it has been counted for the first time. */
     public int merit, rank = -1;
@@ -113,13 +142,13 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
 
     /** Every form of at least one breathing. */
     public boolean mastered() {
-        for (Style s : Style.values()) if (forms(s) >= s.count()) return true;
+        for (Style s : Style.breathings()) if (forms(s) >= s.count()) return true;
         return false;
     }
 
     /** At least one form of anything. */
     public boolean breathes() {
-        for (Style s : Style.values()) if (forms(s) > 0) return true;
+        for (Style s : Style.values()) if (usable(s) && forms(s) > 0) return true;
         return false;
     }
 
@@ -157,7 +186,7 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
 
     /** The next breathing he knows besides this one, or null. */
     public Style next() {
-        for (int i = 1; i < STYLES; i++) if (forms(Style.byId(style.ordinal() + i)) > 0) return Style.byId(style.ordinal() + i);
+        for (int i = 1; i < STYLES; i++) if (usable(Style.byId(style.ordinal() + i)) && forms(Style.byId(style.ordinal() + i)) > 0) return Style.byId(style.ordinal() + i);
         return null;
     }
 
@@ -168,7 +197,7 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
     public boolean knows(Form f) { return f.index < known[f.style.ordinal()]; }
 
     /** The form of this style being worked toward, or null once all of them are known. */
-    public Form lesson(Style s) { return slayer() && forms(s) < s.count() ? s.forms()[forms(s)] : null; }
+    public Form lesson(Style s) { return slayer() && !demon() && !s.art() && forms(s) < s.count() ? s.forms()[forms(s)] : null; }
 
     /** The lesson of the breathing in use, once a teacher has taken you on. */
     public Form lesson() { return stage == Stage.LEARN ? lesson(style) : null; }
@@ -214,6 +243,13 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
         t.putInt("hunts", hunts);
         t.putInt("lower_six", lowerSix);
         t.putInt("moons", moons);
+        if (nature != HUMAN || blood > 0 || seats > 0) {
+            t.putInt("nature", nature);
+            t.putInt("blood", blood);
+            t.putInt("seats", seats);
+            t.putInt("blood_rank", bloodRank);
+            t.putIntArray("taken", taken);
+        }
         t.putInt("merit", merit);
         if (!companion.isEmpty()) t.putString("companion", companion);
         t.putInt("trip", trip);
@@ -256,13 +292,19 @@ public final class SlayerData implements INBTSerializable<CompoundTag> {
         hunts = t.getInt("hunts");
         lowerSix = t.getInt("lower_six");
         moons = t.getInt("moons") | (lowerSix > 0 ? 1 : 0);
+        nature = t.getInt("nature");
+        blood = t.getInt("blood");
+        seats = t.getInt("seats");
+        bloodRank = t.getInt("blood_rank");
+        int[] took = t.getIntArray("taken");
+        System.arraycopy(took, 0, taken, 0, Math.min(took.length, taken.length));
         if (t.contains("rank")) {
             merit = t.getInt("merit");
             rank = t.getInt("rank");
         } else {
             // from before there were ranks: what is on record counts
             merit = kills + hunts * 6 + (lowerSix > 0 ? 25 + (lowerSix - 1) * 10 : 0);
-            for (Style s : Style.values()) merit += forms(s) * 3 + (forms(s) >= s.count() ? 10 : 0);
+            for (Style s : Style.breathings()) merit += forms(s) * 3 + (forms(s) >= s.count() ? 10 : 0);
             rank = -1;
         }
         fought = t.getInt("fought");

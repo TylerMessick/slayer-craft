@@ -37,16 +37,19 @@ public final class Ef {
             e.registerEntityPatch(Reg.LOWER_SIX.get(), d -> six(d));
             for (var m : Reg.moons()) e.registerEntityPatch(m, d -> six(d));
             e.registerEntityPatch(Reg.TEACHER.get(), TeacherPatch::new);
+            e.registerEntityPatch(Reg.SWORDSMAN.get(), SwordsmanPatch::new);
         }, "slayercraft_patches");
         bus.addListener((FMLCommonSetupEvent e) -> e.enqueueWork(() -> {
             Armatures.registerEntityTypeArmature(Reg.DEMON.get(), Armatures.BIPED);
             Armatures.registerEntityTypeArmature(Reg.LOWER_SIX.get(), Armatures.BIPED);
             for (var m : Reg.moons()) Armatures.registerEntityTypeArmature(m, Armatures.BIPED);
             Armatures.registerEntityTypeArmature(Reg.TEACHER.get(), Armatures.BIPED);
+            Armatures.registerEntityTypeArmature(Reg.SWORDSMAN.get(), Armatures.BIPED);
         }));
         // runs after the guard skill has judged the blow
         EpicFightEventHooks.Entity.TAKE_DAMAGE_INCOME.registerEvent(e -> {
             if (e.isParried() && e.getEntityPatch().getOriginal() instanceof ServerPlayer p && e.getDamageSource().getEntity() instanceof StrayDemon d) Duel.parried(p, d);
+            if (e.isParried() && e.getEntityPatch().getOriginal() instanceof ServerPlayer p && e.getDamageSource().getEntity() instanceof com.messickmedia.slayercraft.entity.Swordsman w) Duel.parried(p, w);
         }, "slayercraft_parry", -1000);
         EpicFightEventHooks.Entity.ON_DODGE.registerEvent(e -> {
             if (e.getEntityPatch().getOriginal() instanceof ServerPlayer p) SlayerRoll.slipped(p, e.getDamageSource().getEntity());
@@ -95,13 +98,24 @@ public final class Ef {
 
     /** A claw lands. Epic Fight decides whether it is guarded, deflected or dodged. */
     public static void demonHit(StrayDemon d, LivingEntity target, float dmg, boolean unblockable) {
-        if (SlayerRoll.past(target, d)) return;
+        if (com.messickmedia.slayercraft.combat.Kin.leaves(d, target) || SlayerRoll.past(target, d)) return;
         EpicFightDamageSource s = EpicFightDamageSources.mobAttack(d).setStunType(unblockable ? StunType.LONG : StunType.SHORT).setBaseImpact(unblockable ? 2.2f : 1.1f)
                 .setInitialPosition(d.position());
         if (unblockable) s.addRuntimeTag(EpicFightDamageTypeTags.UNBLOCKALBE);
         if (target instanceof ServerPlayer p && p.level().getGameTime() < Reg.data(p).busyUntil) s.setStunType(StunType.NONE);
         if (target instanceof ServerPlayer p) Reg.data(p).lastCombat = p.level().getGameTime();
         target.hurt(s, dmg);
+    }
+
+    /** Steel in a swordsman's hand: guarded, deflected and rolled under like a claw. */
+    public static boolean swordHit(com.messickmedia.slayercraft.entity.Swordsman w, LivingEntity target, float dmg) {
+        if (SlayerRoll.past(target, w)) return false;
+        EpicFightDamageSource s = EpicFightDamageSources.mobAttack(w).setStunType(StunType.SHORT).setBaseImpact(1f).setInitialPosition(w.position());
+        if (target instanceof ServerPlayer p) {
+            if (p.level().getGameTime() < Reg.data(p).busyUntil) s.setStunType(StunType.NONE);
+            Reg.data(p).lastCombat = p.level().getGameTime();
+        }
+        return target.hurt(s, dmg);
     }
 
     private Ef() {}

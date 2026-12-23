@@ -175,7 +175,7 @@ public final class Squads extends SavedData {
                 c.putFloat("z", Math.round(o.getZ() * 4) / 4f);
                 c.putString("dim", o.level().dimension().location().toString());
                 c.putFloat("hp", o.getHealth() / o.getMaxHealth());
-                c.putInt("rank", Reg.data(o).slayer() ? Reg.data(o).rank().ordinal() : -1);
+                c.putInt("rank", Net.rankOf(Reg.data(o)));
                 c.putInt("style", Reg.data(o).breathes() ? Reg.data(o).style.ordinal() : -1);
             }
             mates.add(c);

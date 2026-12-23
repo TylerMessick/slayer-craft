@@ -1106,6 +1106,72 @@ clip('boulder_split', 44, [poised(0, 0), poised(3, 1.7, 'out'), fell(5.4, 1, 'sn
 # Seen from the player's own eye: 0.556 above the chest joint, looking along +Y. Only arms and blade are drawn, hips always face forward.
 # At rest the blade stands to the right of the crosshair with its flat turned to the eye, so it is seen and the enemy is too.
 EDGE = (-0.62, 0.42, -0.62)
+
+# =================================================================== THE CORPS: ready, one step at a time, and the two cuts everybody is taught first
+def ready_(t, e='inout', **o):
+    g = dict(root=R(off=(0, 0, -0.10), yaw=-14, lean=5, side=0), torso=S(-4, 5, 0), chest=S(-10, 6, 0), head=S(26, -10, 0), arm_r=A((0.10, 0.34, -0.06), pole=PR, blade=(-0.06, 0.74, 0.67), edge=(0, 0.67, -0.74)), arm_l=A('hilt', pole=PL),
+             leg_r=L((0.15, 0.22, 0), (0.15, 1, 0), 0), leg_l=L((-0.16, -0.24, 0), (-0.3, 1, 0), 0))
+    g.update(o); return K(t, e, **g)
+clip('corps_ready', 44, [ready_(0), ready_(22, root=R(off=(0, 0, -0.125), yaw=-14, lean=6), chest=S(-10, 8, 0), arm_r=A((0.10, 0.33, -0.08))), ready_(44)], loop=True)
+def step_(t, fr, fl, zr, zl, bob): return ready_(t, 'inout', root=R(off=(0, 0, -0.12 + bob), yaw=-12, lean=7), leg_r=L((0.15, fr, zr), (0.15, 1, 0), 0), leg_l=L((-0.15, fl, zl), (-0.3, 1, 0), 0))
+clip('corps_step', 16, [step_(0, .30, -.26, 0, 0, -.02), step_(4, .06, -.10, 0, .08, .015), step_(8, -.10, .16, 0, 0, -.02), step_(12, .08, -.02, .08, 0, .015), step_(16, .30, -.26, 0, 0, -.02)], loop=True)
+CUT_A = [ready_(3.2, 'out', root=R(off=(0, -0.03, -0.09), yaw=24, lean=-2), torso=S(16, -2, 4), chest=S(26, -4, 6), head=S(-46, 0, 0), arm_r=A((0.34, 0.0, 0.42), pole=(1, -0.1, -0.2), blade=(0.40, -0.52, 0.75), edge=(0.6, 0.75, 0.25)), leg_r=L((0.17, 0.06, 0)), leg_l=L((-0.15, -0.26, 0))),
+    ready_(6.2, 'in', root=R(off=(0, 0.05, -0.21), yaw=-14, lean=13), torso=S(-12, 9, -4), chest=S(-22, 10, -6), head=S(34, -14, 0), arm_r=A((-0.14, 0.46, -0.16), pole=(0.8, 0, -0.6), blade=(-0.45, 0.86, -0.24), edge=(-0.72, -0.5, -0.48)), leg_r=L((0.14, 0.42, 0)), leg_l=L((-0.18, -0.32, 0))),
+    ready_(8, 'out', root=R(off=(0, 0.05, -0.22), yaw=-24, lean=12), chest=S(-28, 8, -4), arm_r=A((-0.34, 0.28, -0.20), pole=(0.8, 0.5, -0.4), blade=(-0.90, -0.10, -0.42), edge=(-0.3, 0.9, 0.2)), leg_r=L((0.14, 0.42, 0)), leg_l=L((-0.18, -0.32, 0)))]
+clip('sword_one', 18, [ready_(0), *CUT_A, ready_(18)], windup=3, contact=5, contact_end=8, lock=12)
+clip('sword_two', 28, [ready_(0), *CUT_A,
+    ready_(12, 'inout', root=R(off=(0, 0.0, -0.16), yaw=-30, lean=6), torso=S(-16, 6, -2), chest=S(-30, 4, -4), head=S(58, -8, 0), arm_r=A((-0.36, 0.14, -0.10), pole=(0.6, 0.7, -0.2), blade=(-0.80, -0.58, -0.12), edge=ccw((-0.8, -0.58))), arm_l=A((-0.38, 0.10, -0.24), pole=PL), leg_r=L((0.14, 0.34, 0)), leg_l=L((-0.18, -0.18, 0))),
+    ready_(15.8, 'in', root=R(off=(0, 0.05, -0.18), yaw=16, lean=9), torso=S(14, 4, 2), chest=S(24, 4, 4), head=S(-44, -8, 0), arm_r=A((0.30, 0.44, 0.10), pole=(0.6, -0.5, -0.6), blade=(0.62, 0.78, 0.10), edge=cw((0.62, 0.78))), arm_l=A((-0.40, -0.02, -0.12), pole=PL), leg_r=L((0.18, 0.02, 0)), leg_l=L((-0.12, 0.34, 0))),
+    ready_(18.5, 'out3', root=R(off=(0, 0.05, -0.18), yaw=26, lean=8), chest=S(30, 3, 4), head=S(-56, -6, 0), arm_r=A((0.52, 0.10, 0.12), blade=(0.86, -0.50, 0.08), edge=cw((0.86, -0.5))), arm_l=A((-0.42, -0.10, -0.06), pole=PL), leg_r=L((0.18, 0.02, 0)), leg_l=L((-0.12, 0.34, 0))), ready_(28)], windup=3, contact=5, contact_end=17, lock=22)
+
+# =================================================================== THE KING'S BLOOD. It takes him by the throat, folds him to the ground, holds him there, and stands him up as something else
+clip('blood_turn', 72, [calm(0),
+    calm(5, 'out', root=R(off=(0, 0.02, -0.12), lean=14), torso=S(0, 12, 0), chest=S(0, 12, 0), head=S(0, -30, 0), arm_r=A((0.06, 0.20, 0.22), pole=(1, 0, -0.4)), arm_l=A((-0.06, 0.20, 0.18), pole=(-1, 0, -0.4)), leg_r=L((0.16, 0.10, 0)), leg_l=L((-0.16, -0.10, 0))),
+    calm(13, 'in', root=R(off=(0, 0.06, -0.42), lean=30), torso=S(0, 18, 0), chest=S(0, 18, 0), head=S(0, 6, 0), arm_r=A((0.10, 0.26, 0.02), pole=(1, 0, -0.4)), arm_l=A((-0.10, 0.44, -0.46), pole=(-1, 0, -0.2)), leg_r=L((0.18, 0.28, 0), (0.2, 1, 0), 0), leg_l=L((-0.16, -0.42, 0.10), (-0.2, 1, 0), 0.6)),
+    calm(20, 'lin', root=R(off=(0, 0.06, -0.46), lean=34), torso=S(0, 20, 0), chest=S(0, 20, 0), head=S(0, 10, 0), arm_r=A((0.26, 0.44, -0.50), pole=(1, 0, 0)), arm_l=A((-0.26, 0.44, -0.50), pole=(-1, 0, 0)), leg_r=L((0.18, 0.24, 0), (0.2, 1, 0), 0), leg_l=L((-0.16, -0.42, 0.10), (-0.2, 1, 0), 0.6), shake=dict(amp=1.0)),
+    calm(38, 'lin', root=R(off=(0, 0.06, -0.48), lean=38), torso=S(0, 24, 0), chest=S(0, 22, 0), head=S(0, 16, 0), arm_r=A((0.24, 0.46, -0.52), pole=(1, 0, 0)), arm_l=A((-0.24, 0.46, -0.52), pole=(-1, 0, 0)), leg_r=L((0.18, 0.24, 0), (0.2, 1, 0), 0), leg_l=L((-0.16, -0.42, 0.10), (-0.2, 1, 0), 0.6), shake=dict(amp=2.6)),
+    calm(43, 'snap', root=R(off=(0, -0.04, -0.04), lean=-16), torso=S(0, -14, 0), chest=S(0, -20, 0), head=S(0, 24, 0), arm_r=A((0.56, 0.02, 0.10), pole=(0.4, -1, 0)), arm_l=A((-0.56, 0.02, 0.10), pole=(-0.4, -1, 0)), leg_r=L((0.20, 0.08, 0)), leg_l=L((-0.20, -0.10, 0)), shake=dict(amp=0.0)),
+    calm(56, 'lin', root=R(off=(0, -0.05, -0.05), lean=-18), torso=S(0, -15, 0), chest=S(0, -21, 0), head=S(0, 26, 0), arm_r=A((0.57, 0.0, 0.14), pole=(0.4, -1, 0)), arm_l=A((-0.57, 0.0, 0.14), pole=(-0.4, -1, 0)), leg_r=L((0.20, 0.08, 0)), leg_l=L((-0.20, -0.10, 0)), shake=dict(amp=1.2)),
+    calm(72, shake=dict(amp=0.0))])
+# ---- Thorn: he throws, he tears the ground, he plants, he opens his arms
+clip('thorn_1', 26, [calm(0),
+    calm(4.5, 'out', root=R(off=(0, -0.04, -0.12), yaw=34, lean=4), torso=S(14, 2, 0), chest=S(30, 0, 0), head=S(-56, -4, 0), arm_r=A((0.52, -0.22, 0.10), pole=(0.8, -0.6, 0.2)), arm_l=A((-0.16, 0.36, 0.02)), leg_r=L((0.18, -0.10, 0)), leg_l=L((-0.14, 0.22, 0))),
+    calm(8, 'snap', root=R(off=(0, 0.08, -0.17), yaw=-26, lean=15), torso=S(-12, 8, 0), chest=S(-28, 8, 0), head=S(48, -18, 0), arm_r=A((-0.16, 0.62, 0.06), pole=(0.7, 0, -0.7), stretch=1.15), arm_l=A((-0.46, -0.14, 0.0)), leg_r=L((0.14, 0.40, 0)), leg_l=L((-0.18, -0.26, 0))),
+    calm(14, 'out3', root=R(off=(0, 0.08, -0.17), yaw=-36, lean=14), chest=S(-34, 6, 0), head=S(58, -16, 0), arm_r=A((-0.44, 0.42, 0.02), stretch=1.05), arm_l=A((-0.46, -0.18, 0.04)), leg_r=L((0.14, 0.40, 0)), leg_l=L((-0.18, -0.26, 0))), calm(26, arm_r=A((0.30, 0.14, -0.36), stretch=1.0))], windup=5, contact=8, contact_end=10, lock=17)
+clip('thorn_2', 30, [calm(0),
+    calm(5, 'out', root=R(off=(0, -0.02, 0.0), lean=-8), torso=S(0, -8, 0), chest=S(0, -8, 0), head=S(0, 8, 0), arm_r=A((0.26, 0.08, 0.56), pole=(1, 0.2, 0)), arm_l=A((-0.26, 0.08, 0.56), pole=(-1, 0.2, 0)), leg_r=L((0.15, 0.12, 0.06)), leg_l=L((-0.15, -0.14, 0))),
+    calm(8, 'in3', root=R(off=(0, 0.08, -0.46), lean=30), torso=S(0, 18, 0), chest=S(0, 18, 0), head=S(0, -48, 0), arm_r=A((0.14, 0.48, -0.62), pole=(1, 0, 0), stretch=1.1), arm_l=A((-0.14, 0.48, -0.62), pole=(-1, 0, 0), stretch=1.1), leg_r=L((0.18, 0.44, 0)), leg_l=L((-0.20, -0.34, 0))),
+    calm(18, 'lin', root=R(off=(0, 0.08, -0.47), lean=31), torso=S(0, 18, 0), chest=S(0, 18, 0), head=S(0, -48, 0), arm_r=A((0.14, 0.48, -0.63), pole=(1, 0, 0), stretch=1.1), arm_l=A((-0.14, 0.48, -0.63), pole=(-1, 0, 0), stretch=1.1), leg_r=L((0.18, 0.44, 0)), leg_l=L((-0.20, -0.34, 0)), shake=dict(amp=1.0)), calm(30, arm_r=A((0.30, 0.14, -0.36), stretch=1.0), arm_l=A((-0.30, 0.14, -0.36), stretch=1.0), shake=dict(amp=0.0))], windup=5, contact=8, contact_end=9, lock=20)
+clip('thorn_3', 32, [calm(0),
+    calm(6, 'out', root=R(off=(0, -0.05, -0.10), yaw=18, lean=-4), chest=S(18, -4, 0), head=S(-32, 0, 0), arm_r=A((0.36, -0.16, 0.36), pole=(1, -0.3, 0.2)), arm_l=A((-0.12, 0.50, 0.14), pole=(-0.8, 0, -0.6)), leg_r=L((0.17, -0.16, 0)), leg_l=L((-0.14, 0.18, 0))),
+    calm(9, 'snap', root=R(off=(0, 0.07, -0.14), yaw=-18, lean=12), torso=S(-8, 6, 0), chest=S(-20, 8, 0), head=S(36, -16, 0), arm_r=A((0.06, 0.64, 0.16), pole=(0.8, 0, -0.6), stretch=1.12), arm_l=A((-0.40, -0.10, -0.12)), leg_r=L((0.14, 0.38, 0)), leg_l=L((-0.17, -0.24, 0))),
+    calm(16, 'lin', root=R(off=(0, 0.06, -0.13), yaw=-16, lean=10), chest=S(-18, 6, 0), head=S(32, -14, 0), arm_r=A((0.08, 0.60, 0.14), stretch=1.1), arm_l=A((-0.38, -0.06, -0.14)), leg_r=L((0.14, 0.38, 0)), leg_l=L((-0.17, -0.24, 0))),
+    calm(21, 'in', root=R(off=(0, 0.02, -0.12), yaw=-8, lean=6), chest=S(-8, 4, 0), head=S(14, -8, 0), arm_r=A((0.10, 0.40, 0.10), pole=(0.9, 0, -0.5), stretch=1.0), arm_l=A((-0.32, 0.06, -0.20)), leg_r=L((0.14, 0.38, 0)), leg_l=L((-0.17, -0.24, 0))), calm(32)], windup=6, contact=9, contact_end=10, lock=21)
+OPEN = dict(root=R(off=(0, 0.0, -0.02), lean=-10), torso=S(0, -8, 0), chest=S(0, -14, 0), head=S(0, 14, 0), leg_r=L((0.20, 0.10, 0)), leg_l=L((-0.20, -0.12, 0)))
+clip('thorn_4', 48, [calm(0),
+    calm(9, 'inout', root=R(off=(0, 0, -0.22), lean=18), torso=S(0, 14, 0), chest=S(0, 14, 0), head=S(0, -18, 0), arm_r=A((-0.18, 0.28, 0.0), pole=(1, 0, 0)), arm_l=A((0.18, 0.26, -0.06), pole=(-1, 0, 0)), leg_r=L((0.18, 0.12, 0)), leg_l=L((-0.18, -0.14, 0))),
+    calm(14, 'snap', arm_r=A((0.56, 0.12, 0.36), pole=(0.4, -0.9, -0.2), stretch=1.08), arm_l=A((-0.56, 0.12, 0.36), pole=(-0.4, -0.9, -0.2), stretch=1.08), **OPEN),
+    calm(32, 'lin', arm_r=A((0.54, 0.10, 0.42), pole=(0.4, -0.9, -0.2), stretch=1.06), arm_l=A((-0.54, 0.10, 0.42), pole=(-0.4, -0.9, -0.2), stretch=1.06), **OPEN), calm(48, arm_r=A((0.30, 0.14, -0.36), stretch=1.0), arm_l=A((-0.30, 0.14, -0.36), stretch=1.0))], windup=9, contact=14, contact_end=15, lock=32)
+# ---- Shadow: he lifts it, he sinks into it, he lets it go, he puts out the lamps
+clip('shadow_1', 26, [calm(0),
+    calm(4, 'out', root=R(off=(0, 0.02, -0.16), yaw=-12, lean=12), torso=S(-4, 8, 0), chest=S(-10, 10, 0), head=S(20, -24, 0), arm_r=A((0.16, 0.44, -0.40), pole=(1, 0, -0.2)), arm_l=A((-0.32, 0.0, -0.20)), leg_r=L((0.15, 0.26, 0)), leg_l=L((-0.16, -0.18, 0))),
+    calm(10, 'in', root=R(off=(0, 0.0, -0.06), yaw=6, lean=-2), chest=S(8, -4, 0), head=S(-12, -2, 0), arm_r=A((0.20, 0.48, 0.34), pole=(1, -0.2, -0.3)), arm_l=A((-0.34, 0.04, -0.22)), leg_r=L((0.15, 0.26, 0)), leg_l=L((-0.16, -0.18, 0))),
+    calm(17, 'lin', root=R(off=(0, 0.0, -0.06), yaw=8, lean=-2), chest=S(9, -4, 0), head=S(-14, -2, 0), arm_r=A((0.18, 0.42, 0.32), pole=(1, -0.2, -0.3)), arm_l=A((-0.34, 0.04, -0.22)), leg_r=L((0.15, 0.26, 0)), leg_l=L((-0.16, -0.18, 0)), shake=dict(amp=.6)), calm(26, shake=dict(amp=0.0))], windup=4, contact=10, contact_end=11, lock=17)
+SUNK = lambda t, z, e='in', **o: calm(t, e, root=R(off=(0, 0, z), lean=4), leg_r=L((0.12, 0.05, z), (0.25, 1, 0)), leg_l=L((-0.12, -0.05, z), (-0.25, 1, 0)), **o)
+clip('shadow_2', 30, [calm(0), SUNK(2, -.20, 'out'), SUNK(6, -2.1, 'in', head=S(0, -8, 0)), SUNK(7, -2.0, 'lin', arm_r=A((0.30, -0.10, 0.40), pole=(1, -0.2, 0.2))),
+    calm(10, 'out', root=R(off=(0, 0.0, 0.06), yaw=30, lean=-4), torso=S(10, -4, 0), chest=S(24, -6, 0), head=S(-44, 0, 0), arm_r=A((0.46, -0.16, 0.44), pole=(1, -0.4, 0.2)), arm_l=A((-0.20, 0.36, 0.0)), leg_r=L((0.16, 0.0, 0)), leg_l=L((-0.14, 0.10, 0))),
+    calm(12.5, 'snap', root=R(off=(0, 0.10, -0.24), yaw=-30, lean=22), torso=S(-14, 12, 0), chest=S(-30, 12, 0), head=S(54, -30, 0), arm_r=A((-0.24, 0.50, -0.20), pole=(0.7, 0.1, -0.6), stretch=1.1), arm_l=A((-0.46, -0.16, 0.06)), leg_r=L((0.15, 0.44, 0)), leg_l=L((-0.20, -0.32, 0))),
+    calm(19, 'out3', root=R(off=(0, 0.10, -0.24), yaw=-38, lean=20), chest=S(-34, 10, 0), head=S(62, -28, 0), arm_r=A((-0.44, 0.22, -0.26), stretch=1.0), arm_l=A((-0.46, -0.18, 0.08)), leg_r=L((0.15, 0.44, 0)), leg_l=L((-0.20, -0.32, 0))), calm(30)], windup=6, contact=12, contact_end=14, lock=24)
+clip('shadow_3', 44, [calm(0),
+    calm(6, 'out', root=R(off=(0, -0.04, -0.10), lean=-6), chest=S(0, -8, 0), head=S(0, -4, 0), arm_r=A((0.36, -0.10, -0.10), pole=(1, -0.6, 0)), arm_l=A((-0.36, -0.10, -0.10), pole=(-1, -0.6, 0)), leg_r=L((0.18, 0.16, 0)), leg_l=L((-0.18, -0.16, 0))),
+    calm(9, 'snap', root=R(off=(0, 0.04, -0.13), lean=6), chest=S(0, 4, 0), head=S(0, -14, 0), arm_r=A((0.24, 0.58, 0.02), pole=(1, -0.3, -0.4)), arm_l=A((-0.24, 0.58, 0.02), pole=(-1, -0.3, -0.4)), leg_r=L((0.18, 0.20, 0)), leg_l=L((-0.18, -0.20, 0))),
+    calm(32, 'lin', root=R(off=(0, 0.05, -0.14), lean=7), chest=S(0, 5, 0), head=S(0, -15, 0), arm_r=A((0.26, 0.58, 0.05), pole=(1, -0.3, -0.4)), arm_l=A((-0.26, 0.58, 0.05), pole=(-1, -0.3, -0.4)), leg_r=L((0.18, 0.20, 0)), leg_l=L((-0.18, -0.20, 0)), shake=dict(amp=1.4)),
+    calm(36, 'snap', root=R(off=(0, 0.10, -0.18), lean=16), chest=S(0, 10, 0), head=S(0, -24, 0), arm_r=A((0.10, 0.66, 0.06), pole=(1, -0.3, -0.4), stretch=1.1), arm_l=A((-0.10, 0.66, 0.06), pole=(-1, -0.3, -0.4), stretch=1.1), leg_r=L((0.16, 0.40, 0)), leg_l=L((-0.18, -0.26, 0)), shake=dict(amp=0.0)), calm(44, arm_r=A((0.30, 0.14, -0.36), stretch=1.0), arm_l=A((-0.30, 0.14, -0.36), stretch=1.0))], windup=6, contact=9, contact_end=37, lock=34)
+clip('shadow_4', 48, [calm(0),
+    calm(8, 'inout', root=R(off=(0, 0, -0.03), lean=-3), chest=S(0, -4, 0), head=S(0, 8, 0), arm_r=A((0.22, 0.24, 0.62), pole=(1, 0, 0)), arm_l=A((-0.22, 0.24, 0.62), pole=(-1, 0, 0))),
+    calm(14, 'in3', root=R(off=(0, 0.02, -0.18), lean=10), torso=S(0, 6, 0), chest=S(0, 8, 0), head=S(0, -24, 0), arm_r=A((0.36, 0.26, -0.52), pole=(1, -0.4, 0)), arm_l=A((-0.36, 0.26, -0.52), pole=(-1, -0.4, 0)), leg_r=L((0.18, 0.12, 0)), leg_l=L((-0.18, -0.14, 0))),
+    calm(32, 'lin', root=R(off=(0, 0.02, -0.18), lean=10), torso=S(0, 6, 0), chest=S(0, 8, 0), head=S(0, -26, 0), arm_r=A((0.38, 0.26, -0.50), pole=(1, -0.4, 0)), arm_l=A((-0.38, 0.26, -0.50), pole=(-1, -0.4, 0)), leg_r=L((0.18, 0.12, 0)), leg_l=L((-0.18, -0.14, 0))), calm(48)], windup=8, contact=14, contact_end=15, lock=32)
+
 def fp(t, e='inout', **o):
     g = dict(root=R(off=(0, 0, 0), yaw=0, lean=0, side=0), torso=Z0, chest=Z0, head=Z0, arm_r=A((0.27, 0.45, 0.15), pole=(0.9, -0.2, -0.8), blade=(-0.09, 0.64, 0.76), edge=EDGE), arm_l=A((-0.02, 0.36, 0.0), pole=(-0.9, -0.2, -0.8)))
     g.update(o); return K(t, e, **g)
@@ -1120,6 +1186,17 @@ clip('fp_draw', 10, [fp(0, arm_r=AR((0.10, 0.20, -0.20), (-0.80, -0.50, -0.20), 
 # a plain cut, for when Epic Fight's battle mode is off
 clip('fp_swing', 8, [fp(0), fp(2, 'out', arm_r=AR((0.34, 0.40, 0.30), (0.36, 0.0, 0.93), (0.1, 0.95, 0.1)), arm_l=A((-0.42, 0.04, -0.28), pole=PL)), fp(4.5, 'in', arm_r=AR((-0.10, 0.52, 0.15), (-0.62, 0.74, 0.26), (-0.5, -0.3, -0.8))), fp(8, 'inout')])
 clip('fp_roll', 12, [fp(0), fp(3, 'out', arm_r=AR((0.20, 0.34, 0.16), (-0.86, 0.34, 0.38), (0.3, 0.9, 0.0)), arm_l=A((-0.24, 0.42, 0.10), pole=PL)), fp(7, 'lin', arm_r=AR((0.24, 0.30, 0.10), (-0.80, 0.10, 0.58), (0.1, 0.95, 0.0)), arm_l=A((-0.26, 0.40, 0.06), pole=PL)), fp(12, 'out3')])
+# the two arts and the turning, from the eye: empty hands come up into the picture and do what the body does
+def bare(t, e, r, l, **o): return fp(t, e, arm_r=A(r, pole=(0.8, -0.3, -0.9), blade=(-0.35, 0.65, 0.68), edge=(0, 0.7, -0.7)), arm_l=A(l, pole=(-0.8, -0.3, -0.9)), **o)
+LOW_R, LOW_L = (0.34, 0.36, -0.10), (-0.34, 0.36, -0.10)
+clip('fp_thorn_1', 26, [fp(0), bare(4.5, 'out', LOW_R, (-0.44, 0.22, 0.20)), bare(8, 'snap', LOW_R, (0.06, 0.60, 0.16)), bare(14, 'out3', LOW_R, (0.20, 0.52, 0.10)), fp(26)])
+clip('fp_thorn_2', 30, [fp(0), bare(5, 'out', LOW_R, (-0.20, 0.40, 0.46)), bare(8, 'in', LOW_R, (-0.10, 0.56, -0.02)), bare(18, 'lin', LOW_R, (-0.10, 0.56, -0.04)), fp(30)])
+clip('fp_thorn_3', 32, [fp(0), bare(6, 'out', LOW_R, (-0.36, 0.24, 0.30)), bare(9, 'snap', LOW_R, (-0.06, 0.66, 0.22)), bare(16, 'lin', LOW_R, (-0.06, 0.62, 0.21)), bare(21, 'in', LOW_R, (-0.08, 0.46, 0.18)), fp(32)])
+clip('fp_thorn_4', 48, [fp(0), bare(9, 'inout', (0.10, 0.42, 0.10), (-0.10, 0.42, 0.08)), bare(14, 'snap', (0.44, 0.46, 0.26), (-0.44, 0.46, 0.26)), bare(32, 'lin', (0.42, 0.46, 0.30), (-0.42, 0.46, 0.30)), fp(48)])
+clip('fp_shadow_1', 26, [fp(0), bare(4, 'out', LOW_R, (-0.14, 0.46, -0.06)), bare(10, 'in', LOW_R, (-0.14, 0.52, 0.28)), bare(17, 'lin', LOW_R, (-0.14, 0.48, 0.27)), fp(26)])
+clip('fp_shadow_2', 30, [fp(0), bare(6, 'in', (0.30, 0.40, -0.50), (-0.30, 0.40, -0.50)), bare(10, 'out', LOW_R, (-0.40, 0.30, 0.34)), bare(12.5, 'snap', LOW_R, (0.10, 0.56, 0.12)), fp(30)])
+clip('fp_shadow_3', 44, [fp(0), bare(6, 'out', (0.34, 0.26, 0.0), (-0.34, 0.26, 0.0)), bare(9, 'snap', (0.30, 0.56, 0.16), (-0.24, 0.60, 0.18)), bare(32, 'lin', (0.31, 0.56, 0.18), (-0.25, 0.60, 0.20)), bare(36, 'snap', (0.22, 0.62, 0.18), (-0.12, 0.66, 0.20)), fp(44)])
+clip('fp_shadow_4', 48, [fp(0), bare(8, 'inout', (0.26, 0.42, 0.44), (-0.26, 0.42, 0.44)), bare(14, 'in3', (0.34, 0.44, 0.0), (-0.34, 0.44, 0.0)), bare(32, 'lin', (0.34, 0.44, 0.02), (-0.34, 0.44, 0.02)), fp(48)])
 # free left hand, for a torch or shield
 clip('fp_free', 2, [fp(0, arm_l=A((-0.31, 0.46, 0.20), pole=(-0.8, -0.4, -0.8), blade=(0.12, 0.25, 0.96))), fp(2)], loop=True)
 # In the cuts the hands stay low and the blade leans up into view; the free arm keeps out of the picture.

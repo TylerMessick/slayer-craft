@@ -32,8 +32,9 @@ public final class Forms {
     public static int cast(ServerPlayer p, Form f) {
         SlayerData d = Reg.data(p);
         long now = p.level().getGameTime();
-        if (!NichirinKatana.holding(p)) return NO_BLADE;
-        if (!d.knows(f)) return UNKNOWN;
+        if (!f.style.art() && !NichirinKatana.holding(p)) return NO_BLADE;
+        if (!d.knows(f) || !d.usable(f.style)) return UNKNOWN;
+        if (d.nature == SlayerData.UNCHOSEN) return BUSY;
         if (f.style != d.style) return BUSY;                 // sent just before he changed breathing: it must not change him back
         if (now < d.asleep) return BUSY;
         if (d.drill != com.messickmedia.slayercraft.data.Drill.NONE) return BUSY;
@@ -61,6 +62,10 @@ public final class Forms {
         Net.form(e, f, step);
         if (step == 0) sound(e, Reg.BREATH, 0.55f, 1f);
         float base = (float) e.getAttributeValue(Attributes.ATTACK_DAMAGE) * NichirinKatana.spec(e.getMainHandItem()).bonus();
+        if (f.style.art()) {
+            if (e instanceof ServerPlayer p) DemonArts.perform(p, f, base);
+            return;
+        }
         if (f.style == Style.MIST) {
             MistForms.perform(e, f, base);
             return;
@@ -162,10 +167,18 @@ public final class Forms {
         return e.level().getEntitiesOfClass(LivingEntity.class, e.getBoundingBox().inflate(r, 2.5, r), t -> enemy(e, t));
     }
 
+    /** The same round a place. */
+    static java.util.List<LivingEntity> near(LivingEntity e, Vec3 at, double r) {
+        return e.level().getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(at, at).inflate(r, 3, r), t -> enemy(e, t) && t.position().subtract(at).horizontalDistance() - t.getBbWidth() / 2 <= r);
+    }
+
     /** Forms never cut villagers, pets or passive animals, and only cut players when PvP is on. */
     public static boolean enemy(LivingEntity by, LivingEntity t) {
         if (t == by || !t.isAlive() || t.isSpectator() || t.isInvulnerable() || t.isAlliedTo(by)) return false;
         if (t instanceof AbstractVillager || t instanceof BreathTeacher || t instanceof TamableAnimal a && a.isTame()) return false;
+        // the corps: nobody's enemy but a demon's, and every demon's
+        if (by instanceof com.messickmedia.slayercraft.entity.Swordsman) return com.messickmedia.slayercraft.combat.Kin.demon(t) && !(t instanceof StrayDemon d && d.under()) && !(t instanceof Player q && q.getAbilities().invulnerable);
+        if (t instanceof com.messickmedia.slayercraft.entity.Swordsman) return by instanceof Player && com.messickmedia.slayercraft.combat.Kin.demon(by);
         if (t instanceof Animal || t instanceof StrayDemon d && d.under()) return false;
         // nobody's form cuts a friend, outside a duel
         if (t instanceof Player q) return by instanceof Player p && !q.getAbilities().invulnerable && com.messickmedia.slayercraft.combat.Duels.may(p, q);
@@ -173,10 +186,14 @@ public final class Forms {
     }
 
     static void cut(LivingEntity e, LivingEntity t, Form f, float dmg, float posture, int once) {
+        if (e instanceof com.messickmedia.slayercraft.entity.Swordsman w && w.hasLineOfSight(t)) w.formHit(t, f, dmg, posture, once);
         if (!(e instanceof ServerPlayer p)) return;
         if (!p.hasLineOfSight(t)) return;
         Duel.formHit(p, t, f, dmg, posture, once);
     }
+
+    /** Roots and shadows go round corners. */
+    static void cutThrough(ServerPlayer p, LivingEntity t, Form f, float dmg, float posture, int once) { Duel.formHit(p, t, f, dmg, posture, once); }
 
     private Forms() {}
 }

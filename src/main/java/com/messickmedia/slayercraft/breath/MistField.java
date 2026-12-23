@@ -48,7 +48,7 @@ public final class MistField {
         Bank b = new Bank();
         b.level = l; b.x = at.x; b.y = at.y; b.z = at.z; b.r = r; b.until = now + life; b.owner = by.getId();
         BANKS.add(b);
-        Net.mist(l, at, r, life);
+        Net.mist(l, at, r, life + (by instanceof net.minecraft.server.level.ServerPlayer p && com.messickmedia.slayercraft.core.Reg.data(p).dark() ? 10000 : 0));
     }
 
     /** Is this body inside a bank? */
