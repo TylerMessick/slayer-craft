@@ -1,18 +1,42 @@
 name: build
-on: [push, workflow_dispatch]
+# Minutes cost money on a private repository. A push plays only the scenes its message names, as in "[play: blood dark]"; without that it plays nothing.
+# The whole set is for a release: run it by hand, or name "[play: all]".
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      scenes: { description: "Scenes to play, or all", default: all }
 permissions:
   contents: write
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  play:
+  pick:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[play:')
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 2
+    outputs: { scenes: "${{ steps.s.outputs.scenes }}" }
+    steps:
+      - id: s
+        env: { ASKED: "${{ inputs.scenes }}", MESSAGE: "${{ github.event.head_commit.message }}" }
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, re
+          ALL = 'path blood dark roll uppers moons fresh perf villages coop'.split()
+          m = re.search(r'\[play:([^\]]*)\]', os.environ['MESSAGE'])
+          want = (os.environ['ASKED'] or (m[1] if m else '')).split()
+          print('scenes=' + json.dumps(ALL if 'all' in want else [s for s in ALL if s in want]))
+          PY
+  play:
+    needs: pick
+    if: needs.pick.outputs.scenes != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        scene: [blood, dark, roll, uppers, moons, path, fresh, perf, villages, coop]
+        scene: ${{ fromJSON(needs.pick.outputs.scenes) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -81,7 +105,7 @@ jobs:
         with: { name: "out-${{ matrix.scene }}", path: out, retention-days: 3 }
   publish:
     needs: play
-    if: always() && !cancelled()
+    if: always() && !cancelled() && needs.play.result != 'skipped'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
